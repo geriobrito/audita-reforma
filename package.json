@@ -1,0 +1,30 @@
+{
+  "name": "audita-reforma",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@audita-reforma/dados && npm run build --workspace=@audita-reforma/core && npm run build --workspace=@audita-reforma/cli && npm run build --workspace=@audita-reforma/web",
+    "typecheck": "npm run typecheck --workspace=@audita-reforma/dados && npm run typecheck --workspace=@audita-reforma/core && npm run typecheck --workspace=@audita-reforma/cli && npm run typecheck --workspace=@audita-reforma/web",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev:web": "npm run dev --workspace=@audita-reforma/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "eslint": "^9.22.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^16.0.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.8"
+  }
+}
