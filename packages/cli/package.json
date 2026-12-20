@@ -1,0 +1,31 @@
+{
+  "name": "@audita-reforma/cli",
+  "version": "0.1.0",
+  "description": "Interface de linha de comando do Audita Reforma",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "audita-reforma": "./dist/index.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/geriobrito/audita-reforma.git",
+    "directory": "packages/cli"
+  },
+  "dependencies": {
+    "@audita-reforma/core": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}
