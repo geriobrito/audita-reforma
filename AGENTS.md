@@ -1,4 +1,4 @@
-# Confere Reforma — regras do projeto
+# Audita Reforma — regras do projeto
 
 - Responda e documente em português brasileiro. Código em inglês técnico simples; textos para o usuário em português claro de contador.
 - TypeScript estrito. Nunca use float para dinheiro: centavos inteiros ou decimal exato.
