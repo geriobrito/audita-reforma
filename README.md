@@ -1,4 +1,4 @@
-# Confere Reforma
+# Audita Reforma
 
 Auditor open source de XML fiscal da reforma tributária do consumo. Confere em lote os valores de IBS e CBS destacados em documentos fiscais eletrônicos, aponta divergências item a item com fundamentação legal e processa tudo localmente — nenhum XML sai do computador do usuário.
 
@@ -6,7 +6,7 @@ Auditor open source de XML fiscal da reforma tributária do consumo. Confere em 
 
 ## Por que existe
 
-A calculadora oficial da Receita Federal é uma API voltada a sistemas emissores. Escritórios de contabilidade e desenvolvedores de sistemas menores não têm uma forma aberta, local e auditável de conferir notas já emitidas durante a transição da reforma (2027–2033). O Confere Reforma preenche esse espaço.
+A calculadora oficial da Receita Federal é uma API voltada a sistemas emissores. Escritórios de contabilidade e desenvolvedores de sistemas menores não têm uma forma aberta, local e auditável de conferir notas já emitidas durante a transição da reforma (2027–2033). O Audita Reforma preenche esse espaço.
 
 ## O que está sendo construído
 
