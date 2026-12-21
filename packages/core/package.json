@@ -1,25 +1,50 @@
 {
   "name": "@audita-reforma/core",
   "version": "0.1.0",
-  "description": "Motor puro de conferência fiscal do Audita Reforma",
+  "description": "Motor puro de conferência fiscal de NF-e (modelo 55) para IBS e CBS da Reforma Tributária (regras CR001 a CR006)",
   "type": "module",
   "license": "MIT",
-  "files": [
-    "dist"
+  "homepage": "https://auditareforma.com.br/",
+  "bugs": {
+    "url": "https://github.com/geriobrito/audita-reforma/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/geriobrito/audita-reforma.git",
+    "directory": "packages/core"
+  },
+  "keywords": [
+    "audita-reforma",
+    "reforma-tributaria",
+    "ibs",
+    "cbs",
+    "nfe",
+    "auditoria-fiscal",
+    "lc-214-2025",
+    "lc-227-2026",
+    "nt-2025-002",
+    "xml",
+    "contabilidade",
+    "brasil"
   ],
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "publishConfig": {
     "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/geriobrito/audita-reforma.git",
-    "directory": "packages/core"
   },
   "dependencies": {
     "@audita-reforma/dados": "0.1.0"

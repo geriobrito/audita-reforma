@@ -1,22 +1,52 @@
 {
   "name": "@audita-reforma/cli",
   "version": "0.1.0",
-  "description": "Interface de linha de comando do Audita Reforma",
+  "description": "CLI local de conferência em lote de XMLs de NF-e (modelo 55) para IBS e CBS da Reforma Tributária",
   "type": "module",
   "license": "MIT",
-  "files": [
-    "dist"
-  ],
-  "bin": {
-    "audita-reforma": "./dist/index.js"
-  },
-  "publishConfig": {
-    "access": "public"
+  "homepage": "https://auditareforma.com.br/",
+  "bugs": {
+    "url": "https://github.com/geriobrito/audita-reforma/issues"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/geriobrito/audita-reforma.git",
     "directory": "packages/cli"
+  },
+  "keywords": [
+    "audita-reforma",
+    "cli",
+    "reforma-tributaria",
+    "ibs",
+    "cbs",
+    "nfe",
+    "auditoria-fiscal",
+    "lc-214-2025",
+    "lc-227-2026",
+    "contabilidade",
+    "brasil"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/cli.js",
+  "types": "./dist/cli.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/cli.d.ts",
+      "import": "./dist/cli.js"
+    }
+  },
+  "bin": {
+    "audita-reforma": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "@audita-reforma/core": "0.1.0",
