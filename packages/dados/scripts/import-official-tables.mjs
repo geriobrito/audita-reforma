@@ -1,9 +1,8 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { downloadOfficialFile } from "./download.mjs";
 import {
   parseClassTribRows,
   parseCredPresRows,
@@ -11,7 +10,7 @@ import {
   sha256Buffer,
   sha256Canonical,
 } from "./parsers.mjs";
-import { ALLOWED_SOURCE_ORIGIN, OFFICIAL_WORKBOOKS } from "./sources.mjs";
+import { OFFICIAL_WORKBOOKS } from "./sources.mjs";
 import { DEFAULT_XLSX_LIMITS, readXlsxWorkbook } from "./xlsx-reader.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -47,61 +46,6 @@ function parseArgs(argv) {
   }
 
   return { verify, fromDir, collectedAt };
-}
-
-function assertOfficialUrl(url) {
-  if (!url.startsWith(ALLOWED_SOURCE_ORIGIN)) {
-    throw new Error(`URL fora da origem oficial permitida (${ALLOWED_SOURCE_ORIGIN}): ${url}`);
-  }
-}
-
-async function downloadOfficialFile(sourceUrl) {
-  assertOfficialUrl(sourceUrl);
-
-  try {
-    const response = await fetch(sourceUrl, {
-      headers: {
-        Cookie: "AspxAutoDetectCookieSupport=1",
-        "User-Agent": "audita-reforma-importer/0.1",
-      },
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status} ao baixar ${sourceUrl}`);
-    }
-    const arrayBuffer = await response.arrayBuffer();
-    return Buffer.from(arrayBuffer);
-  } catch (fetchError) {
-    const causeCode = fetchError?.cause?.code;
-    if (causeCode !== "UNABLE_TO_GET_ISSUER_CERT_LOCALLY" && causeCode !== "SELF_SIGNED_CERT_IN_CHAIN") {
-      throw fetchError;
-    }
-
-    // Fallback seguro sem shell: utiliza o trust store TLS do sistema operacional
-    // (que inclui a cadeia AC-Raiz ICP-Brasil usada pelo Portal Nacional da NF-e),
-    // mantendo verificação TLS estrita (nunca usa -k/--insecure).
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "audita-reforma-dados-"));
-    const tempFile = path.join(tempDir, "workbook.xlsx");
-    try {
-      execFileSync(
-        "curl",
-        [
-          "-fsSL",
-          "--max-time",
-          "30",
-          "-H",
-          "Cookie: AspxAutoDetectCookieSupport=1",
-          "-o",
-          tempFile,
-          sourceUrl,
-        ],
-        { shell: false, stdio: "pipe" },
-      );
-      return fs.readFileSync(tempFile);
-    } finally {
-      fs.rmSync(tempDir, { recursive: true, force: true });
-    }
-  }
 }
 
 async function loadWorkbookBuffer(workbookSpec, fromDir) {
@@ -154,10 +98,14 @@ async function main() {
   const credPresBuffer = await loadWorkbookBuffer(credPresSpec, options.fromDir);
 
   if (classTribBuffer.length > DEFAULT_XLSX_LIMITS.maxArchiveBytes) {
-    throw new Error(`Planilha cClassTrib excede limite de tamanho (${classTribBuffer.length} bytes).`);
+    throw new Error(
+      `Planilha cClassTrib excede limite de tamanho (${classTribBuffer.length} bytes).`,
+    );
   }
   if (credPresBuffer.length > DEFAULT_XLSX_LIMITS.maxArchiveBytes) {
-    throw new Error(`Planilha cCredPres excede limite de tamanho (${credPresBuffer.length} bytes).`);
+    throw new Error(
+      `Planilha cCredPres excede limite de tamanho (${credPresBuffer.length} bytes).`,
+    );
   }
 
   const classTribSourceSha256 = sha256Buffer(classTribBuffer);

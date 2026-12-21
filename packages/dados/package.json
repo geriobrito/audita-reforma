@@ -26,6 +26,7 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "import": "node scripts/import-official-tables.mjs",
-    "verify": "node scripts/import-official-tables.mjs --verify"
+    "verify": "node scripts/import-official-tables.mjs --verify",
+    "check:updates": "node scripts/check-updates.mjs --check-only"
   }
 }

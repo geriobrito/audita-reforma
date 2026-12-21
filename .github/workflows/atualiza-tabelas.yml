@@ -1,0 +1,166 @@
+name: Atualização de tabelas oficiais
+
+on:
+  schedule:
+    # Segunda-feira às 08:00 no horário de Cuiabá (UTC-4) = 12:00 UTC
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atualiza-tabelas
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Verificar fontes oficiais
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.detect.outputs.changed }}
+      changed_tables: ${{ steps.detect.outputs.changed_tables }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Comparar hashes das fontes oficiais
+        id: detect
+        env:
+          NODE_OPTIONS: --use-system-ca
+        run: node packages/dados/scripts/check-updates.mjs --check-only
+
+  propose-update:
+    name: Importar, validar e propor PR
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Reimportar tabelas e gerar resumo legível do diff
+        env:
+          NODE_OPTIONS: --use-system-ca
+        run: node packages/dados/scripts/check-updates.mjs --apply --report-file "$RUNNER_TEMP/update-pr-body.md"
+
+      - name: Build
+        run: npm run build
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Atualizar branch do bot e abrir ou atualizar PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          BRANCH="bot/atualiza-tabelas"
+          PR_TITLE="chore(dados): atualiza tabelas oficiais IBS/CBS"
+
+          if git diff --quiet -- packages/dados/src/generated/; then
+            echo "Nenhuma alteração nos arquivos gerados após importação."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add packages/dados/src/generated/
+          git commit -m "$PR_TITLE"
+
+          gh auth setup-git
+
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$BRANCH"
+            git push --force-with-lease="refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" origin "HEAD:refs/heads/$BRANCH"
+          else
+            git push origin "HEAD:refs/heads/$BRANCH"
+          fi
+
+          EXISTING_PR="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body-file "$RUNNER_TEMP/update-pr-body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body-file "$RUNNER_TEMP/update-pr-body.md"
+          fi
+
+  report-failure:
+    name: Registrar alerta de falha
+    needs: [check, propose-update]
+    if: always() && (needs.check.result == 'failure' || needs.propose-update.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Abrir ou atualizar issue única de alerta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          CHECK_RESULT: ${{ needs.check.result }}
+          PROPOSE_RESULT: ${{ needs.propose-update.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          ISSUE_TITLE="[bot] Falha ao verificar tabelas oficiais IBS/CBS"
+          TIMESTAMP_UTC="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+
+          cat <<EOF > "$RUNNER_TEMP/failure-issue.md"
+          A automação semanal de verificação das tabelas oficiais IBS/CBS falhou e **nenhum PR com dado parcial foi aberto**.
+
+          ### Detalhes da última ocorrência
+          - **Data/hora (UTC):** ${TIMESTAMP_UTC}
+          - **Gatilho:** \`${EVENT_NAME}\`
+          - **Job \`check\`:** \`${CHECK_RESULT}\`
+          - **Job \`propose-update\`:** \`${PROPOSE_RESULT}\`
+          - **Logs completos:** ${RUN_URL}
+
+          ### O que verificar
+          1. Se o Portal Nacional da NF-e está temporariamente indisponível ou mudou a URL das planilhas do Informe Técnico 2025.002.
+          2. Se houve mudança de layout/abas nas planilhas oficiais exigindo ajuste em \`packages/dados/scripts/parsers.mjs\` ou \`sources.mjs\`.
+          3. Após resolver, feche esta issue (enquanto permanecer aberta, novas falhas apenas atualizam esta mesma issue, sem duplicação).
+          EOF
+
+          EXISTING_ISSUE="$(gh issue list --state open --limit 50 --json number,title | jq -r --arg t "$ISSUE_TITLE" '.[] | select(.title == $t) | .number' | head -n 1 || true)"
+          if [ -n "$EXISTING_ISSUE" ]; then
+            gh issue edit "$EXISTING_ISSUE" --body-file "$RUNNER_TEMP/failure-issue.md"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/failure-issue.md"
+          fi
