@@ -1,0 +1,32 @@
+interface HeroSectionProps {
+  readonly officialTableVersion: string;
+}
+
+export function HeroSection({ officialTableVersion }: HeroSectionProps) {
+  return (
+    <section className="hero" aria-labelledby="hero-heading">
+      <div className="container hero__inner">
+        <p className="hero__eyebrow">AUDITORIA FISCAL DA REFORMA TRIBUTÁRIA</p>
+        <h1 id="hero-heading" className="hero__title">
+          Confira IBS e CBS dos seus XMLs, sem enviar nada para servidor.
+        </h1>
+        <p className="hero__subtitle">
+          Audite lotes de NF-e (modelo 55) diretamente no navegador frente às regras CR001 a CR006,
+          com fundamentação legal verificada e exportação imediata em CSV ou JSON.
+        </p>
+
+        <ul className="hero__badges" aria-label="Garantias principais da ferramenta">
+          <li className="hero-badge hero-badge--privacy">
+            <span aria-hidden="true">✓</span> 100% no seu navegador
+          </li>
+          <li className="hero-badge">
+            <span aria-hidden="true">◆</span> Open source · MIT
+          </li>
+          <li className="hero-badge">
+            <span aria-hidden="true">§</span> Tabelas oficiais {officialTableVersion}
+          </li>
+        </ul>
+      </div>
+    </section>
+  );
+}

@@ -70,7 +70,7 @@ export function DropZone({ disabled, onFilesSelected }: DropZoneProps) {
   };
 
   return (
-    <section className="card" aria-labelledby="upload-heading">
+    <section className="card card--upload" aria-labelledby="upload-heading">
       <div
         className={`dropzone${isDragging ? " dropzone--active" : ""}${disabled ? " dropzone--disabled" : ""}`}
         tabIndex={disabled ? -1 : 0}
@@ -83,7 +83,14 @@ export function DropZone({ disabled, onFilesSelected }: DropZoneProps) {
         onKeyDown={handleZoneKeyDown}
       >
         <div className="dropzone__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.85"
+          >
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <polyline points="14 2 14 8 20 8" />
             <line x1="12" y1="18" x2="12" y2="12" />
@@ -92,17 +99,17 @@ export function DropZone({ disabled, onFilesSelected }: DropZoneProps) {
         </div>
 
         <h2 id="upload-heading" className="dropzone__title">
-          Arraste XMLs ou pastas de NF-e (modelo 55) para cá
+          Arraste XMLs ou pastas de NF-e (modelo 55) para conferir
         </h2>
         <p className="dropzone__subtitle">
-          Ou escolha manualmente no seu computador. A conferência acontece localmente, na memória do
-          seu navegador.
+          Ou selecione manualmente no computador. O processamento ocorre exclusivamente na memória
+          do seu navegador, sem upload e sem chamadas de rede.
         </p>
 
         <div className="dropzone__actions">
           <button
             type="button"
-            className="btn btn--primary"
+            className="btn btn--primary btn--pill"
             disabled={disabled}
             onClick={() => fileInputRef.current?.click()}
           >
@@ -110,7 +117,7 @@ export function DropZone({ disabled, onFilesSelected }: DropZoneProps) {
           </button>
           <button
             type="button"
-            className="btn btn--secondary"
+            className="btn btn--secondary btn--pill"
             disabled={disabled}
             onClick={() => dirInputRef.current?.click()}
           >
