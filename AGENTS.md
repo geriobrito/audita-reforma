@@ -19,3 +19,13 @@
 - O merge só acontece com os checks de CI e CodeQL verdes.
 - Depois do merge, apague a branch (no GitHub e na cópia local).
 - Push direto na main só em emergência declarada, registrando o motivo no commit ou num pull request posterior.
+
+## Segurança
+
+- Trate todo XML e todo arquivo ZIP como entrada hostil: nunca confie na estrutura, no tamanho declarado nem no conteúdo.
+- Defina e aplique limites explícitos de tamanho por arquivo individual e de lote (quantidade de arquivos e volume total).
+- Ao descompactar ZIP, imponha limite de tamanho descomprimido, razão máxima de compressão (proteção contra *zip bomb*) e bloqueio de travessia de diretório (*zip slip*).
+- É proibido resolver entidades externas (XXE) ou carregar DTDs externos ao fazer parse de XML.
+- É proibido usar `eval`, `new Function`, `innerHTML` ou `dangerouslySetInnerHTML` com qualquer dado originado de XML.
+- Nenhum dado de nota fiscal sai do navegador ou da máquina do usuário: sem telemetria, sem upload silencioso e sem chamadas de rede com conteúdo fiscal.
+- Não adicione dependência nova sem justificativa em uma frase e revisão prévia de manutenção e segurança (atividade do mantenedor, histórico de vulnerabilidades e árvore transitiva).
