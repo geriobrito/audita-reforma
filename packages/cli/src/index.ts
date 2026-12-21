@@ -1,4 +1,5 @@
 #!/usr/bin/env node
-import { formatCliBanner } from "./banner.js";
+import { runCli } from "./cli.js";
 
-console.log(formatCliBanner());
+const exitCode = runCli(process.argv.slice(2));
+process.exitCode = exitCode;

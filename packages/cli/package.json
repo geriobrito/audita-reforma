@@ -19,7 +19,8 @@
     "directory": "packages/cli"
   },
   "dependencies": {
-    "@audita-reforma/core": "0.1.0"
+    "@audita-reforma/core": "0.1.0",
+    "@audita-reforma/dados": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.10"
