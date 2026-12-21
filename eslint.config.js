@@ -11,7 +11,12 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["packages/cli/**/*.ts", "*.config.{js,ts}", "apps/web/vite.config.ts"],
+    files: [
+      "packages/cli/**/*.ts",
+      "scripts/**/*.mjs",
+      "*.config.{js,ts}",
+      "apps/web/vite.config.ts",
+    ],
     languageOptions: {
       globals: {
         ...globals.node,
