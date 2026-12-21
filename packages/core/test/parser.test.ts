@@ -1,0 +1,91 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { XmlParseError, XmlSecurityError, parseNfeXml, parseXmlStrict } from "../src/index.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const FIXTURES_DIR = path.resolve(__dirname, "../../../fixtures");
+
+function loadFixture(filename: string): string {
+  return fs.readFileSync(path.join(FIXTURES_DIR, filename), "utf8");
+}
+
+describe("@audita-reforma/core — parser XML seguro de NF-e (modelo 55)", () => {
+  it("extrai cabeçalho, itens (IBSCBS/gRed) e totais de NF-e autorizada com Signature e protNFe", () => {
+    const xml = loadFixture("nfe-valida.xml");
+    const parsed = parseNfeXml(xml);
+
+    expect(parsed.document.model).toBe("55");
+    expect(parsed.document.accessKey).toBe("51270100000000000191550010000000011000000010");
+    expect(parsed.document.issuedAt).toBe("2027-01-15");
+    expect(parsed.items).toHaveLength(2);
+
+    expect(parsed.items[0]?.ibsCbs?.cst).toBe("000");
+    expect(parsed.items[0]?.ibsCbs?.cClassTrib).toBe("000001");
+    expect(parsed.items[0]?.ibsCbs?.details?.baseCents).toBe(10_000);
+    expect(parsed.items[0]?.ibsCbs?.details?.cbs.valueCents).toBe(90);
+
+    expect(parsed.items[1]?.ibsCbs?.cst).toBe("200");
+    expect(parsed.items[1]?.ibsCbs?.cClassTrib).toBe("200030");
+    expect(parsed.items[1]?.ibsCbs?.details?.cbs.reduction?.reductionRateScale4).toBe(600_000);
+    expect(parsed.items[1]?.ibsCbs?.details?.cbs.reduction?.effectiveRateScale4).toBe(8_000);
+
+    expect(parsed.totals?.baseCents).toBe(30_000);
+    expect(parsed.totals?.ibs?.totalCents).toBe(135);
+    expect(parsed.totals?.cbs?.totalCents).toBe(250);
+  });
+
+  it("aceita UTF-8 BOM, declaração XML, comentários, CDATA, processing instructions e prefixos de namespace", () => {
+    const xml =
+      "\uFEFF<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+      "<?custom-pi versao=\"1\"?>\n" +
+      "<!-- comentário no prólogo -->\n" +
+      '<nfe:NFe xmlns:nfe="http://www.portalfiscal.inf.br/nfe">' +
+      '<nfe:infNFe Id="NFe51270100000000000191550010000000991000000099" versao="4.00">' +
+      "<nfe:ide><nfe:mod>55</nfe:mod><nfe:dhEmi>2027-02-01T08:00:00-04:00</nfe:dhEmi></nfe:ide>" +
+      '<nfe:det nItem="1">' +
+      "<nfe:prod><nfe:xProd><![CDATA[Produto <especial> & teste]]></nfe:xProd></nfe:prod>" +
+      "<nfe:imposto><!-- comentário interno --><nfe:IBSCBS><nfe:CST>410</nfe:CST><nfe:cClassTrib>410002</nfe:cClassTrib></nfe:IBSCBS></nfe:imposto>" +
+      "</nfe:det>" +
+      "<nfe:total/>" +
+      "</nfe:infNFe>" +
+      "</nfe:NFe><!-- comentário no epílogo -->";
+
+    const parsed = parseNfeXml(xml);
+    expect(parsed.items[0]?.description).toBe("Produto <especial> & teste");
+    expect(parsed.items[0]?.ibsCbs?.cst).toBe("410");
+  });
+
+  it("mede maxXmlBytes em bytes UTF-8 e não em caracteres UTF-16", () => {
+    // 10 caracteres acentuados 'á' = 20 bytes em UTF-8, mas length = 10
+    const xml = `<a b="áááááááááá"/>`; // 19 chars, 29 bytes UTF-8
+    expect(xml.length).toBe(19);
+    expect(() => parseXmlStrict(xml, { maxXmlBytes: 25 })).toThrow(XmlSecurityError);
+    expect(() => parseXmlStrict(xml, { maxXmlBytes: 30 })).not.toThrow();
+  });
+
+  it("rejeita modelo diferente de 55 e tags relevantes duplicadas", () => {
+    const nfce = loadFixture("nfe-nao-tributada-valida.xml").replace("<mod>55</mod>", "<mod>65</mod>");
+    expect(() => parseNfeXml(nfce)).toThrow(XmlParseError);
+
+    const dupCst = loadFixture("nfe-nao-tributada-valida.xml").replace(
+      "<CST>410</CST>",
+      "<CST>410</CST><CST>000</CST>",
+    );
+    try {
+      parseNfeXml(dupCst);
+      expect.unreachable("deveria rejeitar CST duplicado");
+    } catch (err) {
+      expect(err).toBeInstanceOf(XmlParseError);
+      expect((err as XmlParseError).code).toBe("XML_DUPLICATE_TAG");
+    }
+
+    const dupIbsCbs = loadFixture("nfe-nao-tributada-valida.xml").replace(
+      "</IBSCBS>",
+      "</IBSCBS><IBSCBS><CST>410</CST><cClassTrib>410002</cClassTrib></IBSCBS>",
+    );
+    expect(() => parseNfeXml(dupIbsCbs)).toThrow(/duplicada/i);
+  });
+});
