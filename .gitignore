@@ -1,9 +1,18 @@
+# Dependências e saída de build
 node_modules/
 dist/
 coverage/
+*.tsbuildinfo
+.turbo/
+.vite/
+
+# Variáveis de ambiente
 .env
 .env.*
 !.env.example
+.envrc
+
+# Certificados, chaves e credenciais
 *.pem
 *.key
 *.pfx
@@ -19,6 +28,41 @@ id_ed25519*
 id_ecdsa*
 *.gpg
 *.asc
+.npmrc
+service-account*.json
+*firebase-adminsdk*.json
+.aws/
+.ssh/
+credentials.json
+secrets.*
+*.ovpn
+*.kdbx
+*.agekey
+
+# XMLs de clientes, compactados, planilhas e backups
+*.xml
+!fixtures/**/*.xml
+*.zip
+*.xlsx
+*.sql
+*.dump
+*.bak
+
+# Pastas locais e dados de clientes
+dados-clientes/
+privado/
+local/
+backups/
+
+# Logs e sistema operacional
 *.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Editores e IDEs
+.idea/
+.vscode/*
+!.vscode/extensions.json
