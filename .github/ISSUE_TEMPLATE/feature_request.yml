@@ -1,0 +1,39 @@
+name: Sugestão de melhoria ou regra
+description: Propor uma funcionalidade, melhoria ou nova regra de conferência
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Encontrou uma vulnerabilidade de segurança?** Consulte o [SECURITY.md](../../blob/main/SECURITY.md) e use o canal privado do GitHub.
+
+        **Nunca anexe XML real de cliente** ou dados sensíveis em issues públicas.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Resumo da sugestão
+      description: Explique claramente o problema que a mudança resolve para contadores ou desenvolvedores.
+    validations:
+      required: true
+
+  - type: textarea
+    id: legal_basis
+    attributes:
+      label: Fundamentação legal / fonte oficial (se aplicável)
+      description: Cite o dispositivo da LC 214/2025, Nota Técnica ou tabela oficial que sustenta a regra ou dado proposto.
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Detalhes adicionais ou exemplos sintéticos
+      description: Inclua exemplos sintéticos de entrada e saída esperada, se ajudar.
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmação
+      options:
+        - label: Confirmo que não anexei XML real de cliente nem dados sensíveis.
+          required: true

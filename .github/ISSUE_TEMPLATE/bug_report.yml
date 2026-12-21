@@ -1,0 +1,62 @@
+name: Relato de bug
+description: Reportar um erro funcional ou de conferência no Audita Reforma
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Encontrou uma vulnerabilidade de segurança?** Não abra uma issue pública. Consulte o [SECURITY.md](../../blob/main/SECURITY.md) e use o canal privado do GitHub.
+
+        **Nunca anexe XML real de cliente**, chaves privadas ou certificados digitais. Use apenas exemplos sintéticos.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o comportamento observado e o motivo de estar incorreto.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamento esperado
+      description: Se envolver regra fiscal, cite a fundamentação legal (LC 214/2025, NT ou tabela oficial).
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Passos para reproduzir
+      description: Inclua comandos executados ou trechos de XML sintético/anonimizado.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Pacote afetado
+      options:
+        - packages/dados
+        - packages/core
+        - packages/cli
+        - apps/web
+        - Outro / não sei
+
+  - type: input
+    id: environment
+    attributes:
+      label: Ambiente
+      description: "Versão do Node.js e sistema operacional (ex.: Node 20, Windows 11)."
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmação
+      options:
+        - label: Confirmo que não anexei XML real de cliente nem dados sensíveis.
+          required: true
+        - label: Confirmo que este relato não é uma vulnerabilidade de segurança (ou já foi reportado via SECURITY.md).
+          required: true
