@@ -14,6 +14,7 @@
 
 - Toda mudança entra por uma branch criada a partir da main atualizada, com nome no padrão `tipo/descricao-curta`, sendo o tipo um destes: `feat`, `fix`, `docs`, `chore` ou `test` (exemplo: `docs/fluxo-branch-pr`).
 - Na branch, faça commits pequenos, um assunto por commit, no padrão acima.
+- Commits e tags do mantenedor são sempre assinados (SSH/GPG).
 - Antes do push, rode build, typecheck, lint e testes.
 - Faça push da branch e abra um pull request preenchendo o template (`.github/PULL_REQUEST_TEMPLATE.md`).
 - O merge só acontece com os checks de CI e CodeQL verdes.
