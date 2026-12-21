@@ -49,12 +49,26 @@ describe("scripts/check-secrets.mjs", () => {
     ]);
   });
 
-  it("blocks forbidden sensitive filenames while allowing .env.example", () => {
-    const blocked = scanStagedDiff("", [".env", "certificados/empresa.pfx"]);
-    const allowed = scanStagedDiff("", [".env.example"]);
+  it("blocks forbidden sensitive filenames while allowing .env.example and pinned public CA bundle", () => {
+    const blocked = scanStagedDiff("", [".env", "certificados/empresa.pfx", "outro/cert.pem"]);
+    const allowed = scanStagedDiff(
+      makeDiff("packages/dados/certs/isrg-roots.pem", ["-----BEGIN CERTIFICATE-----"]),
+      [".env.example", "packages/dados/certs/isrg-roots.pem"],
+    );
+    const privateKeyInCaFile = scanStagedDiff(
+      makeDiff("packages/dados/certs/isrg-roots.pem", [
+        ["-----BEGIN ", "PRIVATE KEY-----"].join(""),
+      ]),
+      ["packages/dados/certs/isrg-roots.pem"],
+    );
 
-    expect(blocked.map((item) => item.ruleId)).toEqual(["env-file", "sensitive-extension"]);
+    expect(blocked.map((item) => item.ruleId)).toEqual([
+      "env-file",
+      "sensitive-extension",
+      "sensitive-extension",
+    ]);
     expect(allowed).toEqual([]);
+    expect(privateKeyInCaFile.map((item) => item.ruleId)).toEqual(["private-key"]);
   });
 
   it("allows safe placeholders and clean diffs", () => {

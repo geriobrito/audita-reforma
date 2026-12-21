@@ -74,7 +74,7 @@ Os scripts em `packages/dados/scripts/` não usam nenhuma dependência npm exter
   npm run import --workspace=@audita-reforma/dados -- --from-dir /caminho/das/planilhas
   ```
 
-> **Nota sobre TLS**: o certificado atual do Portal Nacional da NF-e (`www.nfe.fazenda.gov.br`) usa a cadeia Let's Encrypt (`YR2` → `ISRG Root YR`), confiada no trust store moderno do sistema operacional (Windows Schannel / `ca-certificates` do Ubuntu), mas ainda ausente no bundle CA embutido do Node.js 20. Quando ocorre `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, o importador aciona automaticamente `curl` sem shell (`execFileSync` com array de argumentos) para usar o trust store do sistema operacional — sempre com verificação TLS estrita ativada. Em Node 22.15+, `NODE_OPTIONS=--use-system-ca` também permite o download direto via `fetch`.
+> **Nota sobre TLS e CA pinado**: o certificado atual do Portal Nacional da NF-e (`www.nfe.fazenda.gov.br`) usa a cadeia Let's Encrypt Generation Y (`YR2` → `ISRG Root YR`) sem enviar o cross-sign para `ISRG Root X1`. Para verificação TLS estrita e determinística em qualquer ambiente (inclusive runners `ubuntu-latest`), versionamos os certificados raiz públicos oficiais da ISRG em [`certs/isrg-roots.pem`](./certs/isrg-roots.pem) (proveniência e fingerprints SHA-256 documentados em [`certs/README.md`](./certs/README.md) e verificados em `npm test`). O workflow define `NODE_EXTRA_CA_CERTS=packages/dados/certs/isrg-roots.pem` e o downloader (`scripts/download.mjs`) aplica retry com backoff exponencial (3 tentativas) e fallback para `curl --cacert packages/dados/certs/isrg-roots.pem` sem shell — sempre com TLS estrito ativado.
 
 ## Automação semanal e limites
 
