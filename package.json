@@ -12,6 +12,8 @@
   "scripts": {
     "prepare": "node -e \"import('node:child_process').then(m => { try { m.execSync('git config core.hooksPath .githooks', { stdio: 'ignore' }); } catch {} })\"",
     "check:secrets": "node scripts/check-secrets.mjs",
+    "sync:dados": "npm run import --workspace=@audita-reforma/dados",
+    "verify:dados": "npm run verify --workspace=@audita-reforma/dados",
     "build": "npm run build --workspace=@audita-reforma/dados && npm run build --workspace=@audita-reforma/core && npm run build --workspace=@audita-reforma/cli && npm run build --workspace=@audita-reforma/web",
     "typecheck": "npm run typecheck --workspace=@audita-reforma/dados && npm run typecheck --workspace=@audita-reforma/core && npm run typecheck --workspace=@audita-reforma/cli && npm run typecheck --workspace=@audita-reforma/web",
     "lint": "eslint .",

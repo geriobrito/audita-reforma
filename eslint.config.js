@@ -13,6 +13,7 @@ export default tseslint.config(
   {
     files: [
       "packages/cli/**/*.ts",
+      "packages/dados/scripts/**/*.mjs",
       "scripts/**/*.mjs",
       "*.config.{js,ts}",
       "apps/web/vite.config.ts",
