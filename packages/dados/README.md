@@ -55,8 +55,12 @@ def canonical_sha256(records):
 
 ## Como reimportar ou auditar a partir das fontes oficiais
 
-O script `packages/dados/scripts/import-official-tables.mjs` não usa nenhuma dependência npm externa (implementa leitura OOXML/ZIP em Node.js puro com limites contra *zip bomb*, *zip slip* e XXE).
+Os scripts em `packages/dados/scripts/` não usam nenhuma dependência npm externa (implementam leitura OOXML/ZIP em Node.js puro com limites contra *zip bomb*, *zip slip* e XXE).
 
+- **Verificar se houve mudança nas URLs oficiais** (somente leitura):
+  ```bash
+  npm run check:dados
+  ```
 - **Reimportar direto do Portal Nacional da NF-e** (a partir da raiz do monorepo):
   ```bash
   npm run sync:dados
@@ -70,4 +74,14 @@ O script `packages/dados/scripts/import-official-tables.mjs` não usa nenhuma de
   npm run import --workspace=@audita-reforma/dados -- --from-dir /caminho/das/planilhas
   ```
 
-> **Nota sobre TLS (ICP-Brasil)**: o Portal Nacional da NF-e utiliza cadeia de certificação da ICP-Brasil, que pode não constar no bundle CA embutido do Node.js 20. Quando ocorre `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, o importador aciona automaticamente `curl` sem shell (`execFileSync` com argumentos em array) para usar o trust store TLS do sistema operacional — sempre com verificação TLS estrita ativada. Em Node 22.15+, `NODE_OPTIONS=--use-system-ca` também permite o download direto via `fetch`.
+> **Nota sobre TLS**: o certificado atual do Portal Nacional da NF-e (`www.nfe.fazenda.gov.br`) usa a cadeia Let's Encrypt (`YR2` → `ISRG Root YR`), confiada no trust store moderno do sistema operacional (Windows Schannel / `ca-certificates` do Ubuntu), mas ainda ausente no bundle CA embutido do Node.js 20. Quando ocorre `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, o importador aciona automaticamente `curl` sem shell (`execFileSync` com array de argumentos) para usar o trust store do sistema operacional — sempre com verificação TLS estrita ativada. Em Node 22.15+, `NODE_OPTIONS=--use-system-ca` também permite o download direto via `fetch`.
+
+## Automação semanal e limites
+
+O workflow `.github/workflows/atualiza-tabelas.yml` roda toda segunda-feira às **08:00 (horário de Cuiabá / 12:00 UTC)** e também aceita disparo manual (`workflow_dispatch`):
+
+- **Sem mudança**: o job `check` roda apenas com `permissions: contents: read`, compara o `sourceSha256` das URLs fixas com o manifesto versionado e encerra verde e silencioso (sem PR e sem issue).
+- **Com mudança**: o job `propose-update` executa o importador oficial, valida `build`, `typecheck`, `lint` e `test`, atualiza a branch `bot/atualiza-tabelas` com `--force-with-lease` e abre (ou atualiza) um único PR contendo hashes antigo/novo e resumo legível de códigos incluídos, removidos e alterados. Nada entra na `main` automaticamente.
+- **Checks no PR do robô**: como o PR é aberto com o `GITHUB_TOKEN` padrão (sem PAT nem segredo adicional), o GitHub não dispara CI e CodeQL automaticamente por proteção anti-recursão. O mantenedor deve **fechar e reabrir o PR** para acionar os checks obrigatórios do ruleset antes de revisar e mergear.
+- **Em caso de falha** (fonte indisponível, erro de hash/parse ou falha nos testes): nenhum PR parcial é aberto e o job `report-failure` abre ou atualiza uma única issue de alerta (`[bot] Falha ao verificar tabelas oficiais IBS/CBS`) com o link dos logs, sem spam.
+- **Limite honesto**: o robô monitora apenas mudanças nos arquivos hospedados nas URLs já conhecidas em `packages/dados/scripts/sources.mjs`. Quando o Portal Nacional da NF-e publicar uma **nova versão do Informe Técnico em uma URL nova**, continua sendo necessária conferência humana e atualização manual do catálogo `packages/dados/scripts/sources.mjs` (seguida de `npm run sync:dados`).
