@@ -1,0 +1,73 @@
+# `@audita-reforma/dados`
+
+Pacote de tabelas oficiais versionadas do IBS e da CBS para o **Audita Reforma**, com proveniência completa, vigência por código e verificação criptográfica de integridade.
+
+Nenhum código, descrição, percentual ou base legal é editado, traduzido ou inventado manualmente: todos os arquivos em `src/generated/` são gerados diretamente a partir das planilhas oficiais publicadas pelo **Portal Nacional da NF-e**.
+
+## Fontes oficiais vigentes
+
+| Tabela | Arquivo oficial | Versão | Publicação | Registros | URL oficial | SHA-256 (`sourceSha256`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `cst` | `Tabela IT 2025.002 v.1.71 - cClassTrib.xlsx` (aba `CST 2026-09-01`) | `IT 2025.002 v1.71` | `2026-10-30` | `18` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=Lt6DZCZap0g=` | `d104ce4df4d2fd8ea6329ce794d8d8ce03855f3adc1692b99f5446d87c4c71f8` |
+| `cClassTrib` | `Tabela IT 2025.002 v.1.71 - cClassTrib.xlsx` (aba `cClass 2026-09-01`) | `IT 2025.002 v1.71` | `2026-10-30` | `173` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=Lt6DZCZap0g=` | `d104ce4df4d2fd8ea6329ce794d8d8ce03855f3adc1692b99f5446d87c4c71f8` |
+| `cCredPres` | `IT 2025.002 v.1.70 - cCredPres.xlsx` (aba `cCredPres`) | `IT 2025.002 v1.70` | `2026-10-01` | `13` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=2fJ9V18v0U8=` | `5afee01483e532b342700f8c2786f95ba6cf91a4e23ceccfbeb34bf1afef9ee1` |
+
+Verificação cruzada: os 18 CSTs e 173 cClassTribs coincidem integralmente com o Portal DF-e / Conformidade Fácil SVRS (`https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria`).
+
+## Semântica de vigência (`ValidityPeriod` e `isValidAtDate`)
+
+As datas `start` (`dIniVig` / `dIniVigCBS` / `dIniVigIBS`) e `end` (`dFimVig` / `dFimVigCBS` / `dFimVigIBS`) seguem o formato calendário ISO `YYYY-MM-DD` com **intervalo fechado `[start, end]`** (padrão das tabelas DF-e do IT/NT 2025.002):
+
+- `start` é **inclusivo**: o código é válido a partir dessa data (`isoDate >= start`). Se `null`, não há restrição inicial.
+- `end` é **inclusivo**: representa o último dia de vigência (`isoDate <= end`). A partir do dia seguinte (`isoDate > end`), a vigência está encerrada. Se `null`, não há data de término definida.
+
+**Caso real na v1.71 (`220001`–`220003`)**: esses três códigos de incorporação imobiliária possuem `start: "2026-01-01"` e `end: "2026-01-01"` na planilha oficial. Com intervalo fechado `[start, end]`:
+- `"2025-12-31"` → `false`
+- `"2026-01-01"` → `true`
+- `"2026-01-02"` → `false`
+
+## Representação de percentuais (sem float)
+
+- `reductionIbsBps`, `reductionCbsBps`, `cbsFixedRateBps` e `ibsFixedRateBps` usam **pontos-base inteiros (`bps`)** de `0` a `10000`, onde `100 bps = 1%` (`60% = 6000`, `7% = 700`, `7,5% = 750`, `100% = 10000`).
+- Em `cCredPres`, `cbsRateRule` e `ibsRateRule` preservam sempre o valor bruto vindo da célula oficial; `cbsFixedRateBps` e `ibsFixedRateBps` só são preenchidos quando a célula traz uma alíquota fixa numérica única e inequívoca (normalizando artefatos binários de float do Excel como `7.0000000000000007E-2` → `700` e `7.4999999999999997E-2` → `750`).
+
+## Algoritmo exato do `datasetSha256`
+
+Cada entrada do manifesto (`DATA_MANIFEST.entries`) traz dois hashes SHA-256 em hexadecimal minúsculo (64 caracteres):
+
+1. **`sourceSha256`**: SHA-256 dos bytes exatos do arquivo `.xlsx` original baixado do Portal Nacional da NF-e.
+2. **`datasetSha256`**: SHA-256 da serialização JSON canônica da respectiva lista gerada (`CST_ENTRIES`, `CLASS_TRIB_ENTRIES` ou `CRED_PRES_ENTRIES`), calculado conforme as regras abaixo:
+   - **Ordenação da lista**: os registros já são ordenados crescentemente por `code` (`localeCompare` padrão em dígitos ASCII, equivalente à ordem lexicográfica crescente). A ordem dos arrays não é alterada durante a serialização.
+   - **Ordenação recursiva de chaves**: para todo objeto (em qualquer nível de profundidade), as propriedades com valor diferente de `undefined` têm suas chaves ordenadas lexicograficamente por code units UTF-16 (`Array.prototype.sort()` sem locale — equivalente a ordem ASCII para todas as chaves do schema).
+   - **Separadores**: JSON compacto produzido por `JSON.stringify` sem espaços nem quebras de linha adicionais (equivalente a `separators=(",", ":")` e `ensure_ascii=False` em Python).
+   - **Codificação**: UTF-8 sem BOM.
+   - **Digest**: SHA-256 sobre os bytes UTF-8 resultantes, formatado em hexadecimal minúsculo.
+
+### Reprodução independente em Python
+
+```python
+import hashlib, json
+
+def canonical_sha256(records):
+    payload = json.dumps(records, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+```
+
+## Como reimportar ou auditar a partir das fontes oficiais
+
+O script `packages/dados/scripts/import-official-tables.mjs` não usa nenhuma dependência npm externa (implementa leitura OOXML/ZIP em Node.js puro com limites contra *zip bomb*, *zip slip* e XXE).
+
+- **Reimportar direto do Portal Nacional da NF-e** (a partir da raiz do monorepo):
+  ```bash
+  npm run sync:dados
+  ```
+- **Verificar reprodutibilidade byte a byte** contra as fontes oficiais (falha se qualquer arquivo gerado divergir):
+  ```bash
+  npm run verify:dados
+  ```
+- **Auditoria offline** a partir de cópias locais das planilhas oficiais (mantendo os nomes oficiais dos arquivos):
+  ```bash
+  npm run import --workspace=@audita-reforma/dados -- --from-dir /caminho/das/planilhas
+  ```
+
+> **Nota sobre TLS (ICP-Brasil)**: o Portal Nacional da NF-e utiliza cadeia de certificação da ICP-Brasil, que pode não constar no bundle CA embutido do Node.js 20. Quando ocorre `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, o importador aciona automaticamente `curl` sem shell (`execFileSync` com argumentos em array) para usar o trust store TLS do sistema operacional — sempre com verificação TLS estrita ativada. Em Node 22.15+, `NODE_OPTIONS=--use-system-ca` também permite o download direto via `fetch`.
