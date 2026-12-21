@@ -20,6 +20,11 @@ describe("@audita-reforma/core — parser XML seguro de NF-e (modelo 55)", () =>
     expect(parsed.document.model).toBe("55");
     expect(parsed.document.accessKey).toBe("51270100000000000191550010000000011000000010");
     expect(parsed.document.issuedAt).toBe("2027-01-15");
+    expect(parsed.document.issuer).toEqual({
+      taxId: "00000000000191",
+      taxIdType: "CNPJ",
+      name: "EMPRESA SINTETICA MODELO LTDA",
+    });
     expect(parsed.items).toHaveLength(2);
 
     expect(parsed.items[0]?.ibsCbs?.cst).toBe("000");
@@ -87,5 +92,35 @@ describe("@audita-reforma/core — parser XML seguro de NF-e (modelo 55)", () =>
       "</IBSCBS><IBSCBS><CST>410</CST><cClassTrib>410002</cClassTrib></IBSCBS>",
     );
     expect(() => parseNfeXml(dupIbsCbs)).toThrow(/duplicada/i);
+  });
+
+  it("extrai emitente com CPF, tolera ausência de <emit> e rejeita CNPJ+CPF simultâneos", () => {
+    const semEmit = loadFixture("nfe-nao-tributada-valida.xml").replace(
+      /<emit>[\s\S]*?<\/emit>/,
+      "",
+    );
+    expect(parseNfeXml(semEmit).document.issuer).toBeNull();
+
+    const comCpf = loadFixture("nfe-nao-tributada-valida.xml").replace(
+      "<CNPJ>00000000000191</CNPJ>",
+      "<CPF>00000000191</CPF>",
+    );
+    expect(parseNfeXml(comCpf).document.issuer).toEqual({
+      taxId: "00000000191",
+      taxIdType: "CPF",
+      name: "EMPRESA SINTETICA MODELO LTDA",
+    });
+
+    const ambos = loadFixture("nfe-nao-tributada-valida.xml").replace(
+      "<CNPJ>00000000000191</CNPJ>",
+      "<CNPJ>00000000000191</CNPJ><CPF>00000000191</CPF>",
+    );
+    try {
+      parseNfeXml(ambos);
+      expect.unreachable("deveria rejeitar CNPJ e CPF simultâneos");
+    } catch (err) {
+      expect(err).toBeInstanceOf(XmlParseError);
+      expect((err as XmlParseError).code).toBe("XML_DUPLICATE_TAG");
+    }
   });
 });

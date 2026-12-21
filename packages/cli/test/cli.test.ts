@@ -1,0 +1,283 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
+import { runCli } from "../src/cli.js";
+import { escapeCsvCell, neutralizeCsvFormula } from "../src/formatters/csv.js";
+import { formatBigIntCentsBrl } from "../src/formatters/format-helpers.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const REPO_ROOT = path.resolve(__dirname, "../../..");
+const FIXTURES_DIR = path.join(REPO_ROOT, "fixtures");
+const CLI_DIST_BIN = path.resolve(__dirname, "../dist/index.js");
+
+const tempDirs: string[] = [];
+
+function createTempDir(prefix: string): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  tempDirs.push(dir);
+  return dir;
+}
+
+function invokeCliInMemory(
+  argv: readonly string[],
+  options: { cwd?: string; maxFileBytes?: number } = {},
+) {
+  let stdout = "";
+  let stderr = "";
+  const exitCode = runCli(argv, {
+    stdout: (chunk) => {
+      stdout += chunk;
+    },
+    stderr: (chunk) => {
+      stderr += chunk;
+    },
+    ...(options.cwd ? { cwd: options.cwd } : {}),
+    ...(options.maxFileBytes !== undefined ? { limits: { maxFileBytes: options.maxFileBytes } } : {}),
+  });
+  return { exitCode, stdout, stderr };
+}
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop()!;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
+  it("confere todas as fixtures de fixtures/ em formato texto com contadores e somas exatas de IBS/CBS", () => {
+    const { exitCode, stdout, stderr } = invokeCliInMemory(["conferir", FIXTURES_DIR], {
+      cwd: REPO_ROOT,
+    });
+
+    expect(stderr).toBe("");
+    expect(exitCode).toBe(1);
+    expect(stdout).toContain("00.000.000/0001-91 — EMPRESA SINTETICA MODELO LTDA");
+    expect(stdout).toContain("Total de notas     : 8");
+    expect(stdout).toContain("OK                 : 2");
+    expect(stdout).toContain("Com divergências   : 6");
+    expect(stdout).toContain("Não conferidas     : 0");
+    expect(stdout).toContain("Erros              : 0");
+    // CR005 (vIBS = 0,80 vs 0,50 -> +R$ 0,30) e CR004 (vCBS = 1,50 vs 0,90 -> +R$ 0,60), sem dupla contagem
+    expect(stdout).toContain("Soma diferenças IBS (itens): +R$ 0,30");
+    expect(stdout).toContain("Soma diferenças CBS (itens): +R$ 0,60");
+    expect(stdout).toContain("[CR001]");
+    expect(stdout).toContain("[CR002]");
+    expect(stdout).toContain("[CR003]");
+    expect(stdout).toContain("[CR004]");
+    expect(stdout).toContain("[CR005]");
+    expect(stdout).toContain("[CR006]");
+  });
+
+  it("continua o lote quando há arquivo malformado, XXE, ZIP recusado ou arquivo acima do limite", () => {
+    const dir = createTempDir("audita-lote-resiliente-");
+    const validXml = fs.readFileSync(path.join(FIXTURES_DIR, "nfe-valida.xml"), "utf8");
+
+    fs.writeFileSync(path.join(dir, "01-valida.xml"), validXml, "utf8");
+    fs.writeFileSync(path.join(dir, "02-malformada.xml"), "<NFe><infNFe><ide></NFe>", "utf8");
+    fs.writeFileSync(
+      path.join(dir, "03-xxe.xml"),
+      '<?xml version="1.0"?><!DOCTYPE a [<!ENTITY x SYSTEM "file:///etc/passwd">]><NFe>&x;</NFe>',
+      "utf8",
+    );
+    fs.writeFileSync(path.join(dir, "04-lote.zip"), "PK\x03\x04conteudo-falso", "utf8");
+    fs.writeFileSync(path.join(dir, "05-grande.xml"), `<NFe>${"A".repeat(20_000)}</NFe>`, "utf8");
+
+    const { exitCode, stdout, stderr } = invokeCliInMemory(["conferir", dir, "--formato", "json"], {
+      cwd: dir,
+      maxFileBytes: 10_000,
+    });
+
+    expect(stderr).toBe("");
+    // Lote com erro de arquivo nunca devolve sucesso 0
+    expect(exitCode).toBe(1);
+
+    const report = JSON.parse(stdout) as {
+      summary: { totalInvoices: number; okCount: number; errorCount: number; divergentCount: number };
+      invoices: Array<{ file: string; status: string; error: { code: string } | null }>;
+    };
+
+    expect(report.summary.totalInvoices).toBe(5);
+    expect(report.summary.okCount).toBe(1);
+    expect(report.summary.divergentCount).toBe(0);
+    expect(report.summary.errorCount).toBe(4);
+
+    expect(report.invoices.find((i) => i.file === "01-valida.xml")?.status).toBe("ok");
+    expect(report.invoices.find((i) => i.file === "02-malformada.xml")?.error?.code).toBe(
+      "XML_MALFORMED",
+    );
+    expect(report.invoices.find((i) => i.file === "03-xxe.xml")?.error?.code).toBe(
+      "XML_DTD_FORBIDDEN",
+    );
+    expect(report.invoices.find((i) => i.file === "04-lote.zip")?.error?.code).toBe(
+      "ZIP_NOT_SUPPORTED",
+    );
+    expect(report.invoices.find((i) => i.file === "05-grande.xml")?.error?.code).toBe(
+      "FILE_TOO_LARGE",
+    );
+  });
+
+  it("classifica nota com aviso NOT_CHECKED como nao_conferido (nunca divergência) e retorna código 0", () => {
+    const dir = createTempDir("audita-not-checked-");
+    const monoXml = `<?xml version="1.0" encoding="UTF-8"?>
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51270100000000000191550010000000991000000099" versao="4.00">
+    <ide><mod>55</mod><serie>1</serie><nNF>99</nNF><dhEmi>2027-01-15T10:00:00-04:00</dhEmi></ide>
+    <emit><CNPJ>00000000000191</CNPJ><xNome>POSTO SINTETICO LTDA</xNome></emit>
+    <det nItem="1">
+      <prod><cProd>COMB-1</cProd><xProd>Combustível monofásico sintético</xProd></prod>
+      <imposto>
+        <IBSCBS>
+          <CST>620</CST>
+          <cClassTrib>620001</cClassTrib>
+          <gIBSCBSMono><qBCMono>10.0000</qBCMono></gIBSCBSMono>
+        </IBSCBS>
+      </imposto>
+    </det>
+    <total/>
+  </infNFe>
+</NFe>`;
+    fs.writeFileSync(path.join(dir, "monofasica.xml"), monoXml, "utf8");
+
+    const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir });
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("[NÃO CONFERIDO] monofasica.xml");
+    expect(stdout).toContain("Avisos — não conferido (1):");
+    expect(stdout).toContain("[NOT_CHECKED]");
+    expect(stdout).toContain("Com divergências   : 0");
+    expect(stdout).toContain("Não conferidas     : 1");
+  });
+
+  it("trata pasta vazia sem erro e devolve código de saída 0", () => {
+    const emptyDir = createTempDir("audita-vazia-");
+    const { exitCode, stdout, stderr } = invokeCliInMemory(["conferir", emptyDir], {
+      cwd: emptyDir,
+    });
+
+    expect(stderr).toBe("");
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("Nenhum arquivo XML encontrado.");
+    expect(stdout).toContain("Total de notas     : 0");
+  });
+
+  it("gera arquivos CSV (BOM + ';' + RFC 4180 + proteção formula injection) e JSON via --saida", () => {
+    const outDir = createTempDir("audita-out-");
+    const csvPath = path.join(outDir, "relatorio.csv");
+    const jsonPath = path.join(outDir, "relatorio.json");
+
+    // Cria fixture temporária com xNome malicioso começando com '=' e contendo ';' e '"'
+    const maliciousXml = fs
+      .readFileSync(path.join(FIXTURES_DIR, "nfe-valida.xml"), "utf8")
+      .replace("EMPRESA SINTETICA MODELO LTDA", '=CMD|" /C calc"!A0;EMPRESA');
+    const maliciousFile = path.join(outDir, "maliciosa.xml");
+    fs.writeFileSync(maliciousFile, maliciousXml, "utf8");
+
+    // CSV inferido automaticamente pela extensão .csv
+    const csvRun = invokeCliInMemory(
+      ["conferir", FIXTURES_DIR, maliciousFile, "--saida", csvPath],
+      { cwd: REPO_ROOT },
+    );
+    expect(csvRun.exitCode).toBe(1);
+    expect(csvRun.stdout).toContain("Relatório gravado em:");
+
+    const csvRaw = fs.readFileSync(csvPath, "utf8");
+    expect(csvRaw.startsWith("\uFEFF")).toBe(true);
+    const csvWithoutBom = csvRaw.slice(1);
+    const lines = csvWithoutBom.trim().split("\r\n");
+    expect(lines[0]).toBe(
+      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem",
+    );
+    // Verifica neutralização de formula injection + aspas dobradas RFC 4180
+    expect(csvWithoutBom).toContain(`"'=CMD|"" /C calc""!A0;EMPRESA"`);
+
+    // Testes diretos de todos os gatilhos de formula injection
+    for (const prefix of ["=", "+", "-", "@", "\t", "\r", "\n"]) {
+      expect(neutralizeCsvFormula(`${prefix}PAYLOAD`)).toBe(`'${prefix}PAYLOAD`);
+    }
+    expect(escapeCsvCell('texto "com" aspas;ponto')).toBe('"texto ""com"" aspas;ponto"');
+    expect(formatBigIntCentsBrl(-123456n)).toBe("-R$ 1.234,56");
+
+    // JSON gerado via --saida
+    const jsonRun = invokeCliInMemory(["conferir", FIXTURES_DIR, "--saida", jsonPath], {
+      cwd: REPO_ROOT,
+    });
+    expect(jsonRun.exitCode).toBe(1);
+    const parsed = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as {
+      schemaVersion: number;
+      summary: {
+        totalInvoices: number;
+        totalIbsDifferenceCents: number;
+        totalCbsDifferenceCents: number;
+        totalIbsDifferenceFormatted: string;
+        totalCbsDifferenceFormatted: string;
+      };
+      invoices: Array<{ document: { issuer: { taxIdFormatted: string; name: string } | null } }>;
+    };
+    expect(parsed.schemaVersion).toBe(1);
+    expect(parsed.summary.totalInvoices).toBe(8);
+    expect(parsed.summary.totalIbsDifferenceCents).toBe(30);
+    expect(parsed.summary.totalCbsDifferenceCents).toBe(60);
+    expect(parsed.summary.totalIbsDifferenceFormatted).toBe("+R$ 0,30");
+    expect(parsed.summary.totalCbsDifferenceFormatted).toBe("+R$ 0,60");
+    expect(parsed.invoices[0]?.document.issuer).toMatchObject({
+      taxIdFormatted: "00.000.000/0001-91",
+      name: "EMPRESA SINTETICA MODELO LTDA",
+    });
+  });
+
+  it("retorna códigos de saída 0, 1 e 2 tanto em memória quanto pelo binário compilado", () => {
+    // 0 — nota válida
+    const okMem = invokeCliInMemory(["conferir", path.join(FIXTURES_DIR, "nfe-valida.xml")], {
+      cwd: REPO_ROOT,
+    });
+    expect(okMem.exitCode).toBe(0);
+
+    // 1 — nota com divergência
+    const divMem = invokeCliInMemory(
+      ["conferir", path.join(FIXTURES_DIR, "nfe-cr004-cbs-divergente.xml")],
+      { cwd: REPO_ROOT },
+    );
+    expect(divMem.exitCode).toBe(1);
+
+    // 2 — erro de uso e pasta inexistente
+    expect(invokeCliInMemory([]).exitCode).toBe(2);
+    expect(invokeCliInMemory(["conferir", "pasta-inexistente-xyz"]).exitCode).toBe(2);
+
+    // Verifica execução real do binário compilado se dist/index.js já existir
+    if (fs.existsSync(CLI_DIST_BIN)) {
+      const okOut = execFileSync(
+        process.execPath,
+        [CLI_DIST_BIN, "conferir", path.join(FIXTURES_DIR, "nfe-valida.xml")],
+        { cwd: REPO_ROOT, encoding: "utf8" },
+      );
+      expect(okOut).toContain("OK                 : 1");
+
+      let divStatus = 0;
+      try {
+        execFileSync(process.execPath, [CLI_DIST_BIN, "conferir", FIXTURES_DIR], {
+          cwd: REPO_ROOT,
+          encoding: "utf8",
+        });
+      } catch (err) {
+        divStatus = (err as { status?: number }).status ?? 0;
+      }
+      expect(divStatus).toBe(1);
+
+      let errStatus = 0;
+      try {
+        execFileSync(process.execPath, [CLI_DIST_BIN, "conferir", "pasta-inexistente-xyz"], {
+          cwd: REPO_ROOT,
+          encoding: "utf8",
+          stdio: "pipe",
+        });
+      } catch (err) {
+        errStatus = (err as { status?: number }).status ?? 0;
+      }
+      expect(errStatus).toBe(2);
+    }
+  });
+});

@@ -9,6 +9,10 @@
       <nNF>7</nNF>
       <dhEmi>2027-01-15T15:00:00-04:00</dhEmi>
     </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+    </emit>
     <det nItem="1">
       <prod>
         <cProd>SINT-IBS-DIV</cProd>

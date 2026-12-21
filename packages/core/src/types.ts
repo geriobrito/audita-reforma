@@ -126,6 +126,15 @@ export interface ParsedGovPurchase {
   readonly operationType: string | null;
 }
 
+export interface ParsedNfeIssuer {
+  /** CNPJ (14 dígitos) ou CPF (11 dígitos) do emitente, quando informado. */
+  readonly taxId: string | null;
+  /** Tipo do documento fiscal do emitente ("CNPJ" ou "CPF"). */
+  readonly taxIdType: "CNPJ" | "CPF" | null;
+  /** Razão social ou nome do emitente (<emit>/<xNome>). */
+  readonly name: string | null;
+}
+
 export interface ParsedNfeDocumentMeta {
   readonly model: string;
   readonly accessKey: string | null;
@@ -133,6 +142,8 @@ export interface ParsedNfeDocumentMeta {
   readonly series: string | null;
   /** Data de emissão YYYY-MM-DD extraída de dhEmi (ou null se ausente). */
   readonly issuedAt: IsoDate | null;
+  /** Dados do emitente (<emit>), quando presentes no XML. */
+  readonly issuer?: ParsedNfeIssuer | null;
   readonly govPurchase: ParsedGovPurchase | null;
 }
 
