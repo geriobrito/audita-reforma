@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Manifesto e dados oficiais versionados para o Audita Reforma",
   "type": "module",
+  "sideEffects": false,
   "license": "MIT",
   "files": [
     "dist"
@@ -23,6 +24,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "import": "node scripts/import-official-tables.mjs",
+    "verify": "node scripts/import-official-tables.mjs --verify"
   }
 }

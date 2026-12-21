@@ -3,7 +3,8 @@
   "compilerOptions": {
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "types": [],
+    "allowJs": true,
+    "types": ["node"],
     "noEmit": true
   },
   "include": [

@@ -1,0 +1,152 @@
+/** Data calendário ISO-8601 no formato YYYY-MM-DD. */
+export type IsoDate = string;
+
+/**
+ * Intervalo fechado de vigência [start, end]:
+ * - `start` inclusivo (null = sem data inicial restritiva)
+ * - `end` inclusivo (null = sem data final definida)
+ */
+export interface ValidityPeriod {
+  readonly start: IsoDate | null;
+  readonly end: IsoDate | null;
+}
+
+export type OfficialTableName = "cst" | "cClassTrib" | "cCredPres";
+
+export interface DataManifestEntry {
+  readonly id: string;
+  readonly table: OfficialTableName;
+  readonly source: string;
+  readonly sourceUrl: string;
+  readonly documentVersion: string;
+  readonly publishedAt: IsoDate;
+  readonly collectedAt: IsoDate;
+  readonly filename: string;
+  readonly sheetName: string;
+  readonly sizeBytes: number;
+  readonly sourceSha256: string;
+  readonly datasetSha256: string;
+  readonly recordCount: number;
+}
+
+export interface DataManifest {
+  readonly schemaVersion: 2;
+  readonly entries: readonly DataManifestEntry[];
+}
+
+export interface SourcedRecord {
+  readonly sourceId: string;
+}
+
+export interface CstFlags {
+  readonly requiresTaxation: boolean;
+  readonly monophasic: boolean;
+  readonly rateReduction: boolean;
+  readonly deferral: boolean;
+  readonly creditTransfer: boolean;
+  readonly presumedCreditIbsZfm: boolean;
+  readonly competenceAdjustment: boolean;
+  readonly baseReduction: boolean;
+}
+
+export interface CstEntry extends SourcedRecord {
+  readonly code: string;
+  readonly description: string;
+  readonly flags: CstFlags;
+  readonly validity: ValidityPeriod;
+}
+
+export interface ClassTribFlags {
+  readonly regularTaxation: boolean;
+  readonly presumedCredit: boolean;
+  readonly baseReduction: boolean;
+  readonly monophasicStandard: boolean;
+  readonly monophasicRetention: boolean;
+  readonly monophasicRetained: boolean;
+  readonly biofuelDifference: boolean;
+  readonly creditReversal: boolean;
+}
+
+export interface ClassTribLegalBasis {
+  readonly lc214Article: string | null;
+  readonly lc214Text: string | null;
+  readonly cbsRegulation: string | null;
+  readonly ibsRegulation: string | null;
+  readonly annex: string | null;
+  readonly legislationUrl: string | null;
+}
+
+export interface ClassTribDocuments {
+  readonly nfe: boolean;
+  readonly nfce: boolean;
+  readonly cte: boolean;
+  readonly cteos: boolean;
+  readonly bpe: boolean;
+  readonly bpeta: boolean;
+  readonly bpetm: boolean;
+  readonly nf3e: boolean;
+  readonly nfse: boolean;
+  readonly nfseVia: boolean;
+  readonly nfcom: boolean;
+  readonly nfag: boolean;
+  readonly nfgas: boolean;
+  readonly nfeAbi: boolean;
+  readonly dere: boolean;
+  readonly dir: boolean;
+  readonly duimp: boolean;
+}
+
+export interface ClassTribEntry extends SourcedRecord {
+  readonly code: string;
+  readonly cst: string;
+  readonly name: string;
+  readonly description: string;
+  readonly rateType: string;
+  /** Redução da alíquota de IBS em pontos-base inteiros (0 a 10000; 100 = 1%). */
+  readonly reductionIbsBps: number;
+  /** Redução da alíquota de CBS em pontos-base inteiros (0 a 10000; 100 = 1%). */
+  readonly reductionCbsBps: number;
+  readonly flags: ClassTribFlags;
+  readonly legalBasis: ClassTribLegalBasis;
+  readonly documents: ClassTribDocuments;
+  readonly simplesNacionalGrossRevenueType: number | null;
+  readonly donationType: number | null;
+  readonly validity: ValidityPeriod;
+  readonly sourceUpdatedAt: IsoDate | null;
+}
+
+export interface CredPresDocuments {
+  readonly nfe: boolean;
+  readonly nfce: boolean;
+  readonly cte: boolean;
+  readonly nfse: boolean;
+}
+
+export interface CredPresEntry extends SourcedRecord {
+  readonly code: string;
+  readonly description: string;
+  readonly lc214Reference: string;
+  readonly appropriatesViaInvoice: boolean;
+  readonly appropriatesViaEvent: boolean;
+  readonly deductsFromTotal: boolean | null;
+  readonly appliesToCbs: boolean;
+  readonly appliesToIbs: boolean;
+  readonly requiresPaymentDeclaration: boolean;
+  readonly cbsRateType: string | null;
+  readonly ibsRateType: string | null;
+  /** Texto oficial bruto da célula pAliqCredPresCBS. */
+  readonly cbsRateRule: string | null;
+  /** Texto oficial bruto da célula pAliqCredPresIBS. */
+  readonly ibsRateRule: string | null;
+  /** Alíquota fixa única de CBS em pontos-base inteiros (ex.: 700 = 7%), ou null se não for fixa e inequívoca. */
+  readonly cbsFixedRateBps: number | null;
+  /** Alíquota fixa única de IBS em pontos-base inteiros (ex.: 750 = 7,5%), ou null se não for fixa e inequívoca. */
+  readonly ibsFixedRateBps: number | null;
+  readonly ibsTransitionReduction: string | null;
+  readonly referencedClassTrib: string | null;
+  readonly documents: CredPresDocuments;
+  readonly validity: {
+    readonly cbs: ValidityPeriod;
+    readonly ibs: ValidityPeriod;
+  };
+}
