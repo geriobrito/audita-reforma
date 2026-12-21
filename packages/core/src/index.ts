@@ -50,6 +50,7 @@ export type {
   ParsedIbsTotSlice,
   ParsedNfe,
   ParsedNfeDocumentMeta,
+  ParsedNfeIssuer,
   ParsedNfeItem,
   ParsedPresumedCreditSlice,
   ParsedReduction,

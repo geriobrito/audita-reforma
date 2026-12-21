@@ -10,6 +10,7 @@ import type {
   ParsedIbsCbsTotals,
   ParsedIbsTotSlice,
   ParsedNfe,
+  ParsedNfeIssuer,
   ParsedNfeItem,
   ParsedPresumedCreditSlice,
   ParsedReduction,
@@ -345,6 +346,27 @@ function extractTotals(infNfe: XmlElementNode): ParsedIbsCbsTotals | null {
   };
 }
 
+function extractIssuer(infNfe: XmlElementNode): ParsedNfeIssuer | null {
+  const emitNode = findUniqueChild(infNfe, "emit", "infNFe");
+  if (!emitNode) {
+    return null;
+  }
+  const ctx = "infNFe/emit";
+  const cnpj = getOptionalText(emitNode, "CNPJ", ctx);
+  const cpf = getOptionalText(emitNode, "CPF", ctx);
+  if (cnpj !== null && cpf !== null) {
+    throw new XmlParseError(
+      "XML_DUPLICATE_TAG",
+      `Tags mutuamente exclusivas <CNPJ> e <CPF> presentes em ${ctx}.`,
+    );
+  }
+  return {
+    taxId: cnpj ?? cpf ?? null,
+    taxIdType: cnpj !== null ? "CNPJ" : cpf !== null ? "CPF" : null,
+    name: getOptionalText(emitNode, "xNome", ctx),
+  };
+}
+
 function extractGovPurchase(ideNode: XmlElementNode): ParsedGovPurchase | null {
   const gCompraGov = findUniqueChild(ideNode, "gCompraGov", "infNFe/ide");
   if (!gCompraGov) {
@@ -435,6 +457,7 @@ export function parseNfeXml(xmlInput: string, options: ParseOptions = {}): Parse
       number: getOptionalText(ide, "nNF", "infNFe/ide"),
       series: getOptionalText(ide, "serie", "infNFe/ide"),
       issuedAt,
+      issuer: extractIssuer(infNfe),
       govPurchase: extractGovPurchase(ide),
     },
     items,

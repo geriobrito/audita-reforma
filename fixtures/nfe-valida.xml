@@ -10,6 +10,10 @@
         <nNF>1</nNF>
         <dhEmi>2027-01-15T10:30:00-04:00</dhEmi>
       </ide>
+      <emit>
+        <CNPJ>00000000000191</CNPJ>
+        <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      </emit>
       <det nItem="1">
         <prod>
           <cProd>SINT-001</cProd>
