@@ -2,7 +2,39 @@
 
 Pacote de tabelas oficiais versionadas do IBS e da CBS para o **Audita Reforma**, com proveniência completa, vigência por código e verificação criptográfica de integridade.
 
-Nenhum código, descrição, percentual ou base legal é editado, traduzido ou inventado manualmente: todos os arquivos em `src/generated/` são gerados diretamente a partir das planilhas oficiais publicadas pelo **Portal Nacional da NF-e**.
+Nenhum código, descrição, percentual ou base legal é editado, traduzido ou inventado manualmente: todos os arquivos em `src/generated/` são gerados diretamente a partir das planilhas oficiais publicadas pelo **Portal Nacional da NF-e** (usadas na conferência de NF-e modelo 55 nesta versão).
+
+- **Site (100% no navegador):** https://auditareforma.com.br/
+- **Repositório:** https://github.com/geriobrito/audita-reforma
+
+## Instalação
+
+```bash
+npm install @audita-reforma/dados
+```
+
+Requer Node.js `>= 20` (ESM).
+
+## Exemplo mínimo de uso
+
+```ts
+import {
+  findClassTrib,
+  findCst,
+  getManifest,
+  isValidAtDate,
+} from "@audita-reforma/dados";
+
+const cst = findCst("200");
+const classTrib = findClassTrib("200030");
+
+console.log(cst?.description);
+console.log(classTrib?.reductionIbsBps); // 6000 (60,00% em bps inteiros)
+console.log(classTrib ? isValidAtDate(classTrib.validity, "2027-01-15") : false);
+console.log(getManifest().entries.map((e) => `${e.table}: ${e.documentVersion}`));
+```
+
+> **Aviso importante:** o Audita Reforma é uma ferramenta open source de apoio à conferência técnica de documentos fiscais (NF-e modelo 55 nesta versão). Ele não substitui a análise do contador, a legislação vigente nem a validação oficial da SEFAZ.
 
 ## Fontes oficiais vigentes
 
