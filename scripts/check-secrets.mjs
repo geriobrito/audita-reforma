@@ -3,6 +3,8 @@ import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 
+const ALLOWED_PUBLIC_CA_FILES = new Set(["packages/dados/certs/isrg-roots.pem"]);
+
 const FORBIDDEN_FILE_PATTERNS = [
   {
     id: "env-file",
@@ -13,7 +15,9 @@ const FORBIDDEN_FILE_PATTERNS = [
   {
     id: "sensitive-extension",
     label: "arquivo de chave ou certificado",
-    test: (filePath) => /\.(pem|key|pfx|p12|kdbx|agekey)$/i.test(filePath),
+    test: (filePath) =>
+      /\.(pem|key|pfx|p12|kdbx|agekey)$/i.test(filePath) &&
+      !ALLOWED_PUBLIC_CA_FILES.has(filePath),
   },
 ];
 
