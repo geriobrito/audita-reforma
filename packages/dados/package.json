@@ -1,26 +1,51 @@
 {
   "name": "@audita-reforma/dados",
   "version": "0.1.0",
-  "description": "Manifesto e dados oficiais versionados para o Audita Reforma",
+  "description": "Tabelas oficiais versionadas de CST, cClassTrib e cCredPres do IBS/CBS (Portal NF-e / IT 2025.002) com proveniência e SHA-256",
   "type": "module",
   "sideEffects": false,
   "license": "MIT",
-  "files": [
-    "dist"
+  "homepage": "https://auditareforma.com.br/",
+  "bugs": {
+    "url": "https://github.com/geriobrito/audita-reforma/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/geriobrito/audita-reforma.git",
+    "directory": "packages/dados"
+  },
+  "keywords": [
+    "audita-reforma",
+    "reforma-tributaria",
+    "ibs",
+    "cbs",
+    "nfe",
+    "cst",
+    "cclasstrib",
+    "ccredpres",
+    "lc-214-2025",
+    "lc-227-2026",
+    "it-2025-002",
+    "brasil"
   ],
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "publishConfig": {
     "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/geriobrito/audita-reforma.git",
-    "directory": "packages/dados"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

@@ -1,8 +1,25 @@
 # `@audita-reforma/cli`
 
-Interface de linha de comando do **Audita Reforma** para conferência local em lote de arquivos XML de NF-e (modelo 55) frente às regras de IBS e CBS da Reforma Tributária (`CR001` a `CR006`).
+Interface de linha de comando do **Audita Reforma** para conferência local em lote de arquivos XML de **NF-e (modelo 55)** frente às regras de IBS e CBS da Reforma Tributária (`CR001` a `CR006`).
 
 Nenhum dado fiscal sai da máquina do usuário: toda a leitura, conferência e geração de relatório ocorre offline usando `@audita-reforma/core` e `@audita-reforma/dados`.
+
+- **Site (100% no navegador):** https://auditareforma.com.br/
+- **Repositório:** https://github.com/geriobrito/audita-reforma
+
+## Instalação
+
+Requer Node.js `>= 20`.
+
+```bash
+# Instalação global
+npm install -g @audita-reforma/cli
+
+# Ou execução direta sem instalação global
+npx @audita-reforma/cli conferir ./pasta-de-xmls
+```
+
+> **Escopo e aviso importante:** esta versão `0.1.0` confere exclusivamente **NF-e (modelo 55)** e recusa arquivos `.zip` (descompacte antes de executar). O Audita Reforma é uma ferramenta open source de apoio à conferência técnica — ele **não substitui a análise do contador** nem a validação oficial da SEFAZ.
 
 ## Uso
 
