@@ -1,12 +1,182 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { EMPTY_MANIFEST, getManifest } from "../src/index.js";
+import {
+  canonicalStringify,
+  findClassTrib,
+  findClassTribsByCst,
+  findCredPres,
+  findCst,
+  getAllClassTribs,
+  getAllCredPres,
+  getAllCsts,
+  getManifest,
+  getRecordProvenance,
+  getSourceById,
+  isValidAtDate,
+} from "../src/index.js";
 
-describe("@audita-reforma/dados", () => {
-  it("exports an empty versioned manifest with no invented fiscal data", () => {
-    const manifest = getManifest();
+const SHA256_HEX = /^[a-f0-9]{64}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-    expect(manifest).toBe(EMPTY_MANIFEST);
-    expect(manifest.schemaVersion).toBe(1);
-    expect(manifest.entries).toEqual([]);
+function sha256OfCanonical(value: unknown): string {
+  return createHash("sha256").update(canonicalStringify(value), "utf8").digest("hex");
+}
+
+describe("@audita-reforma/dados — integridade estrutural e proveniência", () => {
+  const manifest = getManifest();
+  const csts = getAllCsts();
+  const classTribs = getAllClassTribs();
+  const credPres = getAllCredPres();
+
+  it("expõe manifesto versionado com fontes oficiais do Portal Nacional da NF-e", () => {
+    expect(manifest.schemaVersion).toBe(2);
+    expect(manifest.entries).toHaveLength(3);
+
+    const ids = new Set(manifest.entries.map((entry) => entry.id));
+    expect(ids.size).toBe(manifest.entries.length);
+
+    for (const entry of manifest.entries) {
+      expect(entry.sourceUrl.startsWith("https://www.nfe.fazenda.gov.br/")).toBe(true);
+      expect(entry.publishedAt).toMatch(ISO_DATE);
+      expect(entry.collectedAt).toMatch(ISO_DATE);
+      expect(entry.sourceSha256).toMatch(SHA256_HEX);
+      expect(entry.datasetSha256).toMatch(SHA256_HEX);
+      expect(entry.sizeBytes).toBeGreaterThan(0);
+      expect(entry.recordCount).toBeGreaterThan(0);
+    }
+  });
+
+  it("valida formato de 3 dígitos, unicidade e proveniência de todos os CSTs", () => {
+    expect(csts.length).toBeGreaterThan(0);
+    const seen = new Set<string>();
+
+    for (const cst of csts) {
+      expect(cst.code).toMatch(/^\d{3}$/);
+      expect(seen.has(cst.code)).toBe(false);
+      seen.add(cst.code);
+
+      expect(cst.description.trim().length).toBeGreaterThan(0);
+      const provenance = getRecordProvenance(cst);
+      expect(provenance.table).toBe("cst");
+      expect(getSourceById(cst.sourceId)).toBe(provenance);
+    }
+  });
+
+  it("valida formato de 6 dígitos, unicidade, CST existente, bps exatos e proveniência de todos os cClassTribs", () => {
+    expect(classTribs.length).toBeGreaterThan(0);
+    const seen = new Set<string>();
+
+    for (const entry of classTribs) {
+      expect(entry.code).toMatch(/^\d{6}$/);
+      expect(seen.has(entry.code)).toBe(false);
+      seen.add(entry.code);
+
+      const parentCst = findCst(entry.cst);
+      expect(parentCst, `cClassTrib ${entry.code} aponta para CST inexistente ${entry.cst}`).toBeDefined();
+      expect(entry.flags.baseReduction).toBe(parentCst?.flags.baseReduction);
+
+      expect(Number.isInteger(entry.reductionIbsBps)).toBe(true);
+      expect(Number.isInteger(entry.reductionCbsBps)).toBe(true);
+      expect(entry.reductionIbsBps).toBeGreaterThanOrEqual(0);
+      expect(entry.reductionIbsBps).toBeLessThanOrEqual(10_000);
+      expect(entry.reductionCbsBps).toBeGreaterThanOrEqual(0);
+      expect(entry.reductionCbsBps).toBeLessThanOrEqual(10_000);
+
+      expect(entry.rateType.trim().length).toBeGreaterThan(0);
+
+      if (entry.validity.start !== null) {
+        expect(entry.validity.start).toMatch(ISO_DATE);
+      }
+      if (entry.validity.end !== null) {
+        expect(entry.validity.end).toMatch(ISO_DATE);
+      }
+      if (entry.validity.start !== null && entry.validity.end !== null) {
+        expect(entry.validity.start <= entry.validity.end).toBe(true);
+      }
+
+      const provenance = getRecordProvenance(entry);
+      expect(provenance.table).toBe("cClassTrib");
+    }
+
+    expect(findClassTribsByCst("000").length).toBeGreaterThan(0);
+  });
+
+  it("valida formato, unicidade, referência cClassTrib e alíquotas fixas normalizadas em cCredPres", () => {
+    expect(credPres.length).toBeGreaterThan(0);
+    const seen = new Set<string>();
+
+    for (const entry of credPres) {
+      expect(entry.code).toMatch(/^\d{2}$/);
+      expect(seen.has(entry.code)).toBe(false);
+      seen.add(entry.code);
+
+      if (entry.referencedClassTrib !== null && /^\d{6}$/.test(entry.referencedClassTrib)) {
+        expect(findClassTrib(entry.referencedClassTrib)).toBeDefined();
+      }
+
+      if (entry.cbsFixedRateBps !== null) {
+        expect(Number.isInteger(entry.cbsFixedRateBps)).toBe(true);
+        expect(entry.cbsFixedRateBps).toBeGreaterThanOrEqual(0);
+        expect(entry.cbsFixedRateBps).toBeLessThanOrEqual(10_000);
+      }
+      if (entry.ibsFixedRateBps !== null) {
+        expect(Number.isInteger(entry.ibsFixedRateBps)).toBe(true);
+        expect(entry.ibsFixedRateBps).toBeGreaterThanOrEqual(0);
+        expect(entry.ibsFixedRateBps).toBeLessThanOrEqual(10_000);
+      }
+
+      const provenance = getRecordProvenance(entry);
+      expect(provenance.table).toBe("cCredPres");
+    }
+
+    // Confirma preservação do texto bruto oficial + normalização exata de 7% (700 bps) e 7,5% (750 bps)
+    const cred03 = findCredPres("03");
+    expect(cred03?.cbsRateRule).toBe("7.0000000000000007E-2");
+    expect(cred03?.cbsFixedRateBps).toBe(700);
+    expect(cred03?.ibsFixedRateBps).toBeNull();
+    expect(cred03?.ibsRateRule).toContain("1,3%");
+
+    const cred09 = findCredPres("09");
+    expect(cred09?.ibsRateRule).toBe("7.4999999999999997E-2");
+    expect(cred09?.ibsFixedRateBps).toBe(750);
+
+    const cred13 = findCredPres("13");
+    expect(cred13?.cbsRateRule).toBe("7.0000000000000007E-2");
+    expect(cred13?.cbsFixedRateBps).toBe(700);
+  });
+
+  it("confere contagem de registros e hash SHA-256 canônico (datasetSha256) de todas as tabelas do manifesto", () => {
+    const datasets = {
+      cst: csts,
+      cClassTrib: classTribs,
+      cCredPres: credPres,
+    };
+
+    for (const entry of manifest.entries) {
+      const data = datasets[entry.table];
+      expect(data.length).toBe(entry.recordCount);
+      expect(sha256OfCanonical(data)).toBe(entry.datasetSha256);
+    }
+  });
+
+  it("aplica semântica de intervalo fechado [start, end] na vigência, incluindo 220001-220003", () => {
+    for (const code of ["220001", "220002", "220003"]) {
+      const entry = findClassTrib(code);
+      expect(entry).toBeDefined();
+      expect(entry?.validity).toEqual({ start: "2026-01-01", end: "2026-01-01" });
+
+      expect(isValidAtDate(entry!.validity, "2025-12-31")).toBe(false);
+      expect(isValidAtDate(entry!.validity, "2026-01-01")).toBe(true);
+      expect(isValidAtDate(entry!.validity, "2026-01-02")).toBe(false);
+    }
+
+    const active = findClassTrib("000001");
+    expect(active?.validity).toEqual({ start: "2026-01-01", end: null });
+    expect(isValidAtDate(active!.validity, "2025-12-31")).toBe(false);
+    expect(isValidAtDate(active!.validity, "2026-01-01")).toBe(true);
+    expect(isValidAtDate(active!.validity, "2027-06-15")).toBe(true);
+
+    expect(isValidAtDate({ start: null, end: null }, "2027-01-01")).toBe(true);
+    expect(() => isValidAtDate({ start: null, end: null }, "01/01/2027")).toThrow(RangeError);
   });
 });
