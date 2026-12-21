@@ -5,11 +5,6 @@ on:
     # Segunda-feira às 08:00 no horário de Cuiabá (UTC-4) = 12:00 UTC
     - cron: "0 12 * * 1"
   workflow_dispatch:
-    inputs:
-      diagnostico:
-        description: "Rodar apenas o diagnóstico temporário de conectividade (não abre PR nem atualiza issue)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -19,73 +14,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  diagnose:
-    name: Diagnóstico de conectividade (temporário)
-    if: github.event_name == 'workflow_dispatch' && inputs.diagnostico == true
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Sondar DNS, TCP, TLS e HTTP nas fontes oficiais
-        run: |
-          set +e
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-
-          probe() {
-            LABEL="$1"
-            HOST="$2"
-            URL="$3"
-            EXTRA_HEADER="${4:-}"
-
-            echo "================================================================"
-            echo "PROBE: ${LABEL}"
-            echo "URL:   ${URL}"
-            echo "--- DNS (getent ahosts ${HOST}) ---"
-            getent ahosts "${HOST}" || echo "DNS_FAILED"
-            echo "--- CURL (-4 -v --http1.1 --connect-timeout 30 --max-time 60) ---"
-            if [ -n "${EXTRA_HEADER}" ]; then
-              curl -4 -v -L --http1.1 --connect-timeout 30 --max-time 60 \
-                -H "User-Agent: ${UA}" \
-                -H "${EXTRA_HEADER}" \
-                -o /dev/null \
-                -w "\nSUMMARY(${LABEL}): exit_ok http_code=%{http_code} size=%{size_download} remote_ip=%{remote_ip} dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s total=%{time_total}s err=%{errormsg}\n" \
-                "${URL}"
-            else
-              curl -4 -v -L --http1.1 --connect-timeout 30 --max-time 60 \
-                -H "User-Agent: ${UA}" \
-                -o /dev/null \
-                -w "\nSUMMARY(${LABEL}): exit_ok http_code=%{http_code} size=%{size_download} remote_ip=%{remote_ip} dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s total=%{time_total}s err=%{errormsg}\n" \
-                "${URL}"
-            fi
-            RC=$?
-            echo "CURL_EXIT_CODE(${LABEL})=${RC}"
-            echo ""
-          }
-
-          probe "NFE_CLASSTRIB" "www.nfe.fazenda.gov.br" \
-            "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=Lt6DZCZap0g=" \
-            "Cookie: AspxAutoDetectCookieSupport=1"
-
-          probe "NFE_CREDPRES" "www.nfe.fazenda.gov.br" \
-            "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=2fJ9V18v0U8=" \
-            "Cookie: AspxAutoDetectCookieSupport=1"
-
-          probe "SVRS_CLASSTRIB" "dfe-portal.svrs.rs.gov.br" \
-            "https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria"
-
-          probe "SVRS_CREDPRES" "dfe-portal.svrs.rs.gov.br" \
-            "https://dfe-portal.svrs.rs.gov.br/CFF/TabelaCreditoPresumido"
-
-          probe "RFB_VERSAO" "piloto-cbs.tributos.gov.br" \
-            "https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/dados-abertos/versao"
-
-          probe "RFB_CLASSTRIB" "piloto-cbs.tributos.gov.br" \
-            "https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/dados-abertos/classificacoes-tributarias/cbs-ibs?data=2026-12-20"
-
-          exit 0
-
   check:
     name: Verificar fontes oficiais
-    if: github.event_name != 'workflow_dispatch' || inputs.diagnostico != true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -109,13 +39,13 @@ jobs:
       - name: Comparar hashes das fontes oficiais
         id: detect
         env:
-          NODE_OPTIONS: --use-system-ca
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
         run: node packages/dados/scripts/check-updates.mjs --check-only
 
   propose-update:
     name: Importar, validar e propor PR
     needs: check
-    if: (github.event_name != 'workflow_dispatch' || inputs.diagnostico != true) && needs.check.outputs.changed == 'true'
+    if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -138,7 +68,7 @@ jobs:
 
       - name: Reimportar tabelas e gerar resumo legível do diff
         env:
-          NODE_OPTIONS: --use-system-ca
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
         run: node packages/dados/scripts/check-updates.mjs --apply --report-file "$RUNNER_TEMP/update-pr-body.md"
 
       - name: Build
@@ -192,7 +122,7 @@ jobs:
   report-failure:
     name: Registrar alerta de falha
     needs: [check, propose-update]
-    if: always() && (github.event_name != 'workflow_dispatch' || inputs.diagnostico != true) && (needs.check.result == 'failure' || needs.propose-update.result == 'failure')
+    if: always() && (needs.check.result == 'failure' || needs.propose-update.result == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
