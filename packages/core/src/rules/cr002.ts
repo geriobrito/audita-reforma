@@ -1,0 +1,68 @@
+import { findCst, isValidAtDate } from "@audita-reforma/dados";
+import type { IsoDate } from "@audita-reforma/dados";
+import type { AuditFinding, ParsedNfeItem } from "../types.js";
+import { buildCr002LegalBasis } from "./legal-basis.js";
+
+/**
+ * CR002 — Verifica se o CST informado existe na tabela oficial de @audita-reforma/dados
+ * e se estava vigente na data de emissão da nota (dhEmi).
+ */
+export function evaluateCr002(
+  item: ParsedNfeItem,
+  issuedAt: IsoDate | null,
+): readonly AuditFinding[] {
+  if (!item.ibsCbs) {
+    return [];
+  }
+
+  const cst = item.ibsCbs.cst;
+  if (cst === null) {
+    return [
+      {
+        ruleCode: "CR002",
+        severity: "error",
+        itemNumber: item.itemNumber,
+        field: "IBSCBS.CST",
+        message: `Item ${item.itemNumber}: campo CST ausente dentro do grupo IBSCBS.`,
+        expected: "CST de 3 dígitos constante da tabela oficial",
+        found: "ausente",
+        legalBasis: buildCr002LegalBasis(),
+      },
+    ];
+  }
+
+  const cstEntry = findCst(cst);
+  if (!cstEntry) {
+    return [
+      {
+        ruleCode: "CR002",
+        severity: "error",
+        itemNumber: item.itemNumber,
+        field: "IBSCBS.CST",
+        message: `Item ${item.itemNumber}: CST "${cst}" não existe na tabela oficial de IBS/CBS.`,
+        expected: "CST constante da tabela oficial (IT 2025.002 v1.71)",
+        found: cst,
+        legalBasis: buildCr002LegalBasis(),
+      },
+    ];
+  }
+
+  if (issuedAt !== null && !isValidAtDate(cstEntry.validity, issuedAt)) {
+    const startLabel = cstEntry.validity.start ?? "sem início";
+    const endLabel = cstEntry.validity.end ?? "sem término";
+    return [
+      {
+        ruleCode: "CR002",
+        severity: "error",
+        itemNumber: item.itemNumber,
+        field: "IBSCBS.CST",
+        message: `Item ${item.itemNumber}: CST "${cst}" estava fora de vigência na data de emissão ${issuedAt} (vigência oficial: ${startLabel} a ${endLabel}).`,
+        expected: `CST vigente em ${issuedAt}`,
+        found: `${cst} (vigência ${startLabel} a ${endLabel})`,
+        legalBasis: buildCr002LegalBasis(),
+      },
+    ];
+  }
+
+  return [];
+}

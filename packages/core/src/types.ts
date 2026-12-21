@@ -1,0 +1,209 @@
+import type { IsoDate } from "@audita-reforma/dados";
+
+export interface ParseOptions {
+  /** Limite máximo de tamanho do XML em bytes UTF-8 (padrão: 5 MiB). */
+  readonly maxXmlBytes?: number;
+  /** Profundidade máxima de aninhamento de tags (padrão: 64). */
+  readonly maxDepth?: number;
+  /** Número máximo de elementos XML processados (padrão: 100.000). */
+  readonly maxNodes?: number;
+  /** Número máximo de atributos por elemento (padrão: 64). */
+  readonly maxAttributesPerElement?: number;
+}
+
+export interface ParsedReduction {
+  /** Percentual de redução na escala inteira 10^-4 (100% = 1_000_000, 1 bps = 100). */
+  readonly reductionRateScale4: number;
+  /** Alíquota efetiva informada no XML na escala inteira 10^-4. */
+  readonly effectiveRateScale4: number;
+}
+
+export interface ParsedDeferral {
+  /** Percentual de diferimento na escala inteira 10^-4 (0 a 1_000_000). */
+  readonly deferralRateScale4: number;
+  /** Valor diferido em centavos inteiros. */
+  readonly deferralCents: number;
+}
+
+export interface ParsedTaxRefund {
+  /** Percentual opcional de devolução de tributo na escala inteira 10^-4. */
+  readonly refundRateScale4: number | null;
+  /** Valor devolvido em centavos inteiros. */
+  readonly refundCents: number;
+}
+
+export interface ParsedTaxSlice {
+  /** Alíquota nominal na escala inteira 10^-4 (1% = 10_000, 0,0001% = 1). */
+  readonly nominalRateScale4: number;
+  readonly deferral: ParsedDeferral | null;
+  readonly refund: ParsedTaxRefund | null;
+  readonly reduction: ParsedReduction | null;
+  /** Valor do tributo declarado no XML em centavos inteiros. */
+  readonly valueCents: number;
+}
+
+export interface ParsedPresumedCreditSlice {
+  readonly rateScale4: number;
+  readonly creditCents: number | null;
+  readonly suspendedCreditCents: number | null;
+}
+
+export interface ParsedCredPresOper {
+  readonly baseCents: number;
+  readonly code: string;
+  readonly ibs: ParsedPresumedCreditSlice | null;
+  readonly cbs: ParsedPresumedCreditSlice | null;
+}
+
+export interface ParsedIbsCbsDetails {
+  /** Base de cálculo em centavos inteiros (vBC). */
+  readonly baseCents: number;
+  readonly baseReductionIbsCents: number;
+  readonly baseReductionCbsCents: number;
+  readonly ibsUf: ParsedTaxSlice;
+  readonly ibsMun: ParsedTaxSlice;
+  readonly ibsTotalCents: number;
+  readonly cbs: ParsedTaxSlice;
+  readonly hasTribRegular: boolean;
+  readonly hasCbsTransition408: boolean;
+  readonly hasCbsAlcZfm: boolean;
+}
+
+export type SpecialIbsCbsGroup =
+  | "gIBSCBSMono"
+  | "gTransfCred"
+  | "gAjusteCompet"
+  | "gTribSN"
+  | "gCredPresIBSZFM"
+  | "gTribRegular"
+  | "gALCZFMCBS"
+  | "indTransicao408";
+
+export interface ParsedIbsCbsGroup {
+  readonly cst: string | null;
+  readonly cClassTrib: string | null;
+  readonly details: ParsedIbsCbsDetails | null;
+  readonly credPresOper: ParsedCredPresOper | null;
+  readonly specialGroups: readonly SpecialIbsCbsGroup[];
+}
+
+export interface ParsedNfeItem {
+  readonly itemNumber: number;
+  readonly productCode: string | null;
+  readonly description: string | null;
+  readonly ibsCbs: ParsedIbsCbsGroup | null;
+}
+
+export interface ParsedIbsTotSlice {
+  readonly deferralCents: number;
+  readonly refundCents: number;
+  readonly valueCents: number;
+}
+
+export interface ParsedIbsCbsTotals {
+  /** Opcional a partir da NT 2025.002 v1.60/v1.61. */
+  readonly baseCents: number | null;
+  readonly ibs: {
+    readonly uf: ParsedIbsTotSlice;
+    readonly mun: ParsedIbsTotSlice;
+    readonly totalCents: number;
+    readonly presumedCreditCents: number;
+    readonly suspendedPresumedCreditCents: number;
+  } | null;
+  readonly cbs: {
+    readonly deferralCents: number;
+    readonly refundCents: number;
+    readonly totalCents: number;
+    readonly presumedCreditCents: number;
+    readonly suspendedPresumedCreditCents: number;
+  } | null;
+}
+
+export interface ParsedGovPurchase {
+  readonly entityType: string | null;
+  /** Redutor de compra governamental na escala inteira 10^-4 (0 a 1_000_000). */
+  readonly reductionRateScale4: number;
+  readonly operationType: string | null;
+}
+
+export interface ParsedNfeDocumentMeta {
+  readonly model: string;
+  readonly accessKey: string | null;
+  readonly number: string | null;
+  readonly series: string | null;
+  /** Data de emissão YYYY-MM-DD extraída de dhEmi (ou null se ausente). */
+  readonly issuedAt: IsoDate | null;
+  readonly govPurchase: ParsedGovPurchase | null;
+}
+
+export interface ParsedNfe {
+  readonly document: ParsedNfeDocumentMeta;
+  readonly items: readonly ParsedNfeItem[];
+  readonly totals: ParsedIbsCbsTotals | null;
+}
+
+export type RuleCode = "CR001" | "CR002" | "CR003" | "CR004" | "CR005" | "CR006";
+
+export type FindingSeverity = "error" | "warning";
+
+export interface SchemaProvenance {
+  readonly packageVersion: string;
+  readonly publishedAt: IsoDate;
+  readonly sourceUrl: string;
+  readonly sha256: string;
+}
+
+export interface OfficialTableProvenance {
+  readonly sourceId: string;
+  readonly documentVersion: string;
+  readonly sourceUrl: string;
+  readonly sourceSha256: string;
+}
+
+export interface LegalBasis {
+  readonly legislation: string;
+  readonly articles: readonly string[];
+  readonly technicalNote: string;
+  readonly schemaProvenance: SchemaProvenance;
+  readonly officialTable?: OfficialTableProvenance;
+}
+
+export interface AuditFinding {
+  readonly ruleCode: RuleCode;
+  readonly severity: FindingSeverity;
+  readonly itemNumber: number | null;
+  readonly field: string;
+  readonly message: string;
+  readonly expected: string | null;
+  readonly found: string | null;
+  readonly expectedCents?: number;
+  readonly foundCents?: number;
+  readonly differenceCents?: number;
+  readonly legalBasis: LegalBasis;
+}
+
+export interface AuditNotice {
+  readonly code: "NOT_CHECKED";
+  readonly itemNumber: number | null;
+  readonly group: SpecialIbsCbsGroup | "cCredPres";
+  readonly message: string;
+}
+
+export interface AuditSummary {
+  readonly totalItems: number;
+  readonly checkedItems: number;
+  readonly findingsCount: number;
+  readonly errorCount: number;
+  readonly warningCount: number;
+  readonly noticesCount: number;
+  readonly isValid: boolean;
+}
+
+export interface AuditResult {
+  readonly coreVersion: string;
+  readonly document: ParsedNfeDocumentMeta;
+  readonly dataManifestVersion: number;
+  readonly summary: AuditSummary;
+  readonly findings: readonly AuditFinding[];
+  readonly notices: readonly AuditNotice[];
+}

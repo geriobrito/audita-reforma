@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — CR001: item sem grupo IBSCBS -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51270100000000000191550010000000031000000036" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>3</nNF>
+      <dhEmi>2027-01-15T12:00:00-04:00</dhEmi>
+    </ide>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-SEM-UB</cProd>
+        <xProd>Item sintético sem grupo IBSCBS</xProd>
+      </prod>
+      <imposto/>
+    </det>
+    <total/>
+  </infNFe>
+</NFe>

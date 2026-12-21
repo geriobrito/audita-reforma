@@ -1,0 +1,443 @@
+import { XmlParseError } from "../errors.js";
+import { parseMoneyToCents, parseRateToScale4 } from "../money.js";
+import type {
+  ParseOptions,
+  ParsedCredPresOper,
+  ParsedDeferral,
+  ParsedGovPurchase,
+  ParsedIbsCbsDetails,
+  ParsedIbsCbsGroup,
+  ParsedIbsCbsTotals,
+  ParsedIbsTotSlice,
+  ParsedNfe,
+  ParsedNfeItem,
+  ParsedPresumedCreditSlice,
+  ParsedReduction,
+  ParsedTaxRefund,
+  ParsedTaxSlice,
+  SpecialIbsCbsGroup,
+} from "../types.js";
+import { parseXmlStrict } from "./parser.js";
+import type { XmlElementNode } from "./parser.js";
+
+function findAllChildren(parent: XmlElementNode, name: string): readonly XmlElementNode[] {
+  return parent.children.filter((child) => child.name === name);
+}
+
+/**
+ * Retorna o único filho com o nome informado ou null se ausente.
+ * Rejeita duplicatas com XmlParseError("XML_DUPLICATE_TAG").
+ */
+function findUniqueChild(
+  parent: XmlElementNode,
+  name: string,
+  context: string,
+): XmlElementNode | null {
+  const matches = findAllChildren(parent, name);
+  if (matches.length > 1) {
+    throw new XmlParseError(
+      "XML_DUPLICATE_TAG",
+      `Tag <${name}> duplicada em ${context}.`,
+    );
+  }
+  return matches[0] ?? null;
+}
+
+function requireUniqueChild(
+  parent: XmlElementNode,
+  name: string,
+  context: string,
+): XmlElementNode {
+  const child = findUniqueChild(parent, name, context);
+  if (!child) {
+    throw new XmlParseError(
+      "XML_MISSING_REQUIRED_TAG",
+      `Tag obrigatória <${name}> ausente em ${context}.`,
+    );
+  }
+  return child;
+}
+
+function getOptionalText(parent: XmlElementNode, name: string, context: string): string | null {
+  const child = findUniqueChild(parent, name, context);
+  if (!child) {
+    return null;
+  }
+  const trimmed = child.text.trim();
+  return trimmed.length === 0 ? null : trimmed;
+}
+
+function requireText(parent: XmlElementNode, name: string, context: string): string {
+  const value = getOptionalText(parent, name, context);
+  if (value === null) {
+    throw new XmlParseError(
+      "XML_MISSING_REQUIRED_TAG",
+      `Valor obrigatório da tag <${name}> ausente em ${context}.`,
+    );
+  }
+  return value;
+}
+
+function extractIssuedDate(dhEmiRaw: string | null): string | null {
+  if (!dhEmiRaw) {
+    return null;
+  }
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(dhEmiRaw);
+  return match ? (match[1] ?? null) : null;
+}
+
+function extractReduction(parent: XmlElementNode, context: string): ParsedReduction | null {
+  const gRed = findUniqueChild(parent, "gRed", context);
+  if (!gRed) {
+    return null;
+  }
+  const subCtx = `${context}/gRed`;
+  return {
+    reductionRateScale4: parseRateToScale4(requireText(gRed, "pRedAliq", subCtx), `${subCtx}/pRedAliq`),
+    effectiveRateScale4: parseRateToScale4(requireText(gRed, "pAliqEfet", subCtx), `${subCtx}/pAliqEfet`),
+  };
+}
+
+function extractDeferral(parent: XmlElementNode, context: string): ParsedDeferral | null {
+  const gDif = findUniqueChild(parent, "gDif", context);
+  if (!gDif) {
+    return null;
+  }
+  const subCtx = `${context}/gDif`;
+  return {
+    deferralRateScale4: parseRateToScale4(requireText(gDif, "pDif", subCtx), `${subCtx}/pDif`),
+    deferralCents: parseMoneyToCents(requireText(gDif, "vDif", subCtx), `${subCtx}/vDif`),
+  };
+}
+
+function extractRefund(parent: XmlElementNode, context: string): ParsedTaxRefund | null {
+  const gDevTrib = findUniqueChild(parent, "gDevTrib", context);
+  if (!gDevTrib) {
+    return null;
+  }
+  const subCtx = `${context}/gDevTrib`;
+  const pDevTribRaw = getOptionalText(gDevTrib, "pDevTrib", subCtx);
+  return {
+    refundRateScale4:
+      pDevTribRaw !== null ? parseRateToScale4(pDevTribRaw, `${subCtx}/pDevTrib`) : null,
+    refundCents: parseMoneyToCents(requireText(gDevTrib, "vDevTrib", subCtx), `${subCtx}/vDevTrib`),
+  };
+}
+
+function extractTaxSlice(
+  parent: XmlElementNode,
+  groupName: "gIBSUF" | "gIBSMun" | "gCBS",
+  rateTag: "pIBSUF" | "pIBSMun" | "pCBS",
+  valueTag: "vIBSUF" | "vIBSMun" | "vCBS",
+  context: string,
+): ParsedTaxSlice {
+  const node = requireUniqueChild(parent, groupName, context);
+  const subCtx = `${context}/${groupName}`;
+  return {
+    nominalRateScale4: parseRateToScale4(requireText(node, rateTag, subCtx), `${subCtx}/${rateTag}`),
+    deferral: extractDeferral(node, subCtx),
+    refund: extractRefund(node, subCtx),
+    reduction: extractReduction(node, subCtx),
+    valueCents: parseMoneyToCents(requireText(node, valueTag, subCtx), `${subCtx}/${valueTag}`),
+  };
+}
+
+function extractPresumedCreditSlice(
+  parent: XmlElementNode,
+  groupName: "gIBSCredPres" | "gCBSCredPres",
+  context: string,
+): ParsedPresumedCreditSlice | null {
+  const node = findUniqueChild(parent, groupName, context);
+  if (!node) {
+    return null;
+  }
+  const subCtx = `${context}/${groupName}`;
+  const vCredPresRaw = getOptionalText(node, "vCredPres", subCtx);
+  const vCredPresCondSusRaw = getOptionalText(node, "vCredPresCondSus", subCtx);
+
+  if (vCredPresRaw !== null && vCredPresCondSusRaw !== null) {
+    throw new XmlParseError(
+      "XML_DUPLICATE_TAG",
+      `Tags mutuamente exclusivas <vCredPres> e <vCredPresCondSus> presentes em ${subCtx}.`,
+    );
+  }
+  if (vCredPresRaw === null && vCredPresCondSusRaw === null) {
+    throw new XmlParseError(
+      "XML_MISSING_REQUIRED_TAG",
+      `Esperada tag <vCredPres> ou <vCredPresCondSus> em ${subCtx}.`,
+    );
+  }
+
+  return {
+    rateScale4: parseRateToScale4(requireText(node, "pCredPres", subCtx), `${subCtx}/pCredPres`),
+    creditCents:
+      vCredPresRaw !== null ? parseMoneyToCents(vCredPresRaw, `${subCtx}/vCredPres`) : null,
+    suspendedCreditCents:
+      vCredPresCondSusRaw !== null
+        ? parseMoneyToCents(vCredPresCondSusRaw, `${subCtx}/vCredPresCondSus`)
+        : null,
+  };
+}
+
+function extractCredPresOper(
+  ibsCbsNode: XmlElementNode,
+  context: string,
+): ParsedCredPresOper | null {
+  const node = findUniqueChild(ibsCbsNode, "gCredPresOper", context);
+  if (!node) {
+    return null;
+  }
+  const subCtx = `${context}/gCredPresOper`;
+  return {
+    baseCents: parseMoneyToCents(requireText(node, "vBCCredPres", subCtx), `${subCtx}/vBCCredPres`),
+    code: requireText(node, "cCredPres", subCtx),
+    ibs: extractPresumedCreditSlice(node, "gIBSCredPres", subCtx),
+    cbs: extractPresumedCreditSlice(node, "gCBSCredPres", subCtx),
+  };
+}
+
+function extractIbsCbsDetails(
+  gIbsCbsNode: XmlElementNode,
+  context: string,
+): ParsedIbsCbsDetails {
+  const gRedBc = findUniqueChild(gIbsCbsNode, "gRedBC", context);
+  const vRedBcIbsRaw = gRedBc ? getOptionalText(gRedBc, "vRedBCIBS", `${context}/gRedBC`) : null;
+  const vRedBcCbsRaw = gRedBc ? getOptionalText(gRedBc, "vRedBCCBS", `${context}/gRedBC`) : null;
+
+  const gCbsNode = requireUniqueChild(gIbsCbsNode, "gCBS", context);
+  const hasCbsTransition408 = findUniqueChild(gCbsNode, "indTransicao408", `${context}/gCBS`) !== null;
+  const hasCbsAlcZfm = findUniqueChild(gCbsNode, "gALCZFMCBS", `${context}/gCBS`) !== null;
+  const hasTribRegular = findUniqueChild(gIbsCbsNode, "gTribRegular", context) !== null;
+
+  return {
+    baseCents: parseMoneyToCents(requireText(gIbsCbsNode, "vBC", context), `${context}/vBC`),
+    baseReductionIbsCents:
+      vRedBcIbsRaw !== null ? parseMoneyToCents(vRedBcIbsRaw, `${context}/gRedBC/vRedBCIBS`) : 0,
+    baseReductionCbsCents:
+      vRedBcCbsRaw !== null ? parseMoneyToCents(vRedBcCbsRaw, `${context}/gRedBC/vRedBCCBS`) : 0,
+    ibsUf: extractTaxSlice(gIbsCbsNode, "gIBSUF", "pIBSUF", "vIBSUF", context),
+    ibsMun: extractTaxSlice(gIbsCbsNode, "gIBSMun", "pIBSMun", "vIBSMun", context),
+    ibsTotalCents: parseMoneyToCents(requireText(gIbsCbsNode, "vIBS", context), `${context}/vIBS`),
+    cbs: extractTaxSlice(gIbsCbsNode, "gCBS", "pCBS", "vCBS", context),
+    hasTribRegular,
+    hasCbsTransition408,
+    hasCbsAlcZfm,
+  };
+}
+
+function extractIbsCbsGroup(impostoNode: XmlElementNode, itemNumber: number): ParsedIbsCbsGroup | null {
+  const ctx = `det[${itemNumber}]/imposto`;
+  const ibsCbsNode = findUniqueChild(impostoNode, "IBSCBS", ctx);
+  if (!ibsCbsNode) {
+    return null;
+  }
+
+  const ibsCtx = `${ctx}/IBSCBS`;
+  const gIbsCbsNode = findUniqueChild(ibsCbsNode, "gIBSCBS", ibsCtx);
+  const details = gIbsCbsNode ? extractIbsCbsDetails(gIbsCbsNode, `${ibsCtx}/gIBSCBS`) : null;
+  const credPresOper = extractCredPresOper(ibsCbsNode, ibsCtx);
+
+  const specialGroups: SpecialIbsCbsGroup[] = [];
+  for (const groupTag of [
+    "gIBSCBSMono",
+    "gTransfCred",
+    "gAjusteCompet",
+    "gTribSN",
+    "gCredPresIBSZFM",
+  ] as const) {
+    if (findUniqueChild(ibsCbsNode, groupTag, ibsCtx) !== null) {
+      specialGroups.push(groupTag);
+    }
+  }
+  if (details?.hasTribRegular) {
+    specialGroups.push("gTribRegular");
+  }
+  if (details?.hasCbsAlcZfm) {
+    specialGroups.push("gALCZFMCBS");
+  }
+  if (details?.hasCbsTransition408) {
+    specialGroups.push("indTransicao408");
+  }
+
+  return {
+    cst: getOptionalText(ibsCbsNode, "CST", ibsCtx),
+    cClassTrib: getOptionalText(ibsCbsNode, "cClassTrib", ibsCtx),
+    details,
+    credPresOper,
+    specialGroups,
+  };
+}
+
+function extractIbsTotSlice(
+  parent: XmlElementNode,
+  groupName: "gIBSUF" | "gIBSMun",
+  valueTag: "vIBSUF" | "vIBSMun",
+  context: string,
+): ParsedIbsTotSlice {
+  const node = requireUniqueChild(parent, groupName, context);
+  const subCtx = `${context}/${groupName}`;
+  return {
+    deferralCents: parseMoneyToCents(requireText(node, "vDif", subCtx), `${subCtx}/vDif`),
+    refundCents: parseMoneyToCents(requireText(node, "vDevTrib", subCtx), `${subCtx}/vDevTrib`),
+    valueCents: parseMoneyToCents(requireText(node, valueTag, subCtx), `${subCtx}/${valueTag}`),
+  };
+}
+
+function extractTotals(infNfe: XmlElementNode): ParsedIbsCbsTotals | null {
+  const totalNode = findUniqueChild(infNfe, "total", "infNFe");
+  if (!totalNode) {
+    return null;
+  }
+  const ibsCbsTot = findUniqueChild(totalNode, "IBSCBSTot", "infNFe/total");
+  if (!ibsCbsTot) {
+    return null;
+  }
+
+  const ctx = "infNFe/total/IBSCBSTot";
+  const vBcRaw = getOptionalText(ibsCbsTot, "vBCIBSCBS", ctx);
+  const gIbsNode = findUniqueChild(ibsCbsTot, "gIBS", ctx);
+  const gCbsNode = findUniqueChild(ibsCbsTot, "gCBS", ctx);
+
+  return {
+    baseCents: vBcRaw !== null ? parseMoneyToCents(vBcRaw, `${ctx}/vBCIBSCBS`) : null,
+    ibs: gIbsNode
+      ? {
+          uf: extractIbsTotSlice(gIbsNode, "gIBSUF", "vIBSUF", `${ctx}/gIBS`),
+          mun: extractIbsTotSlice(gIbsNode, "gIBSMun", "vIBSMun", `${ctx}/gIBS`),
+          totalCents: parseMoneyToCents(
+            requireText(gIbsNode, "vIBS", `${ctx}/gIBS`),
+            `${ctx}/gIBS/vIBS`,
+          ),
+          presumedCreditCents: parseMoneyToCents(
+            requireText(gIbsNode, "vCredPres", `${ctx}/gIBS`),
+            `${ctx}/gIBS/vCredPres`,
+          ),
+          suspendedPresumedCreditCents: parseMoneyToCents(
+            requireText(gIbsNode, "vCredPresCondSus", `${ctx}/gIBS`),
+            `${ctx}/gIBS/vCredPresCondSus`,
+          ),
+        }
+      : null,
+    cbs: gCbsNode
+      ? {
+          deferralCents: parseMoneyToCents(
+            requireText(gCbsNode, "vDif", `${ctx}/gCBS`),
+            `${ctx}/gCBS/vDif`,
+          ),
+          refundCents: parseMoneyToCents(
+            requireText(gCbsNode, "vDevTrib", `${ctx}/gCBS`),
+            `${ctx}/gCBS/vDevTrib`,
+          ),
+          totalCents: parseMoneyToCents(
+            requireText(gCbsNode, "vCBS", `${ctx}/gCBS`),
+            `${ctx}/gCBS/vCBS`,
+          ),
+          presumedCreditCents: parseMoneyToCents(
+            requireText(gCbsNode, "vCredPres", `${ctx}/gCBS`),
+            `${ctx}/gCBS/vCredPres`,
+          ),
+          suspendedPresumedCreditCents: parseMoneyToCents(
+            requireText(gCbsNode, "vCredPresCondSus", `${ctx}/gCBS`),
+            `${ctx}/gCBS/vCredPresCondSus`,
+          ),
+        }
+      : null,
+  };
+}
+
+function extractGovPurchase(ideNode: XmlElementNode): ParsedGovPurchase | null {
+  const gCompraGov = findUniqueChild(ideNode, "gCompraGov", "infNFe/ide");
+  if (!gCompraGov) {
+    return null;
+  }
+  const ctx = "infNFe/ide/gCompraGov";
+  return {
+    entityType: getOptionalText(gCompraGov, "tpEnteGov", ctx),
+    reductionRateScale4: parseRateToScale4(
+      requireText(gCompraGov, "pRedutor", ctx),
+      `${ctx}/pRedutor`,
+    ),
+    operationType: getOptionalText(gCompraGov, "tpOperGov", ctx),
+  };
+}
+
+/**
+ * Faz o parse seguro de um XML de NF-e (modelo 55) — aceitando `<nfeProc>` ou `<NFe>` na raiz —
+ * e extrai os dados estruturados necessários às regras de conferência de IBS e CBS.
+ */
+export function parseNfeXml(xmlInput: string, options: ParseOptions = {}): ParsedNfe {
+  const root = parseXmlStrict(xmlInput, options);
+
+  let nfeNode: XmlElementNode;
+  if (root.name === "nfeProc") {
+    nfeNode = requireUniqueChild(root, "NFe", "nfeProc");
+  } else if (root.name === "NFe") {
+    nfeNode = root;
+  } else {
+    throw new XmlParseError(
+      "XML_NOT_NFE",
+      "Documento XML não é uma NF-e (esperado elemento raiz <nfeProc> ou <NFe>).",
+    );
+  }
+
+  const infNfe = requireUniqueChild(nfeNode, "infNFe", "NFe");
+  const ide = requireUniqueChild(infNfe, "ide", "infNFe");
+  const model = requireText(ide, "mod", "infNFe/ide");
+
+  if (model !== "55") {
+    throw new XmlParseError(
+      "XML_UNSUPPORTED_MODEL",
+      `Modelo de documento fiscal não suportado (${model}); apenas NF-e modelo 55 é suportada.`,
+    );
+  }
+
+  const rawId = infNfe.attributes.get("Id") ?? null;
+  const accessKey = rawId && rawId.startsWith("NFe") ? rawId.slice(3) : rawId;
+  const issuedAt = extractIssuedDate(getOptionalText(ide, "dhEmi", "infNFe/ide"));
+
+  const detNodes = findAllChildren(infNfe, "det");
+  const seenItemNumbers = new Set<number>();
+  const items: ParsedNfeItem[] = [];
+
+  for (let idx = 0; idx < detNodes.length; idx += 1) {
+    const det = detNodes[idx]!;
+    const nItemAttr = det.attributes.get("nItem");
+    if (!nItemAttr || !/^[1-9]\d{0,3}$/.test(nItemAttr)) {
+      throw new XmlParseError(
+        "XML_MALFORMED",
+        `Atributo nItem ausente ou inválido no item de posição ${idx + 1}.`,
+      );
+    }
+    const itemNumber = Number.parseInt(nItemAttr, 10);
+    if (seenItemNumbers.has(itemNumber)) {
+      throw new XmlParseError(
+        "XML_DUPLICATE_TAG",
+        `Número de item nItem=${itemNumber} duplicado na NF-e.`,
+      );
+    }
+    seenItemNumbers.add(itemNumber);
+
+    const prod = findUniqueChild(det, "prod", `det[${itemNumber}]`);
+    const imposto = requireUniqueChild(det, "imposto", `det[${itemNumber}]`);
+
+    items.push({
+      itemNumber,
+      productCode: prod ? getOptionalText(prod, "cProd", `det[${itemNumber}]/prod`) : null,
+      description: prod ? getOptionalText(prod, "xProd", `det[${itemNumber}]/prod`) : null,
+      ibsCbs: extractIbsCbsGroup(imposto, itemNumber),
+    });
+  }
+
+  return {
+    document: {
+      model,
+      accessKey,
+      number: getOptionalText(ide, "nNF", "infNFe/ide"),
+      series: getOptionalText(ide, "serie", "infNFe/ide"),
+      issuedAt,
+      govPurchase: extractGovPurchase(ide),
+    },
+    items,
+    totals: extractTotals(infNfe),
+  };
+}
