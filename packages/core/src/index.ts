@@ -61,6 +61,35 @@ export type {
   SpecialIbsCbsGroup,
 } from "./types.js";
 
+export {
+  buildBatchReport,
+  classifyInvoiceStatus,
+  createErrorInvoiceReport,
+  createInvoiceReportFromAudit,
+  sumItemTaxDifferences,
+  summarizeBatchInvoices,
+} from "./report/batch.js";
+export { escapeCsvCell, formatReportAsCsv, neutralizeCsvFormula } from "./report/csv.js";
+export {
+  formatBigIntCentsBrl,
+  formatIssuedAtPtBr,
+  formatLegalBasisSummary,
+  formatSignedCentsForCsv,
+  formatStatusLabel,
+  formatTaxId,
+} from "./report/format-helpers.js";
+export { formatReportAsJson } from "./report/json.js";
+export { DEFAULT_BATCH_LIMITS } from "./report/types.js";
+export type {
+  BatchAuditReport,
+  BatchFileErrorCode,
+  BatchInvoiceError,
+  BatchInvoiceReport,
+  BatchLimits,
+  BatchSummary,
+  InvoiceAuditStatus,
+} from "./report/types.js";
+
 export function getLoadedManifest(): DataManifest {
   return getManifest();
 }
