@@ -2,14 +2,21 @@ import { useState } from "react";
 import { CORE_VERSION } from "@audita-reforma/core";
 import type { BatchAuditReport } from "@audita-reforma/core";
 import { getManifest } from "@audita-reforma/dados";
+import { AboutSection } from "./components/AboutSection";
 import { BatchSummaryCards } from "./components/BatchSummaryCards";
+import { ContactSection } from "./components/ContactSection";
 import { DropZone } from "./components/DropZone";
+import { FaqSection } from "./components/FaqSection";
+import { HeroSection } from "./components/HeroSection";
 import { InvoiceTable } from "./components/InvoiceTable";
+import { PrivacySection } from "./components/PrivacySection";
+import { RulesSection } from "./components/RulesSection";
+import { SiteFooter } from "./components/SiteFooter";
+import { SiteHeader } from "./components/SiteHeader";
+import { ValueCards } from "./components/ValueCards";
 import { downloadReportLocally } from "./export-file";
 import { WebBatchLimitError, auditWebFiles } from "./web-batch";
 import type { WebBatchProgress, WebInputFile } from "./web-batch";
-
-const REPOSITORY_URL = "https://github.com/geriobrito/audita-reforma";
 
 export function App() {
   const [report, setReport] = useState<BatchAuditReport | null>(null);
@@ -51,43 +58,23 @@ export function App() {
 
   return (
     <div className="page-shell">
-      <a className="skip-link" href="#conteudo-principal">
+      <a className="skip-link" href="#conferir">
         Ir para o conteúdo principal
       </a>
 
-      <header className="site-header">
-        <div className="container site-header__inner">
-          <div>
-            <p className="brand-kicker">Auditoria fiscal da Reforma Tributária</p>
-            <h1 className="brand-title">Audita Reforma</h1>
-            <p className="brand-description">
-              Conferência gratuita e local de XMLs de NF-e (modelo 55) para IBS e CBS (regras CR001
-              a CR006).
-            </p>
-          </div>
+      <SiteHeader />
 
-          <aside className="privacy-box" aria-label="Garantia de privacidade local">
-            <p className="privacy-box__badge">
-              <span aria-hidden="true">●</span> 100% no seu navegador — nenhum dado sai desta máquina
-            </p>
-            <p className="privacy-box__text">
-              Os XMLs, nomes de arquivos e resultados não são enviados para nenhum servidor. Sem
-              analytics, sem fontes externas e com bloqueio técnico de rede na página.
-            </p>
-            <details className="privacy-box__details">
-              <summary>Como verificar esta garantia</summary>
-              <p>
-                Abra as Ferramentas do Desenvolvedor (F12 → aba <strong>Rede/Network</strong>) ao
-                conferir suas notas: zero requisições são feitas. Em produção, a Content Security
-                Policy define <code>connect-src &apos;none&apos;</code>, impedindo tecnicamente
-                qualquer envio pela página.
-              </p>
-            </details>
-          </aside>
-        </div>
-      </header>
+      <div className="print-header" aria-hidden="true">
+        <p className="print-header__title">Audita Reforma — Relatório de Conferência IBS/CBS</p>
+        <p className="print-header__meta">
+          Núcleo v{CORE_VERSION} · Tabelas oficiais do Portal NF-e · LC 214/2025 (LC 227/2026) · NT
+          2025.002 v1.61
+        </p>
+      </div>
 
-      <main id="conteudo-principal" className="container main-content" tabIndex={-1}>
+      <HeroSection />
+
+      <main id="conferir" className="container main-content" tabIndex={-1}>
         <DropZone disabled={isProcessing} onFilesSelected={handleFilesSelected} />
 
         {isProcessing && progress && (
@@ -103,7 +90,7 @@ export function App() {
         )}
 
         {report && (
-          <>
+          <div className="results-stack">
             <BatchSummaryCards
               report={report}
               onExportCsv={() => downloadReportLocally(report, "csv")}
@@ -111,36 +98,18 @@ export function App() {
               onClear={handleClear}
             />
             <InvoiceTable report={report} />
-          </>
+          </div>
         )}
+
+        <ValueCards />
+        <RulesSection />
+        <PrivacySection />
+        <AboutSection manifest={manifest} />
+        <FaqSection />
+        <ContactSection />
       </main>
 
-      <footer className="site-footer">
-        <div className="container site-footer__inner">
-          <div>
-            <p className="footer-title">
-              Audita Reforma · Núcleo v{CORE_VERSION} · Tabelas oficiais Portal NF-e
-            </p>
-            <ul className="footer-tables">
-              {manifest.entries.map((entry) => (
-                <li key={entry.id}>
-                  <code>{entry.table}</code>: {entry.documentVersion} (coletada em{" "}
-                  {entry.collectedAt})
-                </li>
-              ))}
-            </ul>
-            <p className="footer-legal">
-              Fundamentação: LC 214/2025 (com redação da LC 227/2026) e NT 2025.002 v1.61. Ferramenta
-              de apoio à conferência contábil; não substitui a validação oficial da SEFAZ.
-            </p>
-          </div>
-          <div className="footer-links">
-            <a href={REPOSITORY_URL} target="_blank" rel="noopener noreferrer">
-              Código-fonte no GitHub
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter manifest={manifest} />
     </div>
   );
 }

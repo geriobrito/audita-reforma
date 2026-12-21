@@ -21,20 +21,34 @@ function collectSourceFiles(dir: string): string[] {
 }
 
 describe("@audita-reforma/web — segurança de CSP, renderização e privacidade offline", () => {
-  it("declara CSP rígida em index.html sem inline scripts nem recursos externos", () => {
+  it("declara CSP rígida, favicon local e metadados em index.html sem recursos externos carregáveis", () => {
     const html = fs.readFileSync(path.join(WEB_ROOT, "index.html"), "utf8");
 
     expect(html).toContain('http-equiv="Content-Security-Policy"');
     expect(html).toContain("default-src 'self'");
     expect(html).toContain("script-src 'self'");
     expect(html).toContain("style-src 'self'");
+    expect(html).toContain("img-src 'self'");
+    expect(html).toContain("font-src 'self'");
     expect(html).toContain("connect-src 'none'");
     expect(html).toContain("object-src 'none'");
     expect(html).toContain("base-uri 'self'");
     expect(html).toContain("form-action 'none'");
-    expect(html).not.toMatch(/https?:\/\//i);
     expect(html).not.toContain("'unsafe-inline'");
     expect(html).not.toContain("'unsafe-eval'");
+    expect(html).not.toContain("data:");
+
+    // Favicon local SVG e canonical declarativo
+    expect(html).toContain('rel="icon" type="image/svg+xml" href="/favicon.svg"');
+    expect(fs.existsSync(path.join(WEB_ROOT, "public/favicon.svg"))).toBe(true);
+    expect(html).toContain('rel="canonical" href="https://auditareforma.com.br/"');
+    expect(html).toContain('property="og:url" content="https://auditareforma.com.br/"');
+
+    // Nenhuma URL externa em atributos carregáveis (src, stylesheet, preload, icon, etc.)
+    expect(html).not.toMatch(/\bsrc=["']https?:\/\//i);
+    expect(html).not.toMatch(/rel=["'](?:stylesheet|preload|modulepreload|icon)[^"']*["'][^>]*href=["']https?:\/\//i);
+    expect(html).not.toMatch(/href=["']https?:\/\/(?!auditareforma\.com\.br\/["'])/i);
+    expect(html).not.toMatch(/content=["']https?:\/\/(?!auditareforma\.com\.br\/["'])/i);
   });
 
   it("proíbe innerHTML, dangerouslySetInnerHTML, eval, inline style e chamadas de rede em apps/web/src", () => {

@@ -1,0 +1,97 @@
+import { ISSUES_NEW_URL } from "./SiteHeader";
+
+export function FaqSection() {
+  return (
+    <section id="faq" className="content-section" aria-labelledby="faq-heading">
+      <div className="content-section__header">
+        <p className="content-section__eyebrow">DÚVIDAS FREQUENTES</p>
+        <h2 id="faq-heading" className="content-section__title">
+          Perguntas frequentes
+        </h2>
+      </div>
+
+      <div className="faq-list">
+        <details className="faq-item">
+          <summary className="faq-item__question">
+            Meus XMLs são enviados para algum servidor?
+          </summary>
+          <div className="faq-item__answer">
+            <p>
+              Não. Todo o processamento ocorre dentro do seu navegador. Nenhum arquivo XML, chave de
+              acesso, CNPJ, razão social ou resultado sai do seu computador. Em produção, a página
+              aplica a política <code>connect-src &apos;none&apos;</code>, que impede tecnicamente o
+              navegador de fazer qualquer envio de rede.
+            </p>
+          </div>
+        </details>
+
+        <details className="faq-item">
+          <summary className="faq-item__question">
+            Quais documentos fiscais a ferramenta cobre hoje e o que ainda não cobre?
+          </summary>
+          <div className="faq-item__answer">
+            <p>
+              Nesta versão, o motor confere <strong>NF-e (modelo 55)</strong> com os grupos{" "}
+              <code>det/imposto/IBSCBS</code>, <code>gIBSCBS</code>, <code>ide/gCompraGov</code>,{" "}
+              <code>gCredPresOper</code> e <code>total/IBSCBSTot</code> frente às regras CR001 a
+              CR006.
+            </p>
+            <p>
+              Ainda não cobre NFC-e (modelo 65), NFS-e, CT-e nem o recálculo automático de regimes
+              específicos como tributação monofásica (<code>gIBSCBSMono</code>), tributação regular
+              complementar (<code>gTribRegular</code>), transferência/ajuste de crédito, Simples
+              Nacional (<code>gTribSN</code>) ou regimes ALC/ZFM.
+            </p>
+          </div>
+        </details>
+
+        <details className="faq-item">
+          <summary className="faq-item__question">
+            O que significa o status &ldquo;Não conferido&rdquo; (NOT_CHECKED)?
+          </summary>
+          <div className="faq-item__answer">
+            <p>
+              Significa que a nota não apresentou divergência nas regras ativas, mas contém algum
+              grupo especial (como tributação monofásica ou código de crédito presumido não
+              tabelado) cujo recálculo automático ainda está fora do escopo desta versão. Em vez de
+              gerar um alerta falso, o sistema separa esses casos como aviso{" "}
+              <code>NOT_CHECKED</code> para revisão manual do contador.
+            </p>
+          </div>
+        </details>
+
+        <details className="faq-item">
+          <summary className="faq-item__question">
+            Por que arquivos .zip são recusados nesta versão?
+          </summary>
+          <div className="faq-item__answer">
+            <p>
+              Arquivos compactados exigem controles específicos contra ataques de descompactação (
+              <em>zip bomb</em> e <em>zip slip</em>). Para manter a segurança simples e auditável
+              nesta etapa, arquivos <code>.zip</code> são recusados sem serem abertos. Basta
+              descompactar os XMLs em uma pasta local e usar o botão{" "}
+              <strong>Selecionar pasta</strong> ou arrastar a pasta diretamente para a página.
+            </p>
+          </div>
+        </details>
+
+        <details className="faq-item">
+          <summary className="faq-item__question">
+            Como peço uma regra nova ou reporto uma divergência errada?
+          </summary>
+          <div className="faq-item__answer">
+            <p>
+              Abra uma issue na{" "}
+              <a href={ISSUES_NEW_URL} target="_blank" rel="noopener noreferrer">
+                página de Issues do GitHub
+              </a>{" "}
+              informando a regra (<code>CRxxx</code>), o comportamento esperado segundo a legislação
+              ou Nota Técnica e um exemplo mínimo <strong>sintético e anonimizado</strong>.{" "}
+              <strong>Nunca anexe XML real de cliente</strong> em issues públicas.
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+  );
+}

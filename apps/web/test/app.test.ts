@@ -13,16 +13,53 @@ describe("@audita-reforma/web", () => {
     expect(summary).toContain(CORE_VERSION);
   });
 
-  it("renderiza cabeçalho, garantia verificável de privacidade local, área de entrada e rodapé", () => {
+  it("renderiza marca, navegação, hero, área de conferência e cartões de valor", () => {
     const html = renderToStaticMarkup(createElement(App));
 
     expect(html).toContain("Ir para o conteúdo principal");
-    expect(html).toContain("Audita Reforma");
+    expect(html).toContain("Audita ");
+    expect(html).toContain("Reforma");
+    expect(html).toContain("AUDITORIA FISCAL DA REFORMA TRIBUTÁRIA");
+    expect(html).toContain("Confira IBS e CBS dos seus XMLs, sem enviar nada para servidor.");
     expect(html).toContain("100% no seu navegador");
-    expect(html).toContain("connect-src &#x27;none&#x27;");
+    expect(html).toContain("Open source · MIT");
+    expect(html).toContain("Tabelas oficiais do Portal NF-e");
     expect(html).toContain("Selecionar XMLs");
     expect(html).toContain("Selecionar pasta");
-    expect(html).toContain("IT 2025.002 v1.71");
+    expect(html).toContain("Regras CR001–CR006");
+    expect(html).toContain("Fundamentação legal");
+    expect(html).toContain("Relatório em CSV e JSON");
+  });
+
+  it("renderiza todas as seções de conteúdo, regras CR001–CR006 e links oficiais de contato sem formulário", () => {
+    const html = renderToStaticMarkup(createElement(App));
+
+    // Âncoras de navegação e seções
+    for (const id of ["conferir", "regras", "privacidade", "sobre", "faq", "contato"]) {
+      expect(html).toContain(`id="${id}"`);
+    }
+
+    // Regras CR001 a CR006 derivadas de legal-basis.ts
+    for (const code of ["CR001", "CR002", "CR003", "CR004", "CR005", "CR006"]) {
+      expect(html).toContain(`>${code}<`);
+    }
+    expect(html).toContain("LC 214/2025, art. 60");
+    expect(html).toContain("LC 227/2026");
+    expect(html).toContain("NT 2025.002 v1.61");
+
+    // Privacidade, Sobre e FAQ
+    expect(html).toContain("connect-src &#x27;none&#x27;");
+    expect(html).toContain("Cuiabá/MT");
+    expect(html).toContain("não substitui a validação oficial da SEFAZ");
+    expect(html).toContain("NOT_CHECKED");
+
+    // Contato apenas por GitHub (sem formulário e sem e-mail pessoal/WhatsApp)
+    expect(html).not.toContain("<form");
+    expect(html).not.toContain("mailto:");
+    expect(html).not.toContain("wa.me");
+    expect(html).toContain("https://github.com/geriobrito/audita-reforma/issues/new/choose");
+    expect(html).toContain("https://github.com/geriobrito/audita-reforma/blob/main/SECURITY.md");
+    expect(html).toContain("https://github.com/geriobrito/audita-reforma/security/advisories/new");
     expect(html).toContain("https://github.com/geriobrito/audita-reforma");
   });
 });
