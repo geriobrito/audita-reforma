@@ -4,7 +4,9 @@ Todas as mudanças relevantes deste projeto serão documentadas neste arquivo.
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [0.1.0] — A publicar
+## [Não publicado]
+
+## [0.1.0] — 2026-12-21
 
 Primeira release pública dos pacotes `@audita-reforma/dados`, `@audita-reforma/core` e `@audita-reforma/cli`, junto com o site de conferência 100% local no navegador (`@audita-reforma/web`), cobrindo **NF-e (modelo 55)**.
 
