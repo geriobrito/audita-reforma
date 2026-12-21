@@ -1,12 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import { DEFAULT_BATCH_LIMITS } from "@audita-reforma/core";
 import type { BatchFileErrorCode, BatchLimits } from "./types.js";
 
-export const DEFAULT_BATCH_LIMITS: BatchLimits = {
-  maxFileBytes: 5 * 1024 * 1024,
-  maxFiles: 5_000,
-  maxTotalBytes: 250 * 1024 * 1024,
-};
+export { DEFAULT_BATCH_LIMITS };
 
 export type CliInputErrorCode =
   | "INPUT_NOT_FOUND"
