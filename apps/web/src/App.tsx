@@ -25,8 +25,6 @@ export function App() {
   const [batchError, setBatchError] = useState<string | null>(null);
 
   const manifest = getManifest();
-  const officialTableVersion =
-    manifest.entries.find((entry) => entry.table === "cst")?.documentVersion ?? "IT 2025.002";
 
   const handleFilesSelected = (files: readonly WebInputFile[], fromDirectory: boolean) => {
     setBatchError(null);
@@ -69,12 +67,12 @@ export function App() {
       <div className="print-header" aria-hidden="true">
         <p className="print-header__title">Audita Reforma — Relatório de Conferência IBS/CBS</p>
         <p className="print-header__meta">
-          Núcleo v{CORE_VERSION} · Tabelas oficiais {officialTableVersion} · LC 214/2025 (LC
-          227/2026) · NT 2025.002 v1.61
+          Núcleo v{CORE_VERSION} · Tabelas oficiais do Portal NF-e · LC 214/2025 (LC 227/2026) · NT
+          2025.002 v1.61
         </p>
       </div>
 
-      <HeroSection officialTableVersion={officialTableVersion} />
+      <HeroSection />
 
       <main id="conferir" className="container main-content" tabIndex={-1}>
         <DropZone disabled={isProcessing} onFilesSelected={handleFilesSelected} />

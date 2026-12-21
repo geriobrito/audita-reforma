@@ -23,7 +23,7 @@ describe("@audita-reforma/web", () => {
     expect(html).toContain("Confira IBS e CBS dos seus XMLs, sem enviar nada para servidor.");
     expect(html).toContain("100% no seu navegador");
     expect(html).toContain("Open source · MIT");
-    expect(html).toContain("Tabelas oficiais IT 2025.002 v1.71");
+    expect(html).toContain("Tabelas oficiais do Portal NF-e");
     expect(html).toContain("Selecionar XMLs");
     expect(html).toContain("Selecionar pasta");
     expect(html).toContain("Regras CR001–CR006");

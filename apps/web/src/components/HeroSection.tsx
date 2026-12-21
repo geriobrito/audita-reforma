@@ -1,8 +1,4 @@
-interface HeroSectionProps {
-  readonly officialTableVersion: string;
-}
-
-export function HeroSection({ officialTableVersion }: HeroSectionProps) {
+export function HeroSection() {
   return (
     <section className="hero" aria-labelledby="hero-heading">
       <div className="container hero__inner">
@@ -23,7 +19,7 @@ export function HeroSection({ officialTableVersion }: HeroSectionProps) {
             <span aria-hidden="true">◆</span> Open source · MIT
           </li>
           <li className="hero-badge">
-            <span aria-hidden="true">§</span> Tabelas oficiais {officialTableVersion}
+            <span aria-hidden="true">§</span> Tabelas oficiais do Portal NF-e
           </li>
         </ul>
       </div>
