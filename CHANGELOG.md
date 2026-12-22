@@ -12,12 +12,16 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
   - sem achado em NF-e de ajuste (`finNFe=3`), de MEI (`CRT=4`), de optante pelo Simples Nacional emitida até 28/02/2027 e em qualquer NF-e emitida até 31/12/2025;
   - aviso `NOT_CHECKED` quando a exigência é incerta: regime normal entre 01/01 e 02/08/2026, nota complementar, devolução, retorno por recusa, item com `cProdANP`, entrada do exterior em 2026 e nota sem `CRT`, `finNFe` ou `dhEmi` válidos;
   - sem erro, com aviso, nas exceções da rejeição 1022 (falta de `gIBSCBS`).
+- **`CR004` e `CR005`** deixam de aceitar como corretos a redução, o diferimento e a devolução declarados na nota ([#32](https://github.com/geriobrito/audita-reforma/issues/32)):
+  - redução: `pRedAliq` é comparado com o previsto na tabela oficial para o `cClassTrib`, e o imposto é recalculado com a redução oficial; também são apontados `gRed` em `CST` que não admite redução e a falta dele quando o `CST` exige ou em compra governamental;
+  - diferimento: são apontados `gDif` em `CST` que não o admite, a falta dele em `CST` que o exige e `vDif` diferente do recalculado em mais de R$ 0,01; o percentual (`pDif`) continua aceito como declarado, porque não consta das tabelas oficiais;
+  - devolução: `gDevTrib` é apontado como erro em notas emitidas a partir de 03/08/2026 (IBS) e de 09/12/2026 (CBS), quando a NT 2025.002 passou a proibi-lo; antes disso, ou sem data de emissão válida, gera aviso `NOT_CHECKED`.
 
 ### Alterado
 
 - As mensagens da `CR001` distinguem o que seria rejeitado hoje pela SEFAZ (rejeição 1022) do que contraria a legislação, mas ainda não é rejeitado em produção (rejeição 1115). A fundamentação passa a citar os Atos Conjuntos RFB/CGIBS nº 4 e nº 7/2026 e, para notas de 2026, o prazo de 60 dias do art. 348, § 3º, da LC 214/2025.
 - **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr001(item, document)` recebe também os dados do documento e devolve `{ findings, notices }` em vez da lista de achados. `AuditNotice.group` aceita também `"IBSCBS"` e `"gIBSCBS"`.
-
+- **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr004(item, document)` e `evaluateCr005(item, document)` recebem os dados do documento em vez do redutor de compra governamental, e a `evaluateCr004` passa a devolver `{ findings, notices }`. `AuditNotice.group` aceita também `"gDevTrib"`.
 - **`@audita-reforma/cli`**: o formato texto passa a mostrar a mensagem de cada divergência, já presente no CSV, no JSON e no site.
 
 ### Adicionado

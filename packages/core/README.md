@@ -50,9 +50,18 @@ console.log(buildCr001LegalBasis().articles);
 | `CR001` | Presença do grupo `<IBSCBS>` e de `<gIBSCBS>` quando o CST exige tributação normal, conforme a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro. |
 | `CR002` | Existência e vigência do `CST` na data de emissão (`dhEmi`) conforme tabela oficial. |
 | `CR003` | Existência, compatibilidade com o `CST` e vigência do `cClassTrib` em `dhEmi`. |
-| `CR004` | Recálculo da alíquota efetiva (`pAliqEfet`) e de `vCBS` (tolerância de R$ 0,01), incluindo compra governamental (`gCompraGov/pRedutor`). |
-| `CR005` | Recálculo de `gIBSUF`, `gIBSMun` e `vIBS` (tolerância de R$ 0,01), incluindo compra governamental e dedução de crédito presumido quando `indDeduzCredPres = 1`. |
+| `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
+| `CR005` | IBS da UF e do Município: as mesmas conferências da `CR004` (`gDevTrib` proibido a partir de 03/08/2026) e recálculo de `vIBSUF`, `vIBSMun` e `vIBS`, incluindo compra governamental e dedução de crédito presumido quando `indDeduzCredPres = 1`. |
 | `CR006` | Totalizadores presentes em `total/IBSCBSTot` comparados à soma exata dos itens. |
+
+Os valores recalculados têm tolerância de R$ 0,01.
+
+Limites da conferência de `CR004` e `CR005`:
+
+- O percentual de diferimento (`pDif`) não consta das tabelas oficiais embarcadas. Ele é aceito como declarado; só a presença do grupo e o valor (`vDif`) são conferidos.
+- Quando falta o `gDif` exigido pelo `CST`, a falta é apontada, mas o valor daquele tributo não é recalculado.
+- `gDevTrib` em nota emitida antes da proibição, ou sem `dhEmi` válida, gera aviso `NOT_CHECKED`, e o valor declarado é aceito no cálculo.
+- Se o `CST` e o `cClassTrib` não formam um par válido (`CR002` e `CR003`), o percentual de redução não é comparado com a tabela.
 
 Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 2025.002 v1.61** e tabelas oficiais embarcadas em `@audita-reforma/dados`.
 
