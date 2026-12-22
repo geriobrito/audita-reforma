@@ -80,7 +80,6 @@ export function createInvoiceReportFromAudit(
   result: AuditResult,
 ): BatchInvoiceReport {
   const status = classifyInvoiceStatus(result.summary.errorCount, result.summary.noticesCount);
-  const { ibsDifferenceCents, cbsDifferenceCents } = sumItemTaxDifferences(result.findings);
   const issuer = result.document.issuer ?? null;
 
   return {
@@ -97,8 +96,8 @@ export function createInvoiceReportFromAudit(
     findings: result.findings,
     notices: result.notices,
     error: null,
-    ibsDifferenceCents,
-    cbsDifferenceCents,
+    ...sumItemTaxDifferences(result.findings),
+    duplicateOf: null,
   };
 }
 
@@ -124,16 +123,56 @@ export function createErrorInvoiceReport(
     error: { code, message },
     ibsDifferenceCents: 0n,
     cbsDifferenceCents: 0n,
+    ibsAbsoluteDifferenceCents: 0n,
+    cbsAbsoluteDifferenceCents: 0n,
+    duplicateOf: null,
   };
 }
 
+function hasSameResult(first: BatchInvoiceReport, other: BatchInvoiceReport): boolean {
+  return (
+    first.status === other.status &&
+    first.findings.length === other.findings.length &&
+    first.notices.length === other.notices.length &&
+    first.ibsDifferenceCents === other.ibsDifferenceCents &&
+    first.cbsDifferenceCents === other.cbsDifferenceCents &&
+    first.ibsAbsoluteDifferenceCents === other.ibsAbsoluteDifferenceCents &&
+    first.cbsAbsoluteDifferenceCents === other.cbsAbsoluteDifferenceCents
+  );
+}
+
+/** Marca as notas cuja chave de acesso já apareceu no lote. Nota sem chave nunca é repetida. */
+function markDuplicateInvoices(
+  invoices: readonly BatchInvoiceReport[],
+): readonly BatchInvoiceReport[] {
+  const firstByKey = new Map<string, BatchInvoiceReport>();
+  return invoices.map((invoice) => {
+    if (invoice.accessKey === null) {
+      return invoice;
+    }
+    const first = firstByKey.get(invoice.accessKey);
+    if (first === undefined) {
+      firstByKey.set(invoice.accessKey, invoice);
+      return invoice;
+    }
+    return {
+      ...invoice,
+      duplicateOf: { file: first.displayPath, hasSameResult: hasSameResult(first, invoice) },
+    };
+  });
+}
+
+/** Contadores por arquivo e somas por chave de acesso: a nota repetida não soma de novo. */
 export function summarizeBatchInvoices(invoices: readonly BatchInvoiceReport[]): BatchSummary {
   let okCount = 0;
   let divergentCount = 0;
   let notCheckedCount = 0;
   let errorCount = 0;
+  let duplicateCount = 0;
   let totalIbsDifferenceCents = 0n;
   let totalCbsDifferenceCents = 0n;
+  let totalIbsAbsoluteDifferenceCents = 0n;
+  let totalCbsAbsoluteDifferenceCents = 0n;
 
   for (const invoice of invoices) {
     if (invoice.status === "ok") {
@@ -145,8 +184,14 @@ export function summarizeBatchInvoices(invoices: readonly BatchInvoiceReport[]):
     } else {
       errorCount += 1;
     }
+    if (invoice.duplicateOf !== null) {
+      duplicateCount += 1;
+      continue;
+    }
     totalIbsDifferenceCents += invoice.ibsDifferenceCents;
     totalCbsDifferenceCents += invoice.cbsDifferenceCents;
+    totalIbsAbsoluteDifferenceCents += invoice.ibsAbsoluteDifferenceCents;
+    totalCbsAbsoluteDifferenceCents += invoice.cbsAbsoluteDifferenceCents;
   }
 
   return {
@@ -155,8 +200,11 @@ export function summarizeBatchInvoices(invoices: readonly BatchInvoiceReport[]):
     divergentCount,
     notCheckedCount,
     errorCount,
+    duplicateCount,
     totalIbsDifferenceCents,
     totalCbsDifferenceCents,
+    totalIbsAbsoluteDifferenceCents,
+    totalCbsAbsoluteDifferenceCents,
   };
 }
 
@@ -165,6 +213,7 @@ export function buildBatchReport(
   clientVersion: string = CORE_VERSION,
 ): BatchAuditReport {
   const manifest = getManifest();
+  const markedInvoices = markDuplicateInvoices(invoices);
   return {
     cliVersion: clientVersion,
     coreVersion: CORE_VERSION,
@@ -174,7 +223,7 @@ export function buildBatchReport(
       documentVersion: entry.documentVersion,
       collectedAt: entry.collectedAt,
     })),
-    summary: summarizeBatchInvoices(invoices),
-    invoices,
+    summary: summarizeBatchInvoices(markedInvoices),
+    invoices: markedInvoices,
   };
 }

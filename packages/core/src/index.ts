@@ -93,6 +93,7 @@ export { DEFAULT_BATCH_LIMITS } from "./report/types.js";
 export type {
   BatchAuditReport,
   BatchFileErrorCode,
+  BatchInvoiceDuplicate,
   BatchInvoiceError,
   BatchInvoiceReport,
   BatchLimits,

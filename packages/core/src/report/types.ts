@@ -33,6 +33,14 @@ export interface BatchInvoiceError {
   readonly message: string;
 }
 
+/** Nota cuja chave de acesso já apareceu no lote. */
+export interface BatchInvoiceDuplicate {
+  /** Primeiro arquivo com a mesma chave: é o que entra na soma do lote. */
+  readonly file: string;
+  /** Situação, quantidade de ocorrências e diferenças iguais às do primeiro arquivo. */
+  readonly hasSameResult: boolean;
+}
+
 export interface BatchInvoiceReport {
   readonly filePath: string;
   readonly displayPath: string;
@@ -47,10 +55,16 @@ export interface BatchInvoiceReport {
   readonly findings: readonly AuditFinding[];
   readonly notices: readonly AuditNotice[];
   readonly error: BatchInvoiceError | null;
-  /** Soma líquida (encontrado - esperado) das diferenças monetárias de IBS nos itens (CR005/vIBS), em centavos. */
+  /** Soma líquida (encontrado - esperado) das diferenças de IBS nos itens (CR005), em centavos. */
   readonly ibsDifferenceCents: bigint;
-  /** Soma líquida (encontrado - esperado) das diferenças monetárias de CBS nos itens (CR004/vCBS), em centavos. */
+  /** Soma líquida (encontrado - esperado) das diferenças de CBS nos itens (CR004/vCBS), em centavos. */
   readonly cbsDifferenceCents: bigint;
+  /** Soma das diferenças de IBS em valor absoluto, sem compensação. */
+  readonly ibsAbsoluteDifferenceCents: bigint;
+  /** Soma das diferenças de CBS em valor absoluto, sem compensação. */
+  readonly cbsAbsoluteDifferenceCents: bigint;
+  /** Preenchido por buildBatchReport quando a chave de acesso se repete no lote. */
+  readonly duplicateOf: BatchInvoiceDuplicate | null;
 }
 
 export interface BatchSummary {
@@ -59,8 +73,13 @@ export interface BatchSummary {
   readonly divergentCount: number;
   readonly notCheckedCount: number;
   readonly errorCount: number;
+  /** Arquivos com chave de acesso já vista no lote; também contam na situação de cada um. */
+  readonly duplicateCount: number;
+  /** As somas consideram cada chave de acesso uma única vez. */
   readonly totalIbsDifferenceCents: bigint;
   readonly totalCbsDifferenceCents: bigint;
+  readonly totalIbsAbsoluteDifferenceCents: bigint;
+  readonly totalCbsAbsoluteDifferenceCents: bigint;
 }
 
 export interface BatchAuditReport {
