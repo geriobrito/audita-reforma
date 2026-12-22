@@ -99,12 +99,11 @@ describe("configuração do Firebase Hosting (firebase.json e .firebaserc)", () 
     );
   });
 
-  it("mantém .firebaserc com placeholder e firebase-tools fora das dependências do repositório", () => {
+  it("mantém .firebaserc com o ID do projeto e firebase-tools fora das dependências do repositório", () => {
     const firebaserc = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, ".firebaserc"), "utf8"),
     );
-    expect(typeof firebaserc.projects?.default).toBe("string");
-    expect(firebaserc.projects.default.length).toBeGreaterThan(0);
+    expect(firebaserc.projects?.default).toBe("audita-reforma");
 
     for (const relPkg of ["package.json", "apps/web/package.json"]) {
       const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, relPkg), "utf8"));
