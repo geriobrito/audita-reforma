@@ -104,15 +104,22 @@ export function RulesSection() {
                 <dt>O que confere</dt>
                 <dd>{rule.checks}</dd>
               </div>
-              <div>
-                <dt>Quando aponta divergência</dt>
-                <dd>{rule.triggersWhen}</dd>
-              </div>
-              <div>
-                <dt>Fundamentação legal</dt>
-                <dd className="rule-card__basis">{formatLegalBasisSummary(rule.basis)}</dd>
-              </div>
             </dl>
+            <details className="rule-card__details">
+              <summary className="rule-card__toggle">
+                Critérios e fundamentação legal<span className="sr-only"> da {rule.code}</span>
+              </summary>
+              <dl className="rule-card__meta">
+                <div>
+                  <dt>Quando aponta divergência</dt>
+                  <dd>{rule.triggersWhen}</dd>
+                </div>
+                <div>
+                  <dt>Fundamentação legal</dt>
+                  <dd className="rule-card__basis">{formatLegalBasisSummary(rule.basis)}</dd>
+                </div>
+              </dl>
+            </details>
           </article>
         ))}
       </div>

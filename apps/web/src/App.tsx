@@ -82,14 +82,24 @@ export function App() {
         </p>
       </div>
 
-      <HeroSection />
+      <HeroSection isCompact={report !== null} />
 
       <main id="conferir" className="container main-content" tabIndex={-1}>
-        <DropZone disabled={isProcessing} onFilesSelected={handleFilesSelected} />
+        <DropZone
+          disabled={isProcessing}
+          isCompact={report !== null}
+          onFilesSelected={handleFilesSelected}
+        />
 
         {isProcessing && progress && (
           <div className="status-banner" role="status" aria-live="polite">
             Conferindo notas localmente: {progress.processed} de {progress.total} arquivo(s)…
+            <progress
+              className="progress"
+              max={progress.total}
+              value={progress.processed}
+              aria-hidden="true"
+            />
           </div>
         )}
 

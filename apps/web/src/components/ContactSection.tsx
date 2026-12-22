@@ -32,7 +32,7 @@ export function ContactSection() {
             sempre dados fictícios ou anonimizados.
           </p>
           <a
-            className="btn btn--primary btn--pill contact-card__cta"
+            className="btn btn--primary contact-card__cta"
             href={ISSUES_NEW_URL}
             target="_blank"
             rel="noopener noreferrer"
@@ -50,7 +50,7 @@ export function ContactSection() {
           </p>
           <div className="contact-card__links">
             <a
-              className="btn btn--secondary btn--pill"
+              className="btn btn--secondary"
               href={SECURITY_ADVISORY_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -75,7 +75,7 @@ export function ContactSection() {
             e a CLI em lote diretamente no repositório aberto sob licença MIT.
           </p>
           <a
-            className="btn btn--secondary btn--pill contact-card__cta"
+            className="btn btn--secondary contact-card__cta"
             href={REPOSITORY_URL}
             target="_blank"
             rel="noopener noreferrer"

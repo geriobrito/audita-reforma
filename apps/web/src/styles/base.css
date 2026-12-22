@@ -1,0 +1,229 @@
+/* Cores, medidas, tipografia, foco e botões. O contraste AA é conferido em test/styles.test.ts. */
+:root {
+  --navy: #0b2a52;
+  --navy-deep: #061a35;
+  --navy-hover: #15417b;
+  --navy-light: #154a87;
+  --blue: #1257a8;
+  --blue-hover: #0d4487;
+  --blue-soft: #e6effb;
+  --blue-tint: #dfe9f6;
+  --blue-tint-hover: #cfdef1;
+  --gold: #f5b921;
+  --gold-soft: #fef6df;
+  --on-navy: #ffffff;
+  --on-navy-soft: #dbe7f6;
+  --bg-page: #f2f4f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eceff5;
+  --border: #e1e6ee;
+  --border-dashed: #5f84b3;
+  --text-primary: #0e1b2c;
+  --text-secondary: #4b5b6e;
+  --focus-ring: #1257a8;
+  --ok-fg: #14532d;
+  --ok-bg: #e7f6ec;
+  --ok-solid: #1f7a45;
+  --ok-bar: #2f9e5f;
+  --div-fg: #8b1d1d;
+  --div-bg: #fdecec;
+  --div-solid: #b3261e;
+  --div-bar: #d0453a;
+  --warn-fg: #7a4600;
+  --warn-bg: #fef4e2;
+  --warn-solid: #8a5300;
+  --warn-bar: #e0a020;
+  --err-fg: #4a1d6b;
+  --err-bg: #f3ebfb;
+  --err-solid: #6b3a91;
+  --err-bar: #8250a8;
+
+  /* Vidro fosco: opaco o bastante para manter o contraste sobre qualquer fundo. */
+  --glass-navy: rgba(11, 42, 82, 0.84);
+  --glass-light: rgba(255, 255, 255, 0.84);
+  --glass-chip: rgba(255, 255, 255, 0.16);
+  --glass-blur: blur(22px) saturate(180%);
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 1px rgba(6, 26, 53, 0.03), 0 8px 28px rgba(6, 26, 53, 0.06);
+  --shadow-float: 0 2px 6px rgba(6, 26, 53, 0.08), 0 24px 60px rgba(6, 26, 53, 0.2);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Fontes do sistema: a da Apple no iPhone e no Mac, a Segoe UI no Windows. */
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* As barras flutuantes não podem cobrir o destino de um link nem o elemento em foco. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  scroll-padding-bottom: 1.5rem;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background-color: var(--bg-subtle);
+  padding: 0.1em 0.4em;
+  border-radius: 7px;
+}
+
+a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--blue-hover);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--gold);
+  color: var(--navy-deep);
+  padding: 0.7rem 1.3rem;
+  font-weight: 700;
+  z-index: 200;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+  border-radius: var(--radius-pill);
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 50px;
+  padding: 0.6rem 1.6rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background-color: var(--navy);
+  color: var(--on-navy);
+  box-shadow: 0 6px 18px rgba(11, 42, 82, 0.25);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background-color: var(--navy-hover);
+  color: var(--on-navy);
+}
+
+.btn--secondary {
+  background-color: var(--blue-tint);
+  color: var(--navy);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background-color: var(--blue-tint-hover);
+  color: var(--navy);
+}
+
+.btn--ghost {
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background-color: var(--blue-tint);
+  color: var(--text-primary);
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Alto contraste do sistema: sem cor de fundo, os controles precisam de contorno. */
+@media (forced-colors: active) {
+  .btn,
+  .card {
+    border: 1px solid CanvasText;
+  }
+}

@@ -48,7 +48,7 @@ export function SiteHeader() {
                 Contato
               </a>
             </li>
-            <li>
+            <li className="topnav__item--external">
               <a
                 className="topnav__link topnav__link--external"
                 href={REPOSITORY_URL}

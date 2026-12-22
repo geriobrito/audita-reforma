@@ -38,7 +38,7 @@ export function PrivacySection() {
           </ul>
         </div>
 
-        <div className="card card--accent">
+        <div className="card">
           <h3 className="card-subheading">Como conferir você mesmo em 30 segundos</h3>
           <ol className="steps-list">
             <li>

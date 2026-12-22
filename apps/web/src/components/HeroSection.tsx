@@ -1,6 +1,14 @@
-export function HeroSection() {
+interface HeroSectionProps {
+  /** Com resultado na tela, a abertura encolhe para o resumo subir. */
+  readonly isCompact: boolean;
+}
+
+export function HeroSection({ isCompact }: HeroSectionProps) {
   return (
-    <section className="hero" aria-labelledby="hero-heading">
+    <section
+      className={`hero${isCompact ? " hero--compact" : ""}`}
+      aria-labelledby="hero-heading"
+    >
       <div className="container hero__inner">
         <p className="hero__eyebrow">AUDITORIA FISCAL DA REFORMA TRIBUTÁRIA</p>
         <h1 id="hero-heading" className="hero__title">
