@@ -9,6 +9,7 @@ import { DropZone } from "./components/DropZone";
 import { FaqSection } from "./components/FaqSection";
 import { HeroSection } from "./components/HeroSection";
 import { InvoiceTable } from "./components/InvoiceTable";
+import { NewsPage } from "./components/NewsPage";
 import { PrivacySection } from "./components/PrivacySection";
 import { RulesSection } from "./components/RulesSection";
 import { SiteFooter } from "./components/SiteFooter";
@@ -16,6 +17,7 @@ import { SiteHeader } from "./components/SiteHeader";
 import { ValueCards } from "./components/ValueCards";
 import { exportReport } from "./export-file";
 import type { ExportFormat } from "./export-file";
+import { NEWS_HASH, useNewsView } from "./use-news-view";
 import { WebBatchLimitError, auditWebFiles } from "./web-batch";
 import type { WebBatchProgress, WebInputFile } from "./web-batch";
 
@@ -26,6 +28,7 @@ export function App() {
   const [batchError, setBatchError] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
+  const isNews = useNewsView();
   const manifest = getManifest();
 
   const handleFilesSelected = (files: readonly WebInputFile[], fromDirectory: boolean) => {
@@ -68,71 +71,75 @@ export function App() {
 
   return (
     <div className="page-shell">
-      <a className="skip-link" href="#conferir">
+      <a className="skip-link" href={isNews ? NEWS_HASH : "#conferir"}>
         Ir para o conteúdo principal
       </a>
 
-      <SiteHeader />
+      <SiteHeader isNews={isNews} />
 
-      <div className="print-header" aria-hidden="true">
-        <p className="print-header__title">Audita Reforma — Relatório de Conferência IBS/CBS</p>
-        <p className="print-header__meta">
-          Núcleo v{CORE_VERSION} · Tabelas oficiais do Portal NF-e · LC 214/2025 (LC 227/2026) · NT
-          2025.002 v1.61
-        </p>
+      <div className="view" hidden={isNews}>
+        <div className="print-header" aria-hidden="true">
+          <p className="print-header__title">Audita Reforma — Relatório de Conferência IBS/CBS</p>
+          <p className="print-header__meta">
+            Núcleo v{CORE_VERSION} · Tabelas oficiais do Portal NF-e · LC 214/2025 (LC 227/2026) · NT
+            2025.002 v1.61
+          </p>
+        </div>
+
+        <HeroSection isCompact={report !== null} />
+
+        <main id="conferir" className="container main-content" tabIndex={-1}>
+          <DropZone
+            disabled={isProcessing}
+            isCompact={report !== null}
+            onFilesSelected={handleFilesSelected}
+          />
+
+          {isProcessing && progress && (
+            <div className="status-banner" role="status" aria-live="polite">
+              Conferindo notas localmente: {progress.processed} de {progress.total} arquivo(s)…
+              <progress
+                className="progress"
+                max={progress.total}
+                value={progress.processed}
+                aria-hidden="true"
+              />
+            </div>
+          )}
+
+          {batchError && (
+            <div className="error-banner" role="alert">
+              <strong>Limite ou erro de entrada:</strong> {batchError}
+            </div>
+          )}
+
+          {report && (
+            <div className="results-stack">
+              {exportError && (
+                <div className="error-banner" role="alert">
+                  <strong>Erro na exportação:</strong> {exportError}
+                </div>
+              )}
+              <BatchSummaryCards
+                report={report}
+                onExportCsv={() => handleExport("csv")}
+                onExportJson={() => handleExport("json")}
+                onClear={handleClear}
+              />
+              <InvoiceTable report={report} />
+            </div>
+          )}
+
+          <ValueCards />
+          <RulesSection />
+          <PrivacySection />
+          <AboutSection manifest={manifest} />
+          <FaqSection />
+          <ContactSection />
+        </main>
       </div>
 
-      <HeroSection isCompact={report !== null} />
-
-      <main id="conferir" className="container main-content" tabIndex={-1}>
-        <DropZone
-          disabled={isProcessing}
-          isCompact={report !== null}
-          onFilesSelected={handleFilesSelected}
-        />
-
-        {isProcessing && progress && (
-          <div className="status-banner" role="status" aria-live="polite">
-            Conferindo notas localmente: {progress.processed} de {progress.total} arquivo(s)…
-            <progress
-              className="progress"
-              max={progress.total}
-              value={progress.processed}
-              aria-hidden="true"
-            />
-          </div>
-        )}
-
-        {batchError && (
-          <div className="error-banner" role="alert">
-            <strong>Limite ou erro de entrada:</strong> {batchError}
-          </div>
-        )}
-
-        {report && (
-          <div className="results-stack">
-            {exportError && (
-              <div className="error-banner" role="alert">
-                <strong>Erro na exportação:</strong> {exportError}
-              </div>
-            )}
-            <BatchSummaryCards
-              report={report}
-              onExportCsv={() => handleExport("csv")}
-              onExportJson={() => handleExport("json")}
-              onClear={handleClear}
-            />
-            <InvoiceTable report={report} />
-          </div>
-        )}
-
-        <ValueCards />
-        <RulesSection />
-        <PrivacySection />
-        <AboutSection manifest={manifest} />
-        <FaqSection />
-        <ContactSection />
-      </main>
+      {isNews && <NewsPage />}
 
       <SiteFooter manifest={manifest} />
     </div>

@@ -1,10 +1,16 @@
+import { NEWS_HASH } from "../use-news-view";
+
 export const REPOSITORY_URL = "https://github.com/geriobrito/audita-reforma";
 export const ISSUES_NEW_URL = "https://github.com/geriobrito/audita-reforma/issues/new/choose";
 export const SECURITY_POLICY_URL = "https://github.com/geriobrito/audita-reforma/blob/main/SECURITY.md";
 export const SECURITY_ADVISORY_URL =
   "https://github.com/geriobrito/audita-reforma/security/advisories/new";
 
-export function SiteHeader() {
+interface SiteHeaderProps {
+  readonly isNews: boolean;
+}
+
+export function SiteHeader({ isNews }: SiteHeaderProps) {
   return (
     <header className="topbar">
       <div className="container topbar__inner">
@@ -36,6 +42,15 @@ export function SiteHeader() {
             <li>
               <a className="topnav__link" href="#regras">
                 Regras
+              </a>
+            </li>
+            <li>
+              <a
+                className="topnav__link"
+                href={NEWS_HASH}
+                aria-current={isNews ? "page" : undefined}
+              >
+                Novidades
               </a>
             </li>
             <li>

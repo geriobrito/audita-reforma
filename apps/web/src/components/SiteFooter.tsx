@@ -1,5 +1,6 @@
 import { CORE_VERSION } from "@audita-reforma/core";
 import type { DataManifest } from "@audita-reforma/dados";
+import { NEWS_HASH } from "../use-news-view";
 import { ISSUES_NEW_URL, REPOSITORY_URL, SECURITY_POLICY_URL } from "./SiteHeader";
 
 interface SiteFooterProps {
@@ -40,6 +41,9 @@ export function SiteFooter({ manifest }: SiteFooterProps) {
             </li>
             <li>
               <a href="#regras">Regras CR001–CR006</a>
+            </li>
+            <li>
+              <a href={NEWS_HASH}>Novidades</a>
             </li>
             <li>
               <a href="#privacidade">Privacidade local</a>
