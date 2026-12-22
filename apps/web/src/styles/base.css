@@ -223,13 +223,7 @@ a:hover {
 /* Alto contraste do sistema: sem cor de fundo, os controles precisam de contorno. */
 @media (forced-colors: active) {
   .btn,
-  .card,
-  .metric-box,
-  .filter-pill {
+  .card {
     border: 1px solid CanvasText;
-  }
-
-  .filter-pill--active {
-    border-width: 3px;
   }
 }

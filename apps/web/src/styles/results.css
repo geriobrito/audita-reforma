@@ -730,3 +730,22 @@
     text-align: right;
   }
 }
+
+@media (forced-colors: active) {
+  .batch-total,
+  .metric-box,
+  .tax-diff-bar,
+  .filter-pill,
+  .detail-panel {
+    border: 1px solid CanvasText;
+  }
+
+  .filter-pill.filter-pill--active {
+    border: 3px solid Highlight;
+  }
+
+  /* O fundo que o sistema põe atrás do número não pode cobrir o rótulo. */
+  .batch-total__value {
+    line-height: 1.4;
+  }
+}
