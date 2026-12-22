@@ -23,9 +23,9 @@ function getRulesCatalog(): readonly RuleDocItem[] {
       code: "CR001",
       title: "Presença do grupo IBSCBS",
       checks:
-        "Verifica se cada item da NF-e traz o grupo <IBSCBS> e, quando o CST exige tributação normal, se o subgrupo <gIBSCBS> foi preenchido.",
+        "Verifica se cada item da NF-e traz o grupo <IBSCBS> e, quando o CST exige tributação normal, se o subgrupo <gIBSCBS> foi preenchido. Leva em conta a finalidade da nota (finNFe), o regime do emitente (CRT) e a data de emissão.",
       triggersWhen:
-        "O item não possui <IBSCBS>, ou traz um CST que exige tributação sem informar <gIBSCBS> (nem outro grupo específico aplicável).",
+        "O grupo era exigido na data de emissão e o item não possui <IBSCBS>, ou traz um CST que exige tributação sem informar <gIBSCBS> (nem outro grupo específico aplicável). Quando não dá para afirmar que o grupo é exigido, a nota recebe um aviso NOT_CHECKED em vez de erro.",
       basis: buildCr001LegalBasis(),
     },
     {

@@ -1,5 +1,5 @@
 import { getManifest } from "@audita-reforma/dados";
-import type { OfficialTableName } from "@audita-reforma/dados";
+import type { IsoDate, OfficialTableName } from "@audita-reforma/dados";
 import type { LegalBasis, OfficialTableProvenance, SchemaProvenance } from "../types.js";
 
 /**
@@ -30,14 +30,26 @@ function getOfficialTableProvenance(
   };
 }
 
-export function buildCr001LegalBasis(): LegalBasis {
+/**
+ * Fundamentação da CR001. O art. 348, §§ 3º e 4º, só alcança fatos geradores de 2026: com a data
+ * de emissão informada, é citado apenas nesse ano; sem data (catálogo de regras), é citado sempre.
+ */
+export function buildCr001LegalBasis(issuedAt?: IsoDate): LegalBasis {
+  const articles = [
+    "LC 214/2025, art. 60, caput, §§ 2º, 3º e 6º",
+    "LC 214/2025, art. 341-G, IV e XIII (incluído pela LC 227/2026, art. 174)",
+    "Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, I e §§ 1º a 4º (§ 1º com redação do Ato Conjunto RFB/CGIBS nº 7/2026)",
+  ];
+  if (issuedAt === undefined || issuedAt.startsWith("2026-")) {
+    articles.push(
+      "LC 214/2025, art. 348, §§ 3º e 4º (fatos geradores de 2026: em caso de auto de infração, intimação para suprir a omissão em 60 dias; atendê-la extingue a penalidade)",
+    );
+  }
   return {
     legislation: LC_CONSOLIDATED,
-    articles: [
-      "LC 214/2025, art. 60, caput, §§ 2º, 3º e 6º",
-      "LC 214/2025, art. 341-G, IV e XIII (incluído pela LC 227/2026, art. 174)",
-    ],
-    technicalNote: "NT 2025.002 v1.61 — Grupo UB (det/imposto/IBSCBS)",
+    articles,
+    technicalNote:
+      "NT 2025.002 v1.61 — Grupo UB (det/imposto/IBSCBS), regras UB12-05, UB12-10 e UB13-30; NT 2026.005 v1.01",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
 }

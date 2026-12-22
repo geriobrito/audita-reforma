@@ -364,7 +364,14 @@ function extractIssuer(infNfe: XmlElementNode): ParsedNfeIssuer | null {
     taxId: cnpj ?? cpf ?? null,
     taxIdType: cnpj !== null ? "CNPJ" : cpf !== null ? "CPF" : null,
     name: getOptionalText(emitNode, "xNome", ctx),
+    taxRegimeCode: getOptionalText(emitNode, "CRT", ctx),
+    ibsCbsRegimeType: getOptionalText(emitNode, "tpRegimeIBSCBS", ctx),
   };
+}
+
+function extractAnpProductCode(prod: XmlElementNode, context: string): string | null {
+  const comb = findUniqueChild(prod, "comb", context);
+  return comb ? getOptionalText(comb, "cProdANP", `${context}/comb`) : null;
 }
 
 function extractGovPurchase(ideNode: XmlElementNode): ParsedGovPurchase | null {
@@ -440,12 +447,15 @@ export function parseNfeXml(xmlInput: string, options: ParseOptions = {}): Parse
     seenItemNumbers.add(itemNumber);
 
     const prod = findUniqueChild(det, "prod", `det[${itemNumber}]`);
+    const prodCtx = `det[${itemNumber}]/prod`;
     const imposto = requireUniqueChild(det, "imposto", `det[${itemNumber}]`);
 
     items.push({
       itemNumber,
-      productCode: prod ? getOptionalText(prod, "cProd", `det[${itemNumber}]/prod`) : null,
-      description: prod ? getOptionalText(prod, "xProd", `det[${itemNumber}]/prod`) : null,
+      productCode: prod ? getOptionalText(prod, "cProd", prodCtx) : null,
+      description: prod ? getOptionalText(prod, "xProd", prodCtx) : null,
+      cfop: prod ? getOptionalText(prod, "CFOP", prodCtx) : null,
+      anpProductCode: prod ? extractAnpProductCode(prod, prodCtx) : null,
       ibsCbs: extractIbsCbsGroup(imposto, itemNumber),
     });
   }
@@ -457,6 +467,9 @@ export function parseNfeXml(xmlInput: string, options: ParseOptions = {}): Parse
       number: getOptionalText(ide, "nNF", "infNFe/ide"),
       series: getOptionalText(ide, "serie", "infNFe/ide"),
       issuedAt,
+      issuePurpose: getOptionalText(ide, "finNFe", "infNFe/ide"),
+      debitNoteType: getOptionalText(ide, "tpNFDebito", "infNFe/ide"),
+      creditNoteType: getOptionalText(ide, "tpNFCredito", "infNFe/ide"),
       issuer: extractIssuer(infNfe),
       govPurchase: extractGovPurchase(ide),
     },

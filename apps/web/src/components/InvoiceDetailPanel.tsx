@@ -85,7 +85,8 @@ export function InvoiceDetailPanel({ invoice }: InvoiceDetailPanelProps) {
           </h3>
           <p className="detail-panel__notice-hint">
             Avisos <code>NOT_CHECKED</code> indicam grupos especiais ainda fora do recálculo automático
-            desta versão e <strong>não</strong> são contabilizados como divergências.
+            desta versão, ou grupos ausentes cuja exigência não pôde ser confirmada, e{" "}
+            <strong>não</strong> são contabilizados como divergências.
           </p>
           <ul className="notice-list">
             {invoice.notices.map((notice, index) => (

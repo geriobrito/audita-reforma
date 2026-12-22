@@ -24,6 +24,8 @@ describe("@audita-reforma/core — parser XML seguro de NF-e (modelo 55)", () =>
       taxId: "00000000000191",
       taxIdType: "CNPJ",
       name: "EMPRESA SINTETICA MODELO LTDA",
+      taxRegimeCode: null,
+      ibsCbsRegimeType: null,
     });
     expect(parsed.items).toHaveLength(2);
 
@@ -94,6 +96,58 @@ describe("@audita-reforma/core — parser XML seguro de NF-e (modelo 55)", () =>
     expect(() => parseNfeXml(dupIbsCbs)).toThrow(/duplicada/i);
   });
 
+  describe("campos de finalidade, regime e produto usados pela CR001", () => {
+    const FIELD_XML = `<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe versao="4.00">
+    <ide><mod>55</mod><finNFe>5</finNFe><tpNFDebito>07</tpNFDebito><tpNFCredito>03</tpNFCredito></ide>
+    <emit><CRT>1</CRT><tpRegimeIBSCBS>1</tpRegimeIBSCBS></emit>
+    <det nItem="1">
+      <prod><CFOP>5656</CFOP><comb><cProdANP>000000000</cProdANP></comb></prod>
+      <imposto/>
+    </det>
+  </infNFe>
+</NFe>`;
+
+    it("lê os sete campos e devolve null quando ausentes", () => {
+      const parsed = parseNfeXml(FIELD_XML);
+      expect(parsed.document).toMatchObject({
+        issuePurpose: "5",
+        debitNoteType: "07",
+        creditNoteType: "03",
+        issuer: { taxRegimeCode: "1", ibsCbsRegimeType: "1" },
+      });
+      expect(parsed.items[0]).toMatchObject({ cfop: "5656", anpProductCode: "000000000" });
+
+      const empty = parseNfeXml(
+        '<NFe><infNFe><ide><mod>55</mod></ide><emit/><det nItem="1"><imposto/></det></infNFe></NFe>',
+      );
+      expect(empty.document).toMatchObject({
+        issuePurpose: null,
+        debitNoteType: null,
+        creditNoteType: null,
+        issuer: { taxRegimeCode: null, ibsCbsRegimeType: null },
+      });
+      expect(empty.items[0]).toMatchObject({ cfop: null, anpProductCode: null });
+    });
+
+    it.each([
+      "finNFe",
+      "tpNFDebito",
+      "tpNFCredito",
+      "CRT",
+      "tpRegimeIBSCBS",
+      "CFOP",
+      "comb",
+      "cProdANP",
+    ])("rejeita <%s> duplicada", (tag) => {
+      const duplicated = FIELD_XML.replace(new RegExp(`<${tag}>.*</${tag}>`), "$&$&");
+      expect(duplicated).not.toBe(FIELD_XML);
+      expect(() => parseNfeXml(duplicated)).toThrow(
+        expect.objectContaining({ code: "XML_DUPLICATE_TAG" }),
+      );
+    });
+  });
+
   it("extrai emitente com CPF, tolera ausência de <emit> e rejeita CNPJ+CPF simultâneos", () => {
     const semEmit = loadFixture("nfe-nao-tributada-valida.xml").replace(
       /<emit>[\s\S]*?<\/emit>/,
@@ -109,6 +163,8 @@ describe("@audita-reforma/core — parser XML seguro de NF-e (modelo 55)", () =>
       taxId: "00000000191",
       taxIdType: "CPF",
       name: "EMPRESA SINTETICA MODELO LTDA",
+      taxRegimeCode: "3",
+      ibsCbsRegimeType: null,
     });
 
     const ambos = loadFixture("nfe-nao-tributada-valida.xml").replace(
