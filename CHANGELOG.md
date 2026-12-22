@@ -23,6 +23,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
   - tags fora do esquema oficial em `IBSCBS`, `gIBSCBS`, `gIBSUF`, `gIBSMun`, `gCBS` e `IBSCBSTot` geram aviso `NOT_CHECKED`;
   - data de emissão ausente, ilegível ou inexistente no calendário gera aviso, em vez de desligar a conferência de vigência;
   - alíquota nominal diferente da fixada na LC 214/2025 (arts. 343, 344 e 346) gera aviso.
+- Exportação de lote grande, somas e fundamentação legal ([#34](https://github.com/geriobrito/audita-reforma/issues/34)):
+  - **exportação**: JSON, CSV e texto são gerados em partes, sem a string única que estourava (`Invalid string length`) e fazia perder o relatório; no site, uma falha na exportação mostra mensagem e mantém o resultado na tela; na CLI, o arquivo de `--saida` só é substituído depois de tudo gravado;
+  - **`CR005`**: `vIBS` é conferido contra `vIBSUF + vIBSMun` declarados, menos o crédito presumido dedutível, sem tolerância (rejeição 1150); o erro de uma parcela não se repete mais em `vIBS`;
+  - **somas**: `cCredPres` desconhecido não faz mais a diferença de IBS sumir do total; nota com chave de acesso repetida no lote soma uma única vez e é sinalizada;
+  - **CSV**: aspas em todo campo textual, para que vírgula ou tabulação não abram célula nova em outras configurações de planilha;
+  - **conteúdo do XML**: modelo, `CST`, `cClassTrib`, `cCredPres`, chave, número, série e CNPJ/CPF fora do formato oficial não são mais repetidos no relatório, e o nome do emitente é limitado a 60 caracteres;
+  - **fundamentação da `CR004` e da `CR005`**: a multa do art. 341-F, I só é citada em imposto declarado a menor, agora com o § 3º (multa de 50%); a descrição do art. 47, § 2º, I segue o texto da lei; saem os arts. 12, 14 e 15, que tratam do que a regra não confere; entram, conforme o achado, os arts. 343, 344, 346 e 348 (transição), 472 (compra governamental) e 171, 444 e 462 (crédito presumido deduzido). O art. 473 é citado só no aviso de alíquota não conferida.
 
 ### Alterado
 
@@ -31,11 +38,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 - **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr004(item, document)` e `evaluateCr005(item, document)` recebem os dados do documento em vez do redutor de compra governamental, e a `evaluateCr004` passa a devolver `{ findings, notices }`. `AuditNotice.group` aceita também `"gDevTrib"`.
 - **Notas tributadas emitidas a partir de 01/01/2027 passam a sair como "Não conferida"**, e não "OK", mesmo sem divergência: a alíquota da CBS desse período ainda não está em `@audita-reforma/dados`. É um aviso por nota, até a importação da tabela oficial de alíquotas (IT 2026.002).
 - **`@audita-reforma/core`**: `document.issuedAt` é `null` quando `dhEmi` traz data que não existe no calendário. `AuditNotice.group` aceita também `"gEstornoCred"`, `"gTribCompraGov"`, `"naoReconhecido"`, `"dhEmi"`, `"pIBSUF"`, `"pIBSMun"` e `"pCBS"`.
+- **Relatório JSON (mudança incompatível no formato)**: passa a `schemaVersion: 2`. Cada achado traz `legalBasisId` no lugar de `legalBasis` e `legalBasisSummary`, e o texto fica uma única vez em `legalBases`.
+- **Relatório CSV (mudança incompatível no formato)**: a coluna `fundamentacao` traz o código, e a legenda vem no fim, em linhas com `tipo_registro` igual a `fundamentacao`. Há a coluna nova `repetida_de`, no fim, e os tipos de registro `nota_repetida` e `detalhes_omitidos`.
+- **Limite de 200.000 ocorrências (achados e avisos) detalhadas por lote.** O excedente continua nas somas e nos contadores, e a omissão é avisada em todos os formatos e no site.
+- **`@audita-reforma/core` (mudança incompatível na API)**: `buildCr004LegalBasis` e `buildCr005LegalBasis` recebem os dados do achado e, sem argumento, devolvem tudo o que a regra pode citar; `escapeCsvCell` sempre põe aspas; `BatchLimits`, `BatchInvoiceReport`, `BatchSummary` e `BatchAuditReport` têm campos novos obrigatórios; `accessKey`, `number`, `series` e `issuer.taxId` são `null` quando fora do formato oficial.
+- **`@audita-reforma/cli` e site**: o resumo mostra a diferença líquida e a absoluta, e quantas notas são repetidas. No formato texto, o rótulo `Soma diferenças` passa a `Diferença`.
 - **`@audita-reforma/cli`**: o formato texto passa a mostrar a mensagem de cada divergência, já presente no CSV, no JSON e no site.
 
 ### Adicionado
 
 - **`@audita-reforma/core`**: leitura de `finNFe`, `tpNFDebito`, `tpNFCredito`, `CRT`, `tpRegimeIBSCBS`, `CFOP` e `cProdANP`, com rejeição de tags duplicadas.
+- **`@audita-reforma/core`**: `generateReportCsv` e `generateReportJson` geram o relatório em partes; `createBatchCollector` acumula o lote já com o limite de ocorrências; `createLegalBasisRegistry` dá código às fundamentações.
 - **`@audita-reforma/core`**: leitura de `gEstornoCred` (no item e em `IBSCBSTot`), `gTribCompraGov`, `gMono` e `gTribSN` de `IBSCBSTot` e das tags fora do esquema oficial.
 
 ## [0.1.1] — 2026-12-21
