@@ -29,13 +29,40 @@ export interface DataManifestEntry {
   readonly recordCount: number;
 }
 
-export interface DataManifest {
+/** Parte do manifesto gerada a partir das planilhas oficiais. */
+export interface TableManifest {
   readonly schemaVersion: 2;
   readonly entries: readonly DataManifestEntry[];
 }
 
+/** Ato publicado no Diário Oficial da União cujos valores foram transcritos à mão. */
+export interface LegalActEntry {
+  readonly id: string;
+  readonly title: string;
+  /** Edição, seção e página do Diário Oficial. */
+  readonly publication: string;
+  readonly publishedAt: IsoDate;
+  readonly collectedAt: IsoDate;
+  readonly sourceUrl: string;
+  readonly sizeBytes: number;
+  readonly sourceSha256: string;
+}
+
+export interface DataManifest extends TableManifest {
+  readonly legalActs: readonly LegalActEntry[];
+}
+
 export interface SourcedRecord {
   readonly sourceId: string;
+}
+
+/** Valores que o Senado Federal fixa por exercício para a CBS (LC 214/2025, arts. 14, 18 e 370). */
+export interface CbsReferenceEntry extends SourcedRecord {
+  /** Alíquota de referência em pontos-base inteiros (1050 = 10,5%). */
+  readonly referenceRateBps: number;
+  /** Redutor das compras governamentais em pontos-base inteiros (3970 = 39,7%). */
+  readonly govPurchaseReductionBps: number;
+  readonly validity: ValidityPeriod;
 }
 
 export interface CstFlags {

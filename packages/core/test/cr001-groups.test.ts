@@ -32,8 +32,8 @@ describe("CR001 — grupo exigido pelo código e ausente", () => {
     ],
     ["410030 sem gEstornoCred", { cst: "410", cClassTrib: "410030" }, "IBSCBS.gEstornoCred 1173"],
     [
-      "620 sem gIBSCBSMono em 2027",
-      { cst: "620", cClassTrib: "620001", issuedAt: "2027-01-01T00:00:00-03:00" },
+      "620 sem gIBSCBSMono em 01/03/2027",
+      { cst: "620", cClassTrib: "620001", issuedAt: "2027-03-01T00:00:00-03:00" },
       "IBSCBS.gIBSCBSMono 1116",
     ],
   ])("%s", (_label, options, expected) => {
@@ -87,7 +87,7 @@ describe("CR001 — grupo exigido pelo código e ausente", () => {
 });
 
 describe("CR001 — gIBSCBSMono ausente com exigência incerta", () => {
-  const mono = { cst: "620", cClassTrib: "620001", issuedAt: "2027-01-15T12:00:00-03:00" };
+  const mono = { cst: "620", cClassTrib: "620001", issuedAt: "2027-06-15T12:00:00-03:00" };
 
   it.each<[string, Partial<NfeOptions>]>([
     ["31/12/2026", { issuedAt: "2026-12-31T23:59:59-03:00" }],
@@ -97,7 +97,13 @@ describe("CR001 — gIBSCBSMono ausente com exigência incerta", () => {
     ["crédito 06", { ide: "<finNFe>5</finNFe><tpNFCredito>06</tpNFCredito>" }],
     ["débito 07", { ide: "<finNFe>6</finNFe><tpNFDebito>07</tpNFDebito>" }],
     ["débito 09", { ide: "<finNFe>6</finNFe><tpNFDebito>09</tpNFDebito>" }],
-    ["Simples antes de 01/03/2027", { emit: "<CRT>1</CRT>" }],
+    // Bimestre adiado pelo acordo nas ADIs 8.053 e 8.071
+    ["01/01/2027", { issuedAt: "2027-01-01T00:00:00-03:00" }],
+    ["28/02/2027", { issuedAt: "2027-02-28T23:59:59-03:00" }],
+    [
+      "Simples antes de 01/03/2027",
+      { issuedAt: "2027-02-28T23:59:59-03:00", emit: "<CRT>1</CRT>" },
+    ],
   ])("%s: aviso, sem erro", (_label, overrides) => {
     const result = auditGroups({ ...mono, ...overrides });
     expect(result.findings).toEqual([]);

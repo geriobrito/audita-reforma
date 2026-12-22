@@ -48,6 +48,8 @@ const DECLARED = "art. 60, § 1º";
 const REDUCTION = "art. 16, parágrafo único";
 const REDUCTION_2026 = 'art. 348, III, "a"';
 const REDUCTION_2027 = "art. 344, parágrafo único, I";
+const CBS_REDUCTION_2027 = "art. 347, § 1º, I";
+const CBS_RATE_2027 = "art. 347, com a Resolução do Senado Federal nº 61, de 2026, art. 1º";
 const GOV = "art. 472, caput e I";
 
 /** Item do CST 200 (redução oficial de 60%) com os três tributos nas alíquotas informadas. */
@@ -116,12 +118,17 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
       cite(
         { ibsUfRate: "0.0500", ibsUfValue: "9.00", ibsMunRate: "0.0500", ibsMunValue: "0.50" },
         "gIBSUF.vIBSUF",
-        { issuedAt: "2027-02-01T12:00:00-04:00" },
+        { issuedAt: "2027-03-01T12:00:00-04:00" },
       ),
     ).toEqual(["art. 344", CREDIT, DECLARED]);
+    expect(
+      cite({ cbsRate: "10.4000", cbsValue: "199.00" }, "gCBS.vCBS", {
+        issuedAt: "2027-03-01T12:00:00-04:00",
+      }),
+    ).toEqual([CBS_RATE_2027, CREDIT, DECLARED]);
     // A lei fixa a CBS de 0,9% só para 2026; os arts. 343 e 346 não alcançam 2025.
     expect(
-      cite({ cbsValue: "99.00" }, "gCBS.vCBS", { issuedAt: "2027-02-01T12:00:00-04:00" }),
+      cite({ cbsValue: "99.00" }, "gCBS.vCBS", { issuedAt: "2027-03-01T12:00:00-04:00" }),
     ).toEqual([CREDIT, DECLARED]);
     expect(
       cite({ cbsValue: "99.00" }, "gCBS.vCBS", { issuedAt: "2025-12-01T12:00:00-04:00" }),
@@ -154,7 +161,7 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
       PENALTY,
     ]);
 
-    const in2027 = wrongReduction("2027-02-01T12:00:00-04:00", {
+    const in2027 = wrongReduction("2027-03-01T12:00:00-04:00", {
       uf: "0.0500",
       mun: "0.0500",
       cbs: "0.9000",
@@ -167,7 +174,13 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
       DECLARED,
       PENALTY,
     ]);
-    expect(citedFor(in2027, "gCBS.vCBS")).toEqual([REDUCTION, CREDIT, DECLARED, PENALTY]);
+    expect(citedFor(in2027, "gCBS.vCBS")).toEqual([
+      REDUCTION,
+      CBS_REDUCTION_2027,
+      CREDIT,
+      DECLARED,
+      PENALTY,
+    ]);
   });
 
   it("não cita redução em achado de diferimento nem de devolução", () => {
@@ -187,8 +200,8 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
     const citeGov = (issuedAt: string, field: string) =>
       cite({ cbsValue: "1.00" }, field, { issuedAt, ide: govIde });
 
-    expect(citeGov("2027-02-01T12:00:00-04:00", "gCBS.gRed")).toEqual([GOV, DECLARED]);
-    expect(citeGov("2027-02-01T12:00:00-04:00", "gCBS.vCBS")).toEqual([
+    expect(citeGov("2027-03-01T12:00:00-04:00", "gCBS.gRed")).toEqual([GOV, DECLARED]);
+    expect(citeGov("2027-03-01T12:00:00-04:00", "gCBS.vCBS")).toEqual([
       GOV,
       CREDIT,
       DECLARED,
@@ -203,10 +216,10 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
     const rateNotice = (options: Options) =>
       audit(buildGIbsCbs(), options).notices.find((notice) => notice.group === "pCBS")?.message;
 
-    expect(rateNotice({ issuedAt: "2027-02-01T12:00:00-04:00", ide })).toContain(
+    expect(rateNotice({ issuedAt: "2027-03-01T12:00:00-04:00", ide })).toContain(
       "LC 214/2025, art. 473",
     );
-    expect(rateNotice({ issuedAt: "2027-02-01T12:00:00-04:00" })).not.toContain("art. 473");
+    expect(rateNotice({ issuedAt: "2027-03-01T12:00:00-04:00" })).not.toContain("art. 473");
   });
 
   it("cita o artigo do crédito presumido deduzido de vIBS, conforme o código", () => {

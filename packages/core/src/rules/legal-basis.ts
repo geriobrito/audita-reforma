@@ -1,6 +1,7 @@
 import { getManifest } from "@audita-reforma/dados";
 import type { IsoDate, OfficialTableName } from "@audita-reforma/dados";
 import type { LegalBasis, OfficialTableProvenance, SchemaProvenance } from "../types.js";
+import { isInPostponedPeriod } from "./postponement.js";
 
 /**
  * Proveniência do esquema XML oficial da NF-e consultado para o parser e as regras do núcleo.
@@ -28,6 +29,15 @@ function getOfficialTableProvenance(
     sourceUrl: entry.sourceUrl,
     sourceSha256: entry.sourceSha256,
   };
+}
+
+/** Nome do ato transcrito em packages/dados. */
+export function findLegalActTitle(id: string): string {
+  const act = getManifest().legalActs.find((item) => item.id === id);
+  if (!act) {
+    throw new Error(`Ato não encontrado no manifesto: ${id}`);
+  }
+  return act.title;
 }
 
 /**
@@ -133,8 +143,8 @@ function applyTableReference(basis: LegalBasis, reference: RuleTableReference): 
 
 /** O que determina os artigos citados em um achado da CR004 ou da CR005. */
 export interface TaxLegalReference extends RuleTableReference {
-  /** Ano do fato gerador, ou null quando a nota não tem data de emissão válida. */
-  readonly year?: string | null;
+  /** Data de emissão, ou null quando a nota não tem uma válida. */
+  readonly issuedAt?: IsoDate | null;
   /** Artigo que fixa a alíquota nominal usada no cálculo; null se ela não é a da lei. */
   readonly nominalRateArticle?: string | null;
   /** O achado envolve redução de alíquota de regime diferenciado ou específico. */
@@ -155,6 +165,8 @@ const TAX_ARTICLES = {
     'LC 214/2025, art. 348, III, "a" (fatos geradores de 2026: as alíquotas dos arts. 343 e 346 são aplicadas com a respectiva redução)',
   ibsReduction2027:
     "LC 214/2025, art. 344, parágrafo único, I (fatos geradores de 2027 e 2028: as alíquotas do IBS são aplicadas com a respectiva redução)",
+  cbsReduction2027:
+    "LC 214/2025, art. 347, § 1º, I (fatos geradores de 2027 e 2028: a diminuição de 0,1 ponto percentual da CBS é proporcional nas operações com alíquota reduzida)",
   govReduction:
     "LC 214/2025, art. 472, caput e I (redutor de alíquota em compra governamental a partir de 2027; redação dada pela LC 227/2026)",
   buyerCredit:
@@ -171,6 +183,8 @@ const NOMINAL_RATE_ARTICLES: Readonly<Record<string, string>> = {
   "art. 343": "LC 214/2025, art. 343 (alíquota do IBS em 2026: 0,1% estadual)",
   "art. 344": "LC 214/2025, art. 344 (alíquota do IBS em 2027 e 2028: 0,05% estadual e 0,05% municipal)",
   "art. 346": "LC 214/2025, art. 346 (alíquota da CBS em 2026: 0,9%)",
+  "art. 347":
+    "LC 214/2025, art. 347, com a Resolução do Senado Federal nº 61, de 2026, art. 1º (alíquota da CBS em 2027: 10,4%, que é a de referência, de 10,5%, menos 0,1 ponto percentual)",
 };
 
 const DEDUCTED_CREDIT_ARTICLES: Readonly<Record<string, string>> = {
@@ -184,7 +198,10 @@ const DEDUCTED_CREDIT_ARTICLES: Readonly<Record<string, string>> = {
 
 function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): readonly string[] {
   const { nominalRateArticle, deductedCreditArticle, differenceCents } = reference;
-  const year = reference.year ?? "";
+  const issuedAt = reference.issuedAt ?? null;
+  const year = issuedAt?.slice(0, 4) ?? "";
+  // No bimestre adiado não se citam as regras de 2027 (arts. 344, 347 e 472) nem a multa.
+  const isPostponed = issuedAt !== null && isInPostponedPeriod(issuedAt);
   const articles: string[] = [];
 
   if (nominalRateArticle) {
@@ -194,11 +211,11 @@ function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): read
     articles.push(TAX_ARTICLES.reduction);
     if (year === "2026") {
       articles.push(TAX_ARTICLES.reduction2026);
-    } else if (tax === "IBS" && (year === "2027" || year === "2028")) {
-      articles.push(TAX_ARTICLES.ibsReduction2027);
+    } else if (!isPostponed && (year === "2027" || year === "2028")) {
+      articles.push(tax === "IBS" ? TAX_ARTICLES.ibsReduction2027 : TAX_ARTICLES.cbsReduction2027);
     }
   }
-  if (reference.hasGovReduction && year >= "2027") {
+  if (reference.hasGovReduction && !isPostponed && year >= "2027") {
     articles.push(TAX_ARTICLES.govReduction);
   }
   if (deductedCreditArticle) {
@@ -216,7 +233,7 @@ function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): read
   }
   // Os primeiros fatos geradores são de 2026: não há tributo a declarar em nota anterior.
   const isBeforeTax = year !== "" && year < "2026";
-  if (differenceCents !== undefined && differenceCents < 0 && !isBeforeTax) {
+  if (differenceCents !== undefined && differenceCents < 0 && !isBeforeTax && !isPostponed) {
     articles.push(TAX_ARTICLES.penalty);
   }
   return articles;
@@ -225,8 +242,10 @@ function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): read
 /** Tudo o que a regra pode citar, para o catálogo de regras (sem um achado específico). */
 const CR004_CATALOG_ARTICLES: readonly string[] = [
   NOMINAL_RATE_ARTICLES["art. 346"]!,
+  NOMINAL_RATE_ARTICLES["art. 347"]!,
   TAX_ARTICLES.reduction,
   TAX_ARTICLES.reduction2026,
+  TAX_ARTICLES.cbsReduction2027,
   TAX_ARTICLES.govReduction,
   TAX_ARTICLES.buyerCredit,
   TAX_ARTICLES.declaration,

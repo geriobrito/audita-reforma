@@ -43,7 +43,7 @@ export interface TaxSliceContext {
   readonly classTrib: ClassTribEntry | null;
   /** Fatos da nota e do item que determinam os artigos de lei citados no achado. */
   readonly legal: Required<
-    Pick<TaxLegalReference, "year" | "nominalRateArticle" | "hasReduction" | "hasGovReduction">
+    Pick<TaxLegalReference, "issuedAt" | "nominalRateArticle" | "hasReduction" | "hasGovReduction">
   >;
 }
 
@@ -65,7 +65,6 @@ function buildLegalFacts(
   classTrib: ClassTribEntry | null,
 ): TaxSliceContext["legal"] {
   const issuedAt = toCalendarDate(document.issuedAt);
-  const year = issuedAt?.slice(0, 4) ?? null;
   const { govPurchase } = document;
   // Os arts. 343 e 346 tratam de fatos geradores de 2026; em compra governamental, a partir de
   // 2027, a alíquota segue o art. 473, que esta versão não confere.
@@ -77,7 +76,7 @@ function buildLegalFacts(
   const statutory = isRateSetByLaw ? findStatutoryRate(name, issuedAt) : null;
   const reduction = slice?.reduction ?? null;
   return {
-    year,
+    issuedAt,
     nominalRateArticle:
       statutory !== null && statutory.rateScale4 === slice?.nominalRateScale4
         ? statutory.article
@@ -127,10 +126,10 @@ function buildSliceLegalBasis(
   scope: SliceLegalScope,
   reference: RuleTableReference,
 ): LegalBasis {
-  const { year, nominalRateArticle, hasReduction, hasGovReduction } = legal;
+  const { issuedAt, nominalRateArticle, hasReduction, hasGovReduction } = legal;
   const taxReference: TaxLegalReference = {
     ...reference,
-    year,
+    issuedAt,
     ...(scope !== "none" ? { hasReduction, hasGovReduction } : {}),
     ...(scope === "effectiveRate" ? { nominalRateArticle } : {}),
   };

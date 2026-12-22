@@ -29,10 +29,15 @@ export function AboutSection({ manifest }: AboutSectionProps) {
             NF-e (Informe Técnico 2025.002), registradas em manifesto versionado com URL de origem,
             data de coleta e hash SHA-256 auditável — nenhum código ou alíquota é inventado.
           </p>
-          <ul className="inline-meta-list" aria-label="Tabelas oficiais embarcadas">
+          <ul className="inline-meta-list" aria-label="Fontes oficiais embarcadas">
             {manifest.entries.map((entry) => (
               <li key={entry.id}>
                 <code>{entry.table}</code>: {entry.documentVersion} ({entry.collectedAt})
+              </li>
+            ))}
+            {manifest.legalActs.map((act) => (
+              <li key={act.id}>
+                {act.title}: {act.publication} ({act.collectedAt})
               </li>
             ))}
           </ul>

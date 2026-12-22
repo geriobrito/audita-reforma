@@ -62,9 +62,36 @@ export function FaqSection() {
               <code>NOT_CHECKED</code> para revisão manual do contador.
             </p>
             <p>
-              Nas notas tributadas emitidas a partir de 2027, esse status é esperado: a tabela
-              oficial com a alíquota da CBS ainda não faz parte desta versão, e a alíquota informada
-              na nota não tem com o que ser comparada. As demais regras continuam valendo.
+              Esse status é esperado nas notas tributadas de janeiro e fevereiro de 2027 (veja a
+              próxima pergunta), nas compras governamentais a partir de 2027 e nas notas tributadas a
+              partir de 2028, porque a alíquota da CBS desse ano ainda não foi publicada. As demais
+              regras continuam valendo.
+            </p>
+          </div>
+        </details>
+
+        <details className="faq-item">
+          <summary className="faq-item__question">
+            Como ficam as notas de janeiro e fevereiro de 2027?
+          </summary>
+          <div className="faq-item__answer">
+            <p>
+              O calendário de 2027 está em discussão no STF, nas ADIs 8.053 e 8.071. O acordo
+              homologado em 21/12/2026 adia o início da cobrança para 01/03/2027, mas ainda depende
+              de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da
+              Receita Federal e do CGIBS, e a NT 2025.002 v1.61 ainda traz para 2027 alíquotas
+              diferentes das de 2026.
+            </p>
+            <p>
+              Por isso, nas notas desse bimestre a alíquota não é comparada, e a nota tributada sai
+              como &ldquo;Não conferida&rdquo;. A falta do grupo de IBS/CBS na importação e a do
+              grupo da tributação monofásica geram aviso, e não erro. As demais conferências
+              continuam. Este texto é provisório e será atualizado quando houver decisão.
+            </p>
+            <p>
+              A partir de 01/03/2027, a ferramenta compara a CBS com 10,4%: a alíquota de referência
+              de 10,5%, fixada na Resolução do Senado Federal nº 61/2026, menos 0,1 ponto percentual
+              (LC 214/2025, art. 347). O IBS é comparado com 0,05% estadual e 0,05% municipal.
             </p>
           </div>
         </details>

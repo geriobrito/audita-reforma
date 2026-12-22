@@ -14,11 +14,8 @@ const SCENARIOS: ReadonlyArray<{
   readonly notices: readonly string[];
 }> = [
   { fixture: "nfe-grupo-nao-reconhecido", findings: [], notices: ["naoReconhecido"] },
-  {
-    fixture: "nfe-cr001-monofasica-sem-grupo",
-    findings: ["CR001 IBSCBS.gIBSCBSMono"],
-    notices: [],
-  },
+  // Emitida em 15/01/2027: aviso até 28/02/2027, pelo acordo nas ADIs 8.053 e 8.071.
+  { fixture: "nfe-cr001-monofasica-sem-grupo", findings: [], notices: ["gIBSCBSMono"] },
   {
     fixture: "nfe-cr001-transferencia-credito-sem-grupo",
     findings: ["CR001 IBSCBS.gTransfCred"],

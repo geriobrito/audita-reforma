@@ -234,7 +234,8 @@ export interface AuditNotice {
    * gDevTrib indica devolução de tributo em nota anterior à proibição ou sem data válida;
    * naoReconhecido indica tags fora do esquema oficial, listadas na mensagem; dhEmi indica data
    * de emissão ausente ou inválida; pIBSUF, pIBSMun e pCBS indicam alíquota nominal diferente
-   * da legal ou sem valor oficial a comparar.
+   * da legal ou sem valor oficial a comparar; pRedutor indica redutor de compra governamental
+   * diferente do fixado pelo Senado Federal.
    */
   readonly group:
     | SpecialIbsCbsGroup
@@ -246,7 +247,8 @@ export interface AuditNotice {
     | "dhEmi"
     | "pIBSUF"
     | "pIBSMun"
-    | "pCBS";
+    | "pCBS"
+    | "pRedutor";
   readonly message: string;
 }
 

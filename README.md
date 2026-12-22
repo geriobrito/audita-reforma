@@ -10,6 +10,12 @@ Auditor open source de XML fiscal da reforma tributária do consumo. Confere em 
 
 A calculadora oficial da Receita Federal é uma API voltada a sistemas emissores. Escritórios de contabilidade e desenvolvedores de sistemas menores não têm uma forma aberta, local e auditável de conferir notas já emitidas durante a transição da reforma (2027–2033). O Audita Reforma preenche esse espaço.
 
+## Notas de janeiro e fevereiro de 2027 (texto provisório)
+
+O calendário de 2027 está em discussão no STF, nas ADIs 8.053 e 8.071. Um acordo homologado em 21/12/2026 adia o início da cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS.
+
+Até lá, a ferramenta não compara a alíquota das notas desse bimestre e, na dúvida sobre a obrigação, gera aviso em vez de erro. As demais conferências continuam. Acompanhe na [issue #43](https://github.com/geriobrito/audita-reforma/issues/43).
+
 ## O que está sendo construído
 
 - Biblioteca TypeScript de conferência de XML (NF-e primeiro; NFS-e e NFC-e depois)

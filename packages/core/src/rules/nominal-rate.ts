@@ -1,5 +1,6 @@
+import { findCbsReference } from "@audita-reforma/dados";
 import type { IsoDate } from "@audita-reforma/dados";
-import { formatRateScale4Percent } from "../money.js";
+import { bpsToScale4, formatRateScale4Percent } from "../money.js";
 import type {
   AuditNotice,
   ParsedIbsCbsDetails,
@@ -7,7 +8,9 @@ import type {
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
 } from "../types.js";
+import { findLegalActTitle } from "./legal-basis.js";
 import { findStatutoryRate } from "./legal-rates.js";
+import { POSTPONED_RATES_MESSAGE, isInPostponedPeriod } from "./postponement.js";
 import { buildTaxSliceContext, getTaxSlice } from "./tax-slice.js";
 import type { NtValidation, TaxSliceName } from "./tax-slice.js";
 
@@ -63,6 +66,9 @@ function findLegalRate(
   if (isRegularTaxation) {
     return ZERO_FOR_REGULAR_TAXATION;
   }
+  if (isInPostponedPeriod(issuedAt)) {
+    return null;
+  }
   const year = issuedAt.slice(0, 4);
   if (rates.tag === "pCBS" && details.hasCbsAlcZfm && year >= "2027") {
     return ZERO_FOR_INCENTIVIZED_AREA;
@@ -75,7 +81,10 @@ function findLegalRate(
   const statutory = findStatutoryRate(rates.name, issuedAt);
   return statutory === null
     ? null
-    : { rateScale4: statutory.rateScale4, source: `LC 214/2025, ${statutory.article}` };
+    : {
+        rateScale4: statutory.rateScale4,
+        source: `LC 214/2025, ${statutory.article}${statutory.act ? `, com a ${statutory.act}` : ""}`,
+      };
 }
 
 /** NT 2025.002 v1.61: notas em que a SEFAZ não confere a alíquota contra a do ano de emissão. */
@@ -118,8 +127,37 @@ function buildRateNotice(
 }
 
 /**
+ * Compara o redutor de compra governamental com o que o Senado fixou para o exercício. É aviso, e
+ * não erro, porque a nota não informa se a compra está nas exceções do art. 472.
+ */
+function evaluateGovPurchaseReduction(nfe: ParsedNfe, issuedAt: IsoDate): readonly AuditNotice[] {
+  const { govPurchase } = nfe.document;
+  const reference = findCbsReference(issuedAt);
+  if (
+    govPurchase === null ||
+    reference === undefined ||
+    isInPostponedPeriod(issuedAt) ||
+    !nfe.items.some((item) => item.ibsCbs?.details)
+  ) {
+    return [];
+  }
+  const expectedScale4 = bpsToScale4(reference.govPurchaseReductionBps);
+  if (govPurchase.reductionRateScale4 === expectedScale4) {
+    return [];
+  }
+  return [
+    {
+      code: "NOT_CHECKED",
+      itemNumber: null,
+      group: "pRedutor",
+      message: `Redutor de compra governamental (${formatRateScale4Percent(govPurchase.reductionRateScale4)}) diferente do fixado para ${issuedAt.slice(0, 4)} (${formatRateScale4Percent(expectedScale4)}: ${findLegalActTitle(reference.sourceId)}, art. 2º). Confira se a compra está nas exceções do art. 472, parágrafo único, da LC 214/2025 ou se a nota repete o redutor da nota de origem. Os valores foram calculados com o redutor informado na nota.`,
+    },
+  ];
+}
+
+/**
  * Compara as alíquotas nominais com as que a lei fixa em número. É aviso, e não erro, enquanto a
- * tabela oficial de alíquotas não estiver em packages/dados. O que não tem valor a comparar gera
+ * tabela oficial de alíquotas (IT 2026.002) não estiver em packages/dados. O que não tem valor a comparar gera
  * um único aviso por nota.
  */
 export function evaluateNominalRates(
@@ -131,7 +169,7 @@ export function evaluateNominalRates(
     return [];
   }
   const year = issuedAt.slice(0, 4);
-  const notices: AuditNotice[] = [];
+  const notices: AuditNotice[] = [...evaluateGovPurchaseReduction(nfe, issuedAt)];
   const unknownTags = new Set<RateTag>();
 
   for (const item of nfe.items) {
@@ -172,7 +210,14 @@ export function evaluateNominalRates(
     }
   }
 
-  if (unknownTags.size > 0) {
+  if (unknownTags.size > 0 && isInPostponedPeriod(issuedAt)) {
+    notices.push({
+      code: "NOT_CHECKED",
+      itemNumber: null,
+      group: "pCBS",
+      message: POSTPONED_RATES_MESSAGE,
+    });
+  } else if (unknownTags.size > 0) {
     const isCbsUnknown = unknownTags.has("pCBS");
     const isIbsUnknown = unknownTags.has("pIBSUF") || unknownTags.has("pIBSMun");
     const taxes = [isIbsUnknown ? "do IBS" : null, isCbsUnknown ? "da CBS" : null]

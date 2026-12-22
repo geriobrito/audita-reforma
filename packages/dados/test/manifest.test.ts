@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
+  CBS_REFERENCE_ENTRIES,
   canonicalStringify,
+  findCbsReference,
   findClassTrib,
   findClassTribsByCst,
   findCredPres,
@@ -44,6 +46,33 @@ describe("@audita-reforma/dados — integridade estrutural e proveniência", () 
       expect(entry.sizeBytes).toBeGreaterThan(0);
       expect(entry.recordCount).toBeGreaterThan(0);
     }
+  });
+
+  it("registra os atos do Diário Oficial com publicação, endereço e SHA-256", () => {
+    expect(manifest.legalActs.length).toBeGreaterThan(0);
+    for (const act of manifest.legalActs) {
+      expect(act.sourceUrl.startsWith("https://pesquisa.in.gov.br/")).toBe(true);
+      expect(act.publication).toMatch(/^DOU nº \d+, de \d{2}\/\d{2}\/\d{4}, Seção \d, p\. \d+$/);
+      expect(act.publishedAt).toMatch(ISO_DATE);
+      expect(act.collectedAt).toMatch(ISO_DATE);
+      expect(act.sourceSha256).toMatch(SHA256_HEX);
+      expect(act.sizeBytes).toBeGreaterThan(0);
+    }
+    const actIds = manifest.legalActs.map((act) => act.id);
+    for (const entry of CBS_REFERENCE_ENTRIES) {
+      expect(actIds).toContain(entry.sourceId);
+    }
+  });
+
+  it("traz a alíquota de referência e o redutor da CBS só para 2027 (Resolução nº 61/2026)", () => {
+    for (const date of ["2027-01-01", "2027-12-31"]) {
+      expect(findCbsReference(date)).toMatchObject({
+        referenceRateBps: 1_050,
+        govPurchaseReductionBps: 3_970,
+      });
+    }
+    expect(findCbsReference("2026-12-31")).toBeUndefined();
+    expect(findCbsReference("2028-01-01")).toBeUndefined();
   });
 
   it("valida formato de 3 dígitos, unicidade e proveniência de todos os CSTs", () => {
