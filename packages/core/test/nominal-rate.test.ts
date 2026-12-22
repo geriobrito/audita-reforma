@@ -12,8 +12,8 @@ interface Rates {
 
 const RATE_TAGS = ["pIBSUF", "pIBSMun", "pCBS"];
 const RATES_2026: Rates = { uf: "0.1000", mun: "0.0000", cbs: "0.9000" };
-/** pCBS fictícia: o código não traz alíquota da CBS para 2027. */
-const RATES_2027: Rates = { uf: "0.0500", mun: "0.0500", cbs: "1.0000" };
+/** CBS: 10,5% da Resolução do Senado Federal nº 61/2026 menos 0,1 ponto (LC 214/2025, art. 347). */
+const RATES_2027: Rates = { uf: "0.0500", mun: "0.0500", cbs: "10.4000" };
 
 function rateNotices(
   issuedAt: string,
@@ -50,9 +50,11 @@ describe("alíquota nominal", () => {
     ["2026 com CBS de 0,01%", "2026-06-15", { ...RATES_2026, cbs: "0.0100" }, ["1 pCBS"]],
     ["2026 com CBS zero", "2026-06-15", { ...RATES_2026, cbs: "0.0000" }, ["1 pCBS"]],
     ["2026 com IBS municipal", "2026-06-15", { ...RATES_2026, mun: "0.0500" }, ["1 pIBSMun"]],
-    ["março de 2027 com IBS legal", "2027-03-01", RATES_2027, [CBS_UNKNOWN]],
-    ["2028 com IBS legal", "2028-12-31", RATES_2027, [CBS_UNKNOWN]],
-    ["março de 2027 com alíquotas de 2026", "2027-03-01", RATES_2026, ["1 pIBSUF", "1 pIBSMun", CBS_UNKNOWN]],
+    ["março de 2027 com alíquotas legais", "2027-03-01", RATES_2027, []],
+    ["dezembro de 2027 com alíquotas legais", "2027-12-31", RATES_2027, []],
+    ["2027 com a CBS de referência", "2027-06-15", { ...RATES_2027, cbs: "10.5000" }, ["1 pCBS"]],
+    ["2028, sem CBS publicada", "2028-01-01", RATES_2027, [CBS_UNKNOWN]],
+    ["março de 2027 com alíquotas de 2026", "2027-03-01", RATES_2026, ["1 pIBSUF", "1 pIBSMun", "1 pCBS"]],
     ["bimestre adiado com alíquotas de 2026", "2027-01-01", RATES_2026, [CBS_UNKNOWN]],
     ["bimestre adiado com IBS de 2027", "2027-02-28", RATES_2027, [CBS_UNKNOWN]],
     ["2029, sem alíquota em lei", "2029-01-01", RATES_2027, [CBS_UNKNOWN]],
@@ -68,8 +70,15 @@ describe("alíquota nominal", () => {
     expect(notice?.message).toContain("1037");
   });
 
-  it("não informa número para a CBS de 2027 e nomeia os tributos sem alíquota oficial", () => {
-    const [cbsOnly] = rateNotices("2027-06-01", RATES_2027);
+  it("cita a lei e a resolução na CBS de 2027", () => {
+    const [notice] = rateNotices("2027-03-01", { ...RATES_2027, cbs: "10.5000" });
+    expect(notice?.message).toContain(
+      "10,4000%: LC 214/2025, art. 347, com a Resolução do Senado Federal nº 61, de 2026",
+    );
+  });
+
+  it("não informa número para a CBS de 2028 e nomeia os tributos sem alíquota oficial", () => {
+    const [cbsOnly] = rateNotices("2028-06-01", RATES_2027);
     expect(cbsOnly?.message).toContain("Alíquota nominal da CBS não conferida");
     expect(cbsOnly?.message).not.toContain("%");
     const [both] = rateNotices("2029-06-01", RATES_2027);
@@ -80,7 +89,7 @@ describe("alíquota nominal", () => {
     const xml = buildNfe({
       cst: "000",
       cClassTrib: "000001",
-      issuedAt: "2027-06-15T12:00:00-03:00",
+      issuedAt: "2028-06-15T12:00:00-03:00",
       inner: buildGIbsCbs({ ibsUfRate: "0.0500", ibsMunRate: "0.0500", cbsRate: "1.0000" }),
     }).replace(/<det nItem="1">.*<\/det>/, (det) => det + det.replace('nItem="1"', 'nItem="2"'));
     const { notices } = auditNfeXml(xml);
@@ -125,6 +134,29 @@ describe("alíquota nominal", () => {
     const [notice, ...others] = rateNotices("2027-06-15", RATES_2026, { ide: GOV });
     expect(others).toEqual([]);
     expect(notice?.message).toContain("do IBS e da CBS");
+  });
+
+  it.each<[string, string, string, readonly string[]]>([
+    ["39,7% em março de 2027", "2027-03-01", "39.7000", []],
+    ["25% em março de 2027", "2027-03-01", "25.0000", ["nota pRedutor"]],
+    ["zero em dezembro de 2027", "2027-12-31", "0.0000", ["nota pRedutor"]],
+    ["25% no bimestre adiado", "2027-02-28", "25.0000", []],
+    ["25% em 2026", "2026-12-31", "25.0000", []],
+    ["25% em 2028, sem redutor publicado", "2028-01-01", "25.0000", []],
+  ])("redutor de compra governamental: %s", (_label, issuedAt, reducer, expected) => {
+    const xml = buildNfe({
+      cst: "000",
+      cClassTrib: "000001",
+      issuedAt: `${issuedAt}T12:00:00-03:00`,
+      ide: GOV.replace("0.0000", reducer),
+      inner: buildGIbsCbs(),
+    });
+    const notices = auditNfeXml(xml).notices.filter((notice) => notice.group === "pRedutor");
+    expect(summarize(notices)).toEqual(expected);
+    if (expected.length > 0) {
+      expect(notices[0]?.message).toContain("39,7000%: Resolução do Senado Federal nº 61, de 2026");
+      expect(notices[0]?.message).toContain("art. 472, parágrafo único");
+    }
   });
 
   it("não repete aviso quando o código do item já é erro ou não há data válida", () => {

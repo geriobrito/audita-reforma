@@ -31,6 +31,15 @@ function getOfficialTableProvenance(
   };
 }
 
+/** Nome do ato transcrito em packages/dados. */
+export function findLegalActTitle(id: string): string {
+  const act = getManifest().legalActs.find((item) => item.id === id);
+  if (!act) {
+    throw new Error(`Ato não encontrado no manifesto: ${id}`);
+  }
+  return act.title;
+}
+
 /**
  * Fundamentação da CR001. O art. 348, §§ 3º e 4º, só alcança fatos geradores de 2026: com a data
  * de emissão informada, é citado apenas nesse ano; sem data (catálogo de regras), é citado sempre.
@@ -156,6 +165,8 @@ const TAX_ARTICLES = {
     'LC 214/2025, art. 348, III, "a" (fatos geradores de 2026: as alíquotas dos arts. 343 e 346 são aplicadas com a respectiva redução)',
   ibsReduction2027:
     "LC 214/2025, art. 344, parágrafo único, I (fatos geradores de 2027 e 2028: as alíquotas do IBS são aplicadas com a respectiva redução)",
+  cbsReduction2027:
+    "LC 214/2025, art. 347, § 1º, I (fatos geradores de 2027 e 2028: a diminuição de 0,1 ponto percentual da CBS é proporcional nas operações com alíquota reduzida)",
   govReduction:
     "LC 214/2025, art. 472, caput e I (redutor de alíquota em compra governamental a partir de 2027; redação dada pela LC 227/2026)",
   buyerCredit:
@@ -172,6 +183,8 @@ const NOMINAL_RATE_ARTICLES: Readonly<Record<string, string>> = {
   "art. 343": "LC 214/2025, art. 343 (alíquota do IBS em 2026: 0,1% estadual)",
   "art. 344": "LC 214/2025, art. 344 (alíquota do IBS em 2027 e 2028: 0,05% estadual e 0,05% municipal)",
   "art. 346": "LC 214/2025, art. 346 (alíquota da CBS em 2026: 0,9%)",
+  "art. 347":
+    "LC 214/2025, art. 347, com a Resolução do Senado Federal nº 61, de 2026, art. 1º (alíquota da CBS em 2027: 10,4%, que é a de referência, de 10,5%, menos 0,1 ponto percentual)",
 };
 
 const DEDUCTED_CREDIT_ARTICLES: Readonly<Record<string, string>> = {
@@ -187,7 +200,7 @@ function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): read
   const { nominalRateArticle, deductedCreditArticle, differenceCents } = reference;
   const issuedAt = reference.issuedAt ?? null;
   const year = issuedAt?.slice(0, 4) ?? "";
-  // No bimestre adiado não se citam as regras de transição de 2027 (arts. 344 e 472) nem a multa.
+  // No bimestre adiado não se citam as regras de 2027 (arts. 344, 347 e 472) nem a multa.
   const isPostponed = issuedAt !== null && isInPostponedPeriod(issuedAt);
   const articles: string[] = [];
 
@@ -198,8 +211,8 @@ function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): read
     articles.push(TAX_ARTICLES.reduction);
     if (year === "2026") {
       articles.push(TAX_ARTICLES.reduction2026);
-    } else if (tax === "IBS" && !isPostponed && (year === "2027" || year === "2028")) {
-      articles.push(TAX_ARTICLES.ibsReduction2027);
+    } else if (!isPostponed && (year === "2027" || year === "2028")) {
+      articles.push(tax === "IBS" ? TAX_ARTICLES.ibsReduction2027 : TAX_ARTICLES.cbsReduction2027);
     }
   }
   if (reference.hasGovReduction && !isPostponed && year >= "2027") {
@@ -229,8 +242,10 @@ function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): read
 /** Tudo o que a regra pode citar, para o catálogo de regras (sem um achado específico). */
 const CR004_CATALOG_ARTICLES: readonly string[] = [
   NOMINAL_RATE_ARTICLES["art. 346"]!,
+  NOMINAL_RATE_ARTICLES["art. 347"]!,
   TAX_ARTICLES.reduction,
   TAX_ARTICLES.reduction2026,
+  TAX_ARTICLES.cbsReduction2027,
   TAX_ARTICLES.govReduction,
   TAX_ARTICLES.buyerCredit,
   TAX_ARTICLES.declaration,

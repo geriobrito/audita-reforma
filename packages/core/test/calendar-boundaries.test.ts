@@ -30,6 +30,8 @@ const RATES_2027: GIbsCbsOptions = {
   ibsMunValue: "0.50",
   ibsValue: "1.00",
 };
+/** CBS de 10,4%: LC 214/2025, art. 347, e Resolução do Senado Federal nº 61/2026. */
+const FULL_RATES_2027: GIbsCbsOptions = { ...RATES_2027, cbsRate: "10.4000", cbsValue: "104.00" };
 const SIMPLES = "<CRT>1</CRT>";
 
 /** Totais de buildGIbsCbs() com a divisão do IBS entre UF e Município de `rates`. */
@@ -37,7 +39,9 @@ function buildTotal(rates: GIbsCbsOptions): string {
   return DEFAULT_TOTAL.replace(
     "<vIBSUF>1.00</vIBSUF>",
     `<vIBSUF>${rates.ibsUfValue ?? "1.00"}</vIBSUF>`,
-  ).replace("<vIBSMun>0.00</vIBSMun>", `<vIBSMun>${rates.ibsMunValue ?? "0.00"}</vIBSMun>`);
+  )
+    .replace("<vIBSMun>0.00</vIBSMun>", `<vIBSMun>${rates.ibsMunValue ?? "0.00"}</vIBSMun>`)
+    .replace("<vCBS>9.00</vCBS>", `<vCBS>${rates.cbsValue ?? "9.00"}</vCBS>`);
 }
 
 function auditAt(timestamp: string, scenario: Scenario) {
@@ -78,6 +82,11 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
       "tributada com o IBS de 2027",
       { rates: RATES_2027 },
       ["~pIBSUF, ~pIBSMun", "~pCBS", "~pCBS", "~pCBS"],
+    ],
+    [
+      "tributada com o IBS e a CBS de 2027",
+      { rates: FULL_RATES_2027 },
+      ["~pIBSUF, ~pIBSMun, ~pCBS", "~pCBS", "~pCBS", "ok"],
     ],
     ["não tributada", { cst: "410", cClassTrib: "410001" }, same("ok")],
     ["regime normal sem IBSCBS", { isGroupMissing: true }, same("CR001 IBSCBS")],

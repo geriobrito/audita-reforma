@@ -26,6 +26,17 @@ const SCENARIOS: ReadonlyArray<{
     findings: ["CR001 IBSCBS.gIBSCBSMono"],
     notices: [],
   },
+  { fixture: "nfe-calendario-tributada-marco-2027", findings: [], notices: [] },
+  {
+    fixture: "nfe-calendario-compra-governamental-marco-2027",
+    findings: [],
+    notices: ["gTribCompraGov", "pCBS"],
+  },
+  {
+    fixture: "nfe-calendario-compra-governamental-redutor-divergente",
+    findings: [],
+    notices: ["gTribCompraGov", "pRedutor", "pCBS"],
+  },
 ];
 
 function auditFixture(fixture: string) {
@@ -92,7 +103,7 @@ describe("bimestre adiado pelo acordo nas ADIs 8.053 e 8.071", () => {
     }
   });
 
-  it("mantém o erro de cálculo, sem citar multa nem as regras de 2027 (arts. 344 e 472)", () => {
+  it("mantém o erro de cálculo, sem citar multa nem as regras de 2027 (arts. 344, 347 e 472)", () => {
     const articlesAt = (day: string) =>
       auditAt(day, {
         ide: GOV_IDE,
@@ -105,7 +116,7 @@ describe("bimestre adiado pelo acordo nas ADIs 8.053 e 8.071", () => {
       })
         .findings.filter(({ ruleCode }) => ruleCode === "CR004" || ruleCode === "CR005")
         .flatMap((finding) => finding.legalBasis.articles);
-    const transition = /art\. (341-F|344|472)\b/;
+    const transition = /art\. (341-F|344|347|472)\b/;
 
     const inFebruary = articlesAt("2027-02-28");
     expect(inFebruary.length).toBeGreaterThan(0);
