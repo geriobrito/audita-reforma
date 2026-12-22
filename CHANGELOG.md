@@ -6,6 +6,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 ## [Não publicado]
 
+## [0.1.1] — A publicar
+
+### Alterado
+
+- **`@audita-reforma/cli`**: normalização do caminho de `bin` em `package.json` (`dist/index.js`, sem prefixo `./`), eliminando o aviso de limpeza de `bin` no `npm publish`.
+
+### Adicionado
+
+- **`TRADEMARK.md`**: diretrizes de uso do nome **Audita Reforma**, domínio e identidade visual separadas da licença MIT do código-fonte.
+- **Publicação OIDC**: workflow manual `.github/workflows/publish.yml` com Trusted Publishing (OIDC) e provenance automática no npm via environment `npm-release`, sem token de longa duração.
+
 ## [0.1.0] — 2026-12-21
 
 Primeira release pública dos pacotes `@audita-reforma/dados`, `@audita-reforma/core` e `@audita-reforma/cli`, junto com o site de conferência 100% local no navegador (`@audita-reforma/web`), cobrindo **NF-e (modelo 55)**.

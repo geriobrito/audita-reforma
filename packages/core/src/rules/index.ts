@@ -26,7 +26,7 @@ const SPECIAL_GROUP_LABELS: Record<SpecialIbsCbsGroup, string> = {
   indTransicao408: "regra de transição do art. 408 da LC 214/2025 (indTransicao408)",
 };
 
-export const CORE_VERSION = "0.1.0";
+export const CORE_VERSION = "0.1.1";
 
 export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   const findings: AuditFinding[] = [];
