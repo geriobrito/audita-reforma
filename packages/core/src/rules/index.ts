@@ -15,6 +15,7 @@ import { evaluateCr003 } from "./cr003.js";
 import { evaluateCr004 } from "./cr004.js";
 import { evaluateCr005 } from "./cr005.js";
 import { evaluateCr006 } from "./cr006.js";
+import { evaluateNominalRates } from "./nominal-rate.js";
 import { buildUnrecognizedTagsNotices } from "./unrecognized-tags.js";
 
 const SPECIAL_GROUP_LABELS: Record<SpecialIbsCbsGroup, string> = {
@@ -88,6 +89,7 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     notices.push(...cr005.notices);
   }
 
+  notices.push(...evaluateNominalRates(nfe, issuedAt));
   for (const totalGroup of nfe.totals?.uncheckedGroups ?? []) {
     const group = UNCHECKED_TOTAL_GROUPS[totalGroup];
     // Com o grupo no item, o aviso do item já diz que ele não foi recalculado.

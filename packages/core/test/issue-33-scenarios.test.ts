@@ -65,6 +65,7 @@ const SCENARIOS: ReadonlyArray<{
     ],
     notices: ["gEstornoCred"],
   },
+  { fixture: "nfe-aliquota-nominal-divergente", findings: [], notices: ["pCBS"] },
 ];
 
 describe("cenários da issue #33 com fixtures sintéticas", () => {
