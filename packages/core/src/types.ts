@@ -229,7 +229,8 @@ export interface AuditNotice {
   readonly itemNumber: number | null;
   /**
    * Grupo não conferido. IBSCBS, gIBSCBS e gIBSCBSMono também indicam ausência com exigência
-   * incerta (CR001);
+   * incerta (CR001); IBSCBS também indica grupo informado em NF-e de ajuste ou de MEI quando a
+   * proibição é incerta;
    * gDevTrib indica devolução de tributo em nota anterior à proibição ou sem data válida;
    * naoReconhecido indica tags fora do esquema oficial, listadas na mensagem; dhEmi indica data
    * de emissão ausente ou inválida; pIBSUF, pIBSMun e pCBS indicam alíquota nominal diferente

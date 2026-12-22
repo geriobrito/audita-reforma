@@ -98,7 +98,6 @@ describe("CR001 — gIBSCBSMono ausente com exigência incerta", () => {
     ["débito 07", { ide: "<finNFe>6</finNFe><tpNFDebito>07</tpNFDebito>" }],
     ["débito 09", { ide: "<finNFe>6</finNFe><tpNFDebito>09</tpNFDebito>" }],
     ["Simples antes de 01/03/2027", { emit: "<CRT>1</CRT>" }],
-    ["MEI", { emit: "<CRT>4</CRT>" }],
   ])("%s: aviso, sem erro", (_label, overrides) => {
     const result = auditGroups({ ...mono, ...overrides });
     expect(result.findings).toEqual([]);

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — NF-e de MEI (CRT=4) sem o grupo IBSCBS, como manda a NT 2026.005 -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51261200000000000191550010000004031000004030" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>403</nNF>
+      <dhEmi>2026-12-15T12:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
+    </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      <CRT>4</CRT>
+    </emit>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-403</cProd>
+        <xProd>Item sintético para conferência de grupo indevido</xProd>
+        <CFOP>5102</CFOP>
+      </prod>
+      <imposto/>
+    </det>
+    <total/>
+  </infNFe>
+</NFe>
