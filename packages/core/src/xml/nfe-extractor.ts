@@ -1,3 +1,4 @@
+import { toCalendarDate } from "../calendar-date.js";
 import { XmlParseError } from "../errors.js";
 import { parseMoneyToCents, parseRateToScale4 } from "../money.js";
 import type {
@@ -127,8 +128,8 @@ function extractIssuedDate(dhEmiRaw: string | null): string | null {
   if (!dhEmiRaw) {
     return null;
   }
-  const match = /^(\d{4}-\d{2}-\d{2})/.exec(dhEmiRaw);
-  return match ? (match[1] ?? null) : null;
+  const match = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(dhEmiRaw);
+  return toCalendarDate(match?.[1] ?? null);
 }
 
 function extractReduction(parent: XmlElementNode, context: string): ParsedReduction | null {

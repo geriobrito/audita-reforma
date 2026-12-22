@@ -64,7 +64,10 @@ describe("@audita-reforma/core — regras CR001 a CR006 com fixtures sintéticas
     expect(cr003[1]?.itemNumber).toBe(2);
     expect(cr003[1]?.found).toBe("999999");
 
-    // Vigência por dhEmi: código 220001 (CST 220) vigente em 2026-01-01 e encerrado em 2026-01-02
+    // Vigência por dhEmi: código 220001 (CST 220) vigente em 2026-01-01 e encerrado em 2026-01-02.
+    // O código também não é permitido na NF-e (rejeição 1025), o que não depende da data.
+    const isValidityFinding = (f: { ruleCode: string; message: string }) =>
+      f.ruleCode === "CR003" && f.message.includes("fora de vigência");
     const baseXml = loadFixture("nfe-valida.xml")
       .replace("<CST>000</CST>", "<CST>220</CST>")
       .replace("<cClassTrib>000001</cClassTrib>", "<cClassTrib>220001</cClassTrib>");
@@ -72,14 +75,12 @@ describe("@audita-reforma/core — regras CR001 a CR006 com fixtures sintéticas
     const inPeriod = auditNfeXml(
       baseXml.replace("2026-12-15T10:30:00-04:00", "2026-01-01T10:30:00-04:00"),
     );
-    expect(inPeriod.findings.filter((f) => f.ruleCode === "CR003")).toEqual([]);
+    expect(inPeriod.findings.filter(isValidityFinding)).toEqual([]);
 
     const expired = auditNfeXml(
       baseXml.replace("2026-12-15T10:30:00-04:00", "2026-06-15T10:30:00-04:00"),
     );
-    const expiredCr003 = expired.findings.filter((f) => f.ruleCode === "CR003");
-    expect(expiredCr003).toHaveLength(1);
-    expect(expiredCr003[0]?.message).toContain("fora de vigência");
+    expect(expired.findings.filter(isValidityFinding)).toHaveLength(1);
   });
 
   it("CR004 — detecta CBS divergente (> 1 centavo), tolera 1 centavo e recalcula pAliqEfet mesmo com erro no XML", () => {

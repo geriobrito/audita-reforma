@@ -1,5 +1,6 @@
 import { findClassTrib, findCst } from "@audita-reforma/dados";
 import type { ClassTribEntry, CstEntry, IsoDate } from "@audita-reforma/dados";
+import { toCalendarDate } from "../calendar-date.js";
 import type {
   AuditFinding,
   AuditNotice,
@@ -7,7 +8,6 @@ import type {
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
 } from "../types.js";
-import { toCalendarDate } from "./calendar-date.js";
 import { GOV_PURCHASE_VALIDATIONS, GROUP_RULES } from "./group-rules.js";
 import type { GroupRule } from "./group-rules.js";
 import { buildCr001LegalBasis } from "./legal-basis.js";

@@ -2,10 +2,11 @@ import { findClassTrib, isValidAtDate } from "@audita-reforma/dados";
 import type { IsoDate } from "@audita-reforma/dados";
 import type { AuditFinding, ParsedNfeItem } from "../types.js";
 import { buildCr003LegalBasis } from "./legal-basis.js";
+import { describeRejection } from "./tax-slice.js";
 
 /**
  * CR003 — Verifica se o cClassTrib informado existe na tabela oficial, é compatível com o CST
- * do item e estava vigente na data de emissão da NF-e (dhEmi).
+ * do item, é permitido na NF-e (modelo 55) e estava vigente na data de emissão (dhEmi).
  */
 export function evaluateCr003(
   item: ParsedNfeItem,
@@ -58,6 +59,19 @@ export function evaluateCr003(
       message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) pertence ao CST "${classEntry.cst}", mas o item informa CST "${cst}".`,
       expected: `CST ${classEntry.cst} para cClassTrib ${cClassTrib}`,
       found: `CST ${cst}`,
+      legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
+    });
+  }
+
+  if (!classEntry.documents.nfe) {
+    findings.push({
+      ruleCode: "CR003",
+      severity: "error",
+      itemNumber: item.itemNumber,
+      field: "IBSCBS.cClassTrib",
+      message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) não é permitido na NF-e (modelo 55), segundo a tabela oficial. ${describeRejection({ rejection: "1025", rule: "UB14-25" })}`,
+      expected: "cClassTrib permitido na NF-e (modelo 55)",
+      found: cClassTrib,
       legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
     });
   }

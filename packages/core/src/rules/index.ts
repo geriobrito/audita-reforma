@@ -1,4 +1,5 @@
 import { getManifest } from "@audita-reforma/dados";
+import { toCalendarDate } from "../calendar-date.js";
 import type {
   AuditFinding,
   AuditNotice,
@@ -35,6 +36,17 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   const findings: AuditFinding[] = [];
   const notices: AuditNotice[] = [];
 
+  const issuedAt = toCalendarDate(nfe.document.issuedAt);
+  if (issuedAt === null) {
+    notices.push({
+      code: "NOT_CHECKED",
+      itemNumber: null,
+      group: "dhEmi",
+      message:
+        "Data de emissão (dhEmi) ausente ou inválida. Sem ela, não foram conferidas a vigência do CST e do cClassTrib nem as demais regras que dependem da data.",
+    });
+  }
+
   let checkedItems = 0;
 
   for (const item of nfe.items) {
@@ -62,8 +74,8 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     findings.push(...cr001.findings);
     notices.push(...cr001.notices);
 
-    findings.push(...evaluateCr002(item, nfe.document.issuedAt));
-    findings.push(...evaluateCr003(item, nfe.document.issuedAt));
+    findings.push(...evaluateCr002(item, issuedAt));
+    findings.push(...evaluateCr003(item, issuedAt));
     const cr004 = evaluateCr004(item, nfe.document);
     findings.push(...cr004.findings);
     notices.push(...cr004.notices);

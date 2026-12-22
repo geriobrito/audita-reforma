@@ -162,7 +162,7 @@ export interface ParsedNfeDocumentMeta {
   readonly accessKey: string | null;
   readonly number: string | null;
   readonly series: string | null;
-  /** Data de emissão YYYY-MM-DD extraída de dhEmi (ou null se ausente). */
+  /** Data de emissão YYYY-MM-DD extraída de dhEmi (ou null se ausente, ilegível ou inexistente). */
   readonly issuedAt: IsoDate | null;
   /** Finalidade de emissão (<ide>/<finNFe>), como informada no XML. */
   readonly issuePurpose?: string | null;
@@ -228,7 +228,8 @@ export interface AuditNotice {
    * Grupo não conferido. IBSCBS, gIBSCBS e gIBSCBSMono também indicam ausência com exigência
    * incerta (CR001);
    * gDevTrib indica devolução de tributo em nota anterior à proibição ou sem data válida;
-   * naoReconhecido indica tags fora do esquema oficial, listadas na mensagem.
+   * naoReconhecido indica tags fora do esquema oficial, listadas na mensagem; dhEmi indica data
+   * de emissão ausente ou inválida.
    */
   readonly group:
     | SpecialIbsCbsGroup
@@ -236,7 +237,8 @@ export interface AuditNotice {
     | "IBSCBS"
     | "gIBSCBS"
     | "gDevTrib"
-    | "naoReconhecido";
+    | "naoReconhecido"
+    | "dhEmi";
   readonly message: string;
 }
 

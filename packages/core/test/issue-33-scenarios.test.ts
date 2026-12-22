@@ -44,6 +44,9 @@ const SCENARIOS: ReadonlyArray<{
     findings: ["CR001 IBSCBS.gIBSCBS"],
     notices: [],
   },
+  { fixture: "nfe-cr003-modelo-nao-permitido", findings: ["CR003 IBSCBS.cClassTrib"], notices: [] },
+  { fixture: "nfe-data-emissao-ilegivel", findings: [], notices: ["dhEmi"] },
+  { fixture: "nfe-data-emissao-inexistente", findings: [], notices: ["dhEmi"] },
 ];
 
 describe("cenários da issue #33 com fixtures sintéticas", () => {
