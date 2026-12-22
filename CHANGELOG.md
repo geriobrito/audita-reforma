@@ -8,6 +8,8 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ## [Não publicado]
 
+## [0.2.0] — 2026-12-22
+
 ### Para quem confere notas
 
 - **Reduções, diferimento e devolução:** a redução passa a ser comparada com a tabela oficial, e o diferimento e a devolução passam a ser conferidos. Antes, valia o que a nota declarava.
@@ -18,7 +20,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **Mais notas "Não conferida":** acontece quando ainda não há alíquota oficial para comparar.
 - **Somas do lote:** nota repetida entra uma vez só, e o resumo mostra a diferença líquida e a absoluta.
 - **Planilha CSV:** a fundamentação virou um código, com a legenda no fim do arquivo. Quem importa a planilha em outro sistema precisa ajustar.
-- **Site:** visual novo, melhor no celular, e a impressão agora inclui os detalhes abertos.
+- **Site:** visual novo, melhor no celular, com esta página de novidades, e a impressão agora inclui os detalhes abertos.
 
 ### Mudanças incompatíveis
 
@@ -66,6 +68,7 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
   - a alíquota de IBS e CBS não é comparada, porque a do bimestre aguarda ato da Receita Federal e do CGIBS. A nota tributada recebe um único aviso, com texto provisório;
   - importação sem `IBSCBS` e monofásica sem `gIBSCBSMono` geram aviso, e não erro. A partir de 01/03/2027, são erro;
   - a fundamentação não cita a multa do art. 341-F nem as regras de transição de 2027 da LC 214/2025 (arts. 344, 347 e 472).
+- Relatório exportado pelo site informa a versão certa do site (antes, sempre `0.1.0`).
 
 ### Alterado
 
@@ -85,6 +88,7 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 
 ### Adicionado
 
+- **Página Novidades no site**: mostra a seção "Para quem confere notas" de cada versão deste arquivo, lida na geração do site. Abre sem perder o lote que está na tela.
 - **Alíquota da CBS de 2027** ([#43](https://github.com/geriobrito/audita-reforma/issues/43)): em notas emitidas de 01/03 a 31/12/2027, `pCBS` é comparado com 10,4%, que é a alíquota de referência de 10,5% (Resolução do Senado Federal nº 61/2026) menos 0,1 ponto percentual (LC 214/2025, art. 347). Em compra governamental, `pRedutor` é comparado com 39,7%. A diferença gera aviso, e não erro.
 - **`@audita-reforma/dados`**: `findCbsReference` devolve a alíquota de referência e o redutor da CBS por data, e o manifesto traz em `legalActs` os atos transcritos do Diário Oficial, com publicação, endereço oficial e SHA-256.
 - **`@audita-reforma/core`**: leitura de `finNFe`, `tpNFDebito`, `tpNFCredito`, `CRT`, `tpRegimeIBSCBS`, `CFOP` e `cProdANP`, com rejeição de tags duplicadas.

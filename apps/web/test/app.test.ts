@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -6,6 +7,7 @@ import { releaseNotes } from "virtual:release-notes";
 import { App } from "../src/App";
 import { NewsPage } from "../src/components/NewsPage";
 import { getAppSummary } from "../src/summary";
+import { WEB_VERSION } from "../src/web-batch";
 
 describe("@audita-reforma/web", () => {
   it("displays the core version in the app summary", () => {
@@ -13,6 +15,14 @@ describe("@audita-reforma/web", () => {
 
     expect(summary).toContain("Audita Reforma");
     expect(summary).toContain(CORE_VERSION);
+  });
+
+  it("informa nos relatórios a versão do package.json", () => {
+    const { version } = JSON.parse(
+      fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+    ) as { version: string };
+
+    expect(WEB_VERSION).toBe(version);
   });
 
   it("renderiza marca, navegação, hero, área de conferência e cartões de valor", () => {

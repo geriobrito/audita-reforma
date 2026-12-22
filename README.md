@@ -4,7 +4,7 @@
 
 Auditor open source de XML fiscal da reforma tributária do consumo. Confere em lote os valores de IBS e CBS destacados em documentos fiscais eletrônicos, aponta divergências item a item com fundamentação legal e processa tudo localmente — nenhum XML sai do computador do usuário.
 
-> Status: em construção. Primeira versão prevista para janeiro de 2027.
+> Status: em desenvolvimento, com versões públicas `0.x` para NF-e (modelo 55) no [site](https://auditareforma.com.br/) e no npm. O que mudou em cada uma está no [CHANGELOG](CHANGELOG.md).
 
 ## Por que existe
 

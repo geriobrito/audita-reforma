@@ -18,8 +18,8 @@ Use o canal privado oficial do GitHub:
 
 | Versão | Suportada |
 | --- | --- |
-| `0.1.x` | Sim |
-| `< 0.1.0` | Não |
+| `0.2.x` | Sim |
+| `< 0.2.0` | Não |
 
 ## Compromisso de resposta
 

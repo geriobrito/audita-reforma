@@ -19,7 +19,7 @@ npm install -g @audita-reforma/cli
 npx @audita-reforma/cli conferir ./pasta-de-xmls
 ```
 
-> **Escopo e aviso importante:** esta versão `0.1.0` confere exclusivamente **NF-e (modelo 55)** e recusa arquivos `.zip` (descompacte antes de executar). O Audita Reforma é uma ferramenta open source de apoio à conferência técnica — ele **não substitui a análise do contador** nem a validação oficial da SEFAZ.
+> **Escopo e aviso importante:** esta versão confere exclusivamente **NF-e (modelo 55)** e recusa arquivos `.zip` (descompacte antes de executar). O Audita Reforma é uma ferramenta open source de apoio à conferência técnica — ele **não substitui a análise do contador** nem a validação oficial da SEFAZ.
 
 ## Uso
 
