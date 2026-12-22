@@ -30,6 +30,9 @@ const SPECIAL_GROUP_LABELS: Record<SpecialIbsCbsGroup, string> = {
   gTribCompraGov: "tributação de compra governamental (gTribCompraGov)",
 };
 
+/** Grupo do item que corresponde a cada grupo de total ainda não conferido. */
+const UNCHECKED_TOTAL_GROUPS = { gMono: "gIBSCBSMono", gTribSN: "gTribSN" } as const;
+
 export const CORE_VERSION = "0.1.1";
 
 export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
@@ -85,6 +88,18 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     notices.push(...cr005.notices);
   }
 
+  for (const totalGroup of nfe.totals?.uncheckedGroups ?? []) {
+    const group = UNCHECKED_TOTAL_GROUPS[totalGroup];
+    // Com o grupo no item, o aviso do item já diz que ele não foi recalculado.
+    if (!nfe.items.some((item) => item.ibsCbs?.specialGroups.includes(group))) {
+      notices.push({
+        code: "NOT_CHECKED",
+        itemNumber: null,
+        group,
+        message: `Totais da nota: o grupo ${totalGroup} de IBSCBSTot foi informado, mas nenhum item tem ${SPECIAL_GROUP_LABELS[group]}. O total não foi conferido.`,
+      });
+    }
+  }
   notices.push(
     ...buildUnrecognizedTagsNotices(null, "IBSCBSTot", nfe.totals?.unrecognizedTags ?? []),
   );

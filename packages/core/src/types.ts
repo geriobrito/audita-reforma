@@ -133,6 +133,8 @@ export interface ParsedIbsCbsTotals {
     readonly suspendedPresumedCreditCents: number;
   } | null;
   readonly creditReversal?: ParsedCreditReversal | null;
+  /** Grupos de total presentes que o núcleo reconhece, mas não confere. */
+  readonly uncheckedGroups?: readonly ("gMono" | "gTribSN")[];
   /** Tags fora do esquema oficial, com o caminho a partir de IBSCBSTot. */
   readonly unrecognizedTags?: readonly string[];
 }

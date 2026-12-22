@@ -47,6 +47,24 @@ const SCENARIOS: ReadonlyArray<{
   { fixture: "nfe-cr003-modelo-nao-permitido", findings: ["CR003 IBSCBS.cClassTrib"], notices: [] },
   { fixture: "nfe-data-emissao-ilegivel", findings: [], notices: ["dhEmi"] },
   { fixture: "nfe-data-emissao-inexistente", findings: [], notices: ["dhEmi"] },
+  {
+    fixture: "nfe-cr006-total-vazio",
+    findings: [
+      "CR006 IBSCBSTot.gIBS.gIBSUF.vIBSUF",
+      "CR006 IBSCBSTot.gIBS.vIBS",
+      "CR006 IBSCBSTot.gCBS.vCBS",
+    ],
+    notices: [],
+  },
+  { fixture: "nfe-cr006-nao-tributada-sem-total", findings: ["CR006 IBSCBSTot"], notices: [] },
+  {
+    fixture: "nfe-cr006-estorno-divergente",
+    findings: [
+      "CR006 IBSCBSTot.gEstornoCred.vIBSEstCred",
+      "CR006 IBSCBSTot.gEstornoCred.vCBSEstCred",
+    ],
+    notices: ["gEstornoCred"],
+  },
 ];
 
 describe("cenários da issue #33 com fixtures sintéticas", () => {
