@@ -49,7 +49,7 @@ for (const part of generateReportJson(batchReport)) {
 console.log(buildCr001LegalBasis().articles);
 ```
 
-## Regras implementadas nesta versão (`0.1.0`)
+## Regras implementadas
 
 | Regra | O que confere |
 | --- | --- |
@@ -104,6 +104,6 @@ Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 
 
 ## Escopo e aviso importante
 
-Nesta versão `0.1.0`, o motor cobre exclusivamente **NF-e (modelo 55)**. Ainda não cobre NFC-e (modelo 65), NFS-e, CT-e nem o recálculo automático de grupos especiais (monofásico, tributação regular complementar, transferência/ajuste de crédito, Simples Nacional e ALC/ZFM — que geram avisos `NOT_CHECKED` sem falsos positivos).
+Nesta versão, o motor cobre exclusivamente **NF-e (modelo 55)**. Ainda não cobre NFC-e (modelo 65), NFS-e, CT-e nem o recálculo automático de grupos especiais (monofásico, tributação regular complementar, transferência/ajuste de crédito, Simples Nacional e ALC/ZFM — que geram avisos `NOT_CHECKED` sem falsos positivos).
 
 O Audita Reforma é uma ferramenta open source de apoio à conferência técnica de documentos fiscais. Ele **não substitui a análise do contador**, não constitui consultoria ou parecer contábil e **não substitui a validação oficial da SEFAZ**.

@@ -1,0 +1,109 @@
+/* Tela Novidades: um cartão por versão. */
+.view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero--news {
+  padding-bottom: 8.5rem;
+}
+
+.news {
+  max-width: 860px;
+  gap: 1.25rem;
+}
+
+.news__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.news__latest {
+  padding: 0.25rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--blue-soft);
+  color: var(--navy);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.news__date {
+  margin-left: auto;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.news__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.news__list li {
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--border);
+  text-wrap: pretty;
+}
+
+.news__list li:last-child {
+  padding-bottom: 0;
+}
+
+.news__list strong {
+  color: var(--navy);
+}
+
+.news__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+@media screen and (max-width: 760px) {
+  .hero--news {
+    padding-bottom: 9rem;
+  }
+
+  .news__latest {
+    order: 1;
+  }
+
+  .news__actions .btn {
+    width: 100%;
+  }
+}
+
+@media print {
+  .hero.hero--news {
+    display: block !important;
+    margin: 0;
+    padding: 0 0 1rem;
+    background: none;
+    color: #111111;
+  }
+
+  .hero--news .hero__inner {
+    text-align: left;
+  }
+
+  .hero--news .hero__title {
+    font-size: 18pt;
+  }
+
+  .hero--news .hero__subtitle {
+    margin: 0.2rem 0 0;
+    font-size: 10pt;
+    color: #333333;
+  }
+
+  .news .card {
+    break-inside: avoid;
+    margin-bottom: 0.75rem;
+  }
+}

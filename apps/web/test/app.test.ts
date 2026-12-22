@@ -1,9 +1,13 @@
+import fs from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CORE_VERSION } from "@audita-reforma/core";
+import { releaseNotes } from "virtual:release-notes";
 import { App } from "../src/App";
+import { NewsPage } from "../src/components/NewsPage";
 import { getAppSummary } from "../src/summary";
+import { WEB_VERSION } from "../src/web-batch";
 
 describe("@audita-reforma/web", () => {
   it("displays the core version in the app summary", () => {
@@ -11,6 +15,14 @@ describe("@audita-reforma/web", () => {
 
     expect(summary).toContain("Audita Reforma");
     expect(summary).toContain(CORE_VERSION);
+  });
+
+  it("informa nos relatórios a versão do package.json", () => {
+    const { version } = JSON.parse(
+      fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+    ) as { version: string };
+
+    expect(WEB_VERSION).toBe(version);
   });
 
   it("renderiza marca, navegação, hero, área de conferência e cartões de valor", () => {
@@ -61,5 +73,26 @@ describe("@audita-reforma/web", () => {
     expect(html).toContain("https://github.com/geriobrito/audita-reforma/blob/main/SECURITY.md");
     expect(html).toContain("https://github.com/geriobrito/audita-reforma/security/advisories/new");
     expect(html).toContain("https://github.com/geriobrito/audita-reforma");
+  });
+
+  it("abre na conferência e leva às novidades pelo menu e pelo rodapé", () => {
+    const html = renderToStaticMarkup(createElement(App));
+
+    expect(html.match(/href="#novidades"/g)).toHaveLength(2);
+    expect(html).not.toContain('id="novidades"');
+    expect(html).not.toMatch(/class="view" hidden/);
+  });
+
+  it("mostra na tela Novidades cada versão do CHANGELOG, da mais recente à mais antiga", () => {
+    const html = renderToStaticMarkup(createElement(NewsPage));
+    const versions = [...html.matchAll(/>Versão ([\d.]+)</g)].map((match) => match[1]);
+
+    expect(versions).toEqual(releaseNotes.map((note) => note.version));
+    expect(html.match(/Mais recente/g)).toHaveLength(1);
+    expect(html).toContain('dateTime="2026-12-21">21/12/2026<');
+    expect(html).toContain("<strong>Primeira versão:</strong>");
+    expect(html).toContain("<code>CR001</code>");
+    expect(html).toContain('href="#conferir"');
+    expect(html).toContain("https://github.com/geriobrito/audita-reforma/blob/main/CHANGELOG.md");
   });
 });
