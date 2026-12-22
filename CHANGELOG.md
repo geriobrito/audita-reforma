@@ -16,17 +16,27 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
   - redução: `pRedAliq` é comparado com o previsto na tabela oficial para o `cClassTrib`, e o imposto é recalculado com a redução oficial; também são apontados `gRed` em `CST` que não admite redução e a falta dele quando o `CST` exige ou em compra governamental;
   - diferimento: são apontados `gDif` em `CST` que não o admite, a falta dele em `CST` que o exige e `vDif` diferente do recalculado em mais de R$ 0,01; o percentual (`pDif`) continua aceito como declarado, porque não consta das tabelas oficiais;
   - devolução: `gDevTrib` é apontado como erro em notas emitidas a partir de 03/08/2026 (IBS) e de 09/12/2026 (CBS), quando a NT 2025.002 passou a proibi-lo; antes disso, ou sem data de emissão válida, gera aviso `NOT_CHECKED`.
+- Grupo obrigatório ausente, grupo indevido e grupo desconhecido deixam de passar em silêncio ([#33](https://github.com/geriobrito/audita-reforma/issues/33)):
+  - **`CR001`**: os indicadores da tabela oficial decidem quais grupos o `CST` e o `cClassTrib` exigem ou proíbem (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`); `gTribCompraGov` depende de a nota ser compra governamental. A falta de `gIBSCBSMono` só é erro em notas emitidas a partir de 01/01/2027, e `gEstornoCred` indevido em nota de perda em estoque é aviso até 21/03/2027;
+  - **`CR003`**: é apontado o `cClassTrib` que a tabela oficial não permite na NF-e (rejeição 1025);
+  - **`CR006`**: `IBSCBSTot` é exigido sempre que algum item tem `IBSCBS`, mesmo sem tributação (rejeição 1119); `gIBS` ou `gCBS` ausentes contam como zero na comparação com a soma dos itens; o estorno de crédito do total é comparado com os itens (rejeições 1176 e 1177);
+  - tags fora do esquema oficial em `IBSCBS`, `gIBSCBS`, `gIBSUF`, `gIBSMun`, `gCBS` e `IBSCBSTot` geram aviso `NOT_CHECKED`;
+  - data de emissão ausente, ilegível ou inexistente no calendário gera aviso, em vez de desligar a conferência de vigência;
+  - alíquota nominal diferente da fixada na LC 214/2025 (arts. 343, 344 e 346) gera aviso.
 
 ### Alterado
 
 - As mensagens da `CR001` distinguem o que seria rejeitado hoje pela SEFAZ (rejeição 1022) do que contraria a legislação, mas ainda não é rejeitado em produção (rejeição 1115). A fundamentação passa a citar os Atos Conjuntos RFB/CGIBS nº 4 e nº 7/2026 e, para notas de 2026, o prazo de 60 dias do art. 348, § 3º, da LC 214/2025.
 - **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr001(item, document)` recebe também os dados do documento e devolve `{ findings, notices }` em vez da lista de achados. `AuditNotice.group` aceita também `"IBSCBS"` e `"gIBSCBS"`.
 - **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr004(item, document)` e `evaluateCr005(item, document)` recebem os dados do documento em vez do redutor de compra governamental, e a `evaluateCr004` passa a devolver `{ findings, notices }`. `AuditNotice.group` aceita também `"gDevTrib"`.
+- **Notas tributadas emitidas a partir de 01/01/2027 passam a sair como "Não conferida"**, e não "OK", mesmo sem divergência: a alíquota da CBS desse período ainda não está em `@audita-reforma/dados`. É um aviso por nota, até a importação da tabela oficial de alíquotas (IT 2026.002).
+- **`@audita-reforma/core`**: `document.issuedAt` é `null` quando `dhEmi` traz data que não existe no calendário. `AuditNotice.group` aceita também `"gEstornoCred"`, `"gTribCompraGov"`, `"naoReconhecido"`, `"dhEmi"`, `"pIBSUF"`, `"pIBSMun"` e `"pCBS"`.
 - **`@audita-reforma/cli`**: o formato texto passa a mostrar a mensagem de cada divergência, já presente no CSV, no JSON e no site.
 
 ### Adicionado
 
 - **`@audita-reforma/core`**: leitura de `finNFe`, `tpNFDebito`, `tpNFCredito`, `CRT`, `tpRegimeIBSCBS`, `CFOP` e `cProdANP`, com rejeição de tags duplicadas.
+- **`@audita-reforma/core`**: leitura de `gEstornoCred` (no item e em `IBSCBSTot`), `gTribCompraGov`, `gMono` e `gTribSN` de `IBSCBSTot` e das tags fora do esquema oficial.
 
 ## [0.1.1] — 2026-12-21
 
