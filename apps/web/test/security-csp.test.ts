@@ -48,7 +48,8 @@ describe("@audita-reforma/web — segurança de CSP, renderização e privacidad
     expect(html).not.toMatch(/\bsrc=["']https?:\/\//i);
     expect(html).not.toMatch(/rel=["'](?:stylesheet|preload|modulepreload|icon)[^"']*["'][^>]*href=["']https?:\/\//i);
     expect(html).not.toMatch(/href=["']https?:\/\/(?!auditareforma\.com\.br\/["'])/i);
-    expect(html).not.toMatch(/content=["']https?:\/\/(?!auditareforma\.com\.br\/["'])/i);
+    // Em content, só o endereço do site e a imagem de prévia, que a página não carrega
+    expect(html).not.toMatch(/content=["']https?:\/\/(?!auditareforma\.com\.br\/(?:og\.png)?["'])/i);
   });
 
   it("proíbe innerHTML, dangerouslySetInnerHTML, eval, inline style e chamadas de rede em apps/web/src", () => {

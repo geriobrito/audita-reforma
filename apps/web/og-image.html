@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  Desenho da imagem de prévia (public/og.png). Não vai para o site publicado.
+  Para refazer, nesta pasta, com o Chrome (use caminhos completos no Windows):
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=public/og.png og-image.html
+  Nome, símbolo e frase ficam nos 630 px centrais, para não sumirem na miniatura quadrada.
+-->
+<html lang="pt-BR">
+<meta charset="UTF-8" />
+<title>Imagem de prévia (1200 x 630)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    position: relative; width: 1200px; height: 630px; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; text-align: center;
+    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(900px 520px at 88% -8%, rgba(62, 132, 214, .6), transparent 68%),
+      radial-gradient(760px 480px at 4% 26%, rgba(29, 88, 160, .65), transparent 68%),
+      linear-gradient(180deg, #0b2a52, #0d3363 60%, #154a87);
+  }
+  svg { width: 188px; height: 188px; }
+  h1 { margin-top: 30px; font-size: 87px; line-height: 1; font-weight: 700; letter-spacing: -.04em; }
+  h1 span { color: #f5b921; }
+  p { margin-top: 28px; font-size: 41px; line-height: 1.25; font-weight: 600; letter-spacing: -.015em; }
+</style>
+<body>
+  <svg viewBox="0 0 28 28" fill="none">
+    <rect x="2" y="2" width="24" height="24" rx="6" stroke="#fff" stroke-width="1.75" />
+    <path d="M8.5 14.5l3.5 3.5 7.5-8" stroke="#f5b921" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <h1>Audita <span>Reforma</span></h1>
+  <p>Confira IBS e CBS das suas NF-e<br />sem enviar nada para servidor</p>
+</body>
+</html>
