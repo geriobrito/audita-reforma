@@ -31,9 +31,7 @@ function summarizeInvoiceOccurrences(invoice: BatchInvoiceReport): string {
     );
   }
   if (invoice.noticesCount > 0) {
-    parts.push(
-      `${invoice.noticesCount} ${invoice.noticesCount === 1 ? "aviso" : "avisos"} NOT_CHECKED`,
-    );
+    parts.push(`${invoice.noticesCount} ${invoice.noticesCount === 1 ? "aviso" : "avisos"}`);
   }
   return parts.length > 0 ? parts.join(" · ") : "Sem divergências";
 }
@@ -92,19 +90,31 @@ export function InvoiceTable({ report }: InvoiceTableProps) {
         <p className="empty-state">Nenhuma nota corresponde ao filtro selecionado.</p>
       ) : (
         <div className="table-scroll">
-          <table className="results-table">
-            <thead>
-              <tr>
-                <th scope="col">Resultado</th>
-                <th scope="col">Arquivo</th>
-                <th scope="col">Chave de acesso</th>
-                <th scope="col">Emitente</th>
-                <th scope="col">Emissão</th>
-                <th scope="col">Ocorrências</th>
-                <th scope="col">Detalhes</th>
+          {/* Os papéis explícitos mantêm a tabela para leitores de tela quando ela vira cartões. */}
+          <table className="results-table" role="table" aria-labelledby="results-heading">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">
+                  Resultado
+                </th>
+                <th role="columnheader" scope="col">
+                  Nota
+                </th>
+                <th role="columnheader" scope="col">
+                  Emitente
+                </th>
+                <th role="columnheader" scope="col">
+                  Emissão
+                </th>
+                <th role="columnheader" scope="col">
+                  Ocorrências
+                </th>
+                <th role="columnheader" scope="col" className="action-cell">
+                  <span className="sr-only">Detalhes</span>
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {visibleInvoices.map((invoice, idx) => {
                 const rowKey = `${invoice.displayPath}-${idx}`;
                 const detailId = `invoice-detail-${idx}`;
@@ -113,8 +123,11 @@ export function InvoiceTable({ report }: InvoiceTableProps) {
 
                 return (
                   <Fragment key={rowKey}>
-                    <tr className={`results-row${isExpanded ? " results-row--expanded" : ""}`}>
-                      <td>
+                    <tr
+                      role="row"
+                      className={`results-row${isExpanded ? " results-row--expanded" : ""}`}
+                    >
+                      <td role="cell">
                         <span className={`status-badge status-badge--${invoice.status}`}>
                           <span aria-hidden="true">{STATUS_SYMBOL[invoice.status]}</span>{" "}
                           {formatStatusLabel(invoice.status)}
@@ -123,12 +136,19 @@ export function InvoiceTable({ report }: InvoiceTableProps) {
                           <span className="repeated-tag">nota repetida</span>
                         )}
                       </td>
-                      <td className="file-cell">{invoice.displayPath}</td>
-                      <td className="mono-cell key-cell">{invoice.accessKey ?? "-"}</td>
-                      <td className="issuer-cell">
+                      <td role="cell" className="file-cell">
+                        {invoice.displayPath}
+                        <span className="file-cell__key">
+                          {invoice.accessKey !== null && (
+                            <span className="sr-only">Chave de acesso: </span>
+                          )}
+                          {invoice.accessKey ?? "Sem chave de acesso"}
+                        </span>
+                      </td>
+                      <td role="cell" className="issuer-cell" data-label="Emitente">
                         {issuerDoc !== "-" || invoice.issuerName ? (
                           <>
-                            <span className="mono-inline">{issuerDoc}</span>
+                            <span className="tabular-cell">{issuerDoc}</span>
                             {invoice.issuerName && (
                               <span className="issuer-name">{invoice.issuerName}</span>
                             )}
@@ -137,9 +157,13 @@ export function InvoiceTable({ report }: InvoiceTableProps) {
                           "-"
                         )}
                       </td>
-                      <td className="tabular-cell">{formatIssuedAtPtBr(invoice.issuedAt)}</td>
-                      <td>{summarizeInvoiceOccurrences(invoice)}</td>
-                      <td>
+                      <td role="cell" className="tabular-cell" data-label="Emissão">
+                        {formatIssuedAtPtBr(invoice.issuedAt)}
+                      </td>
+                      <td role="cell" data-label="Ocorrências">
+                        {summarizeInvoiceOccurrences(invoice)}
+                      </td>
+                      <td role="cell" className="action-cell">
                         <button
                           type="button"
                           className="btn btn--table"
@@ -148,12 +172,24 @@ export function InvoiceTable({ report }: InvoiceTableProps) {
                           onClick={() => toggleRow(rowKey)}
                         >
                           {isExpanded ? "Ocultar" : "Ver detalhes"}
+                          <svg
+                            className="chevron"
+                            viewBox="0 0 16 16"
+                            width="14"
+                            height="14"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            aria-hidden="true"
+                          >
+                            <path d="M4 6l4 4 4-4" />
+                          </svg>
                         </button>
                       </td>
                     </tr>
                     {isExpanded && (
-                      <tr id={detailId} className="detail-row">
-                        <td colSpan={7}>
+                      <tr id={detailId} role="row" className="detail-row">
+                        <td role="cell" colSpan={6}>
                           <InvoiceDetailPanel
                             invoice={invoice}
                             occurrenceLimit={report.occurrenceLimit}

@@ -2,4 +2,6 @@
 @import "./styles/base.css";
 @import "./styles/shell.css";
 @import "./styles/upload.css";
+@import "./styles/results.css";
 @import "./styles/legacy.css";
+@import "./styles/print.css";

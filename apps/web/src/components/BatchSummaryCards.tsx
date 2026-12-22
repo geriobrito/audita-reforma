@@ -15,29 +15,42 @@ export function BatchSummaryCards({
   onClear,
 }: BatchSummaryCardsProps) {
   const { summary } = report;
+  const statuses = [
+    { id: "ok", symbol: "✓", label: "OK", count: summary.okCount },
+    { id: "divergencias", symbol: "!", label: "Com divergências", count: summary.divergentCount },
+    { id: "nao-conferido", symbol: "i", label: "Não conferidas", count: summary.notCheckedCount },
+    { id: "erro", symbol: "×", label: "Erros", count: summary.errorCount },
+  ] as const;
+  const segments = statuses.map(({ id, count }, index) => ({
+    id,
+    count,
+    start: statuses.slice(0, index).reduce((sum, status) => sum + status.count, 0),
+  }));
   const differences = [
     {
       label: "Diferença líquida do IBS",
       value: formatBigIntCentsBrl(summary.totalIbsDifferenceCents, { showPositiveSign: true }),
     },
     {
+      label: "Diferença absoluta do IBS",
+      value: formatBigIntCentsBrl(summary.totalIbsAbsoluteDifferenceCents),
+      isAbsolute: true,
+    },
+    {
       label: "Diferença líquida da CBS",
       value: formatBigIntCentsBrl(summary.totalCbsDifferenceCents, { showPositiveSign: true }),
     },
     {
-      label: "Diferença absoluta do IBS",
-      value: formatBigIntCentsBrl(summary.totalIbsAbsoluteDifferenceCents),
-    },
-    {
       label: "Diferença absoluta da CBS",
       value: formatBigIntCentsBrl(summary.totalCbsAbsoluteDifferenceCents),
+      isAbsolute: true,
     },
   ];
 
   return (
     <section className="card" aria-labelledby="summary-heading">
       <div className="section-header">
-        <div>
+        <div className="section-header__text">
           <h2 id="summary-heading" className="section-title">
             Resumo do lote
           </h2>
@@ -68,30 +81,50 @@ export function BatchSummaryCards({
         </div>
       </div>
 
-      <div className="metrics-grid">
-        <div className="metric-box">
-          <span className="metric-box__label">Total de notas</span>
-          <strong className="metric-box__value">{summary.totalInvoices}</strong>
+      <div className="batch-overview">
+        <div className="batch-total">
+          <span className="batch-total__label">Total de notas</span>
+          <strong className="batch-total__value">{summary.totalInvoices}</strong>
+          <span className="batch-total__repeated">
+            <span>Repetidas</span>
+            <strong>{summary.duplicateCount}</strong>
+          </span>
         </div>
-        <div className="metric-box metric-box--ok">
-          <span className="metric-box__label">✓ OK</span>
-          <strong className="metric-box__value">{summary.okCount}</strong>
-        </div>
-        <div className="metric-box metric-box--divergencias">
-          <span className="metric-box__label">! Com divergências</span>
-          <strong className="metric-box__value">{summary.divergentCount}</strong>
-        </div>
-        <div className="metric-box metric-box--nao-conferido">
-          <span className="metric-box__label">i Não conferidas</span>
-          <strong className="metric-box__value">{summary.notCheckedCount}</strong>
-        </div>
-        <div className="metric-box metric-box--erro">
-          <span className="metric-box__label">× Erros</span>
-          <strong className="metric-box__value">{summary.errorCount}</strong>
-        </div>
-        <div className="metric-box">
-          <span className="metric-box__label">Repetidas</span>
-          <strong className="metric-box__value">{summary.duplicateCount}</strong>
+
+        <div className="batch-statuses">
+          <svg
+            className="status-bar"
+            viewBox={`0 0 ${Math.max(summary.totalInvoices, 1)} 1`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {segments.map(({ id, count, start }) => (
+              <rect
+                key={id}
+                className={`status-bar__part--${id}`}
+                x={start}
+                y="0"
+                width={count}
+                height="1"
+              />
+            ))}
+          </svg>
+          <div className="metrics-grid">
+            {statuses.map(({ id, symbol, label, count }) => (
+              <div
+                key={id}
+                className={`metric-box metric-box--${id}${count === 0 ? " metric-box--zero" : ""}`}
+              >
+                <span className="metric-box__label">
+                  <span className="metric-box__symbol" aria-hidden="true">
+                    {symbol}
+                  </span>
+                  {label}
+                </span>
+                <strong className="metric-box__value">{count}</strong>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -103,8 +136,11 @@ export function BatchSummaryCards({
       )}
 
       <div className="tax-diff-bar">
-        {differences.map(({ label, value }) => (
-          <div key={label} className="tax-diff-item">
+        {differences.map(({ label, value, isAbsolute }) => (
+          <div
+            key={label}
+            className={`tax-diff-item${isAbsolute ? " tax-diff-item--absolute" : ""}`}
+          >
             <span className="tax-diff-item__label">{label}</span>
             <strong className="tax-diff-item__value">{value}</strong>
           </div>
