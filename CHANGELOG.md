@@ -4,12 +4,39 @@ Todas as mudanças relevantes deste projeto serão documentadas neste arquivo.
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+A seção "Para quem confere notas" abre cada versão e alimenta a página Novidades do site. Ela aceita só uma lista simples, com texto, **negrito** e `código`.
+
 ## [Não publicado]
+
+### Para quem confere notas
+
+- **Reduções, diferimento e devolução:** a redução passa a ser comparada com a tabela oficial, e o diferimento e a devolução passam a ser conferidos. Antes, valia o que a nota declarava.
+- **Grupos de imposto:** é apontada a falta de um grupo que o CST e o cClassTrib exigem, e também o grupo que não deveria estar na nota.
+- **Simples Nacional, MEI e notas de ajuste:** a falta de IBS e CBS deixa de ser erro quando a nota não precisa trazê-los (no Simples, até 28/02/2027). Notas de MEI e de ajuste que trazem esses campos passam a ser apontadas.
+- **Janeiro e fevereiro de 2027:** a alíquota não é comparada, porque o adiamento da cobrança ainda depende do plenário do STF. A nota tributada sai como "Não conferida".
+- **CBS de março a dezembro de 2027:** a alíquota é comparada com 10,4%, exceto em compra governamental. Diferença gera aviso, não erro.
+- **Mais notas "Não conferida":** acontece quando ainda não há alíquota oficial para comparar.
+- **Somas do lote:** nota repetida entra uma vez só, e o resumo mostra a diferença líquida e a absoluta.
+- **Planilha CSV:** a fundamentação virou um código, com a legenda no fim do arquivo. Quem importa a planilha em outro sistema precisa ajustar.
+- **Site:** visual novo, melhor no celular, e a impressão agora inclui os detalhes abertos.
+
+### Mudanças incompatíveis
+
+Para quem usa os pacotes no próprio código ou lê os relatórios em outro sistema.
+
+- **Relatório JSON**: passa a `schemaVersion: 2`. Cada achado traz `legalBasisId` no lugar de `legalBasis` e `legalBasisSummary`, e o texto fica uma única vez em `legalBases`. Busque a fundamentação em `legalBases[legalBasisId]`.
+- **Relatório CSV**: a coluna `fundamentacao` traz o código, e a legenda vem no fim, em linhas com `tipo_registro` igual a `fundamentacao`. Há a coluna nova `repetida_de`, no fim, e os tipos de registro `nota_repetida` e `detalhes_omitidos`. Todo campo de texto vem entre aspas. Filtre as linhas por `tipo_registro` antes de somar ou contar.
+- **`@audita-reforma/core`, regras**: `evaluateCr001`, `evaluateCr004` e `evaluateCr005` recebem `(item, document)`. Passe os dados do documento (`nfe.document`); nas duas últimas, eles substituem o redutor de compra governamental. `evaluateCr001` e `evaluateCr004` devolvem `{ findings, notices }` em vez da lista de achados, como a `evaluateCr005` já fazia.
+- **`@audita-reforma/core`, avisos**: `AuditNotice.group` aceita também `"IBSCBS"`, `"gIBSCBS"`, `"gDevTrib"`, `"gEstornoCred"`, `"gTribCompraGov"`, `"naoReconhecido"`, `"dhEmi"`, `"pIBSUF"`, `"pIBSMun"`, `"pCBS"` e `"pRedutor"`. Trate os valores novos em `switch` exaustivo.
+- **`@audita-reforma/core`, documento**: `accessKey`, `number`, `series` e `issuer.taxId` são `null` quando fora do formato oficial, e `issuedAt` é `null` quando `dhEmi` traz data que não existe no calendário.
+- **`@audita-reforma/core`, relatório**: `BatchLimits`, `BatchInvoiceReport`, `BatchSummary` e `BatchAuditReport` têm campos novos obrigatórios; as somas do lote contam cada chave de acesso uma única vez; `escapeCsvCell` sempre põe aspas.
+- **`@audita-reforma/core`, fundamentação**: `buildCr004LegalBasis` e `buildCr005LegalBasis` recebem os dados do achado e, sem argumento, devolvem tudo o que a regra pode citar.
+- **`@audita-reforma/dados`**: `DataManifest` tem o campo novo obrigatório `legalActs`. Só afeta quem monta o manifesto à mão.
 
 ### Corrigido
 
-- **`CR001`** deixa de apontar erro quando o grupo de IBS/CBS não é exigido, conforme a finalidade, o regime e a data de emissão ([#31](https://github.com/geriobrito/audita-reforma/issues/31)):
-  - sem achado em NF-e de ajuste (`finNFe=3`), de MEI (`CRT=4`), de optante pelo Simples Nacional emitida até 28/02/2027 e em qualquer NF-e emitida até 31/12/2025;
+- **`CR001`, falta do grupo de IBS/CBS**: deixa de ser erro quando o grupo não é exigido, conforme a finalidade, o regime e a data de emissão ([#31](https://github.com/geriobrito/audita-reforma/issues/31)):
+  - a falta não é apontada em NF-e de ajuste (`finNFe=3`), de MEI (`CRT=4`), de optante pelo Simples Nacional emitida até 28/02/2027 e em qualquer NF-e emitida até 31/12/2025;
   - aviso `NOT_CHECKED` quando a exigência é incerta: regime normal entre 01/01 e 02/08/2026, nota complementar, devolução, retorno por recusa, item com `cProdANP`, entrada do exterior em 2026 e nota sem `CRT`, `finNFe` ou `dhEmi` válidos;
   - sem erro, com aviso, nas exceções da rejeição 1022 (falta de `gIBSCBS`).
 - **`CR004` e `CR005`** deixam de aceitar como corretos a redução, o diferimento e a devolução declarados na nota ([#32](https://github.com/geriobrito/audita-reforma/issues/32)):
@@ -30,7 +57,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
   - **CSV**: aspas em todo campo textual, para que vírgula ou tabulação não abram célula nova em outras configurações de planilha;
   - **conteúdo do XML**: modelo, `CST`, `cClassTrib`, `cCredPres`, chave, número, série e CNPJ/CPF fora do formato oficial não são mais repetidos no relatório, e o nome do emitente é limitado a 60 caracteres;
   - **fundamentação da `CR004` e da `CR005`**: a multa do art. 341-F, I só é citada em imposto declarado a menor, agora com o § 3º (multa de 50%); a descrição do art. 47, § 2º, I segue o texto da lei; saem os arts. 12, 14 e 15, que tratam do que a regra não confere; entram, conforme o achado, os arts. 343, 344, 346 e 348 (transição), 472 (compra governamental) e 171, 444 e 462 (crédito presumido deduzido). O art. 473 é citado só no aviso de alíquota não conferida.
-- **`CR001`** aponta o grupo `IBSCBS` informado em nota que não deve levá-lo ([#36](https://github.com/geriobrito/audita-reforma/issues/36)):
+- **`CR001`, grupo `IBSCBS` indevido**: passa a ser apontado na nota que não deve levá-lo ([#36](https://github.com/geriobrito/audita-reforma/issues/36)):
   - erro em NF-e de ajuste (`finNFe=3`) emitida a partir de 04/12/2026 e de MEI (`CRT=4`) emitida a partir de 30/10/2026, datas em que cada proibição foi publicada (NT 2025.002, regra UB12-05, e NT 2026.005, item 2.3);
   - aviso `NOT_CHECKED` antes dessas datas, sem data de emissão válida e, para o MEI, em devolução ou retorno por recusa, em que o grupo espelha a nota de fornecimento, ou quando a finalidade não está clara;
   - a mensagem diz que a nota contraria a legislação e informa a situação da rejeição: a 1307 (ajuste) ainda não está ativa em produção, e para o MEI não há rejeição específica;
@@ -50,15 +77,9 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
   - o código `NOT_CHECKED` deixa de se repetir em cada linha e em cada aviso; a explicação dele continua no detalhe da nota e nas perguntas frequentes;
   - há versões sem animação e sem transparência para quem configura o sistema assim.
 - As mensagens da `CR001` distinguem o que seria rejeitado hoje pela SEFAZ (rejeição 1022) do que contraria a legislação, mas ainda não é rejeitado em produção (rejeição 1115). A fundamentação passa a citar os Atos Conjuntos RFB/CGIBS nº 4 e nº 7/2026 e, para notas de 2026, o prazo de 60 dias do art. 348, § 3º, da LC 214/2025.
-- **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr001(item, document)` recebe também os dados do documento e devolve `{ findings, notices }` em vez da lista de achados. `AuditNotice.group` aceita também `"IBSCBS"` e `"gIBSCBS"`.
-- **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr004(item, document)` e `evaluateCr005(item, document)` recebem os dados do documento em vez do redutor de compra governamental, e a `evaluateCr004` passa a devolver `{ findings, notices }`. `AuditNotice.group` aceita também `"gDevTrib"`.
 - **Algumas notas tributadas passam a sair como "Não conferida"**, e não "OK", mesmo sem divergência, porque não há alíquota oficial a comparar: as de janeiro e fevereiro de 2027, as de compra governamental a partir de 2027 e todas a partir de 2028. É um aviso por nota.
 - **Notas de ajuste ou de MEI com `IBSCBS` deixam de sair como "OK"**: passam a "Com divergências" ou, nos casos de aviso, a "Não conferida".
-- **`@audita-reforma/core`**: `document.issuedAt` é `null` quando `dhEmi` traz data que não existe no calendário. `AuditNotice.group` aceita também `"gEstornoCred"`, `"gTribCompraGov"`, `"naoReconhecido"`, `"dhEmi"`, `"pIBSUF"`, `"pIBSMun"`, `"pCBS"` e `"pRedutor"`.
-- **Relatório JSON (mudança incompatível no formato)**: passa a `schemaVersion: 2`. Cada achado traz `legalBasisId` no lugar de `legalBasis` e `legalBasisSummary`, e o texto fica uma única vez em `legalBases`.
-- **Relatório CSV (mudança incompatível no formato)**: a coluna `fundamentacao` traz o código, e a legenda vem no fim, em linhas com `tipo_registro` igual a `fundamentacao`. Há a coluna nova `repetida_de`, no fim, e os tipos de registro `nota_repetida` e `detalhes_omitidos`.
 - **Limite de 200.000 ocorrências (achados e avisos) detalhadas por lote.** O excedente continua nas somas e nos contadores, e a omissão é avisada em todos os formatos e no site.
-- **`@audita-reforma/core` (mudança incompatível na API)**: `buildCr004LegalBasis` e `buildCr005LegalBasis` recebem os dados do achado e, sem argumento, devolvem tudo o que a regra pode citar; `escapeCsvCell` sempre põe aspas; `BatchLimits`, `BatchInvoiceReport`, `BatchSummary` e `BatchAuditReport` têm campos novos obrigatórios; `accessKey`, `number`, `series` e `issuer.taxId` são `null` quando fora do formato oficial.
 - **`@audita-reforma/cli` e site**: o resumo mostra a diferença líquida e a absoluta, e quantas notas são repetidas. No formato texto, o rótulo `Soma diferenças` passa a `Diferença`.
 - **`@audita-reforma/cli`**: o formato texto passa a mostrar a mensagem de cada divergência, já presente no CSV, no JSON e no site.
 
@@ -72,6 +93,10 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 ## [0.1.1] — 2026-12-21
 
+### Para quem confere notas
+
+- **Nada muda na conferência:** esta versão ajusta só a publicação do programa de linha de comando e registra as regras de uso do nome Audita Reforma.
+
 ### Alterado
 
 - **`@audita-reforma/cli`**: normalização do caminho de `bin` em `package.json` (`dist/index.js`, sem prefixo `./`), eliminando o aviso de limpeza de `bin` no `npm publish`.
@@ -84,6 +109,14 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 ## [0.1.0] — 2026-12-21
 
 Primeira release pública dos pacotes `@audita-reforma/dados`, `@audita-reforma/core` e `@audita-reforma/cli`, junto com o site de conferência 100% local no navegador (`@audita-reforma/web`), cobrindo **NF-e (modelo 55)**.
+
+### Para quem confere notas
+
+- **Primeira versão:** confere IBS e CBS de NF-e (modelo 55) com seis regras, da `CR001` à `CR006`, e cita a fundamentação legal de cada divergência.
+- **Tabelas oficiais:** CST, cClassTrib e crédito presumido vêm das planilhas do Portal Nacional da NF-e, com versão e data de coleta.
+- **Tudo no seu computador:** nenhum XML é enviado para servidor, nem no site nem no programa de linha de comando.
+- **Lotes e relatórios:** até 5.000 arquivos por vez, com resultado em CSV ou JSON. Arquivo `.zip` precisa ser descompactado antes.
+- **O que fica de fora aparece como aviso:** os grupos especiais ainda não recalculados são sinalizados e não contam como divergência.
 
 ### Adicionado
 
