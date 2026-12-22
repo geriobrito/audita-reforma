@@ -45,7 +45,8 @@ export function ValueCards() {
           <h2 className="value-card__title">Relatório em CSV e JSON</h2>
           <p className="value-card__text">
             Exporte localmente via navegador em CSV pronto para Excel em português (<code>;</code> +
-            BOM UTF-8 + proteção contra fórmulas) ou JSON estruturado.
+            BOM UTF-8 + proteção contra fórmulas) ou JSON estruturado, com a fundamentação legal de
+            cada divergência.
           </p>
         </article>
       </div>
