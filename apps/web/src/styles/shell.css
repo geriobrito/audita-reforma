@@ -1,0 +1,392 @@
+/* Barra de vidro, abertura, estrutura da página e cartões. */
+.page-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.print-header {
+  display: none;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 0.75rem 1.25rem 0;
+  color: var(--on-navy);
+}
+
+.topbar__inner {
+  position: relative;
+  max-width: 1140px;
+  min-height: 60px;
+  padding: 0.35rem 0.5rem 0.35rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+/* O desfoque fica no pseudo-elemento: no próprio bloco, ele prenderia o menu fixo do celular. */
+.topbar__inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background-color: var(--glass-navy);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: 0 8px 30px rgba(6, 26, 53, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.topbar :focus-visible {
+  outline-color: var(--gold);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  color: var(--on-navy);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  border-radius: var(--radius-sm);
+}
+
+.brand:hover {
+  color: var(--on-navy);
+}
+
+.brand__mark {
+  display: inline-flex;
+  align-items: center;
+}
+
+.brand__accent {
+  color: var(--gold);
+}
+
+.topnav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.topnav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-pill);
+  color: var(--on-navy);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: background-color 0.25s var(--ease);
+}
+
+.topnav__link:hover {
+  background-color: var(--glass-chip);
+  color: var(--on-navy);
+}
+
+.topnav__link--external {
+  background-color: var(--glass-chip);
+}
+
+.topnav__link--external:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Abertura: começa sob a barra, para o vidro ter o que desfocar. */
+.hero {
+  margin-top: -72px;
+  padding: 7rem 0 8.75rem;
+  color: var(--on-navy);
+  background: radial-gradient(60rem 30rem at 85% -10%, rgba(62, 132, 214, 0.55), transparent 65%), radial-gradient(45rem 28rem at 5% 20%, rgba(29, 88, 160, 0.6), transparent 65%), linear-gradient(180deg, #0b2a52 0%, #0d3363 60%, #154a87 100%);
+}
+
+.hero__inner {
+  max-width: 1000px;
+  text-align: center;
+}
+
+.hero__eyebrow {
+  margin: 0 0 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--on-navy-soft);
+}
+
+.hero__title {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.hero__subtitle {
+  margin: 0.9rem auto 0;
+  max-width: 62ch;
+  font-size: clamp(1.02rem, 1.5vw, 1.15rem);
+  color: var(--on-navy-soft);
+  text-wrap: pretty;
+}
+
+.hero__badges {
+  list-style: none;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 500;
+  background-color: rgba(6, 26, 53, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+/* Com resultado na tela, a abertura encolhe e o resumo sobe. */
+.hero--compact {
+  padding: 6rem 0 7.75rem;
+}
+
+.hero--compact .hero__title {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.hero--compact .hero__eyebrow,
+.hero--compact .hero__subtitle,
+.hero--compact .hero__badges {
+  display: none;
+}
+
+.main-content {
+  position: relative;
+  flex: 1;
+  margin-top: -6.75rem;
+  padding-bottom: 5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.main-content:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.results-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Cartões */
+.card {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-xl);
+  padding: 1.9rem;
+  box-shadow: var(--shadow-card);
+}
+
+.card-subheading {
+  margin: 0 0 0.9rem;
+  font-size: 1.2rem;
+  color: var(--navy);
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.65rem;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.section-subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.action-bar .btn {
+  min-height: 44px;
+  font-size: 0.95rem;
+  padding: 0.5rem 1.25rem;
+}
+
+.error-banner {
+  background-color: var(--div-bg);
+  color: var(--div-fg);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+}
+
+@media screen and (max-width: 760px) {
+  html {
+    scroll-padding-top: 5.5rem;
+    scroll-padding-bottom: 6rem;
+  }
+
+  .container {
+    padding: 0 1rem;
+  }
+
+  .topbar {
+    padding: 0.6rem 1rem 0;
+  }
+
+  .topbar__inner {
+    min-height: 54px;
+    padding: 0.2rem 1.1rem;
+  }
+
+  /* Menu como barra de abas, ao alcance do polegar. */
+  .topnav {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.75rem;
+    padding: 0.3rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--glass-navy);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: 0 10px 34px rgba(6, 26, 53, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+
+  .topnav__list {
+    gap: 0;
+  }
+
+  .topnav__list li {
+    flex: 1;
+  }
+
+  .topnav__link {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.3rem 0.2rem;
+    font-size: 0.92rem;
+  }
+
+  /* "Código aberto" continua no rodapé. */
+  .topnav__item--external {
+    display: none;
+  }
+
+  .hero {
+    padding: 5.75rem 0 8.6rem;
+  }
+
+  .hero__inner {
+    text-align: left;
+  }
+
+  .hero__subtitle {
+    margin-left: 0;
+  }
+
+  .hero__badges {
+    justify-content: flex-start;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .hero-badge {
+    font-size: 0.82rem;
+    padding: 0.35rem 0.8rem;
+  }
+
+  .hero--compact {
+    padding: 5.25rem 0 8.4rem;
+  }
+
+  .main-content {
+    margin-top: -7.4rem;
+    gap: 1.25rem;
+    padding-bottom: 3rem;
+  }
+
+  .card {
+    padding: 1.15rem;
+    border-radius: 24px;
+  }
+
+  .action-bar {
+    width: 100%;
+  }
+
+  .action-bar .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .topbar__inner::before,
+  .topnav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .topbar__inner::before {
+    background-color: var(--navy);
+  }
+}
+
+@media screen and (max-width: 760px) and (prefers-reduced-transparency: reduce) {
+  .topnav {
+    background-color: var(--navy);
+  }
+}
+
+@media (forced-colors: active) {
+  .topbar__inner {
+    background-color: Canvas;
+  }
+}

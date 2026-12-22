@@ -82,7 +82,7 @@ export function App() {
         </p>
       </div>
 
-      <HeroSection />
+      <HeroSection isCompact={report !== null} />
 
       <main id="conferir" className="container main-content" tabIndex={-1}>
         <DropZone disabled={isProcessing} onFilesSelected={handleFilesSelected} />
