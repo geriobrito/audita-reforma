@@ -58,11 +58,12 @@ function findLegalRate(
   details: ParsedIbsCbsDetails,
   document: ParsedNfeDocumentMeta,
   isRegularTaxation: boolean,
-  year: string,
+  issuedAt: IsoDate,
 ): LegalRate | null {
   if (isRegularTaxation) {
     return ZERO_FOR_REGULAR_TAXATION;
   }
+  const year = issuedAt.slice(0, 4);
   if (rates.tag === "pCBS" && details.hasCbsAlcZfm && year >= "2027") {
     return ZERO_FOR_INCENTIVIZED_AREA;
   }
@@ -71,7 +72,7 @@ function findLegalRate(
   if (document.govPurchase !== null && year >= "2027") {
     return null;
   }
-  const statutory = findStatutoryRate(rates.name, year);
+  const statutory = findStatutoryRate(rates.name, issuedAt);
   return statutory === null
     ? null
     : { rateScale4: statutory.rateScale4, source: `LC 214/2025, ${statutory.article}` };
@@ -153,7 +154,7 @@ export function evaluateNominalRates(
         details,
         nfe.document,
         classTrib.flags.regularTaxation,
-        year,
+        issuedAt,
       );
       if (legal === null) {
         unknownTags.add(rates.tag);

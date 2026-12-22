@@ -64,16 +64,17 @@ function buildLegalFacts(
   cst: CstEntry | null,
   classTrib: ClassTribEntry | null,
 ): TaxSliceContext["legal"] {
-  const year = toCalendarDate(document.issuedAt)?.slice(0, 4) ?? null;
+  const issuedAt = toCalendarDate(document.issuedAt);
+  const year = issuedAt?.slice(0, 4) ?? null;
   const { govPurchase } = document;
   // Os arts. 343 e 346 tratam de fatos geradores de 2026; em compra governamental, a partir de
   // 2027, a alíquota segue o art. 473, que esta versão não confere.
   const isRateSetByLaw =
-    year !== null &&
-    year >= "2026" &&
-    !(govPurchase !== null && year >= "2027") &&
+    issuedAt !== null &&
+    issuedAt >= "2026-01-01" &&
+    !(govPurchase !== null && issuedAt >= "2027-01-01") &&
     classTrib?.flags.regularTaxation !== true;
-  const statutory = isRateSetByLaw ? findStatutoryRate(name, year) : null;
+  const statutory = isRateSetByLaw ? findStatutoryRate(name, issuedAt) : null;
   const reduction = slice?.reduction ?? null;
   return {
     year,

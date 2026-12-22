@@ -1,0 +1,131 @@
+import { describe, expect, it } from "vitest";
+import { auditNfeXml } from "../src/index.js";
+import { DEFAULT_TOTAL, EMPTY_TOTAL, buildGIbsCbs, buildNfe } from "./nfe-builder.js";
+import type { GIbsCbsOptions, NfeOptions } from "./nfe-builder.js";
+
+/**
+ * Fixa o resultado nos dias em que o calendário das regras muda ou pode mudar (issue #43). Um
+ * teste que falhe aqui indica mudança de data: só deve ser ajustado com a fonte oficial citada.
+ */
+const DAYS = ["2026-12-31", "2027-01-01", "2027-02-28", "2027-03-01"] as const;
+
+type Outcomes = readonly [string, string, string, string];
+
+interface Scenario extends Partial<NfeOptions> {
+  readonly rates?: GIbsCbsOptions;
+  readonly isGroupMissing?: boolean;
+  readonly cfop?: string;
+}
+
+const TAXED = { cst: "000", cClassTrib: "000001" };
+const RATES_2026: GIbsCbsOptions = {};
+const RATES_2027: GIbsCbsOptions = {
+  ibsUfRate: "0.0500",
+  ibsUfValue: "0.50",
+  ibsMunRate: "0.0500",
+  ibsMunValue: "0.50",
+  ibsValue: "1.00",
+};
+const SIMPLES = "<CRT>1</CRT>";
+
+/** Totais de buildGIbsCbs() com a divisão do IBS entre UF e Município de `rates`. */
+function buildTotal(rates: GIbsCbsOptions): string {
+  return DEFAULT_TOTAL.replace(
+    "<vIBSUF>1.00</vIBSUF>",
+    `<vIBSUF>${rates.ibsUfValue ?? "1.00"}</vIBSUF>`,
+  ).replace("<vIBSMun>0.00</vIBSMun>", `<vIBSMun>${rates.ibsMunValue ?? "0.00"}</vIBSMun>`);
+}
+
+function auditAt(timestamp: string, scenario: Scenario) {
+  const { rates, isGroupMissing, cfop, ...options } = scenario;
+  let xml = buildNfe({
+    ...TAXED,
+    ...(rates ? { inner: buildGIbsCbs(rates), total: buildTotal(rates) } : { total: EMPTY_TOTAL }),
+    ...options,
+    issuedAt: timestamp,
+  });
+  if (isGroupMissing) {
+    xml = xml.replace(/<IBSCBS>.*<\/IBSCBS>/, "").replace(EMPTY_TOTAL, "");
+  }
+  return auditNfeXml(cfop ? xml.replace("<CFOP>5102", `<CFOP>${cfop}`) : xml);
+}
+
+/** "ok", ou os achados e os avisos (com "~") da nota. */
+function summarize(timestamp: string, scenario: Scenario): string {
+  const { findings, notices } = auditAt(timestamp, scenario);
+  return (
+    [
+      ...findings.map((finding) => `${finding.ruleCode} ${finding.field}`),
+      ...notices.map((notice) => `~${notice.group}`),
+    ].join(", ") || "ok"
+  );
+}
+
+const same = (outcome: string): Outcomes => [outcome, outcome, outcome, outcome];
+
+describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => {
+  it.each<[string, Scenario, Outcomes]>([
+    [
+      "tributada com as alíquotas de 2026",
+      { rates: RATES_2026 },
+      ["ok", "~pIBSUF, ~pIBSMun, ~pCBS", "~pIBSUF, ~pIBSMun, ~pCBS", "~pIBSUF, ~pIBSMun, ~pCBS"],
+    ],
+    [
+      "tributada com o IBS de 2027",
+      { rates: RATES_2027 },
+      ["~pIBSUF, ~pIBSMun", "~pCBS", "~pCBS", "~pCBS"],
+    ],
+    ["não tributada", { cst: "410", cClassTrib: "410001" }, same("ok")],
+    ["regime normal sem IBSCBS", { isGroupMissing: true }, same("CR001 IBSCBS")],
+    [
+      "importação sem IBSCBS",
+      { isGroupMissing: true, cfop: "3102" },
+      ["~IBSCBS", "CR001 IBSCBS", "CR001 IBSCBS", "CR001 IBSCBS"],
+    ],
+    [
+      "monofásica sem gIBSCBSMono",
+      { cst: "620", cClassTrib: "620001" },
+      [
+        "~gIBSCBSMono",
+        "CR001 IBSCBS.gIBSCBSMono",
+        "CR001 IBSCBS.gIBSCBSMono",
+        "CR001 IBSCBS.gIBSCBSMono",
+      ],
+    ],
+    [
+      "Simples Nacional sem IBSCBS",
+      { isGroupMissing: true, emit: SIMPLES },
+      ["ok", "ok", "ok", "CR001 IBSCBS"],
+    ],
+    [
+      "monofásica do Simples Nacional sem gIBSCBSMono",
+      { cst: "620", cClassTrib: "620001", emit: SIMPLES },
+      ["~gIBSCBSMono", "~gIBSCBSMono", "~gIBSCBSMono", "CR001 IBSCBS.gIBSCBSMono"],
+    ],
+    [
+      "MEI com IBSCBS",
+      { rates: RATES_2026, emit: "<CRT>4</CRT>" },
+      same("CR001 IBSCBS"),
+    ],
+  ])("%s", (_label, scenario, expected) => {
+    expect(DAYS.map((day) => summarize(`${day}T12:00:00-03:00`, scenario))).toEqual(expected);
+  });
+
+  it("a virada ocorre à meia-noite do horário informado na nota", () => {
+    const scenario = { rates: RATES_2026 };
+    expect(summarize("2026-12-31T23:59:59-03:00", scenario)).toBe("ok");
+    expect(summarize("2027-01-01T00:00:00-03:00", scenario)).not.toBe("ok");
+  });
+
+  it("cita o artigo da alíquota vigente em cada dia", () => {
+    const rateArticles = (day: string, rates: GIbsCbsOptions) =>
+      auditAt(`${day}T12:00:00-03:00`, { rates: { ...rates, ibsUfValue: "9.00" } })
+        .findings.filter((finding) => finding.field.endsWith("vIBSUF"))
+        .flatMap((finding) => finding.legalBasis.articles)
+        .flatMap((article) => /art\. 34[346]\b/.exec(article) ?? []);
+    expect(rateArticles("2026-12-31", RATES_2026)).toEqual(["art. 343"]);
+    for (const day of ["2027-01-01", "2027-02-28", "2027-03-01"]) {
+      expect(rateArticles(day, RATES_2027)).toEqual(["art. 344"]);
+    }
+  });
+});
