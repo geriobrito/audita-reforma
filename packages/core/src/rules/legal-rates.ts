@@ -1,3 +1,5 @@
+import { isValidAtDate } from "@audita-reforma/dados";
+import type { IsoDate, ValidityPeriod } from "@audita-reforma/dados";
 import type { TaxSliceName } from "./tax-slice.js";
 
 /** Alíquota fixada em lei, na escala inteira 10^-4, com o artigo da LC 214/2025 que a fixa. */
@@ -6,33 +8,33 @@ export interface StatutoryRate {
   readonly article: string;
 }
 
-const IBS_UF_TEST: StatutoryRate = { rateScale4: 1_000, article: "art. 343" };
-const IBS_MUN_TEST: StatutoryRate = { rateScale4: 0, article: "art. 343" };
-const IBS_TRANSITION: StatutoryRate = { rateScale4: 500, article: "art. 344" };
-const CBS_TEST: StatutoryRate = { rateScale4: 9_000, article: "art. 346" };
+/** Alíquota com a vigência em intervalo fechado [start, end], pela data de emissão. */
+interface DatedRate extends StatutoryRate {
+  readonly validity: ValidityPeriod;
+}
 
-/**
- * Só os valores que a lei fixa em número, por ano de emissão. A CBS a partir de 2027 e o IBS a
- * partir de 2029 dependem de alíquota de referência publicada à parte e ficam sem valor até a
- * tabela oficial (IT 2026.002) entrar em packages/dados. A NT 2025.002 aplica a 2025 as mesmas
- * alíquotas de 2026.
- */
-const STATUTORY_RATES: Record<TaxSliceName, Readonly<Record<string, StatutoryRate>>> = {
-  gIBSUF: {
-    "2025": IBS_UF_TEST,
-    "2026": IBS_UF_TEST,
-    "2027": IBS_TRANSITION,
-    "2028": IBS_TRANSITION,
-  },
-  gIBSMun: {
-    "2025": IBS_MUN_TEST,
-    "2026": IBS_MUN_TEST,
-    "2027": IBS_TRANSITION,
-    "2028": IBS_TRANSITION,
-  },
-  gCBS: { "2025": CBS_TEST, "2026": CBS_TEST },
+/** Arts. 343 e 346 (fatos geradores de 2026). A NT 2025.002 aplica a 2025 as mesmas alíquotas. */
+const TEST_PERIOD: ValidityPeriod = { start: "2025-01-01", end: "2026-12-31" };
+/** Art. 344 (fatos geradores de 2027 e 2028). */
+const TRANSITION_PERIOD: ValidityPeriod = { start: "2027-01-01", end: "2028-12-31" };
+
+const IBS_TRANSITION: DatedRate = {
+  rateScale4: 500,
+  article: "art. 344",
+  validity: TRANSITION_PERIOD,
 };
 
-export function findStatutoryRate(name: TaxSliceName, year: string): StatutoryRate | null {
-  return STATUTORY_RATES[name][year] ?? null;
+/**
+ * Só os valores que a lei fixa em número. A CBS a partir de 2027 e o IBS a partir de 2029
+ * dependem de alíquota de referência publicada à parte e ficam sem valor até a tabela oficial
+ * (IT 2026.002) entrar em packages/dados. As vigências de um mesmo tributo não se sobrepõem.
+ */
+const STATUTORY_RATES: Record<TaxSliceName, readonly DatedRate[]> = {
+  gIBSUF: [{ rateScale4: 1_000, article: "art. 343", validity: TEST_PERIOD }, IBS_TRANSITION],
+  gIBSMun: [{ rateScale4: 0, article: "art. 343", validity: TEST_PERIOD }, IBS_TRANSITION],
+  gCBS: [{ rateScale4: 9_000, article: "art. 346", validity: TEST_PERIOD }],
+};
+
+export function findStatutoryRate(name: TaxSliceName, issuedAt: IsoDate): StatutoryRate | null {
+  return STATUTORY_RATES[name].find((rate) => isValidAtDate(rate.validity, issuedAt)) ?? null;
 }
