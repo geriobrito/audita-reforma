@@ -31,7 +31,6 @@ export const CORE_VERSION = "0.1.1";
 export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   const findings: AuditFinding[] = [];
   const notices: AuditNotice[] = [];
-  const govReduction = nfe.document.govPurchase?.reductionRateScale4 ?? 0;
 
   let checkedItems = 0;
 
@@ -55,9 +54,9 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
 
     findings.push(...evaluateCr002(item, nfe.document.issuedAt));
     findings.push(...evaluateCr003(item, nfe.document.issuedAt));
-    findings.push(...evaluateCr004(item, govReduction));
+    findings.push(...evaluateCr004(item, nfe.document));
 
-    const cr005 = evaluateCr005(item, govReduction);
+    const cr005 = evaluateCr005(item, nfe.document);
     findings.push(...cr005.findings);
     notices.push(...cr005.notices);
   }

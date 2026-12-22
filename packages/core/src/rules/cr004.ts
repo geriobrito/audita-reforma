@@ -1,22 +1,17 @@
-import {
-  calculateEffectiveRateScale4,
-  calculateExpectedTaxCents,
-  formatCentsBrl,
-  formatRateScale4Percent,
-} from "../money.js";
-import type { AuditFinding, ParsedNfeItem } from "../types.js";
+import { calculateExpectedTaxCents, formatCentsBrl } from "../money.js";
+import type { AuditFinding, ParsedNfeDocumentMeta, ParsedNfeItem } from "../types.js";
 import { buildCr004LegalBasis } from "./legal-basis.js";
-
-const TOLERANCE_CENTS = 1;
+import { evaluateRateReduction } from "./rate-reduction.js";
+import { TOLERANCE_CENTS, buildTaxSliceContext } from "./tax-slice.js";
 
 /**
- * CR004 — Recalcula a alíquota efetiva da CBS (a partir da nominal, pRedAliq e pRedutor de
- * compra governamental) e o valor de vCBS do item, apontando divergência de pAliqEfet ou
+ * CR004 — Confere a redução de alíquota da CBS contra a tabela oficial (gRed e pRedAliq),
+ * recalcula a alíquota efetiva e o valor de vCBS do item com a redução oficial, e aponta
  * divergência de vCBS acima da tolerância de 1 centavo.
  */
 export function evaluateCr004(
   item: ParsedNfeItem,
-  govPurchaseReductionScale4: number,
+  document: ParsedNfeDocumentMeta,
 ): readonly AuditFinding[] {
   const details = item.ibsCbs?.details;
   if (!details) {
@@ -28,32 +23,18 @@ export function evaluateCr004(
     return [];
   }
 
-  const findings: AuditFinding[] = [];
   const cbs = details.cbs;
-  const reductionScale4 = cbs.reduction?.reductionRateScale4 ?? 0;
-  const expectedEffectiveRate = calculateEffectiveRateScale4(
-    cbs.nominalRateScale4,
-    reductionScale4,
-    govPurchaseReductionScale4,
+  const reduction = evaluateRateReduction(
+    buildTaxSliceContext(item, "gCBS"),
+    cbs,
+    document.govPurchase,
   );
-
-  if (cbs.reduction && cbs.reduction.effectiveRateScale4 !== expectedEffectiveRate) {
-    findings.push({
-      ruleCode: "CR004",
-      severity: "error",
-      itemNumber: item.itemNumber,
-      field: "IBSCBS.gIBSCBS.gCBS.gRed.pAliqEfet",
-      message: `Item ${item.itemNumber}: alíquota efetiva da CBS (${formatRateScale4Percent(cbs.reduction.effectiveRateScale4)}) diverge da recalculada (${formatRateScale4Percent(expectedEffectiveRate)}).`,
-      expected: formatRateScale4Percent(expectedEffectiveRate),
-      found: formatRateScale4Percent(cbs.reduction.effectiveRateScale4),
-      legalBasis: buildCr004LegalBasis(),
-    });
-  }
+  const findings: AuditFinding[] = [...reduction.findings];
 
   const expectedCbsCents = calculateExpectedTaxCents({
     baseCents: details.baseCents,
     baseReductionCents: details.baseReductionCbsCents,
-    effectiveRateScale4: expectedEffectiveRate,
+    effectiveRateScale4: reduction.expectedRateScale4,
     deferralCents: cbs.deferral?.deferralCents ?? 0,
     refundCents: cbs.refund?.refundCents ?? 0,
   });

@@ -86,8 +86,27 @@ export function buildCr003LegalBasis(specificArticle?: string | null): LegalBasi
   };
 }
 
-export function buildCr004LegalBasis(): LegalBasis {
+/** Tabela oficial e artigo específico que fundamentam um achado, além da base geral da regra. */
+export interface RuleTableReference {
+  readonly officialTable?: OfficialTableName;
+  readonly specificArticle?: string | null;
+}
+
+function applyTableReference(basis: LegalBasis, reference: RuleTableReference): LegalBasis {
+  const officialTable = reference.officialTable
+    ? getOfficialTableProvenance(reference.officialTable)
+    : undefined;
   return {
+    ...basis,
+    articles: reference.specificArticle
+      ? [...basis.articles, `LC 214/2025, ${reference.specificArticle}`]
+      : basis.articles,
+    ...(officialTable ? { officialTable } : {}),
+  };
+}
+
+export function buildCr004LegalBasis(reference: RuleTableReference = {}): LegalBasis {
+  const basis: LegalBasis = {
     legislation: LC_CONSOLIDATED,
     articles: [
       "LC 214/2025, art. 12 (base de cálculo)",
@@ -97,13 +116,14 @@ export function buildCr004LegalBasis(): LegalBasis {
       "LC 214/2025, art. 60, § 1º (caráter declaratório e confissão do valor consignado)",
       "LC 214/2025, art. 341-F, I (incluído pela LC 227/2026, art. 174)",
     ],
-    technicalNote: "NT 2025.002 v1.61 — Cálculo de gCBS (pAliqEfet e vCBS)",
+    technicalNote: "NT 2025.002 v1.61 — Cálculo de gCBS (gRed, pAliqEfet e vCBS)",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
+  return applyTableReference(basis, reference);
 }
 
-export function buildCr005LegalBasis(): LegalBasis {
-  return {
+export function buildCr005LegalBasis(reference: RuleTableReference = {}): LegalBasis {
+  const basis: LegalBasis = {
     legislation: LC_CONSOLIDATED,
     articles: [
       "LC 214/2025, art. 12 (base de cálculo)",
@@ -113,9 +133,10 @@ export function buildCr005LegalBasis(): LegalBasis {
       "LC 214/2025, art. 60, § 1º (caráter declaratório e confissão do valor consignado)",
       "LC 214/2025, art. 341-F, I (incluído pela LC 227/2026, art. 174)",
     ],
-    technicalNote: "NT 2025.002 v1.61 — Cálculo de gIBSUF, gIBSMun e vIBS",
+    technicalNote: "NT 2025.002 v1.61 — Cálculo de gIBSUF, gIBSMun (gRed, pAliqEfet e valores) e vIBS",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
+  return applyTableReference(basis, reference);
 }
 
 export function buildCr006LegalBasis(): LegalBasis {
