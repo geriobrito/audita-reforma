@@ -1,6 +1,7 @@
 import { getManifest } from "@audita-reforma/dados";
 import { CORE_VERSION } from "../rules/index.js";
 import type { AuditFinding, AuditResult } from "../types.js";
+import { DEFAULT_BATCH_LIMITS } from "./types.js";
 import type {
   BatchAuditReport,
   BatchFileErrorCode,
@@ -96,6 +97,9 @@ export function createInvoiceReportFromAudit(
     findings: result.findings,
     notices: result.notices,
     error: null,
+    findingsCount: result.findings.length,
+    noticesCount: result.notices.length,
+    omittedOccurrences: 0,
     ...sumItemTaxDifferences(result.findings),
     duplicateOf: null,
   };
@@ -121,6 +125,9 @@ export function createErrorInvoiceReport(
     findings: [],
     notices: [],
     error: { code, message },
+    findingsCount: 0,
+    noticesCount: 0,
+    omittedOccurrences: 0,
     ibsDifferenceCents: 0n,
     cbsDifferenceCents: 0n,
     ibsAbsoluteDifferenceCents: 0n,
@@ -132,8 +139,8 @@ export function createErrorInvoiceReport(
 function hasSameResult(first: BatchInvoiceReport, other: BatchInvoiceReport): boolean {
   return (
     first.status === other.status &&
-    first.findings.length === other.findings.length &&
-    first.notices.length === other.notices.length &&
+    first.findingsCount === other.findingsCount &&
+    first.noticesCount === other.noticesCount &&
     first.ibsDifferenceCents === other.ibsDifferenceCents &&
     first.cbsDifferenceCents === other.cbsDifferenceCents &&
     first.ibsAbsoluteDifferenceCents === other.ibsAbsoluteDifferenceCents &&
@@ -169,6 +176,8 @@ export function summarizeBatchInvoices(invoices: readonly BatchInvoiceReport[]):
   let notCheckedCount = 0;
   let errorCount = 0;
   let duplicateCount = 0;
+  let totalOccurrences = 0;
+  let omittedOccurrences = 0;
   let totalIbsDifferenceCents = 0n;
   let totalCbsDifferenceCents = 0n;
   let totalIbsAbsoluteDifferenceCents = 0n;
@@ -184,6 +193,8 @@ export function summarizeBatchInvoices(invoices: readonly BatchInvoiceReport[]):
     } else {
       errorCount += 1;
     }
+    totalOccurrences += invoice.findingsCount + invoice.noticesCount;
+    omittedOccurrences += invoice.omittedOccurrences;
     if (invoice.duplicateOf !== null) {
       duplicateCount += 1;
       continue;
@@ -201,6 +212,8 @@ export function summarizeBatchInvoices(invoices: readonly BatchInvoiceReport[]):
     notCheckedCount,
     errorCount,
     duplicateCount,
+    totalOccurrences,
+    omittedOccurrences,
     totalIbsDifferenceCents,
     totalCbsDifferenceCents,
     totalIbsAbsoluteDifferenceCents,
@@ -208,22 +221,70 @@ export function summarizeBatchInvoices(invoices: readonly BatchInvoiceReport[]):
   };
 }
 
+/** Acumula as notas de um lote sem guardar mais detalhes do que o limite de ocorrências. */
+export interface BatchCollector {
+  readonly add: (invoice: BatchInvoiceReport) => void;
+  readonly build: (clientVersion?: string) => BatchAuditReport;
+}
+
+/**
+ * Cria o acumulador de um lote. Os detalhes são descartados à medida que as notas entram, na
+ * ordem dos arquivos, para que um lote hostil não esgote a memória; situação, contadores e somas
+ * de cada nota já vêm calculados e não são afetados.
+ */
+export function createBatchCollector(
+  maxOccurrences: number = DEFAULT_BATCH_LIMITS.maxOccurrences,
+): BatchCollector {
+  const invoices: BatchInvoiceReport[] = [];
+  let remaining = Math.max(0, maxOccurrences);
+
+  return {
+    add: (invoice) => {
+      const available = invoice.findings.length + invoice.notices.length;
+      if (available <= remaining) {
+        remaining -= available;
+        invoices.push(invoice);
+        return;
+      }
+      const findings = invoice.findings.slice(0, remaining);
+      const notices = invoice.notices.slice(0, remaining - findings.length);
+      const kept = findings.length + notices.length;
+      remaining -= kept;
+      invoices.push({
+        ...invoice,
+        findings,
+        notices,
+        omittedOccurrences: invoice.omittedOccurrences + available - kept,
+      });
+    },
+    build: (clientVersion = CORE_VERSION) => {
+      const manifest = getManifest();
+      const markedInvoices = markDuplicateInvoices(invoices);
+      return {
+        cliVersion: clientVersion,
+        coreVersion: CORE_VERSION,
+        dataManifestVersion: manifest.schemaVersion,
+        dataTables: manifest.entries.map((entry) => ({
+          table: entry.table,
+          documentVersion: entry.documentVersion,
+          collectedAt: entry.collectedAt,
+        })),
+        occurrenceLimit: maxOccurrences,
+        summary: summarizeBatchInvoices(markedInvoices),
+        invoices: markedInvoices,
+      };
+    },
+  };
+}
+
 export function buildBatchReport(
   invoices: readonly BatchInvoiceReport[],
   clientVersion: string = CORE_VERSION,
+  maxOccurrences: number = DEFAULT_BATCH_LIMITS.maxOccurrences,
 ): BatchAuditReport {
-  const manifest = getManifest();
-  const markedInvoices = markDuplicateInvoices(invoices);
-  return {
-    cliVersion: clientVersion,
-    coreVersion: CORE_VERSION,
-    dataManifestVersion: manifest.schemaVersion,
-    dataTables: manifest.entries.map((entry) => ({
-      table: entry.table,
-      documentVersion: entry.documentVersion,
-      collectedAt: entry.collectedAt,
-    })),
-    summary: summarizeBatchInvoices(markedInvoices),
-    invoices: markedInvoices,
-  };
+  const collector = createBatchCollector(maxOccurrences);
+  for (const invoice of invoices) {
+    collector.add(invoice);
+  }
+  return collector.build(clientVersion);
 }

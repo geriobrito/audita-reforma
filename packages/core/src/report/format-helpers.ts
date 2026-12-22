@@ -1,5 +1,5 @@
 import type { LegalBasis } from "../types.js";
-import type { InvoiceAuditStatus } from "./types.js";
+import type { BatchInvoiceDuplicate, InvoiceAuditStatus } from "./types.js";
 
 /**
  * Formata centavos inteiros (BigInt ou number inteiro) em moeda pt-BR sem usar ponto flutuante.
@@ -78,4 +78,31 @@ export function formatLegalBasisSummary(basis: LegalBasis): string {
     ? ` | Tabela ${basis.officialTable.sourceId} (${basis.officialTable.documentVersion})`
     : "";
   return `${articlesSummary} | ${basis.technicalNote}${tableSuffix}`;
+}
+
+function formatCount(count: number, singular: string, plural: string): string {
+  const digits = String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${digits} ${count === 1 ? singular : plural}`;
+}
+
+function formatOccurrenceCount(count: number): string {
+  return formatCount(count, "ocorrência", "ocorrências");
+}
+
+/** Aviso de nota cuja chave de acesso já apareceu em outro arquivo do lote. */
+export function describeDuplicateInvoice(duplicate: BatchInvoiceDuplicate): string {
+  const base = `Chave de acesso repetida: já consta em ${duplicate.file}. As diferenças desta nota não entram de novo na soma do lote.`;
+  return duplicate.hasSameResult
+    ? base
+    : `${base} Atenção: o resultado da conferência é diferente do daquele arquivo; confira qual dos dois é o autorizado.`;
+}
+
+/** Aviso de nota com achados ou avisos sem detalhe, por causa do limite de ocorrências. */
+export function describeInvoiceOmission(omittedOccurrences: number, limit: number): string {
+  return `${formatOccurrenceCount(omittedOccurrences)} desta nota sem detalhe: o lote passou do limite de ${formatOccurrenceCount(limit)}. As somas e os contadores consideram todas.`;
+}
+
+/** O mesmo aviso, para o resumo do lote. */
+export function describeBatchOmission(omittedOccurrences: number, limit: number): string {
+  return `${formatOccurrenceCount(omittedOccurrences)} do lote sem detalhe: o relatório detalha até ${formatOccurrenceCount(limit)}, na ordem dos arquivos. As somas e os contadores consideram todas. Para ver todos os detalhes, divida o lote.`;
 }

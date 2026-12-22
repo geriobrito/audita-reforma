@@ -163,7 +163,7 @@ describe("@audita-reforma/web — conferência local em lote e exportação", ()
       schemaVersion: number;
       summary: { totalInvoices: number; totalCbsDifferenceCents: number };
     };
-    expect(parsed.schemaVersion).toBe(1);
+    expect(parsed.schemaVersion).toBe(2);
     expect(parsed.summary.totalInvoices).toBe(2);
     expect(parsed.summary.totalCbsDifferenceCents).toBe(60);
 

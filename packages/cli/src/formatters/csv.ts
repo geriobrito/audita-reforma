@@ -1,1 +1,6 @@
-export { escapeCsvCell, formatReportAsCsv, neutralizeCsvFormula } from "@audita-reforma/core";
+export {
+  escapeCsvCell,
+  formatReportAsCsv,
+  generateReportCsv,
+  neutralizeCsvFormula,
+} from "@audita-reforma/core";

@@ -1,13 +1,12 @@
-import fs from "node:fs";
-import path from "node:path";
 import { CliUsageError, formatUsageHelp, parseCliArgs } from "./args.js";
 import { formatCliBanner } from "./banner.js";
-import { formatReportAsCsv } from "./formatters/csv.js";
-import { formatReportAsJson } from "./formatters/json.js";
-import { formatReportAsText, formatSavedFileNotice } from "./formatters/text.js";
+import { generateReportCsv } from "./formatters/csv.js";
+import { generateReportJson } from "./formatters/json.js";
+import { formatSavedFileNotice, generateReportText } from "./formatters/text.js";
+import { writeOutputFile } from "./output-file.js";
 import { determineExitCode, runBatchAudit } from "./runner.js";
 import { CliInputError } from "./scanner.js";
-import type { BatchLimits, CliExitCode } from "./types.js";
+import type { BatchAuditReport, BatchLimits, CliExitCode, OutputFormat } from "./types.js";
 
 export interface CliIo {
   readonly stdout: (text: string) => void;
@@ -21,18 +20,19 @@ const DEFAULT_IO: CliIo = {
   stderr: (text) => process.stderr.write(text),
 };
 
-function writeOutputFile(outputPath: string, content: string, cwd: string): string {
-  const resolved = path.resolve(cwd, outputPath);
-  if (fs.existsSync(resolved) && fs.statSync(resolved).isDirectory()) {
-    throw new CliInputError(
-      "INPUT_READ_ERROR",
-      `O caminho de saída "${outputPath}" aponta para um diretório existente; informe um nome de arquivo.`,
-    );
+function generateReport(
+  report: BatchAuditReport,
+  format: OutputFormat,
+  isFile: boolean,
+): Iterable<string> {
+  switch (format) {
+    case "csv":
+      return generateReportCsv(report, { includeBom: isFile });
+    case "json":
+      return generateReportJson(report);
+    case "texto":
+      return generateReportText(report);
   }
-  const parentDir = path.dirname(resolved);
-  fs.mkdirSync(parentDir, { recursive: true });
-  fs.writeFileSync(resolved, content, "utf8");
-  return resolved;
 }
 
 export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): CliExitCode {
@@ -55,18 +55,14 @@ export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): CliExit
       ...(io.limits ? { limits: io.limits } : {}),
     });
 
-    const rendered =
-      command.format === "csv"
-        ? formatReportAsCsv(report, { includeBom: command.outputPath !== null })
-        : command.format === "json"
-          ? formatReportAsJson(report)
-          : formatReportAsText(report);
-
+    const parts = generateReport(report, command.format, command.outputPath !== null);
     if (command.outputPath !== null) {
-      const savedPath = writeOutputFile(command.outputPath, rendered, cwd);
+      const savedPath = writeOutputFile(command.outputPath, parts, cwd);
       io.stdout(formatSavedFileNotice(savedPath, report));
     } else {
-      io.stdout(rendered);
+      for (const part of parts) {
+        io.stdout(part);
+      }
     }
 
     return determineExitCode(report.summary);

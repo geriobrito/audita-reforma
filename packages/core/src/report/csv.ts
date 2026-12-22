@@ -1,18 +1,23 @@
+import type { AuditFinding, AuditNotice } from "../types.js";
 import {
-  formatLegalBasisSummary,
+  describeDuplicateInvoice,
+  describeInvoiceOmission,
   formatSignedCentsForCsv,
   formatTaxId,
 } from "./format-helpers.js";
-import type { BatchAuditReport } from "./types.js";
+import { createLegalBasisRegistry, joinInParts } from "./parts.js";
+import type { BatchAuditReport, BatchInvoiceReport } from "./types.js";
 
 const CSV_SEPARATOR = ";";
-const CSV_HEADERS = [
+const INVOICE_COLUMNS = [
   "arquivo",
   "chave_acesso",
   "emitente_documento",
   "emitente_nome",
   "data_emissao",
   "resultado",
+] as const;
+const OCCURRENCE_COLUMNS = [
   "tipo_registro",
   "codigo",
   "severidade",
@@ -25,6 +30,14 @@ const CSV_HEADERS = [
   "fundamentacao",
   "mensagem",
 ] as const;
+const DUPLICATE_COLUMN = "repetida_de";
+const CSV_HEADERS = [...INVOICE_COLUMNS, ...OCCURRENCE_COLUMNS, DUPLICATE_COLUMN] as const;
+
+type CsvColumn = (typeof CSV_HEADERS)[number];
+type CsvRecord = Partial<Record<CsvColumn, string>>;
+
+/** Colunas que trazem número inteiro gerado pelo núcleo; todas as outras são texto. */
+const NUMERIC_COLUMNS: ReadonlySet<CsvColumn> = new Set(["item", "diferenca_centavos"]);
 
 const FORMULA_TRIGGER_REGEX = /^[=+\-@\t\r\n]/;
 
@@ -40,140 +53,151 @@ export function neutralizeCsvFormula(value: string): string {
 }
 
 /**
- * Escapa uma célula conforme RFC 4180 com separador `;` (aspas dobradas quando necessário).
+ * Escapa uma célula de texto conforme a RFC 4180: sempre entre aspas, com as internas dobradas,
+ * porque vírgula ou tabulação sem aspas viram separador em outras configurações de planilha.
  */
 export function escapeCsvCell(value: string, neutralizeFormula = true): string {
   const safe = neutralizeFormula ? neutralizeCsvFormula(value) : value;
-  const needsQuotes =
-    safe.includes(CSV_SEPARATOR) ||
-    safe.includes('"') ||
-    safe.includes("\n") ||
-    safe.includes("\r");
-  if (!needsQuotes) {
-    return safe;
-  }
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
-function formatCsvRow(cells: readonly { value: string; isNumeric?: boolean }[]): string {
-  return cells
-    .map((cell) => escapeCsvCell(cell.value, cell.isNumeric !== true))
-    .join(CSV_SEPARATOR);
+function formatCsvCells(columns: readonly CsvColumn[], record: CsvRecord): string {
+  let cells = "";
+  for (const column of columns) {
+    const value = record[column] ?? "";
+    cells += value === "" || NUMERIC_COLUMNS.has(column) ? value : escapeCsvCell(value);
+    cells += CSV_SEPARATOR;
+  }
+  return cells;
 }
 
-/**
- * Gera o conteúdo CSV (RFC 4180, separador `;`).
- * Quando `includeBom` é true, inclui BOM UTF-8 (\uFEFF) para abertura direta no Excel pt-BR.
- */
-export function formatReportAsCsv(
+/** Linhas de uma nota: as colunas dela se repetem em todas, então são escapadas uma só vez. */
+function createRowFormatter(invoice: CsvRecord): (occurrence: CsvRecord) => string {
+  const prefix = formatCsvCells(INVOICE_COLUMNS, invoice);
+  const suffix = `${formatCsvCells([DUPLICATE_COLUMN], invoice).slice(0, -1)}\r\n`;
+  return (occurrence) => prefix + formatCsvCells(OCCURRENCE_COLUMNS, occurrence) + suffix;
+}
+
+function buildInvoiceColumns(invoice: BatchInvoiceReport): CsvRecord {
+  return {
+    arquivo: invoice.displayPath,
+    chave_acesso: invoice.accessKey ?? "",
+    emitente_documento:
+      invoice.issuerTaxId !== null
+        ? formatTaxId(invoice.issuerTaxId, invoice.issuerTaxIdType)
+        : "",
+    emitente_nome: invoice.issuerName ?? "",
+    data_emissao: invoice.issuedAt ?? "",
+    resultado: invoice.status,
+    repetida_de: invoice.duplicateOf?.file ?? "",
+  };
+}
+
+function buildFindingColumns(finding: AuditFinding, legalBasisId: string): CsvRecord {
+  const { differenceCents, itemNumber } = finding;
+  return {
+    tipo_registro: "divergencia",
+    codigo: finding.ruleCode,
+    severidade: finding.severity,
+    item: itemNumber !== null ? String(itemNumber) : "",
+    campo: finding.field,
+    valor_esperado: finding.expected ?? "",
+    valor_encontrado: finding.found ?? "",
+    diferenca_centavos: differenceCents !== undefined ? String(differenceCents) : "",
+    diferenca_formatada:
+      differenceCents !== undefined ? formatSignedCentsForCsv(differenceCents) : "",
+    fundamentacao: legalBasisId,
+    mensagem: finding.message,
+  };
+}
+
+function buildNoticeColumns(notice: AuditNotice): CsvRecord {
+  return {
+    tipo_registro: "aviso",
+    codigo: notice.code,
+    severidade: "info",
+    item: notice.itemNumber !== null ? String(notice.itemNumber) : "",
+    campo: notice.group,
+    mensagem: notice.message,
+  };
+}
+
+function* generateCsvRows(
   report: BatchAuditReport,
-  options: { readonly includeBom?: boolean } = {},
-): string {
-  const rows: string[] = [CSV_HEADERS.join(CSV_SEPARATOR)];
+  includeBom: boolean,
+): Generator<string, void, undefined> {
+  const registry = createLegalBasisRegistry();
+  yield `${includeBom ? "\uFEFF" : ""}${CSV_HEADERS.join(CSV_SEPARATOR)}\r\n`;
 
   for (const invoice of report.invoices) {
-    const baseCols = [
-      { value: invoice.displayPath },
-      { value: invoice.accessKey ?? "" },
-      {
-        value:
-          invoice.issuerTaxId !== null
-            ? formatTaxId(invoice.issuerTaxId, invoice.issuerTaxIdType)
-            : "",
-      },
-      { value: invoice.issuerName ?? "" },
-      { value: invoice.issuedAt ?? "" },
-      { value: invoice.status },
-    ];
+    const row = createRowFormatter(buildInvoiceColumns(invoice));
 
+    if (invoice.duplicateOf !== null) {
+      yield row({
+        tipo_registro: "nota_repetida",
+        severidade: "info",
+        mensagem: describeDuplicateInvoice(invoice.duplicateOf),
+      });
+    }
     if (invoice.error) {
-      rows.push(
-        formatCsvRow([
-          ...baseCols,
-          { value: "erro" },
-          { value: invoice.error.code },
-          { value: "error" },
-          { value: "" },
-          { value: "" },
-          { value: "" },
-          { value: "" },
-          { value: "", isNumeric: true },
-          { value: "" },
-          { value: "" },
-          { value: invoice.error.message },
-        ]),
-      );
+      yield row({
+        tipo_registro: "erro",
+        codigo: invoice.error.code,
+        severidade: "error",
+        mensagem: invoice.error.message,
+      });
       continue;
     }
-
-    if (invoice.findings.length === 0 && invoice.notices.length === 0) {
-      rows.push(
-        formatCsvRow([
-          ...baseCols,
-          { value: "ok" },
-          { value: "" },
-          { value: "" },
-          { value: "" },
-          { value: "" },
-          { value: "" },
-          { value: "" },
-          { value: "0", isNumeric: true },
-          { value: "R$ 0,00" },
-          { value: "" },
-          { value: "Nenhuma divergência encontrada." },
-        ]),
-      );
+    if (invoice.findingsCount === 0 && invoice.noticesCount === 0) {
+      yield row({
+        tipo_registro: "ok",
+        diferenca_centavos: "0",
+        diferenca_formatada: "R$ 0,00",
+        mensagem: "Nenhuma divergência encontrada.",
+      });
       continue;
     }
-
     for (const finding of invoice.findings) {
-      rows.push(
-        formatCsvRow([
-          ...baseCols,
-          { value: "divergencia" },
-          { value: finding.ruleCode },
-          { value: finding.severity },
-          { value: finding.itemNumber !== null ? String(finding.itemNumber) : "", isNumeric: true },
-          { value: finding.field },
-          { value: finding.expected ?? "" },
-          { value: finding.found ?? "" },
-          {
-            value:
-              finding.differenceCents !== undefined ? String(finding.differenceCents) : "",
-            isNumeric: true,
-          },
-          {
-            value:
-              finding.differenceCents !== undefined
-                ? formatSignedCentsForCsv(finding.differenceCents)
-                : "",
-          },
-          { value: formatLegalBasisSummary(finding.legalBasis) },
-          { value: finding.message },
-        ]),
+      yield row(
+        buildFindingColumns(finding, registry.register(finding.ruleCode, finding.legalBasis)),
       );
     }
-
     for (const notice of invoice.notices) {
-      rows.push(
-        formatCsvRow([
-          ...baseCols,
-          { value: "aviso" },
-          { value: notice.code },
-          { value: "info" },
-          { value: notice.itemNumber !== null ? String(notice.itemNumber) : "", isNumeric: true },
-          { value: notice.group },
-          { value: "" },
-          { value: "" },
-          { value: "", isNumeric: true },
-          { value: "" },
-          { value: "" },
-          { value: notice.message },
-        ]),
-      );
+      yield row(buildNoticeColumns(notice));
+    }
+    if (invoice.omittedOccurrences > 0) {
+      yield row({
+        tipo_registro: "detalhes_omitidos",
+        severidade: "info",
+        mensagem: describeInvoiceOmission(invoice.omittedOccurrences, report.occurrenceLimit),
+      });
     }
   }
 
-  const content = `${rows.join("\r\n")}\r\n`;
-  return options.includeBom ? `\uFEFF${content}` : content;
+  // Legenda: o texto de cada fundamentação citada, uma única vez.
+  const legendRow = createRowFormatter({});
+  for (const { id, summary } of registry.entries()) {
+    yield legendRow({ tipo_registro: "fundamentacao", fundamentacao: id, mensagem: summary });
+  }
+}
+
+export interface CsvReportOptions {
+  /** Inclui o BOM UTF-8 (\uFEFF), para abertura direta no Excel pt-BR. */
+  readonly includeBom?: boolean;
+}
+
+/** Gera o CSV (RFC 4180, separador `;`) em partes, para gravar ou baixar sem uma string única. */
+export function generateReportCsv(
+  report: BatchAuditReport,
+  options: CsvReportOptions = {},
+): Generator<string, void, undefined> {
+  return joinInParts(generateCsvRows(report, options.includeBom === true));
+}
+
+/** CSV em uma única string. Para lotes grandes, use generateReportCsv. */
+export function formatReportAsCsv(
+  report: BatchAuditReport,
+  options: CsvReportOptions = {},
+): string {
+  return [...generateReportCsv(report, options)].join("");
 }

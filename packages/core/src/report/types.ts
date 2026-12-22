@@ -20,12 +20,18 @@ export interface BatchLimits {
   readonly maxFiles: number;
   /** Volume total máximo de XMLs lidos no lote em bytes (padrão: 250 MiB). */
   readonly maxTotalBytes: number;
+  /**
+   * Quantidade máxima de ocorrências (achados e avisos) detalhadas no relatório do lote (padrão:
+   * 200.000). O excedente entra nas somas e nos contadores, mas sem o detalhe.
+   */
+  readonly maxOccurrences: number;
 }
 
 export const DEFAULT_BATCH_LIMITS: BatchLimits = {
   maxFileBytes: 5 * 1024 * 1024,
   maxFiles: 5_000,
   maxTotalBytes: 250 * 1024 * 1024,
+  maxOccurrences: 200_000,
 };
 
 export interface BatchInvoiceError {
@@ -52,8 +58,14 @@ export interface BatchInvoiceReport {
   readonly issuerTaxId: string | null;
   readonly issuerTaxIdType: "CNPJ" | "CPF" | null;
   readonly issuerName: string | null;
+  /** Achados e avisos detalhados; podem faltar os que passaram do limite do lote. */
   readonly findings: readonly AuditFinding[];
   readonly notices: readonly AuditNotice[];
+  /** Total de achados e de avisos da nota, inclusive os omitidos. */
+  readonly findingsCount: number;
+  readonly noticesCount: number;
+  /** Achados e avisos sem detalhe, porque o lote passou do limite de ocorrências. */
+  readonly omittedOccurrences: number;
   readonly error: BatchInvoiceError | null;
   /** Soma líquida (encontrado - esperado) das diferenças de IBS nos itens (CR005), em centavos. */
   readonly ibsDifferenceCents: bigint;
@@ -75,6 +87,10 @@ export interface BatchSummary {
   readonly errorCount: number;
   /** Arquivos com chave de acesso já vista no lote; também contam na situação de cada um. */
   readonly duplicateCount: number;
+  /** Achados e avisos de todo o lote, inclusive os omitidos. */
+  readonly totalOccurrences: number;
+  /** Achados e avisos sem detalhe no relatório, por causa do limite de ocorrências. */
+  readonly omittedOccurrences: number;
   /** As somas consideram cada chave de acesso uma única vez. */
   readonly totalIbsDifferenceCents: bigint;
   readonly totalCbsDifferenceCents: bigint;
@@ -87,6 +103,8 @@ export interface BatchAuditReport {
   readonly coreVersion: string;
   readonly dataManifestVersion: number;
   readonly dataTables: readonly Pick<DataManifestEntry, "table" | "documentVersion" | "collectedAt">[];
+  /** Limite de ocorrências detalhadas aplicado a este lote. */
+  readonly occurrenceLimit: number;
   readonly summary: BatchSummary;
   readonly invoices: readonly BatchInvoiceReport[];
 }

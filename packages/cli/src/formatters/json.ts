@@ -1,1 +1,1 @@
-export { formatReportAsJson } from "@audita-reforma/core";
+export { formatReportAsJson, generateReportJson } from "@audita-reforma/core";

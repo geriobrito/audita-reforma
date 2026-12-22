@@ -1,4 +1,7 @@
 export {
+  describeBatchOmission,
+  describeDuplicateInvoice,
+  describeInvoiceOmission,
   formatBigIntCentsBrl,
   formatIssuedAtPtBr,
   formatLegalBasisSummary,
