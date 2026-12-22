@@ -1,0 +1,421 @@
+/* Seções institucionais, dúvidas, contato e rodapé. */
+.content-section {
+  padding-top: 4rem;
+}
+
+.content-section__header {
+  max-width: 74ch;
+  margin-bottom: 1.75rem;
+}
+
+.content-section__eyebrow {
+  margin: 0 0 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--blue);
+}
+
+.content-section__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.4vw, 2.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--navy);
+}
+
+.content-section__lead {
+  margin: 0.7rem 0 0;
+  font-size: 1.08rem;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.value-grid,
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.rules-grid,
+.privacy-grid,
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.rules-grid {
+  align-items: start;
+}
+
+.value-card,
+.rule-card,
+.contact-card {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-card);
+}
+
+.value-card__icon {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 1.1rem;
+  border-radius: 15px;
+  background-color: var(--blue-soft);
+  color: var(--blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.value-card__title,
+.rule-card__title,
+.contact-card__title,
+.notice-box__title {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.value-card__text,
+.contact-card__text {
+  margin: 0.4rem 0 0;
+  font-size: 0.98rem;
+  color: var(--text-secondary);
+}
+
+/* Regras */
+.rule-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.rule-code {
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--blue-soft);
+  color: var(--navy);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.rule-card__meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rule-card__meta dt {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.rule-card__meta dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.98rem;
+}
+
+.rule-card__meta .rule-card__basis {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.rule-card__details {
+  margin-top: 1.1rem;
+}
+
+.rule-card__details .rule-card__meta {
+  padding-top: 1rem;
+}
+
+.rule-card__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.4rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-page);
+  color: var(--blue);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 0.25s var(--ease);
+}
+
+.rule-card__toggle:hover {
+  background-color: var(--blue-tint);
+}
+
+.rule-card__toggle::-webkit-details-marker,
+.faq-item__question::-webkit-details-marker {
+  display: none;
+}
+
+/* Seta das áreas que abrem e fecham */
+.rule-card__toggle::after,
+.faq-item__question::after {
+  content: "";
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: -0.25rem 0.2rem 0;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.3s var(--ease);
+}
+
+.rule-card__details[open] .rule-card__toggle::after,
+.faq-item[open] .faq-item__question::after {
+  margin-top: 0.25rem;
+  transform: rotate(-135deg);
+}
+
+/* Privacidade e Sobre */
+.check-list,
+.steps-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.98rem;
+}
+
+.body-paragraph {
+  margin: 0 0 0.9rem;
+  font-size: 0.98rem;
+}
+
+.body-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.inline-meta-list {
+  margin: 0.9rem 0 0;
+  padding: 0.9rem 1.1rem 0.9rem 2rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-page);
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.notice-box {
+  background-color: var(--gold-soft);
+}
+
+.notice-box__title {
+  margin-bottom: 0.6rem;
+}
+
+/* Dúvidas: lista agrupada, com as linhas separadas por um fio */
+.faq-list {
+  border-radius: var(--radius-xl);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.faq-item {
+  margin-left: 1.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.faq-item:first-child {
+  border-top: 0;
+}
+
+.faq-item__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 60px;
+  padding: 1.15rem 1.6rem 1.15rem 0;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-item__question:hover {
+  color: var(--blue);
+}
+
+.faq-item__question:focus-visible {
+  outline-offset: -5px;
+  border-radius: 18px;
+  box-shadow: none;
+}
+
+.faq-item__answer {
+  padding: 0 1.6rem 1.3rem 0;
+  font-size: 0.98rem;
+  color: var(--text-secondary);
+}
+
+.faq-item__answer p {
+  margin: 0.7rem 0 0;
+}
+
+.faq-item__answer p:first-child {
+  margin-top: 0;
+}
+
+/* Contato */
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.contact-card__text {
+  margin: 0;
+}
+
+.contact-card__warning {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: 0.88rem;
+}
+
+.contact-card__cta {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.contact-card__links {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.inline-link {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Rodapé */
+.site-footer {
+  padding: 3.5rem 0;
+  border-radius: 40px 40px 0 0;
+  background: linear-gradient(180deg, var(--navy), var(--navy-deep));
+  color: var(--on-navy-soft);
+  font-size: 0.9rem;
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--gold);
+  box-shadow: none;
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+.site-footer code {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--on-navy);
+}
+
+.footer-brand {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--on-navy);
+}
+
+.footer-meta {
+  margin: 0.35rem 0 0;
+}
+
+.footer-tables {
+  margin: 0.75rem 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.footer-legal {
+  margin: 0.75rem 0 0;
+  max-width: 68ch;
+  font-size: 0.84rem;
+}
+
+.footer-heading {
+  margin: 0 0 0.65rem;
+  font-size: 1rem;
+  letter-spacing: 0;
+  color: var(--on-navy);
+}
+
+.footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.footer-links a {
+  display: inline-block;
+  padding: 0.25rem 0;
+  color: var(--on-navy-soft);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--gold);
+  text-decoration: underline;
+}
+
+@media screen and (max-width: 960px) {
+  .value-grid,
+  .contact-grid,
+  .rules-grid,
+  .privacy-grid,
+  .about-grid,
+  .site-footer__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 760px) {
+  .content-section {
+    padding-top: 2.5rem;
+  }
+
+  .value-card,
+  .rule-card,
+  .contact-card {
+    padding: 1.35rem;
+    border-radius: 24px;
+  }
+
+  .site-footer {
+    padding: 2.5rem 0 7rem;
+    border-radius: 30px 30px 0 0;
+  }
+}

@@ -129,7 +129,7 @@ export function DropZone({ disabled, isCompact, onFilesSelected }: DropZoneProps
         <div className="dropzone__actions">
           <button
             type="button"
-            className="btn btn--primary btn--pill"
+            className="btn btn--primary"
             disabled={disabled}
             onClick={() => fileInputRef.current?.click()}
           >
@@ -137,7 +137,7 @@ export function DropZone({ disabled, isCompact, onFilesSelected }: DropZoneProps
           </button>
           <button
             type="button"
-            className="btn btn--secondary btn--pill"
+            className="btn btn--secondary"
             disabled={disabled}
             onClick={() => dirInputRef.current?.click()}
           >
