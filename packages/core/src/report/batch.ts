@@ -9,31 +9,59 @@ import type {
   InvoiceAuditStatus,
 } from "./types.js";
 
-/**
- * Soma as diferenças monetárias por item sem dupla contagem:
- * - CBS: CR004 em IBSCBS.gIBSCBS.gCBS.vCBS
- * - IBS: CR005 em IBSCBS.gIBSCBS.vIBS (já consolida vIBSUF + vIBSMun - vCredPres)
- * Ignora CR006 (totalizadores IBSCBSTot) para não misturar erro de totalização com apuração dos itens.
- */
-export function sumItemTaxDifferences(findings: readonly AuditFinding[]): {
+const CBS_VALUE_FIELD = "IBSCBS.gIBSCBS.gCBS.vCBS";
+const IBS_VALUE_FIELDS: ReadonlySet<string> = new Set([
+  "IBSCBS.gIBSCBS.gIBSUF.vIBSUF",
+  "IBSCBS.gIBSCBS.gIBSMun.vIBSMun",
+  "IBSCBS.gIBSCBS.vIBS",
+]);
+
+export interface ItemTaxDifferences {
+  /** Soma líquida (encontrado − esperado): diferenças a mais e a menos se compensam. */
   readonly ibsDifferenceCents: bigint;
   readonly cbsDifferenceCents: bigint;
-} {
+  /** Soma dos valores absolutos, sem compensação. */
+  readonly ibsAbsoluteDifferenceCents: bigint;
+  readonly cbsAbsoluteDifferenceCents: bigint;
+}
+
+function absolute(value: bigint): bigint {
+  return value < 0n ? -value : value;
+}
+
+/**
+ * Soma as diferenças monetárias por item sem dupla contagem:
+ * - CBS: CR004 em vCBS;
+ * - IBS: CR005 em vIBSUF, vIBSMun e vIBS. Não se sobrepõem, porque vIBS é conferido contra as
+ *   parcelas declaradas: a soma dos três equivale à diferença entre vIBS e o valor recalculado.
+ * Ignora vDif, que já se reflete no imposto, e CR006, para não misturar totalização com apuração.
+ */
+export function sumItemTaxDifferences(findings: readonly AuditFinding[]): ItemTaxDifferences {
   let ibsDifferenceCents = 0n;
   let cbsDifferenceCents = 0n;
+  let ibsAbsoluteDifferenceCents = 0n;
+  let cbsAbsoluteDifferenceCents = 0n;
 
   for (const finding of findings) {
     if (finding.differenceCents === undefined) {
       continue;
     }
-    if (finding.ruleCode === "CR004" && finding.field === "IBSCBS.gIBSCBS.gCBS.vCBS") {
-      cbsDifferenceCents += BigInt(finding.differenceCents);
-    } else if (finding.ruleCode === "CR005" && finding.field === "IBSCBS.gIBSCBS.vIBS") {
-      ibsDifferenceCents += BigInt(finding.differenceCents);
+    const difference = BigInt(finding.differenceCents);
+    if (finding.ruleCode === "CR004" && finding.field === CBS_VALUE_FIELD) {
+      cbsDifferenceCents += difference;
+      cbsAbsoluteDifferenceCents += absolute(difference);
+    } else if (finding.ruleCode === "CR005" && IBS_VALUE_FIELDS.has(finding.field)) {
+      ibsDifferenceCents += difference;
+      ibsAbsoluteDifferenceCents += absolute(difference);
     }
   }
 
-  return { ibsDifferenceCents, cbsDifferenceCents };
+  return {
+    ibsDifferenceCents,
+    cbsDifferenceCents,
+    ibsAbsoluteDifferenceCents,
+    cbsAbsoluteDifferenceCents,
+  };
 }
 
 export function classifyInvoiceStatus(errorCount: number, noticesCount: number): InvoiceAuditStatus {

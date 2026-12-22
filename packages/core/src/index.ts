@@ -78,6 +78,7 @@ export {
   sumItemTaxDifferences,
   summarizeBatchInvoices,
 } from "./report/batch.js";
+export type { ItemTaxDifferences } from "./report/batch.js";
 export { escapeCsvCell, formatReportAsCsv, neutralizeCsvFormula } from "./report/csv.js";
 export {
   formatBigIntCentsBrl,

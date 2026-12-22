@@ -62,7 +62,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout).toContain("Com divergências   : 22");
     expect(stdout).toContain("Não conferidas     : 8");
     expect(stdout).toContain("Erros              : 0");
-    // Sem dupla contagem: só vIBS (CR005) e vCBS (CR004) entram na soma.
+    // Sem dupla contagem: entram vIBSUF, vIBSMun e vIBS (CR005) e vCBS (CR004).
     // CR005: +0,30; CR004: +0,60; redução (IBS e CBS) divergente: -0,40 e -3,60; indevida: -0,60 e -5,40; ausente: +1,20 e +10,80
     // diferimento indevido: 0,00 e -9,00; devolução de tributo indevida: -0,20 e -1,80
     expect(stdout).toContain("Soma diferenças IBS (itens): +R$ 0,30");

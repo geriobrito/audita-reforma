@@ -127,7 +127,6 @@ describe("CR004/CR005 — devolução de tributo (gDevTrib)", () => {
       "CR005 gIBSUF.gDevTrib: Grupo <gDevTrib> não informado x informado",
       "CR005 gIBSUF.vIBSUF: R$ 1,00 x R$ 0,80",
       "CR005 gIBSMun.gDevTrib: Grupo <gDevTrib> não informado x informado",
-      "CR005 vIBS: R$ 1,00 x R$ 0,80",
     ]);
   });
 
@@ -141,7 +140,7 @@ describe("CR004/CR005 — devolução de tributo (gDevTrib)", () => {
       cbs: { rate: "0.9000", groups: dev("1.80"), value: "7.20" },
     });
   const CBS_ERROR = ["gCBS.gDevTrib", "gCBS.vCBS"];
-  const IBS_ERROR = ["gIBSUF.gDevTrib", "gIBSUF.vIBSUF", "vIBS"];
+  const IBS_ERROR = ["gIBSUF.gDevTrib", "gIBSUF.vIBSUF"];
 
   it.each<[string, string | null, readonly string[], number]>([
     ["02/08/2026: nenhuma proibição", "2026-08-02", [], 2],
