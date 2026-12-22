@@ -18,6 +18,29 @@ A calculadora oficial da Receita Federal é uma API voltada a sistemas emissores
 - CLI para conferir uma pasta inteira de XMLs no fechamento do mês
 - Testes de paridade contra a calculadora oficial da Receita Federal
 
+## Deploy do site (Firebase Hosting)
+
+O site estático em `apps/web/dist` é hospedado no **Firebase Hosting** (`firebase.json` na raiz) para servir cabeçalhos HTTP próprios de segurança (incluindo `Content-Security-Policy` com `connect-src 'none'` e `frame-ancestors 'none'`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e `Cross-Origin-Opener-Policy`). O `firebase-tools` **não** é instalado como dependência do repositório.
+
+Passos manuais de deploy:
+
+```bash
+# 1. Autenticar no Firebase CLI (fora do repositório, via npx ou instalação global)
+npx firebase-tools login
+
+# 2. Informar o ID real do projeto Firebase em .firebaserc (ou passar --project <id>)
+#    No arquivo .firebaserc, substitua "SUBSTITUA-PELO-ID-DO-PROJETO-FIREBASE".
+
+# 3. Gerar o build de produção de todos os pacotes e do site (apps/web/dist)
+npm run build
+
+# 4. Publicar somente o Hosting
+npx firebase-tools deploy --only hosting
+
+# 5. Conferir os cabeçalhos HTTP de segurança e cache após a publicação
+curl -I https://auditareforma.com.br/
+```
+
 ## Como contribuir
 
 Contadores contribuem com casos reais anonimizados e revisão de regras; desenvolvedores, com código e testes. Veja as issues marcadas como `good first issue` e `help wanted`.
