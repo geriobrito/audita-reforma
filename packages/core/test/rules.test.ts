@@ -139,6 +139,7 @@ describe("@audita-reforma/core — regras CR001 a CR006 com fixtures sintéticas
             <gIBSMun><pIBSMun>0.5000</pIBSMun><gRed><pRedAliq>60.0000</pRedAliq><pAliqEfet>0.1500</pAliqEfet></gRed><vIBSMun>0.30</vIBSMun></gIBSMun>
             <vIBS>0.90</vIBS>
             <gCBS><pCBS>2.0000</pCBS><gRed><pRedAliq>60.0000</pRedAliq><pAliqEfet>0.6000</pAliqEfet></gRed><vCBS>1.20</vCBS></gCBS>
+            <gTribCompraGov/>
           </gIBSCBS>
         </IBSCBS>
       </imposto>

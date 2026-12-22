@@ -225,7 +225,8 @@ export interface AuditNotice {
   readonly code: "NOT_CHECKED";
   readonly itemNumber: number | null;
   /**
-   * Grupo não conferido. IBSCBS e gIBSCBS indicam ausência com exigência incerta (CR001);
+   * Grupo não conferido. IBSCBS, gIBSCBS e gIBSCBSMono também indicam ausência com exigência
+   * incerta (CR001);
    * gDevTrib indica devolução de tributo em nota anterior à proibição ou sem data válida;
    * naoReconhecido indica tags fora do esquema oficial, listadas na mensagem.
    */

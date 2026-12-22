@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — CST 620 (monofásica) em 2027, sem gIBSCBSMono -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51270100000000000191550010000003021000003028" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>302</nNF>
+      <dhEmi>2027-01-15T12:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
+    </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      <CRT>3</CRT>
+    </emit>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-302</cProd>
+        <xProd>Item sintético para conferência de grupos obrigatórios</xProd>
+        <CFOP>5102</CFOP>
+      </prod>
+      <imposto>
+        <IBSCBS>
+          <CST>620</CST>
+          <cClassTrib>620001</cClassTrib>
+        </IBSCBS>
+      </imposto>
+    </det>
+    <total>
+      <IBSCBSTot/>
+    </total>
+  </infNFe>
+</NFe>

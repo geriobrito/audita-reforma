@@ -14,6 +14,36 @@ const SCENARIOS: ReadonlyArray<{
   readonly notices: readonly string[];
 }> = [
   { fixture: "nfe-grupo-nao-reconhecido", findings: [], notices: ["naoReconhecido"] },
+  {
+    fixture: "nfe-cr001-monofasica-sem-grupo",
+    findings: ["CR001 IBSCBS.gIBSCBSMono"],
+    notices: [],
+  },
+  {
+    fixture: "nfe-cr001-transferencia-credito-sem-grupo",
+    findings: ["CR001 IBSCBS.gTransfCred"],
+    notices: [],
+  },
+  {
+    fixture: "nfe-cr001-ajuste-competencia-sem-grupo",
+    findings: ["CR001 IBSCBS.gAjusteCompet"],
+    notices: [],
+  },
+  {
+    fixture: "nfe-cr001-credito-presumido-zfm-sem-grupo",
+    findings: ["CR001 IBSCBS.gCredPresIBSZFM"],
+    notices: [],
+  },
+  {
+    fixture: "nfe-cr001-tributacao-regular-sem-grupo",
+    findings: ["CR001 IBSCBS.gIBSCBS.gTribRegular"],
+    notices: [],
+  },
+  {
+    fixture: "nfe-cr001-nao-tributada-com-gibscbs",
+    findings: ["CR001 IBSCBS.gIBSCBS"],
+    notices: [],
+  },
 ];
 
 describe("cenários da issue #33 com fixtures sintéticas", () => {

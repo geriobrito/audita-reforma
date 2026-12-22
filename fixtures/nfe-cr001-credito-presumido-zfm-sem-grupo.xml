@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — CST 810 exige gCredPresIBSZFM, que está ausente -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51261200000000000191550010000003051000003059" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>305</nNF>
+      <dhEmi>2026-12-15T12:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
+    </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      <CRT>3</CRT>
+    </emit>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-305</cProd>
+        <xProd>Item sintético para conferência de grupos obrigatórios</xProd>
+        <CFOP>5102</CFOP>
+      </prod>
+      <imposto>
+        <IBSCBS>
+          <CST>810</CST>
+          <cClassTrib>810001</cClassTrib>
+        </IBSCBS>
+      </imposto>
+    </det>
+    <total>
+      <IBSCBSTot/>
+    </total>
+  </infNFe>
+</NFe>
