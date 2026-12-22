@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { releaseNotesPlugin } from "./release-notes-plugin";
 
 /**
  * Em desenvolvimento local (`vite dev`), o HMR do Vite + React Refresh requer script inline e
@@ -21,7 +22,7 @@ function devCspPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), devCspPlugin()],
+  plugins: [react(), releaseNotesPlugin(), devCspPlugin()],
   build: {
     rollupOptions: {
       output: {
