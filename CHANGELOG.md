@@ -17,7 +17,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
   - diferimento: são apontados `gDif` em `CST` que não o admite, a falta dele em `CST` que o exige e `vDif` diferente do recalculado em mais de R$ 0,01; o percentual (`pDif`) continua aceito como declarado, porque não consta das tabelas oficiais;
   - devolução: `gDevTrib` é apontado como erro em notas emitidas a partir de 03/08/2026 (IBS) e de 09/12/2026 (CBS), quando a NT 2025.002 passou a proibi-lo; antes disso, ou sem data de emissão válida, gera aviso `NOT_CHECKED`.
 - Grupo obrigatório ausente, grupo indevido e grupo desconhecido deixam de passar em silêncio ([#33](https://github.com/geriobrito/audita-reforma/issues/33)):
-  - **`CR001`**: os indicadores da tabela oficial decidem quais grupos o `CST` e o `cClassTrib` exigem ou proíbem (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`); `gTribCompraGov` depende de a nota ser compra governamental. A falta de `gIBSCBSMono` só é erro em notas emitidas a partir de 01/01/2027, e `gEstornoCred` indevido em nota de perda em estoque é aviso até 21/03/2027;
+  - **`CR001`**: os indicadores da tabela oficial decidem quais grupos o `CST` e o `cClassTrib` exigem ou proíbem (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`); `gTribCompraGov` depende de a nota ser compra governamental. A falta de `gIBSCBSMono` só é erro em notas emitidas a partir de 01/03/2027, e `gEstornoCred` indevido em nota de perda em estoque é aviso até 21/03/2027;
   - **`CR003`**: é apontado o `cClassTrib` que a tabela oficial não permite na NF-e (rejeição 1025);
   - **`CR006`**: `IBSCBSTot` é exigido sempre que algum item tem `IBSCBS`, mesmo sem tributação (rejeição 1119); `gIBS` ou `gCBS` ausentes contam como zero na comparação com a soma dos itens; o estorno de crédito do total é comparado com os itens (rejeições 1176 e 1177);
   - tags fora do esquema oficial em `IBSCBS`, `gIBSCBS`, `gIBSUF`, `gIBSMun`, `gCBS` e `IBSCBSTot` geram aviso `NOT_CHECKED`;
@@ -35,15 +35,19 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
   - aviso `NOT_CHECKED` antes dessas datas, sem data de emissão válida e, para o MEI, em devolução ou retorno por recusa, em que o grupo espelha a nota de fornecimento, ou quando a finalidade não está clara;
   - a mensagem diz que a nota contraria a legislação e informa a situação da rejeição: a 1307 (ajuste) ainda não está ativa em produção, e para o MEI não há rejeição específica;
   - é um único achado por item: o conteúdo do grupo e `IBSCBSTot` não são conferidos, porque os dois devem sair da nota.
+- **Notas de janeiro e fevereiro de 2027** seguem o acordo nas ADIs 8.053 e 8.071, homologado em 21/12/2026, que adia a cobrança para 01/03/2027 e ainda depende de referendo do plenário do STF ([#43](https://github.com/geriobrito/audita-reforma/issues/43)):
+  - a alíquota de IBS e CBS não é comparada, porque a do bimestre aguarda ato da Receita Federal e do CGIBS. A nota tributada recebe um único aviso, com texto provisório;
+  - importação sem `IBSCBS` e monofásica sem `gIBSCBSMono` geram aviso, e não erro. A partir de 01/03/2027, são erro;
+  - a fundamentação não cita a multa do art. 341-F nem as regras de transição de 2027 da LC 214/2025 (arts. 344, 347 e 472).
 
 ### Alterado
 
 - As mensagens da `CR001` distinguem o que seria rejeitado hoje pela SEFAZ (rejeição 1022) do que contraria a legislação, mas ainda não é rejeitado em produção (rejeição 1115). A fundamentação passa a citar os Atos Conjuntos RFB/CGIBS nº 4 e nº 7/2026 e, para notas de 2026, o prazo de 60 dias do art. 348, § 3º, da LC 214/2025.
 - **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr001(item, document)` recebe também os dados do documento e devolve `{ findings, notices }` em vez da lista de achados. `AuditNotice.group` aceita também `"IBSCBS"` e `"gIBSCBS"`.
 - **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr004(item, document)` e `evaluateCr005(item, document)` recebem os dados do documento em vez do redutor de compra governamental, e a `evaluateCr004` passa a devolver `{ findings, notices }`. `AuditNotice.group` aceita também `"gDevTrib"`.
-- **Notas tributadas emitidas a partir de 01/01/2027 passam a sair como "Não conferida"**, e não "OK", mesmo sem divergência: a alíquota da CBS desse período ainda não está em `@audita-reforma/dados`. É um aviso por nota, até a importação da tabela oficial de alíquotas (IT 2026.002).
+- **Algumas notas tributadas passam a sair como "Não conferida"**, e não "OK", mesmo sem divergência, porque não há alíquota oficial a comparar: as de janeiro e fevereiro de 2027, as de compra governamental a partir de 2027 e todas a partir de 2028. É um aviso por nota.
 - **Notas de ajuste ou de MEI com `IBSCBS` deixam de sair como "OK"**: passam a "Com divergências" ou, nos casos de aviso, a "Não conferida".
-- **`@audita-reforma/core`**: `document.issuedAt` é `null` quando `dhEmi` traz data que não existe no calendário. `AuditNotice.group` aceita também `"gEstornoCred"`, `"gTribCompraGov"`, `"naoReconhecido"`, `"dhEmi"`, `"pIBSUF"`, `"pIBSMun"` e `"pCBS"`.
+- **`@audita-reforma/core`**: `document.issuedAt` é `null` quando `dhEmi` traz data que não existe no calendário. `AuditNotice.group` aceita também `"gEstornoCred"`, `"gTribCompraGov"`, `"naoReconhecido"`, `"dhEmi"`, `"pIBSUF"`, `"pIBSMun"`, `"pCBS"` e `"pRedutor"`.
 - **Relatório JSON (mudança incompatível no formato)**: passa a `schemaVersion: 2`. Cada achado traz `legalBasisId` no lugar de `legalBasis` e `legalBasisSummary`, e o texto fica uma única vez em `legalBases`.
 - **Relatório CSV (mudança incompatível no formato)**: a coluna `fundamentacao` traz o código, e a legenda vem no fim, em linhas com `tipo_registro` igual a `fundamentacao`. Há a coluna nova `repetida_de`, no fim, e os tipos de registro `nota_repetida` e `detalhes_omitidos`.
 - **Limite de 200.000 ocorrências (achados e avisos) detalhadas por lote.** O excedente continua nas somas e nos contadores, e a omissão é avisada em todos os formatos e no site.
@@ -53,6 +57,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 ### Adicionado
 
+- **Alíquota da CBS de 2027** ([#43](https://github.com/geriobrito/audita-reforma/issues/43)): em notas emitidas de 01/03 a 31/12/2027, `pCBS` é comparado com 10,4%, que é a alíquota de referência de 10,5% (Resolução do Senado Federal nº 61/2026) menos 0,1 ponto percentual (LC 214/2025, art. 347). Em compra governamental, `pRedutor` é comparado com 39,7%. A diferença gera aviso, e não erro.
+- **`@audita-reforma/dados`**: `findCbsReference` devolve a alíquota de referência e o redutor da CBS por data, e o manifesto traz em `legalActs` os atos transcritos do Diário Oficial, com publicação, endereço oficial e SHA-256.
 - **`@audita-reforma/core`**: leitura de `finNFe`, `tpNFDebito`, `tpNFCredito`, `CRT`, `tpRegimeIBSCBS`, `CFOP` e `cProdANP`, com rejeição de tags duplicadas.
 - **`@audita-reforma/core`**: `generateReportCsv` e `generateReportJson` geram o relatório em partes; `createBatchCollector` acumula o lote já com o limite de ocorrências; `createLegalBasisRegistry` dá código às fundamentações.
 - **`@audita-reforma/core`**: leitura de `gEstornoCred` (no item e em `IBSCBSTot`), `gTribCompraGov`, `gMono` e `gTribSN` de `IBSCBSTot` e das tags fora do esquema oficial.

@@ -53,7 +53,7 @@ console.log(buildCr001LegalBasis().articles);
 
 | Regra | O que confere |
 | --- | --- |
-| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro. Também aponta `<IBSCBS>` informado em NF-e de ajuste (`finNFe=3`, a partir de 04/12/2026) ou de MEI (`CRT=4`, a partir de 30/10/2026). |
+| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro: é o caso da importação e da tributação monofásica sem o grupo em notas emitidas até 28/02/2027. Também aponta `<IBSCBS>` informado em NF-e de ajuste (`finNFe=3`, a partir de 04/12/2026) ou de MEI (`CRT=4`, a partir de 30/10/2026). |
 | `CR002` | Existência e vigência do `CST` na data de emissão (`dhEmi`) conforme tabela oficial. |
 | `CR003` | Existência, compatibilidade com o `CST`, permissão de uso na NF-e (modelo 55) e vigência do `cClassTrib` em `dhEmi`. |
 | `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
@@ -69,9 +69,23 @@ Avisos `NOT_CHECKED` que não dependem de uma regra:
 - **Grupo presente, mas não recalculado:** `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gTribSN`, `gCredPresIBSZFM`, `gTribRegular`, `gEstornoCred`, `gTribCompraGov`, `gALCZFMCBS` e `indTransicao408`.
 - **Tag desconhecida (`naoReconhecido`):** tag que o esquema oficial não prevê em `IBSCBS`, `gIBSCBS`, `gIBSUF`, `gIBSMun`, `gCBS` ou `IBSCBSTot`.
 - **Data de emissão (`dhEmi`):** ausente, ilegível ou inexistente no calendário. Sem ela, a vigência de `CST` e `cClassTrib` não é conferida.
-- **Alíquota nominal (`pIBSUF`, `pIBSMun`, `pCBS`):** diferente da fixada na LC 214/2025 (0,1% de IBS e 0,9% de CBS em 2026; 0,05% de IBS estadual e 0,05% de IBS municipal em 2027 e 2028), ou diferente de zero nos códigos de tributação regular.
+- **Alíquota nominal (`pIBSUF`, `pIBSMun`, `pCBS`):** diferente da legal, ou diferente de zero nos códigos de tributação regular. As alíquotas comparadas são:
+  - em 2026, 0,1% de IBS e 0,9% de CBS (LC 214/2025, arts. 343 e 346);
+  - de 01/03/2027 a 31/12/2028, 0,05% de IBS estadual e 0,05% de IBS municipal (art. 344);
+  - de 01/03 a 31/12/2027, 10,4% de CBS: a alíquota de referência de 10,5%, da Resolução do Senado Federal nº 61/2026, menos 0,1 ponto percentual (art. 347).
+- **Redutor de compra governamental (`pRedutor`):** diferente de 39,7% em notas emitidas de 01/03 a 31/12/2027 (Resolução do Senado Federal nº 61/2026, art. 2º). É aviso porque a nota não informa se a compra está nas exceções do art. 472 da LC 214/2025.
 
-A alíquota da CBS a partir de 2027 e a do IBS a partir de 2029 ainda não estão em `@audita-reforma/dados`, e o IBS de compra governamental a partir de 2027 não é comparado. Nesses casos, a nota recebe um único aviso: **toda nota tributada emitida a partir de 2027 fica, no mínimo, como não conferida**.
+A CBS a partir de 2028 e o IBS a partir de 2029 dependem de atos ainda não publicados, e as alíquotas de compra governamental a partir de 2027 não são comparadas. Nesses casos, a nota recebe um único aviso e fica, no mínimo, como não conferida.
+
+### Notas de 01/01 a 28/02/2027 (texto provisório)
+
+O calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado em 21/12/2026 adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS, e a NT 2025.002 v1.61 ainda traz para 2027 alíquotas diferentes das de 2026. Por isso, nesse bimestre:
+
+- nenhuma alíquota nominal é comparada, e a nota tributada recebe um único aviso, com essa explicação;
+- importação sem `IBSCBS` e monofásica sem `gIBSCBSMono` geram aviso, e não erro. A partir de 01/03/2027, são erro;
+- as demais conferências continuam, sem citar a multa do art. 341-F nem as regras de transição de 2027.
+
+O período e os textos ficam em `src/rules/postponement.ts`, para que a decisão do plenário seja refletida em um só lugar.
 
 Limites da conferência de `CR004` e `CR005`:
 
