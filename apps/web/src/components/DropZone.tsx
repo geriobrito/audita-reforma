@@ -127,8 +127,10 @@ export function DropZone({ disabled, onFilesSelected }: DropZoneProps) {
 
         <p id="upload-limits-hint" className="dropzone__hint">
           Limites de segurança: até <strong>5 MiB</strong> por XML, <strong>5.000 arquivos</strong>{" "}
-          e <strong>250 MiB</strong> por lote. Arquivos <code>.zip</code> são recusados nesta versão
-          (descompacte antes de conferir).
+          e <strong>250 MiB</strong> por lote. O relatório detalha até{" "}
+          <strong>200.000 ocorrências</strong>; acima disso, as somas e os contadores continuam
+          completos. Arquivos <code>.zip</code> são recusados nesta versão (descompacte antes de
+          conferir).
         </p>
 
         <input

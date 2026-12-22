@@ -20,17 +20,31 @@ export interface BatchLimits {
   readonly maxFiles: number;
   /** Volume total máximo de XMLs lidos no lote em bytes (padrão: 250 MiB). */
   readonly maxTotalBytes: number;
+  /**
+   * Quantidade máxima de ocorrências (achados e avisos) detalhadas no relatório do lote (padrão:
+   * 200.000). O excedente entra nas somas e nos contadores, mas sem o detalhe.
+   */
+  readonly maxOccurrences: number;
 }
 
 export const DEFAULT_BATCH_LIMITS: BatchLimits = {
   maxFileBytes: 5 * 1024 * 1024,
   maxFiles: 5_000,
   maxTotalBytes: 250 * 1024 * 1024,
+  maxOccurrences: 200_000,
 };
 
 export interface BatchInvoiceError {
   readonly code: BatchFileErrorCode;
   readonly message: string;
+}
+
+/** Nota cuja chave de acesso já apareceu no lote. */
+export interface BatchInvoiceDuplicate {
+  /** Primeiro arquivo com a mesma chave: é o que entra na soma do lote. */
+  readonly file: string;
+  /** Situação, quantidade de ocorrências e diferenças iguais às do primeiro arquivo. */
+  readonly hasSameResult: boolean;
 }
 
 export interface BatchInvoiceReport {
@@ -44,13 +58,25 @@ export interface BatchInvoiceReport {
   readonly issuerTaxId: string | null;
   readonly issuerTaxIdType: "CNPJ" | "CPF" | null;
   readonly issuerName: string | null;
+  /** Achados e avisos detalhados; podem faltar os que passaram do limite do lote. */
   readonly findings: readonly AuditFinding[];
   readonly notices: readonly AuditNotice[];
+  /** Total de achados e de avisos da nota, inclusive os omitidos. */
+  readonly findingsCount: number;
+  readonly noticesCount: number;
+  /** Achados e avisos sem detalhe, porque o lote passou do limite de ocorrências. */
+  readonly omittedOccurrences: number;
   readonly error: BatchInvoiceError | null;
-  /** Soma líquida (encontrado - esperado) das diferenças monetárias de IBS nos itens (CR005/vIBS), em centavos. */
+  /** Soma líquida (encontrado - esperado) das diferenças de IBS nos itens (CR005), em centavos. */
   readonly ibsDifferenceCents: bigint;
-  /** Soma líquida (encontrado - esperado) das diferenças monetárias de CBS nos itens (CR004/vCBS), em centavos. */
+  /** Soma líquida (encontrado - esperado) das diferenças de CBS nos itens (CR004/vCBS), em centavos. */
   readonly cbsDifferenceCents: bigint;
+  /** Soma das diferenças de IBS em valor absoluto, sem compensação. */
+  readonly ibsAbsoluteDifferenceCents: bigint;
+  /** Soma das diferenças de CBS em valor absoluto, sem compensação. */
+  readonly cbsAbsoluteDifferenceCents: bigint;
+  /** Preenchido por buildBatchReport quando a chave de acesso se repete no lote. */
+  readonly duplicateOf: BatchInvoiceDuplicate | null;
 }
 
 export interface BatchSummary {
@@ -59,8 +85,17 @@ export interface BatchSummary {
   readonly divergentCount: number;
   readonly notCheckedCount: number;
   readonly errorCount: number;
+  /** Arquivos com chave de acesso já vista no lote; também contam na situação de cada um. */
+  readonly duplicateCount: number;
+  /** Achados e avisos de todo o lote, inclusive os omitidos. */
+  readonly totalOccurrences: number;
+  /** Achados e avisos sem detalhe no relatório, por causa do limite de ocorrências. */
+  readonly omittedOccurrences: number;
+  /** As somas consideram cada chave de acesso uma única vez. */
   readonly totalIbsDifferenceCents: bigint;
   readonly totalCbsDifferenceCents: bigint;
+  readonly totalIbsAbsoluteDifferenceCents: bigint;
+  readonly totalCbsAbsoluteDifferenceCents: bigint;
 }
 
 export interface BatchAuditReport {
@@ -68,6 +103,8 @@ export interface BatchAuditReport {
   readonly coreVersion: string;
   readonly dataManifestVersion: number;
   readonly dataTables: readonly Pick<DataManifestEntry, "table" | "documentVersion" | "collectedAt">[];
+  /** Limite de ocorrências detalhadas aplicado a este lote. */
+  readonly occurrenceLimit: number;
   readonly summary: BatchSummary;
   readonly invoices: readonly BatchInvoiceReport[];
 }

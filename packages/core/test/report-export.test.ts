@@ -1,0 +1,278 @@
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_BATCH_LIMITS,
+  auditNfeXml,
+  buildBatchReport,
+  createBatchCollector,
+  createErrorInvoiceReport,
+  createInvoiceReportFromAudit,
+  formatReportAsCsv,
+  formatReportAsJson,
+  generateReportCsv,
+  generateReportJson,
+} from "../src/index.js";
+import type { AuditResult, BatchAuditReport, LegalBasis } from "../src/index.js";
+import { DEFAULT_TOTAL, buildGIbsCbs, buildNfe } from "./nfe-builder.js";
+
+interface JsonReport {
+  readonly schemaVersion: number;
+  readonly occurrenceLimit: number;
+  readonly summary: Record<string, number | string>;
+  readonly invoices: ReadonlyArray<{
+    readonly file: string;
+    readonly status: string;
+    readonly duplicateOf: { file: string; hasSameResult: boolean } | null;
+    readonly findingsCount: number;
+    readonly noticesCount: number;
+    readonly omittedOccurrences: number;
+    readonly findings: ReadonlyArray<{ ruleCode: string; legalBasisId: string; message: string }>;
+    readonly notices: readonly unknown[];
+    readonly error: { code: string } | null;
+  }>;
+  readonly legalBases: Record<string, LegalBasis & { summary: string }>;
+}
+
+const parseJson = (report: BatchAuditReport) =>
+  JSON.parse(formatReportAsJson(report)) as JsonReport;
+
+const KEY = "51261200000000000191550010000000011000000010";
+
+function auditNote(options: { cbsValue?: string; name?: string; key?: string } = {}): AuditResult {
+  const { cbsValue, name, key } = options;
+  const xml = buildNfe({
+    cst: "000",
+    cClassTrib: "000001",
+    inner: buildGIbsCbs(cbsValue ? { cbsValue } : {}),
+    total: DEFAULT_TOTAL.replace("<vCBS>9.00", `<vCBS>${cbsValue ?? "9.00"}`),
+    emit: `<CNPJ>00000000000191</CNPJ><xNome>${name ?? "EMPRESA SINTETICA"}</xNome><CRT>3</CRT>`,
+  });
+  return auditNfeXml(key ? xml.replace("<infNFe ", `<infNFe Id="NFe${key}" `) : xml);
+}
+
+const toInvoice = (file: string, result: AuditResult) =>
+  createInvoiceReportFromAudit(file, file, result);
+
+/** Nota sintética compacta de 990 itens sem CST nem cClassTrib: 1.981 achados em 48 KB. */
+function auditLargeNote(): AuditResult {
+  const items = Array.from(
+    { length: 990 },
+    (_, index) => `<det nItem="${index + 1}"><imposto><IBSCBS/></imposto></det>`,
+  ).join("");
+  return auditNfeXml(
+    `<NFe><infNFe><ide><mod>55</mod><dhEmi>2026-12-15</dhEmi><finNFe>1</finNFe></ide>${items}</infNFe></NFe>`,
+  );
+}
+
+/** Separa o CSV em registros e campos conforme a RFC 4180, com `;`. */
+function parseCsv(content: string): string[][] {
+  const rows: string[][] = [[]];
+  const pattern = /("(?:[^"]|"")*"|[^;\r\n]*)(;|\r\n|$)/gy;
+  for (const match of content.matchAll(pattern)) {
+    const raw = match[1]!;
+    rows.at(-1)!.push(raw.startsWith('"') ? raw.slice(1, -1).replace(/""/g, '"') : raw);
+    if (match[2] === "\r\n") {
+      rows.push([]);
+    } else if (match[2] === "") {
+      break;
+    }
+  }
+  return rows.filter((row) => row.length > 1);
+}
+
+function readCsv(report: BatchAuditReport): ReadonlyArray<Record<string, string>> {
+  const [headers, ...rows] = parseCsv(formatReportAsCsv(report));
+  return rows.map((row) => {
+    expect(row).toHaveLength(headers!.length);
+    return Object.fromEntries(headers!.map((header, index) => [header, row[index]!]));
+  });
+}
+
+describe("lote grande: 423 notas de 990 itens (837.963 achados)", () => {
+  const large = auditLargeNote();
+  const invoices = Array.from({ length: 423 }, (_, index) => toInvoice(`n${index}.xml`, large));
+
+  it("exporta JSON e CSV sem estourar o tamanho máximo de string", () => {
+    expect(large.findings).toHaveLength(1981);
+    const report = buildBatchReport(invoices);
+    const json = parseJson(report);
+    expect(json.invoices).toHaveLength(423);
+    expect(json.summary.divergentCount).toBe(423);
+    expect(json.summary.totalOccurrences).toBe(837_963);
+    expect(json.summary.omittedOccurrences).toBe(837_963 - DEFAULT_BATCH_LIMITS.maxOccurrences);
+    expect(formatReportAsCsv(report).length).toBeGreaterThan(1_000_000);
+  });
+
+  it("entrega o relatório em partes pequenas, mesmo sem limite de ocorrências", () => {
+    const report = buildBatchReport(invoices.slice(0, 120), "teste", Number.POSITIVE_INFINITY);
+    expect(report.summary.omittedOccurrences).toBe(0);
+    for (const generate of [generateReportJson, generateReportCsv]) {
+      let total = 0;
+      let largest = 0;
+      for (const part of generate(report)) {
+        total += part.length;
+        largest = Math.max(largest, part.length);
+      }
+      expect(total).toBeGreaterThan(20_000_000);
+      expect(largest).toBeLessThan(1_100_000);
+    }
+  });
+});
+
+describe("limite de ocorrências por lote", () => {
+  const wrong = auditNote({ cbsValue: "14.00" });
+
+  it("tem padrão de 200 mil, somando achados e avisos", () => {
+    expect(DEFAULT_BATCH_LIMITS.maxOccurrences).toBe(200_000);
+    expect(buildBatchReport([]).occurrenceLimit).toBe(200_000);
+  });
+
+  it("omite só os detalhes: situação, contadores e somas continuam completos", () => {
+    const collector = createBatchCollector(2);
+    for (const file of ["a.xml", "b.xml", "c.xml"]) {
+      collector.add(toInvoice(file, wrong));
+    }
+    const report = collector.build("teste");
+    expect(wrong.findings).toHaveLength(1);
+    expect(report.invoices.map((invoice) => invoice.findings.length)).toEqual([1, 1, 0]);
+    expect(report.invoices[2]).toMatchObject({
+      status: "divergencias",
+      findingsCount: 1,
+      noticesCount: 0,
+      omittedOccurrences: 1,
+      cbsDifferenceCents: 500n,
+    });
+    expect(report.summary).toMatchObject({
+      divergentCount: 3,
+      totalOccurrences: 3,
+      omittedOccurrences: 1,
+      totalCbsDifferenceCents: 1500n,
+    });
+  });
+
+  it("avisa a omissão no JSON e no CSV, sem dizer que a nota está certa", () => {
+    const report = buildBatchReport([toInvoice("a.xml", wrong), toInvoice("b.xml", wrong)], "t", 1);
+    expect(parseJson(report).invoices[1]).toMatchObject({
+      findingsCount: 1,
+      omittedOccurrences: 1,
+      findings: [],
+    });
+    const rows = readCsv(report).filter((row) => row.arquivo === "b.xml");
+    expect(rows.map((row) => row.tipo_registro)).toEqual(["detalhes_omitidos"]);
+    expect(rows[0]?.resultado).toBe("divergencias");
+    expect(rows[0]?.mensagem).toBe(
+      "1 ocorrência desta nota sem detalhe: o lote passou do limite de 1 ocorrência. As somas e os contadores consideram todas.",
+    );
+  });
+
+  it("conta avisos no limite, depois dos achados da mesma nota", () => {
+    const noticeOnly = auditNfeXml(buildNfe({ cst: "620", cClassTrib: "620001", inner: "<gIBSCBSMono/>" }));
+    expect(noticeOnly.notices.length).toBeGreaterThan(0);
+    const report = buildBatchReport([toInvoice("a.xml", wrong), toInvoice("b.xml", noticeOnly)], "t", 1);
+    expect(report.invoices[1]?.notices).toEqual([]);
+    expect(report.invoices[1]?.omittedOccurrences).toBe(
+      noticeOnly.findings.length + noticeOnly.notices.length,
+    );
+  });
+});
+
+describe("JSON do relatório (schemaVersion 2)", () => {
+  it("traz cada fundamentação uma vez e o código dela em cada achado", () => {
+    const report = buildBatchReport([
+      toInvoice("a.xml", auditNote({ cbsValue: "14.00" })),
+      toInvoice("b.xml", auditNote({ cbsValue: "15.00" })),
+      toInvoice("c.xml", auditNote({ cbsValue: "1.00" })),
+      createErrorInvoiceReport("d.xml", "d.xml", "XML_MALFORMED", 'texto com "aspas"'),
+    ]);
+    const json = parseJson(report);
+    expect(json.schemaVersion).toBe(2);
+    expect(json.invoices.flatMap((i) => i.findings.map((f) => f.legalBasisId))).toEqual([
+      "CR004-1",
+      "CR004-1",
+      "CR004-2",
+    ]);
+    expect(Object.keys(json.legalBases)).toEqual(["CR004-1", "CR004-2"]);
+    const { summary, ...basis } = json.legalBases["CR004-2"]!;
+    expect(basis).toEqual(report.invoices[2]?.findings[0]?.legalBasis);
+    expect(summary).toContain("art. 341-F, I e § 3º");
+    expect(json.invoices[0]?.findings[0]).not.toHaveProperty("legalBasis");
+    expect(json.invoices[3]).toMatchObject({ findings: [], error: { code: "XML_MALFORMED" } });
+  });
+
+  it("traz soma líquida, soma absoluta e nota repetida", () => {
+    const wrong = auditNote({ cbsValue: "14.00", key: KEY });
+    const json = parseJson(
+      buildBatchReport([
+        toInvoice("a.xml", wrong),
+        toInvoice("b.xml", auditNote({ cbsValue: "4.00" })),
+        toInvoice("c.xml", wrong),
+      ]),
+    );
+    expect(json.summary).toMatchObject({
+      duplicateCount: 1,
+      totalCbsDifferenceCents: 0,
+      totalCbsAbsoluteDifferenceCents: 1000,
+      totalCbsAbsoluteDifferenceFormatted: "R$ 10,00",
+    });
+    expect(json.invoices[2]?.duplicateOf).toEqual({ file: "a.xml", hasSameResult: true });
+  });
+
+  it("gera JSON válido para lote vazio", () => {
+    expect(parseJson(buildBatchReport([]))).toMatchObject({ invoices: [], legalBases: {} });
+  });
+});
+
+describe("CSV do relatório", () => {
+  it("protege vírgula, tabulação e fórmula em campo textual com aspas", () => {
+    const name = "ACME,=1+1,\tX";
+    const report = buildBatchReport([toInvoice("a.xml", auditNote({ name }))]);
+    const content = formatReportAsCsv(report);
+    expect(content).toContain(`;"${name}";`);
+    // Fora das aspas só há separador, número e campo vazio: nenhum texto fica exposto.
+    const outsideQuotes = content.split("\r\n").slice(1).join("").replace(/"(?:[^"]|"")*"/g, "");
+    expect(outsideQuotes).toMatch(/^[;0-9-]*$/);
+    expect(readCsv(report)[0]?.emitente_nome).toBe(name);
+  });
+
+  it("mantém número sem aspas nas colunas item e diferenca_centavos", () => {
+    const content = formatReportAsCsv(
+      buildBatchReport([toInvoice("a.xml", auditNote({ cbsValue: "4.00" }))]),
+    );
+    expect(content).toContain(';1;"IBSCBS.gIBSCBS.gCBS.vCBS";');
+    expect(content).toContain(';-500;"R$ -5,00";');
+  });
+
+  it("traz o código da fundamentação em cada achado e a legenda no fim", () => {
+    const report = buildBatchReport([
+      toInvoice("a.xml", auditNote({ cbsValue: "14.00" })),
+      toInvoice("b.xml", auditNote({ cbsValue: "15.00" })),
+    ]);
+    const rows = readCsv(report);
+    expect(rows.map((row) => [row.arquivo, row.tipo_registro, row.fundamentacao])).toEqual([
+      ["a.xml", "divergencia", "CR004-1"],
+      ["b.xml", "divergencia", "CR004-1"],
+      ["", "fundamentacao", "CR004-1"],
+    ]);
+    expect(rows[2]?.mensagem).toContain("LC 214/2025, art. 346");
+  });
+
+  it("sinaliza a nota repetida em todas as linhas dela", () => {
+    const wrong = auditNote({ cbsValue: "14.00", key: KEY });
+    const rows = readCsv(
+      buildBatchReport([
+        toInvoice("a.xml", wrong),
+        toInvoice("b.xml", wrong),
+        toInvoice("c.xml", auditNote({ key: KEY })),
+      ]),
+    );
+    expect(rows.map((row) => [row.arquivo, row.tipo_registro, row.repetida_de])).toEqual([
+      ["a.xml", "divergencia", ""],
+      ["b.xml", "nota_repetida", "a.xml"],
+      ["b.xml", "divergencia", "a.xml"],
+      ["c.xml", "nota_repetida", "a.xml"],
+      ["c.xml", "ok", "a.xml"],
+      ["", "fundamentacao", ""],
+    ]);
+    expect(rows[1]?.mensagem).not.toContain("Atenção");
+    expect(rows[3]?.mensagem).toContain("Atenção: o resultado da conferência é diferente");
+  });
+});

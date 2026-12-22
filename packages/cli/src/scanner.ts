@@ -83,7 +83,7 @@ function formatLimitBytes(bytes: number): string {
 
 export function scanInputPaths(
   inputs: readonly string[],
-  limits: BatchLimits = DEFAULT_BATCH_LIMITS,
+  limits: Omit<BatchLimits, "maxOccurrences"> = DEFAULT_BATCH_LIMITS,
   cwd: string = process.cwd(),
 ): readonly ScannedEntry[] {
   const entries: ScannedEntry[] = [];

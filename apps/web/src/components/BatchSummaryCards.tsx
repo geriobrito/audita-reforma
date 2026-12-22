@@ -1,4 +1,4 @@
-import { formatBigIntCentsBrl } from "@audita-reforma/core";
+import { describeBatchOmission, formatBigIntCentsBrl } from "@audita-reforma/core";
 import type { BatchAuditReport } from "@audita-reforma/core";
 
 interface BatchSummaryCardsProps {
@@ -15,6 +15,24 @@ export function BatchSummaryCards({
   onClear,
 }: BatchSummaryCardsProps) {
   const { summary } = report;
+  const differences = [
+    {
+      label: "Diferença líquida do IBS",
+      value: formatBigIntCentsBrl(summary.totalIbsDifferenceCents, { showPositiveSign: true }),
+    },
+    {
+      label: "Diferença líquida da CBS",
+      value: formatBigIntCentsBrl(summary.totalCbsDifferenceCents, { showPositiveSign: true }),
+    },
+    {
+      label: "Diferença absoluta do IBS",
+      value: formatBigIntCentsBrl(summary.totalIbsAbsoluteDifferenceCents),
+    },
+    {
+      label: "Diferença absoluta da CBS",
+      value: formatBigIntCentsBrl(summary.totalCbsAbsoluteDifferenceCents),
+    },
+  ];
 
   return (
     <section className="card" aria-labelledby="summary-heading">
@@ -71,25 +89,32 @@ export function BatchSummaryCards({
           <span className="metric-box__label">× Erros</span>
           <strong className="metric-box__value">{summary.errorCount}</strong>
         </div>
+        <div className="metric-box">
+          <span className="metric-box__label">Repetidas</span>
+          <strong className="metric-box__value">{summary.duplicateCount}</strong>
+        </div>
       </div>
 
+      {summary.omittedOccurrences > 0 && (
+        <p className="omission-note">
+          <strong>Atenção:</strong>{" "}
+          {describeBatchOmission(summary.omittedOccurrences, report.occurrenceLimit)}
+        </p>
+      )}
+
       <div className="tax-diff-bar">
-        <div className="tax-diff-item">
-          <span className="tax-diff-item__label">Soma diferenças IBS (itens — CR005/vIBS)</span>
-          <strong className="tax-diff-item__value">
-            {formatBigIntCentsBrl(summary.totalIbsDifferenceCents, { showPositiveSign: true })}
-          </strong>
-        </div>
-        <div className="tax-diff-item">
-          <span className="tax-diff-item__label">Soma diferenças CBS (itens — CR004/vCBS)</span>
-          <strong className="tax-diff-item__value">
-            {formatBigIntCentsBrl(summary.totalCbsDifferenceCents, { showPositiveSign: true })}
-          </strong>
-        </div>
+        {differences.map(({ label, value }) => (
+          <div key={label} className="tax-diff-item">
+            <span className="tax-diff-item__label">{label}</span>
+            <strong className="tax-diff-item__value">{value}</strong>
+          </div>
+        ))}
       </div>
       <p className="tax-diff-footnote">
-        Diferença líquida (encontrado − esperado) apurada apenas sobre os achados monetários de item
-        (<code>CR004/vCBS</code> e <code>CR005/vIBS</code>), sem dupla contagem com totalizadores (<code>CR006</code>).
+        Diferença = valor da nota − valor recalculado, somando os itens (<code>CR004</code> e{" "}
+        <code>CR005</code>), sem os totalizadores (<code>CR006</code>). Na líquida, diferenças a
+        mais e a menos se compensam; na absoluta, não. Nota com chave de acesso repetida entra uma
+        única vez.
       </p>
     </section>
   );

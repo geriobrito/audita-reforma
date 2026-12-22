@@ -16,7 +16,6 @@ describe("CR004/CR005 — redução de alíquota: cenários da issue #32", () =>
       "CR005 gIBSUF.gRed.pRedAliq: 60,0000% x 100,0000%",
       "CR005 gIBSUF.vIBSUF: R$ 0,40 x R$ 0,00",
       "CR005 gIBSMun.gRed.pRedAliq: 60,0000% x 100,0000%",
-      "CR005 vIBS: R$ 0,40 x R$ 0,00",
     ]);
   });
 
@@ -27,7 +26,6 @@ describe("CR004/CR005 — redução de alíquota: cenários da issue #32", () =>
       "CR005 gIBSUF.gRed: Grupo <gRed> não informado x informado",
       "CR005 gIBSUF.vIBSUF: R$ 1,00 x R$ 0,40",
       "CR005 gIBSMun.gRed: Grupo <gRed> não informado x informado",
-      "CR005 vIBS: R$ 1,00 x R$ 0,40",
     ]);
   });
 
@@ -38,7 +36,6 @@ describe("CR004/CR005 — redução de alíquota: cenários da issue #32", () =>
       "CR005 gIBSUF.gRed: Grupo <gRed> com pRedAliq de 60,0000% x ausente",
       "CR005 gIBSUF.vIBSUF: R$ 0,80 x R$ 2,00",
       "CR005 gIBSMun.gRed: Grupo <gRed> com pRedAliq de 60,0000% x ausente",
-      "CR005 vIBS: R$ 0,80 x R$ 2,00",
     ]);
   });
 
@@ -163,7 +160,7 @@ describe("CR004/CR005 — redução de alíquota: demais casos", () => {
         value: "0.00",
       },
     });
-    expect(result.fields).toEqual(["gIBSUF.gRed", "gIBSUF.vIBSUF", "vIBS"]);
+    expect(result.fields).toEqual(["gIBSUF.gRed", "gIBSUF.vIBSUF"]);
     expect(result.notices.map((notice) => notice.group)).toEqual(["gALCZFMCBS"]);
   });
 });

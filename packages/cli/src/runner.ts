@@ -1,7 +1,7 @@
 import {
   CoreError,
   auditNfeXml,
-  buildBatchReport,
+  createBatchCollector,
   createErrorInvoiceReport,
   createInvoiceReportFromAudit,
 } from "@audita-reforma/core";
@@ -13,7 +13,6 @@ import {
 } from "./scanner.js";
 import type {
   BatchAuditReport,
-  BatchInvoiceReport,
   BatchLimits,
   BatchSummary,
   CliExitCode,
@@ -41,15 +40,16 @@ export function runBatchAudit(
     maxFileBytes: options.limits?.maxFileBytes ?? DEFAULT_BATCH_LIMITS.maxFileBytes,
     maxFiles: options.limits?.maxFiles ?? DEFAULT_BATCH_LIMITS.maxFiles,
     maxTotalBytes: options.limits?.maxTotalBytes ?? DEFAULT_BATCH_LIMITS.maxTotalBytes,
+    maxOccurrences: options.limits?.maxOccurrences ?? DEFAULT_BATCH_LIMITS.maxOccurrences,
   };
   const cwd = options.cwd ?? process.cwd();
 
   const scanned = scanInputPaths(inputs, limits, cwd);
-  const invoices: BatchInvoiceReport[] = [];
+  const batch = createBatchCollector(limits.maxOccurrences);
 
   for (const entry of scanned) {
     if (entry.kind === "error") {
-      invoices.push(
+      batch.add(
         createErrorInvoiceReport(entry.filePath, entry.displayPath, entry.code, entry.message),
       );
       continue;
@@ -58,18 +58,18 @@ export function runBatchAudit(
     try {
       const xml = readXmlFileSafely(entry.filePath, limits.maxFileBytes);
       const result = auditNfeXml(xml, { maxXmlBytes: limits.maxFileBytes });
-      invoices.push(createInvoiceReportFromAudit(entry.filePath, entry.displayPath, result));
+      batch.add(createInvoiceReportFromAudit(entry.filePath, entry.displayPath, result));
     } catch (err) {
       if (err instanceof SafeFileReadError) {
-        invoices.push(
+        batch.add(
           createErrorInvoiceReport(entry.filePath, entry.displayPath, err.code, err.message),
         );
       } else if (err instanceof CoreError) {
-        invoices.push(
+        batch.add(
           createErrorInvoiceReport(entry.filePath, entry.displayPath, err.code, err.message),
         );
       } else {
-        invoices.push(
+        batch.add(
           createErrorInvoiceReport(
             entry.filePath,
             entry.displayPath,
@@ -81,5 +81,5 @@ export function runBatchAudit(
     }
   }
 
-  return buildBatchReport(invoices, CLI_VERSION);
+  return batch.build(CLI_VERSION);
 }

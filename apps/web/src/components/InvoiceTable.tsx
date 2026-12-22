@@ -25,14 +25,14 @@ function summarizeInvoiceOccurrences(invoice: BatchInvoiceReport): string {
     return `Erro ${invoice.error.code}`;
   }
   const parts: string[] = [];
-  if (invoice.findings.length > 0) {
+  if (invoice.findingsCount > 0) {
     parts.push(
-      `${invoice.findings.length} ${invoice.findings.length === 1 ? "divergência" : "divergências"}`,
+      `${invoice.findingsCount} ${invoice.findingsCount === 1 ? "divergência" : "divergências"}`,
     );
   }
-  if (invoice.notices.length > 0) {
+  if (invoice.noticesCount > 0) {
     parts.push(
-      `${invoice.notices.length} ${invoice.notices.length === 1 ? "aviso" : "avisos"} NOT_CHECKED`,
+      `${invoice.noticesCount} ${invoice.noticesCount === 1 ? "aviso" : "avisos"} NOT_CHECKED`,
     );
   }
   return parts.length > 0 ? parts.join(" · ") : "Sem divergências";
@@ -119,6 +119,9 @@ export function InvoiceTable({ report }: InvoiceTableProps) {
                           <span aria-hidden="true">{STATUS_SYMBOL[invoice.status]}</span>{" "}
                           {formatStatusLabel(invoice.status)}
                         </span>
+                        {invoice.duplicateOf !== null && (
+                          <span className="repeated-tag">nota repetida</span>
+                        )}
                       </td>
                       <td className="file-cell">{invoice.displayPath}</td>
                       <td className="mono-cell key-cell">{invoice.accessKey ?? "-"}</td>
@@ -151,7 +154,10 @@ export function InvoiceTable({ report }: InvoiceTableProps) {
                     {isExpanded && (
                       <tr id={detailId} className="detail-row">
                         <td colSpan={7}>
-                          <InvoiceDetailPanel invoice={invoice} />
+                          <InvoiceDetailPanel
+                            invoice={invoice}
+                            occurrenceLimit={report.occurrenceLimit}
+                          />
                         </td>
                       </tr>
                     )}

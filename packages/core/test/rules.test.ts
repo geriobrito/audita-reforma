@@ -113,10 +113,8 @@ describe("@audita-reforma/core — regras CR001 a CR006 com fixtures sintéticas
     const result = auditNfeXml(loadFixture("nfe-cr005-ibs-divergente.xml"));
     const cr005 = result.findings.filter((f) => f.ruleCode === "CR005");
 
-    expect(cr005.map((f) => f.field)).toEqual([
-      "IBSCBS.gIBSCBS.gIBSUF.vIBSUF",
-      "IBSCBS.gIBSCBS.vIBS",
-    ]);
+    // vIBS acompanha as parcelas declaradas: o erro é só de vIBSUF.
+    expect(cr005.map((f) => f.field)).toEqual(["IBSCBS.gIBSCBS.gIBSUF.vIBSUF"]);
     expect(cr005[0]?.expectedCents).toBe(10);
     expect(cr005[0]?.foundCents).toBe(40);
 

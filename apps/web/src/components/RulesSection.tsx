@@ -59,9 +59,9 @@ function getRulesCatalog(): readonly RuleDocItem[] {
       code: "CR005",
       title: "Redução, diferimento e valor do IBS",
       checks:
-        "Faz as mesmas conferências da CR004 em separado para o IBS da UF e do Município e recalcula vIBSUF, vIBSMun e o total vIBS do item (considerando compra governamental e dedução de crédito presumido quando indDeduzCredPres = 1).",
+        "Faz as mesmas conferências da CR004 em separado para o IBS da UF e do Município e recalcula vIBSUF e vIBSMun (considerando compra governamental). Confere também se vIBS é a soma exata de vIBSUF e vIBSMun declarados no item, menos o crédito presumido quando a tabela oficial manda deduzi-lo (indDeduzCredPres = 1).",
       triggersWhen:
-        "Ocorre, no IBS da UF ou do Município, alguma das situações de redução ou diferimento descritas na CR004; vIBSUF, vIBSMun ou vIBS diferem do recalculado em mais de R$ 0,01; ou há devolução de tributo (gDevTrib) em nota emitida a partir de 03/08/2026. Antes dessa data, gDevTrib gera aviso, não erro.",
+        "Ocorre, no IBS da UF ou do Município, alguma das situações de redução ou diferimento descritas na CR004; vIBSUF ou vIBSMun diferem do recalculado em mais de R$ 0,01; vIBS difere da soma das parcelas declaradas em qualquer valor (rejeição 1150); ou há devolução de tributo (gDevTrib) em nota emitida a partir de 03/08/2026. Antes dessa data, gDevTrib gera aviso, não erro.",
       basis: buildCr005LegalBasis(),
     },
     {

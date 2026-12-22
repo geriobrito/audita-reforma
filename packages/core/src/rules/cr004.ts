@@ -1,4 +1,4 @@
-import { calculateExpectedTaxCents, formatCentsBrl } from "../money.js";
+import { calculateExpectedTaxCents } from "../money.js";
 import type {
   AuditFinding,
   AuditNotice,
@@ -6,9 +6,8 @@ import type {
   ParsedNfeItem,
 } from "../types.js";
 import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
-import { buildCr004LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
-import { TOLERANCE_CENTS, buildTaxSliceContext } from "./tax-slice.js";
+import { TOLERANCE_CENTS, buildTaxSliceContext, createTaxValueFinding } from "./tax-slice.js";
 
 export interface Cr004Evaluation {
   readonly findings: readonly AuditFinding[];
@@ -35,7 +34,7 @@ export function evaluateCr004(
   }
 
   const cbs = details.cbs;
-  const context = buildTaxSliceContext(item, "gCBS");
+  const context = buildTaxSliceContext(item, "gCBS", document);
   const reduction = evaluateRateReduction(context, cbs, document.govPurchase);
   const deferral = evaluateDeferral(
     context,
@@ -62,21 +61,13 @@ export function evaluateCr004(
     refundCents: refund.refundCents,
   });
 
-  const diffCents = cbs.valueCents - expectedCbsCents;
-  if (Math.abs(diffCents) > TOLERANCE_CENTS) {
-    findings.push({
-      ruleCode: "CR004",
-      severity: "error",
-      itemNumber: item.itemNumber,
-      field: "IBSCBS.gIBSCBS.gCBS.vCBS",
-      message: `Item ${item.itemNumber}: valor da CBS (${formatCentsBrl(cbs.valueCents)}) diverge do recalculado (${formatCentsBrl(expectedCbsCents)}) em ${formatCentsBrl(Math.abs(diffCents))}, acima da tolerância de R$ 0,01.`,
-      expected: formatCentsBrl(expectedCbsCents),
-      found: formatCentsBrl(cbs.valueCents),
-      expectedCents: expectedCbsCents,
-      foundCents: cbs.valueCents,
-      differenceCents: diffCents,
-      legalBasis: buildCr004LegalBasis(),
-    });
+  if (Math.abs(cbs.valueCents - expectedCbsCents) > TOLERANCE_CENTS) {
+    findings.push(
+      createTaxValueFinding(context, "vCBS", "da CBS", {
+        expected: expectedCbsCents,
+        found: cbs.valueCents,
+      }),
+    );
   }
 
   return { findings, notices: refund.notices };

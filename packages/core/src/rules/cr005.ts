@@ -1,4 +1,5 @@
 import { findCredPres } from "@audita-reforma/dados";
+import { toCalendarDate } from "../calendar-date.js";
 import { calculateExpectedTaxCents, formatCentsBrl } from "../money.js";
 import type {
   AuditFinding,
@@ -6,10 +7,17 @@ import type {
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
 } from "../types.js";
+import { quoteCode } from "../xml/official-format.js";
 import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { buildCr005LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
-import { TOLERANCE_CENTS, buildTaxSliceContext } from "./tax-slice.js";
+import {
+  TOLERANCE_CENTS,
+  buildTaxSliceContext,
+  createTaxValueFinding,
+  describeRejection,
+  getTaxSlice,
+} from "./tax-slice.js";
 
 const IBS_SLICES = [
   { name: "gIBSUF", valueTag: "vIBSUF", valueLabel: "IBS UF" },
@@ -21,11 +29,89 @@ export interface Cr005Evaluation {
   readonly notices: readonly AuditNotice[];
 }
 
+/** Número do artigo no início do texto da tabela oficial (ex.: "Art. 171. O contribuinte…"). */
+function findLawArticleNumber(reference: string | null | undefined): string | null {
+  return /^\s*Art\. (\d+)/.exec(reference ?? "")?.[1] ?? null;
+}
+
+/** NT 2025.002 v1.61: vIBS é a soma exata das parcelas declaradas. */
+const IBS_TOTAL_VALIDATION = { rejection: "1150", rule: "UB54a-10" } as const;
+
+/**
+ * Confere vIBS contra vIBSUF + vIBSMun declarados na nota, sem tolerância, menos vCredPres quando
+ * a tabela oficial manda deduzi-lo (indDeduzCredPres = 1). O erro de uma parcela é apontado nela
+ * e não se repete em vIBS.
+ */
+function evaluateIbsItemTotal(
+  item: ParsedNfeItem,
+  document: ParsedNfeDocumentMeta,
+): Cr005Evaluation {
+  const { itemNumber } = item;
+  const details = item.ibsCbs?.details;
+  if (!details) {
+    return { findings: [], notices: [] };
+  }
+
+  const notices: AuditNotice[] = [];
+  const slicesCents = details.ibsUf.valueCents + details.ibsMun.valueCents;
+  const credPresOper = item.ibsCbs?.credPresOper ?? null;
+  const creditCents = credPresOper?.ibs?.creditCents ?? 0;
+  const credPresEntry = credPresOper !== null ? findCredPres(credPresOper.code) : undefined;
+
+  let deductedCents = credPresEntry?.deductsFromTotal === true ? creditCents : 0;
+  if (credPresOper !== null && !credPresEntry) {
+    notices.push({
+      code: "NOT_CHECKED",
+      itemNumber,
+      group: "cCredPres",
+      message: `Item ${itemNumber}: código de crédito presumido ${quoteCode("cCredPres", credPresOper.code)} não encontrado na tabela oficial. Não é possível saber se vCredPres deve ser deduzido de vIBS; só é apontado erro se o valor não fechar nem com a dedução nem sem ela.`,
+    });
+    const withoutDeduction = Math.abs(details.ibsTotalCents - slicesCents);
+    const withDeduction = Math.abs(details.ibsTotalCents - (slicesCents - creditCents));
+    deductedCents = withDeduction < withoutDeduction ? creditCents : 0;
+  }
+
+  const expectedCents = slicesCents - deductedCents;
+  const differenceCents = details.ibsTotalCents - expectedCents;
+  if (differenceCents === 0) {
+    return { findings: [], notices };
+  }
+
+  const expected = formatCentsBrl(expectedCents);
+  const found = formatCentsBrl(details.ibsTotalCents);
+  const formula =
+    deductedCents !== 0
+      ? `vIBSUF + vIBSMun − vCredPres (${formatCentsBrl(deductedCents)})`
+      : "vIBSUF + vIBSMun";
+  return {
+    findings: [
+      {
+        ruleCode: "CR005",
+        severity: "error",
+        itemNumber,
+        field: "IBSCBS.gIBSCBS.vIBS",
+        message: `Item ${itemNumber}: valor total do IBS (${found}) diverge em ${formatCentsBrl(Math.abs(differenceCents))} da soma das parcelas declaradas na nota: ${formula} = ${expected}. ${describeRejection(IBS_TOTAL_VALIDATION)}`,
+        expected,
+        found,
+        expectedCents,
+        foundCents: details.ibsTotalCents,
+        differenceCents,
+        legalBasis: buildCr005LegalBasis({
+          year: toCalendarDate(document.issuedAt)?.slice(0, 4) ?? null,
+          deductedCreditArticle:
+            deductedCents !== 0 ? findLawArticleNumber(credPresEntry?.lc214Reference) : null,
+          differenceCents,
+        }),
+      },
+    ],
+    notices,
+  };
+}
+
 /**
  * CR005 — Confere redução de alíquota (gRed), diferimento (gDif) e devolução (gDevTrib) do IBS
- * contra as tabelas oficiais e a NT, e recalcula IBS UF, IBS Municipal e vIBS do item
- * (considerando compra governamental e dedução de crédito presumido quando indDeduzCredPres = 1),
- * apontando divergência acima da tolerância de 1 centavo.
+ * contra as tabelas oficiais e a NT, recalcula vIBSUF e vIBSMun do item (com tolerância de
+ * 1 centavo) e confere se vIBS é a soma exata das parcelas declaradas.
  */
 export function evaluateCr005(
   item: ParsedNfeItem,
@@ -39,9 +125,9 @@ export function evaluateCr005(
   const findings: AuditFinding[] = [];
   const notices: AuditNotice[] = [];
 
-  const expectedCentsBySlice = IBS_SLICES.map(({ name, valueTag, valueLabel }) => {
-    const slice = name === "gIBSUF" ? details.ibsUf : details.ibsMun;
-    const context = buildTaxSliceContext(item, name);
+  for (const { name, valueTag, valueLabel } of IBS_SLICES) {
+    const slice = getTaxSlice(details, name);
+    const context = buildTaxSliceContext(item, name, document);
     const reduction = evaluateRateReduction(context, slice, document.govPurchase);
     const deferral = evaluateDeferral(
       context,
@@ -53,9 +139,9 @@ export function evaluateCr005(
     findings.push(...reduction.findings, ...deferral.findings, ...refund.findings);
     notices.push(...refund.notices);
 
-    // Sem gDif obrigatório não há como recalcular a parcela: vIBS usa o valor declarado.
+    // Sem gDif obrigatório não há como recalcular a parcela.
     if (deferral.deferralCents === null) {
-      return slice.valueCents;
+      continue;
     }
 
     const expectedCents = calculateExpectedTaxCents({
@@ -66,63 +152,19 @@ export function evaluateCr005(
       refundCents: refund.refundCents,
     });
 
-    const diffCents = slice.valueCents - expectedCents;
-    if (Math.abs(diffCents) > TOLERANCE_CENTS) {
-      findings.push({
-        ruleCode: "CR005",
-        severity: "error",
-        itemNumber: item.itemNumber,
-        field: `IBSCBS.gIBSCBS.${name}.${valueTag}`,
-        message: `Item ${item.itemNumber}: valor do ${valueLabel} (${formatCentsBrl(slice.valueCents)}) diverge do recalculado (${formatCentsBrl(expectedCents)}) em ${formatCentsBrl(Math.abs(diffCents))}, acima da tolerância de R$ 0,01.`,
-        expected: formatCentsBrl(expectedCents),
-        found: formatCentsBrl(slice.valueCents),
-        expectedCents,
-        foundCents: slice.valueCents,
-        differenceCents: diffCents,
-        legalBasis: buildCr005LegalBasis(),
-      });
-    }
-
-    return expectedCents;
-  });
-
-  // vIBS total do item (deduzindo vCredPres de IBS quando indDeduzCredPres = 1)
-  let ibsCredPresDeduction = 0;
-  const credPresOper = item.ibsCbs?.credPresOper ?? null;
-  if (credPresOper !== null) {
-    const credPresEntry = findCredPres(credPresOper.code);
-    if (!credPresEntry) {
-      notices.push({
-        code: "NOT_CHECKED",
-        itemNumber: item.itemNumber,
-        group: "cCredPres",
-        message: `Item ${item.itemNumber}: código de crédito presumido "${credPresOper.code}" não encontrado na tabela oficial; conferência de vIBS com dedução de crédito presumido não aplicada.`,
-      });
-      return { findings, notices };
-    }
-    if (credPresEntry.deductsFromTotal === true && credPresOper.ibs?.creditCents !== null) {
-      ibsCredPresDeduction = credPresOper.ibs?.creditCents ?? 0;
+    if (Math.abs(slice.valueCents - expectedCents) > TOLERANCE_CENTS) {
+      findings.push(
+        createTaxValueFinding(context, valueTag, `do ${valueLabel}`, {
+          expected: expectedCents,
+          found: slice.valueCents,
+        }),
+      );
     }
   }
 
-  const expectedIbsTotalCents =
-    expectedCentsBySlice.reduce((total, cents) => total + cents, 0) - ibsCredPresDeduction;
-  const totalDiff = details.ibsTotalCents - expectedIbsTotalCents;
-  if (Math.abs(totalDiff) > TOLERANCE_CENTS) {
-    findings.push({
-      ruleCode: "CR005",
-      severity: "error",
-      itemNumber: item.itemNumber,
-      field: "IBSCBS.gIBSCBS.vIBS",
-      message: `Item ${item.itemNumber}: valor total do IBS (${formatCentsBrl(details.ibsTotalCents)}) diverge do recalculado (${formatCentsBrl(expectedIbsTotalCents)}) em ${formatCentsBrl(Math.abs(totalDiff))}, acima da tolerância de R$ 0,01.`,
-      expected: formatCentsBrl(expectedIbsTotalCents),
-      found: formatCentsBrl(details.ibsTotalCents),
-      expectedCents: expectedIbsTotalCents,
-      foundCents: details.ibsTotalCents,
-      differenceCents: totalDiff,
-      legalBasis: buildCr005LegalBasis(),
-    });
-  }
-
-  return { findings, notices };
+  const total = evaluateIbsItemTotal(item, document);
+  return {
+    findings: [...findings, ...total.findings],
+    notices: [...notices, ...total.notices],
+  };
 }

@@ -85,7 +85,23 @@ node packages/cli/dist/index.js conferir fixtures/nfe-valida.xml fixtures/nfe-cr
 
 ## Soma das diferenças de IBS e CBS
 
-O resumo final soma, em centavos inteiros (`BigInt`, sem ponto flutuante), a diferença líquida (`encontrado − esperado`) apenas dos achados monetários por item (`CR004` em `IBSCBS.gIBSCBS.gCBS.vCBS` e `CR005` em `IBSCBS.gIBSCBS.vIBS`), evitando dupla contagem entre `vIBSUF`/`vIBSMun`/`vIBS` e sem misturar divergências de totalizador (`CR006`) com a apuração dos itens.
+O resumo final soma as diferenças (`encontrado − esperado`) no valor do imposto de cada item, em centavos inteiros (`BigInt`, sem ponto flutuante):
+
+- **CBS**: `vCBS` (`CR004`).
+- **IBS**: `vIBSUF`, `vIBSMun` e `vIBS` (`CR005`). Não há dupla contagem: `vIBS` é conferido contra as parcelas declaradas na nota, então só entra na soma o erro próprio dele.
+- **Líquida e absoluta**: na líquida, diferenças a mais e a menos se compensam (+5,00 e −5,00 dão 0,00); a absoluta soma os valores sem sinal (10,00).
+- **Nota repetida**: se a mesma chave de acesso aparece em mais de um arquivo, só o primeiro entra na soma. Os demais continuam na lista e nos contadores, sinalizados como repetidos, com alerta se o resultado da conferência for diferente.
+
+Diferenças em `vDif` e nos totalizadores (`CR006`) não entram na soma.
+
+## Formato dos relatórios
+
+A fundamentação legal de cada achado aparece como código (ex.: `CR004-1`), e o texto completo vem uma única vez, no fim do relatório.
+
+- **CSV**: todo campo textual vem entre aspas. A coluna `tipo_registro` diz o que a linha traz: `divergencia`, `aviso`, `ok`, `erro`, `nota_repetida`, `detalhes_omitidos` ou `fundamentacao` (a legenda, no fim do arquivo). A coluna `repetida_de` traz o primeiro arquivo com a mesma chave: para somar na planilha sem duplicar, filtre as linhas em que ela está vazia.
+- **JSON** (`schemaVersion: 2`): cada achado traz `legalBasisId`, e o objeto `legalBases` traz o texto e a proveniência de cada código.
+
+Com `--saida`, o relatório é gravado em um arquivo temporário (`.parcial`) na mesma pasta e só substitui o anterior quando termina.
 
 ## Códigos de saída
 
@@ -99,7 +115,9 @@ O resumo final soma, em centavos inteiros (`BigInt`, sem ponto flutuante), a dif
 
 - **Tamanho máximo por arquivo**: `5 MiB` por XML (conferido antes e durante a leitura no descritor aberto).
 - **Teto por execução**: até `5.000` arquivos e `250 MiB` de volume total por lote.
+- **Limite de detalhes no relatório**: até `200.000` ocorrências (achados e avisos) por lote, na ordem dos arquivos. Acima disso, a conferência continua, as somas e os contadores consideram tudo, e o relatório avisa quantas ocorrências ficaram sem detalhe, no resumo e em cada nota.
+- **Conteúdo do XML no relatório**: código, chave, número, série e CNPJ/CPF só são exibidos se tiverem o formato do esquema oficial; o nome do emitente é limitado a 60 caracteres.
 - **ZIP recusado nesta versão**: arquivos `.zip` não são abertos nem descompactados; geram entrada `erro` com código `ZIP_NOT_SUPPORTED` e orientação clara.
 - **Proteção contra symlinks externos**: links simbólicos (e junções de diretório) que apontem para fora da pasta informada nunca são seguidos (`SYMLINK_OUTSIDE_ROOT`).
-- **CSV seguro**: escapamento conforme RFC 4180 (`;` e aspas dobradas) e mitigação contra *CSV Formula Injection* em textos vindos do XML (`=`, `+`, `-`, `@`, tab e quebra de linha prefixados com apóstrofo).
+- **CSV seguro**: escapamento conforme RFC 4180 (`;`, com aspas em todo campo textual e aspas internas dobradas) e mitigação contra *CSV Formula Injection* em textos vindos do XML (`=`, `+`, `-`, `@`, tab e quebra de linha prefixados com apóstrofo).
 - **Sem rede e sem dependências externas**: utiliza apenas `node:fs`, `node:path` e os pacotes locais do monorepo.

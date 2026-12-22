@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "../src/cli.js";
 import { escapeCsvCell, neutralizeCsvFormula } from "../src/formatters/csv.js";
 import { formatBigIntCentsBrl } from "../src/formatters/format-helpers.js";
+import { writeOutputFile } from "../src/output-file.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,7 +25,7 @@ function createTempDir(prefix: string): string {
 
 function invokeCliInMemory(
   argv: readonly string[],
-  options: { cwd?: string; maxFileBytes?: number } = {},
+  options: { cwd?: string; maxFileBytes?: number; maxOccurrences?: number } = {},
 ) {
   let stdout = "";
   let stderr = "";
@@ -36,7 +37,10 @@ function invokeCliInMemory(
       stderr += chunk;
     },
     ...(options.cwd ? { cwd: options.cwd } : {}),
-    ...(options.maxFileBytes !== undefined ? { limits: { maxFileBytes: options.maxFileBytes } } : {}),
+    limits: {
+      ...(options.maxFileBytes !== undefined ? { maxFileBytes: options.maxFileBytes } : {}),
+      ...(options.maxOccurrences !== undefined ? { maxOccurrences: options.maxOccurrences } : {}),
+    },
   });
   return { exitCode, stdout, stderr };
 }
@@ -62,11 +66,15 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout).toContain("Com divergências   : 22");
     expect(stdout).toContain("Não conferidas     : 8");
     expect(stdout).toContain("Erros              : 0");
-    // Sem dupla contagem: só vIBS (CR005) e vCBS (CR004) entram na soma.
+    // Sem dupla contagem: entram vIBSUF, vIBSMun e vIBS (CR005) e vCBS (CR004).
     // CR005: +0,30; CR004: +0,60; redução (IBS e CBS) divergente: -0,40 e -3,60; indevida: -0,60 e -5,40; ausente: +1,20 e +10,80
     // diferimento indevido: 0,00 e -9,00; devolução de tributo indevida: -0,20 e -1,80
-    expect(stdout).toContain("Soma diferenças IBS (itens): +R$ 0,30");
-    expect(stdout).toContain("Soma diferenças CBS (itens): -R$ 8,40");
+    expect(stdout).toContain("Diferença IBS (itens): líquida +R$ 0,30 | absoluta R$ 2,70");
+    expect(stdout).toContain("Diferença CBS (itens): líquida -R$ 8,40 | absoluta R$ 31,20");
+    expect(stdout).toContain("Repetidas          : 0");
+    // O texto de cada fundamentação aparece uma vez, no fim; o achado traz só o código.
+    expect(stdout).toContain("      Fundamentação: CR004-1\n");
+    expect(stdout.split("  CR004-1: ")).toHaveLength(2);
     expect(stdout).toContain("[CR001]");
     expect(stdout).toContain("[CR002]");
     expect(stdout).toContain("[CR003]");
@@ -205,7 +213,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     const csvWithoutBom = csvRaw.slice(1);
     const lines = csvWithoutBom.trim().split("\r\n");
     expect(lines[0]).toBe(
-      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem",
+      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de",
     );
     // Verifica neutralização de formula injection + aspas dobradas RFC 4180
     expect(csvWithoutBom).toContain(`"'=CMD|"" /C calc""!A0;EMPRESA"`);
@@ -233,7 +241,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
       };
       invoices: Array<{ document: { issuer: { taxIdFormatted: string; name: string } | null } }>;
     };
-    expect(parsed.schemaVersion).toBe(1);
+    expect(parsed.schemaVersion).toBe(2);
     expect(parsed.summary.totalInvoices).toBe(36);
     expect(parsed.summary.totalIbsDifferenceCents).toBe(30);
     expect(parsed.summary.totalCbsDifferenceCents).toBe(-840);
@@ -295,5 +303,76 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
       }
       expect(errStatus).toBe(2);
     }
+  });
+});
+
+describe("@audita-reforma/cli — nota repetida e limite de ocorrências", () => {
+  const divergent = fs.readFileSync(
+    path.join(FIXTURES_DIR, "nfe-cr004-cbs-divergente.xml"),
+    "utf8",
+  );
+
+  function createBatchDir(): string {
+    const dir = createTempDir("audita-repetida-");
+    fs.writeFileSync(path.join(dir, "a.xml"), divergent, "utf8");
+    fs.writeFileSync(path.join(dir, "b.xml"), divergent, "utf8");
+    return dir;
+  }
+
+  it("soma a nota repetida uma vez e a sinaliza no texto e no aviso de arquivo gravado", () => {
+    const dir = createBatchDir();
+    const text = invokeCliInMemory(["conferir", dir], { cwd: dir });
+    expect(text.exitCode).toBe(1);
+    expect(text.stdout).toContain("Nota repetida   : Chave de acesso repetida: já consta em a.xml.");
+    expect(text.stdout).toContain("Com divergências   : 2");
+    expect(text.stdout).toContain("Repetidas          : 1");
+    expect(text.stdout).toContain("Diferença CBS (itens): líquida +R$ 0,60 | absoluta R$ 0,60");
+
+    const saved = invokeCliInMemory(["conferir", dir, "--saida", "r.json"], { cwd: dir });
+    expect(saved.stdout).toContain("Repetidas: 1");
+    expect(saved.stdout).toContain("Diferença CBS (itens): líquida +R$ 0,60 | absoluta R$ 0,60");
+  });
+
+  it("avisa os detalhes omitidos e mantém contadores, somas e código de saída", () => {
+    const dir = createBatchDir();
+    const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir, maxOccurrences: 0 });
+    expect(exitCode).toBe(1);
+    expect(stdout).toContain("Com divergências   : 2");
+    expect(stdout).toContain("Diferença CBS (itens): líquida +R$ 0,60");
+    expect(stdout.match(/Detalhes omitidos: /g)).toHaveLength(2);
+    expect(stdout).toMatch(/Atenção: \d+ ocorrências do lote sem detalhe/);
+    expect(stdout).not.toContain("Mensagem:");
+  });
+});
+
+describe("@audita-reforma/cli — gravação do relatório em partes", () => {
+  it("grava as partes em ordem e não deixa arquivo temporário", () => {
+    const dir = createTempDir("audita-partes-");
+    const saved = writeOutputFile("sub/r.txt", ["um;", "dois — ç;", "três"], dir);
+    expect(saved).toBe(path.join(dir, "sub", "r.txt"));
+    expect(fs.readFileSync(saved, "utf8")).toBe("um;dois — ç;três");
+    expect(fs.readdirSync(path.join(dir, "sub"))).toEqual(["r.txt"]);
+  });
+
+  it("preserva o relatório anterior quando a gravação falha no meio", () => {
+    const dir = createTempDir("audita-falha-");
+    fs.writeFileSync(path.join(dir, "r.txt"), "anterior", "utf8");
+    function* failing(): Generator<string> {
+      yield "começo";
+      throw new Error("disco cheio");
+    }
+    expect(() => writeOutputFile("r.txt", failing(), dir)).toThrow("disco cheio");
+    expect(fs.readFileSync(path.join(dir, "r.txt"), "utf8")).toBe("anterior");
+    expect(fs.readdirSync(dir)).toEqual(["r.txt"]);
+
+    writeOutputFile("r.txt", ["novo"], dir);
+    expect(fs.readFileSync(path.join(dir, "r.txt"), "utf8")).toBe("novo");
+  });
+
+  it("recusa caminho de saída que é uma pasta", () => {
+    const dir = createTempDir("audita-pasta-");
+    const { exitCode, stderr } = invokeCliInMemory(["conferir", FIXTURES_DIR, "--saida", dir]);
+    expect(exitCode).toBe(2);
+    expect(stderr).toContain("aponta para um diretório existente");
   });
 });

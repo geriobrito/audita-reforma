@@ -73,13 +73,24 @@ export type {
 export {
   buildBatchReport,
   classifyInvoiceStatus,
+  createBatchCollector,
   createErrorInvoiceReport,
   createInvoiceReportFromAudit,
   sumItemTaxDifferences,
   summarizeBatchInvoices,
 } from "./report/batch.js";
-export { escapeCsvCell, formatReportAsCsv, neutralizeCsvFormula } from "./report/csv.js";
+export type { BatchCollector, ItemTaxDifferences } from "./report/batch.js";
 export {
+  escapeCsvCell,
+  formatReportAsCsv,
+  generateReportCsv,
+  neutralizeCsvFormula,
+} from "./report/csv.js";
+export type { CsvReportOptions } from "./report/csv.js";
+export {
+  describeBatchOmission,
+  describeDuplicateInvoice,
+  describeInvoiceOmission,
   formatBigIntCentsBrl,
   formatIssuedAtPtBr,
   formatLegalBasisSummary,
@@ -87,11 +98,14 @@ export {
   formatStatusLabel,
   formatTaxId,
 } from "./report/format-helpers.js";
-export { formatReportAsJson } from "./report/json.js";
+export { formatReportAsJson, generateReportJson } from "./report/json.js";
+export { createLegalBasisRegistry, joinInParts } from "./report/parts.js";
+export type { LegalBasisEntry, LegalBasisRegistry } from "./report/parts.js";
 export { DEFAULT_BATCH_LIMITS } from "./report/types.js";
 export type {
   BatchAuditReport,
   BatchFileErrorCode,
+  BatchInvoiceDuplicate,
   BatchInvoiceError,
   BatchInvoiceReport,
   BatchLimits,

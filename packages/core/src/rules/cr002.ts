@@ -1,6 +1,7 @@
 import { findCst, isValidAtDate } from "@audita-reforma/dados";
 import type { IsoDate } from "@audita-reforma/dados";
 import type { AuditFinding, ParsedNfeItem } from "../types.js";
+import { describeCode, quoteCode } from "../xml/official-format.js";
 import { buildCr002LegalBasis } from "./legal-basis.js";
 
 /**
@@ -39,9 +40,9 @@ export function evaluateCr002(
         severity: "error",
         itemNumber: item.itemNumber,
         field: "IBSCBS.CST",
-        message: `Item ${item.itemNumber}: CST "${cst}" não existe na tabela oficial de IBS/CBS.`,
+        message: `Item ${item.itemNumber}: CST ${quoteCode("CST", cst)} não existe na tabela oficial de IBS/CBS.`,
         expected: "CST constante da tabela oficial (IT 2025.002 v1.71)",
-        found: cst,
+        found: describeCode("CST", cst),
         legalBasis: buildCr002LegalBasis(),
       },
     ];

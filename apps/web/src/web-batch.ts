@@ -3,7 +3,7 @@ import {
   CoreError,
   DEFAULT_BATCH_LIMITS,
   auditNfeXml,
-  buildBatchReport,
+  createBatchCollector,
   createErrorInvoiceReport,
   createInvoiceReportFromAudit,
 } from "@audita-reforma/core";
@@ -108,6 +108,7 @@ export async function auditWebFiles(
     maxFileBytes: options.limits?.maxFileBytes ?? DEFAULT_BATCH_LIMITS.maxFileBytes,
     maxFiles: options.limits?.maxFiles ?? DEFAULT_BATCH_LIMITS.maxFiles,
     maxTotalBytes: options.limits?.maxTotalBytes ?? DEFAULT_BATCH_LIMITS.maxTotalBytes,
+    maxOccurrences: options.limits?.maxOccurrences ?? DEFAULT_BATCH_LIMITS.maxOccurrences,
   };
   const fromDirectory = options.fromDirectory === true;
   const yieldEvery = options.yieldEvery ?? 25;
@@ -149,14 +150,14 @@ export async function auditWebFiles(
     }
   }
 
-  const invoices: BatchInvoiceReport[] = [];
+  const batch = createBatchCollector(limits.maxOccurrences);
   const total = candidates.length;
 
   for (let idx = 0; idx < total; idx += 1) {
     const { file, displayPath, ext } = candidates[idx]!;
 
     if (ext === ".zip") {
-      invoices.push(
+      batch.add(
         createErrorInvoiceReport(
           displayPath,
           displayPath,
@@ -165,7 +166,7 @@ export async function auditWebFiles(
         ),
       );
     } else if (ext !== ".xml") {
-      invoices.push(
+      batch.add(
         createErrorInvoiceReport(
           displayPath,
           displayPath,
@@ -174,7 +175,7 @@ export async function auditWebFiles(
         ),
       );
     } else if (file.size > limits.maxFileBytes) {
-      invoices.push(
+      batch.add(
         createErrorInvoiceReport(
           displayPath,
           displayPath,
@@ -186,14 +187,14 @@ export async function auditWebFiles(
       try {
         const xmlText = await file.text();
         const result = auditNfeXml(xmlText, { maxXmlBytes: limits.maxFileBytes });
-        invoices.push(createInvoiceReportFromAudit(displayPath, displayPath, result));
+        batch.add(createInvoiceReportFromAudit(displayPath, displayPath, result));
       } catch (err) {
         if (err instanceof CoreError) {
-          invoices.push(
+          batch.add(
             createErrorInvoiceReport(displayPath, displayPath, err.code, err.message),
           );
         } else {
-          invoices.push(
+          batch.add(
             createErrorInvoiceReport(
               displayPath,
               displayPath,
@@ -211,7 +212,7 @@ export async function auditWebFiles(
     }
   }
 
-  return buildBatchReport(invoices, WEB_VERSION || CORE_VERSION);
+  return batch.build(WEB_VERSION || CORE_VERSION);
 }
 
 export function filterInvoicesByStatus(

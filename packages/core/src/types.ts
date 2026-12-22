@@ -147,11 +147,11 @@ export interface ParsedGovPurchase {
 }
 
 export interface ParsedNfeIssuer {
-  /** CNPJ (14 dígitos) ou CPF (11 dígitos) do emitente, quando informado. */
+  /** CNPJ (14 posições, inclusive alfanumérico) ou CPF do emitente; null se fora do formato. */
   readonly taxId: string | null;
   /** Tipo do documento fiscal do emitente ("CNPJ" ou "CPF"). */
   readonly taxIdType: "CNPJ" | "CPF" | null;
-  /** Razão social ou nome do emitente (<emit>/<xNome>). */
+  /** Razão social ou nome do emitente (<emit>/<xNome>), limitado a 60 caracteres. */
   readonly name: string | null;
   /** Código de Regime Tributário (<emit>/<CRT>), como informado no XML. */
   readonly taxRegimeCode?: string | null;
@@ -161,6 +161,7 @@ export interface ParsedNfeIssuer {
 
 export interface ParsedNfeDocumentMeta {
   readonly model: string;
+  /** Chave de acesso, número e série são null quando ausentes ou fora do formato oficial. */
   readonly accessKey: string | null;
   readonly number: string | null;
   readonly series: string | null;

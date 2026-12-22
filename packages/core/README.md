@@ -25,6 +25,7 @@ import {
   buildCr001LegalBasis,
   createInvoiceReportFromAudit,
   formatReportAsCsv,
+  generateReportJson,
 } from "@audita-reforma/core";
 
 const xml = `<!-- XML de NF-e modelo 55 -->`;
@@ -39,6 +40,11 @@ const invoiceReport = createInvoiceReportFromAudit("nota.xml", "nota.xml", resul
 const batchReport = buildBatchReport([invoiceReport]);
 const csv = formatReportAsCsv(batchReport, { includeBom: true });
 
+// Lote grande: gere em partes, porque o relatório inteiro pode não caber em uma string
+for (const part of generateReportJson(batchReport)) {
+  process.stdout.write(part);
+}
+
 // Consulta direta à fundamentação legal de uma regra
 console.log(buildCr001LegalBasis().articles);
 ```
@@ -51,10 +57,10 @@ console.log(buildCr001LegalBasis().articles);
 | `CR002` | Existência e vigência do `CST` na data de emissão (`dhEmi`) conforme tabela oficial. |
 | `CR003` | Existência, compatibilidade com o `CST`, permissão de uso na NF-e (modelo 55) e vigência do `cClassTrib` em `dhEmi`. |
 | `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
-| `CR005` | IBS da UF e do Município: as mesmas conferências da `CR004` (`gDevTrib` proibido a partir de 03/08/2026) e recálculo de `vIBSUF`, `vIBSMun` e `vIBS`, incluindo compra governamental e dedução de crédito presumido quando `indDeduzCredPres = 1`. |
+| `CR005` | IBS da UF e do Município: as mesmas conferências da `CR004` (`gDevTrib` proibido a partir de 03/08/2026) e recálculo de `vIBSUF` e `vIBSMun`, incluindo compra governamental. `vIBS` é conferido contra `vIBSUF + vIBSMun` declarados no item, menos `vCredPres` quando `indDeduzCredPres = 1` (rejeição 1150). |
 | `CR006` | Presença de `total/IBSCBSTot` quando algum item tem `IBSCBS` e totalizadores, inclusive o estorno de crédito, comparados à soma exata dos itens. Total ausente conta como zero; só `vBCIBSCBS` é opcional. |
 
-Os valores recalculados têm tolerância de R$ 0,01. Os totais da `CR006` são comparados sem tolerância.
+Os valores recalculados têm tolerância de R$ 0,01. O `vIBS` do item e os totais da `CR006` são somas de valores declarados e são comparados sem tolerância.
 
 Avisos `NOT_CHECKED` que não dependem de uma regra:
 
@@ -70,7 +76,13 @@ Limites da conferência de `CR004` e `CR005`:
 - O percentual de diferimento (`pDif`) não consta das tabelas oficiais embarcadas. Ele é aceito como declarado; só a presença do grupo e o valor (`vDif`) são conferidos.
 - Quando falta o `gDif` exigido pelo `CST`, a falta é apontada, mas o valor daquele tributo não é recalculado.
 - `gDevTrib` em nota emitida antes da proibição, ou sem `dhEmi` válida, gera aviso `NOT_CHECKED`, e o valor declarado é aceito no cálculo.
+- Se o `cCredPres` não existe na tabela oficial, não há como saber se `vCredPres` deve ser deduzido de `vIBS`: a nota recebe aviso, e `vIBS` só é apontado se não fechar nem com a dedução nem sem ela.
+- A base de cálculo (`vBC`) é aceita como declarada, e em compra governamental a destinação da alíquota ao ente comprador (LC 214/2025, art. 473) não é conferida.
 - Se o `CST` e o `cClassTrib` não formam um par válido (`CR002` e `CR003`), o percentual de redução não é comparado com a tabela.
+
+Cada achado cita só os artigos que sustentam aquela conferência. A multa do art. 341-F, por exemplo, só aparece quando o imposto foi declarado a menor. Chamados sem argumento, `buildCr004LegalBasis()` e `buildCr005LegalBasis()` devolvem tudo o que a regra pode citar.
+
+O relatório em lote detalha até 200.000 ocorrências (`DEFAULT_BATCH_LIMITS.maxOccurrences`), somando achados e avisos; o excedente entra nas somas e nos contadores, e a omissão é informada em `omittedOccurrences`. Para conferir lotes grandes sem guardar todos os detalhes na memória, acumule as notas com `createBatchCollector()`.
 
 Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 2025.002 v1.61** e tabelas oficiais embarcadas em `@audita-reforma/dados`.
 

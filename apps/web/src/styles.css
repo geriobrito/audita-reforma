@@ -546,7 +546,7 @@ a:hover {
 /* Métricas do lote */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
@@ -627,6 +627,28 @@ a:hover {
 .tax-diff-footnote {
   margin: 0.65rem 0 0;
   font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.omission-note {
+  margin: 1rem 0 0;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--warn-border);
+  border-radius: 10px;
+  background-color: var(--warn-bg);
+  color: var(--warn-fg);
+  font-size: 0.88rem;
+}
+
+.detail-panel > .omission-note:first-child {
+  margin: 0 0 1rem;
+}
+
+.repeated-tag {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 700;
   color: var(--text-secondary);
 }
 

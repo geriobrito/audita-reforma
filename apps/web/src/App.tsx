@@ -14,7 +14,8 @@ import { RulesSection } from "./components/RulesSection";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
 import { ValueCards } from "./components/ValueCards";
-import { downloadReportLocally } from "./export-file";
+import { exportReport } from "./export-file";
+import type { ExportFormat } from "./export-file";
 import { WebBatchLimitError, auditWebFiles } from "./web-batch";
 import type { WebBatchProgress, WebInputFile } from "./web-batch";
 
@@ -23,11 +24,13 @@ export function App() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState<WebBatchProgress | null>(null);
   const [batchError, setBatchError] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const manifest = getManifest();
 
   const handleFilesSelected = (files: readonly WebInputFile[], fromDirectory: boolean) => {
     setBatchError(null);
+    setExportError(null);
     setIsProcessing(true);
     setProgress({ processed: 0, total: files.length });
 
@@ -54,6 +57,13 @@ export function App() {
   const handleClear = () => {
     setReport(null);
     setBatchError(null);
+    setExportError(null);
+  };
+
+  const handleExport = (format: ExportFormat) => {
+    if (report) {
+      setExportError(exportReport(report, format));
+    }
   };
 
   return (
@@ -91,10 +101,15 @@ export function App() {
 
         {report && (
           <div className="results-stack">
+            {exportError && (
+              <div className="error-banner" role="alert">
+                <strong>Erro na exportação:</strong> {exportError}
+              </div>
+            )}
             <BatchSummaryCards
               report={report}
-              onExportCsv={() => downloadReportLocally(report, "csv")}
-              onExportJson={() => downloadReportLocally(report, "json")}
+              onExportCsv={() => handleExport("csv")}
+              onExportJson={() => handleExport("json")}
               onClear={handleClear}
             />
             <InvoiceTable report={report} />

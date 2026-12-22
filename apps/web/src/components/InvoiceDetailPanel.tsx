@@ -1,4 +1,6 @@
 import {
+  describeDuplicateInvoice,
+  describeInvoiceOmission,
   formatBigIntCentsBrl,
   formatLegalBasisSummary,
 } from "@audita-reforma/core";
@@ -6,9 +8,10 @@ import type { BatchInvoiceReport } from "@audita-reforma/core";
 
 interface InvoiceDetailPanelProps {
   readonly invoice: BatchInvoiceReport;
+  readonly occurrenceLimit: number;
 }
 
-export function InvoiceDetailPanel({ invoice }: InvoiceDetailPanelProps) {
+export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPanelProps) {
   if (invoice.error) {
     return (
       <div className="detail-panel detail-panel--error">
@@ -22,7 +25,11 @@ export function InvoiceDetailPanel({ invoice }: InvoiceDetailPanelProps) {
 
   return (
     <div className="detail-panel">
-      {invoice.findings.length === 0 && invoice.notices.length === 0 && (
+      {invoice.duplicateOf !== null && (
+        <p className="omission-note">{describeDuplicateInvoice(invoice.duplicateOf)}</p>
+      )}
+
+      {invoice.findingsCount === 0 && invoice.noticesCount === 0 && (
         <p className="detail-panel__ok-text">
           Nenhuma divergência encontrada nas regras CR001 a CR006 para esta NF-e.
         </p>
@@ -31,7 +38,7 @@ export function InvoiceDetailPanel({ invoice }: InvoiceDetailPanelProps) {
       {invoice.findings.length > 0 && (
         <div className="detail-block">
           <h3 className="detail-panel__title">
-            Divergências encontradas ({invoice.findings.length})
+            Divergências encontradas ({invoice.findingsCount})
           </h3>
           <div className="table-scroll">
             <table className="subtable">
@@ -81,7 +88,7 @@ export function InvoiceDetailPanel({ invoice }: InvoiceDetailPanelProps) {
       {invoice.notices.length > 0 && (
         <div className="detail-block detail-block--notices">
           <h3 className="detail-panel__title detail-panel__title--notice">
-            Avisos — não conferido automaticamente ({invoice.notices.length})
+            Avisos — não conferido automaticamente ({invoice.noticesCount})
           </h3>
           <p className="detail-panel__notice-hint">
             Avisos <code>NOT_CHECKED</code> indicam grupos especiais ainda fora do recálculo automático
@@ -101,6 +108,13 @@ export function InvoiceDetailPanel({ invoice }: InvoiceDetailPanelProps) {
             ))}
           </ul>
         </div>
+      )}
+
+      {invoice.omittedOccurrences > 0 && (
+        <p className="omission-note">
+          <strong>Atenção:</strong>{" "}
+          {describeInvoiceOmission(invoice.omittedOccurrences, occurrenceLimit)}
+        </p>
       )}
     </div>
   );

@@ -154,16 +154,16 @@ describe("@audita-reforma/web — conferência local em lote e exportação", ()
 
     const csvPayload = createExportPayload(report, "csv");
     expect(csvPayload.mimeType).toBe("text/csv;charset=utf-8");
-    expect(csvPayload.content.startsWith("\uFEFF")).toBe(true);
-    expect(csvPayload.content).toContain(`"'=HYPERLINK(""http://evil.invalid"");""TESTE"""`);
+    expect(csvPayload.parts.join("").startsWith("\uFEFF")).toBe(true);
+    expect(csvPayload.parts.join("")).toContain(`"'=HYPERLINK(""http://evil.invalid"");""TESTE"""`);
 
     const jsonPayload = createExportPayload(report, "json");
     expect(jsonPayload.mimeType).toBe("application/json;charset=utf-8");
-    const parsed = JSON.parse(jsonPayload.content) as {
+    const parsed = JSON.parse(jsonPayload.parts.join("")) as {
       schemaVersion: number;
       summary: { totalInvoices: number; totalCbsDifferenceCents: number };
     };
-    expect(parsed.schemaVersion).toBe(1);
+    expect(parsed.schemaVersion).toBe(2);
     expect(parsed.summary.totalInvoices).toBe(2);
     expect(parsed.summary.totalCbsDifferenceCents).toBe(60);
 
