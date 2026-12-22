@@ -1,42 +1,65 @@
 import { calculateExpectedTaxCents, formatCentsBrl } from "../money.js";
-import type { AuditFinding, ParsedNfeDocumentMeta, ParsedNfeItem } from "../types.js";
+import type {
+  AuditFinding,
+  AuditNotice,
+  ParsedNfeDocumentMeta,
+  ParsedNfeItem,
+} from "../types.js";
+import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { buildCr004LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
 import { TOLERANCE_CENTS, buildTaxSliceContext } from "./tax-slice.js";
 
+export interface Cr004Evaluation {
+  readonly findings: readonly AuditFinding[];
+  readonly notices: readonly AuditNotice[];
+}
+
 /**
- * CR004 — Confere a redução de alíquota da CBS contra a tabela oficial (gRed e pRedAliq),
- * recalcula a alíquota efetiva e o valor de vCBS do item com a redução oficial, e aponta
- * divergência de vCBS acima da tolerância de 1 centavo.
+ * CR004 — Confere redução de alíquota (gRed), diferimento (gDif) e devolução (gDevTrib) da CBS
+ * contra as tabelas oficiais e a NT, recalcula vCBS do item com os valores corretos e aponta
+ * divergência acima da tolerância de 1 centavo.
  */
 export function evaluateCr004(
   item: ParsedNfeItem,
   document: ParsedNfeDocumentMeta,
-): readonly AuditFinding[] {
+): Cr004Evaluation {
   const details = item.ibsCbs?.details;
   if (!details) {
-    return [];
+    return { findings: [], notices: [] };
   }
 
   // Não gera achado falso em regimes especiais de CBS ainda fora do escopo do núcleo
   if (details.hasCbsAlcZfm || details.hasCbsTransition408) {
-    return [];
+    return { findings: [], notices: [] };
   }
 
   const cbs = details.cbs;
-  const reduction = evaluateRateReduction(
-    buildTaxSliceContext(item, "gCBS"),
+  const context = buildTaxSliceContext(item, "gCBS");
+  const reduction = evaluateRateReduction(context, cbs, document.govPurchase);
+  const deferral = evaluateDeferral(
+    context,
     cbs,
-    document.govPurchase,
+    details.baseCents,
+    reduction.expectedRateScale4,
   );
-  const findings: AuditFinding[] = [...reduction.findings];
+  const refund = evaluateRefund(context, cbs, document.issuedAt);
+  const findings: AuditFinding[] = [
+    ...reduction.findings,
+    ...deferral.findings,
+    ...refund.findings,
+  ];
+
+  if (deferral.deferralCents === null) {
+    return { findings, notices: refund.notices };
+  }
 
   const expectedCbsCents = calculateExpectedTaxCents({
     baseCents: details.baseCents,
     baseReductionCents: details.baseReductionCbsCents,
     effectiveRateScale4: reduction.expectedRateScale4,
-    deferralCents: cbs.deferral?.deferralCents ?? 0,
-    refundCents: cbs.refund?.refundCents ?? 0,
+    deferralCents: deferral.deferralCents,
+    refundCents: refund.refundCents,
   });
 
   const diffCents = cbs.valueCents - expectedCbsCents;
@@ -56,5 +79,5 @@ export function evaluateCr004(
     });
   }
 
-  return findings;
+  return { findings, notices: refund.notices };
 }

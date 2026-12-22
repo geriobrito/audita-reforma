@@ -6,6 +6,7 @@ import type {
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
 } from "../types.js";
+import { toCalendarDate } from "./calendar-date.js";
 import { buildCr001LegalBasis } from "./legal-basis.js";
 
 export interface Cr001Evaluation {
@@ -60,17 +61,6 @@ const WAIVED: Requirement = { kind: "waived" };
 
 function uncertain(reason: string): Requirement {
   return { kind: "uncertain", reason };
-}
-
-/** Aceita só datas que existem no calendário: o extrator valida apenas o formato. */
-function toCalendarDate(value: IsoDate | null): IsoDate | null {
-  if (value === null || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return null;
-  }
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
-    ? value
-    : null;
 }
 
 function buildContext(document: ParsedNfeDocumentMeta): RequirementContext {

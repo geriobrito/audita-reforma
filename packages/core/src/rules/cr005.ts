@@ -6,6 +6,7 @@ import type {
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
 } from "../types.js";
+import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { buildCr005LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
 import { TOLERANCE_CENTS, buildTaxSliceContext } from "./tax-slice.js";
@@ -21,8 +22,8 @@ export interface Cr005Evaluation {
 }
 
 /**
- * CR005 — Confere a redução de alíquota do IBS contra a tabela oficial (gRed e pRedAliq) e
- * recalcula, com a redução oficial, os valores de IBS UF, IBS Municipal e vIBS do item
+ * CR005 — Confere redução de alíquota (gRed), diferimento (gDif) e devolução (gDevTrib) do IBS
+ * contra as tabelas oficiais e a NT, e recalcula IBS UF, IBS Municipal e vIBS do item
  * (considerando compra governamental e dedução de crédito presumido quando indDeduzCredPres = 1),
  * apontando divergência acima da tolerância de 1 centavo.
  */
@@ -40,19 +41,29 @@ export function evaluateCr005(
 
   const expectedCentsBySlice = IBS_SLICES.map(({ name, valueTag, valueLabel }) => {
     const slice = name === "gIBSUF" ? details.ibsUf : details.ibsMun;
-    const reduction = evaluateRateReduction(
-      buildTaxSliceContext(item, name),
+    const context = buildTaxSliceContext(item, name);
+    const reduction = evaluateRateReduction(context, slice, document.govPurchase);
+    const deferral = evaluateDeferral(
+      context,
       slice,
-      document.govPurchase,
+      details.baseCents,
+      reduction.expectedRateScale4,
     );
-    findings.push(...reduction.findings);
+    const refund = evaluateRefund(context, slice, document.issuedAt);
+    findings.push(...reduction.findings, ...deferral.findings, ...refund.findings);
+    notices.push(...refund.notices);
+
+    // Sem gDif obrigatório não há como recalcular a parcela: vIBS usa o valor declarado.
+    if (deferral.deferralCents === null) {
+      return slice.valueCents;
+    }
 
     const expectedCents = calculateExpectedTaxCents({
       baseCents: details.baseCents,
       baseReductionCents: details.baseReductionIbsCents,
       effectiveRateScale4: reduction.expectedRateScale4,
-      deferralCents: slice.deferral?.deferralCents ?? 0,
-      refundCents: slice.refund?.refundCents ?? 0,
+      deferralCents: deferral.deferralCents,
+      refundCents: refund.refundCents,
     });
 
     const diffCents = slice.valueCents - expectedCents;

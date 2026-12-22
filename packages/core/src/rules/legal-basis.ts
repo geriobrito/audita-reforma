@@ -116,7 +116,7 @@ export function buildCr004LegalBasis(reference: RuleTableReference = {}): LegalB
       "LC 214/2025, art. 60, § 1º (caráter declaratório e confissão do valor consignado)",
       "LC 214/2025, art. 341-F, I (incluído pela LC 227/2026, art. 174)",
     ],
-    technicalNote: "NT 2025.002 v1.61 — Cálculo de gCBS (gRed, pAliqEfet e vCBS)",
+    technicalNote: "NT 2025.002 v1.61 — Cálculo de gCBS (gRed, gDif, gDevTrib e vCBS)",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
   return applyTableReference(basis, reference);
@@ -133,7 +133,7 @@ export function buildCr005LegalBasis(reference: RuleTableReference = {}): LegalB
       "LC 214/2025, art. 60, § 1º (caráter declaratório e confissão do valor consignado)",
       "LC 214/2025, art. 341-F, I (incluído pela LC 227/2026, art. 174)",
     ],
-    technicalNote: "NT 2025.002 v1.61 — Cálculo de gIBSUF, gIBSMun (gRed, pAliqEfet e valores) e vIBS",
+    technicalNote: "NT 2025.002 v1.61 — Cálculo de gIBSUF, gIBSMun (gRed, gDif, gDevTrib e valores) e vIBS",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
   return applyTableReference(basis, reference);

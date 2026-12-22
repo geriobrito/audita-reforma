@@ -54,7 +54,9 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
 
     findings.push(...evaluateCr002(item, nfe.document.issuedAt));
     findings.push(...evaluateCr003(item, nfe.document.issuedAt));
-    findings.push(...evaluateCr004(item, nfe.document));
+    const cr004 = evaluateCr004(item, nfe.document);
+    findings.push(...cr004.findings);
+    notices.push(...cr004.notices);
 
     const cr005 = evaluateCr005(item, nfe.document);
     findings.push(...cr005.findings);
