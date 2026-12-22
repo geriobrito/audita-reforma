@@ -5,6 +5,7 @@ coverage/
 *.tsbuildinfo
 .turbo/
 .vite/
+.firebase/
 
 # Variáveis de ambiente
 .env
@@ -60,6 +61,7 @@ backups/
 npm-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+firebase-debug.log*
 .DS_Store
 Thumbs.db
 
