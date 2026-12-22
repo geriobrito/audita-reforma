@@ -42,6 +42,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 ### Alterado
 
+- **Site com novo acabamento visual**, sem mudança nas regras, nos limites nem nos arquivos exportados:
+  - barra de vidro fosco, abertura azul-marinho, botões em pílula e cartões arredondados; no celular, o menu vira uma barra de abas no rodapé da tela;
+  - depois da conferência, a abertura encolhe, a área de envio vira a faixa "Conferir outro lote" e o resumo aparece logo no topo, com a proporção entre os resultados;
+  - a chave de acesso fica sob o nome do arquivo, cada divergência tem o próprio bloco com esperado, encontrado, diferença e fundamentação, e, em telas estreitas, cada nota vira um cartão, sem rolagem lateral;
+  - a impressão inclui os detalhes abertos, com a fundamentação legal;
+  - o código `NOT_CHECKED` deixa de se repetir em cada linha e em cada aviso; a explicação dele continua no detalhe da nota e nas perguntas frequentes;
+  - há versões sem animação e sem transparência para quem configura o sistema assim.
 - As mensagens da `CR001` distinguem o que seria rejeitado hoje pela SEFAZ (rejeição 1022) do que contraria a legislação, mas ainda não é rejeitado em produção (rejeição 1115). A fundamentação passa a citar os Atos Conjuntos RFB/CGIBS nº 4 e nº 7/2026 e, para notas de 2026, o prazo de 60 dias do art. 348, § 3º, da LC 214/2025.
 - **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr001(item, document)` recebe também os dados do documento e devolve `{ findings, notices }` em vez da lista de achados. `AuditNotice.group` aceita também `"IBSCBS"` e `"gIBSCBS"`.
 - **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr004(item, document)` e `evaluateCr005(item, document)` recebem os dados do documento em vez do redutor de compra governamental, e a `evaluateCr004` passa a devolver `{ findings, notices }`. `AuditNotice.group` aceita também `"gDevTrib"`.
