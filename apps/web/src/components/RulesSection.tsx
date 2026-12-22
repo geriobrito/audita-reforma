@@ -48,20 +48,20 @@ function getRulesCatalog(): readonly RuleDocItem[] {
     },
     {
       code: "CR004",
-      title: "Recálculo da alíquota efetiva e valor da CBS",
+      title: "Redução, diferimento e valor da CBS",
       checks:
-        "Recalcula a alíquota efetiva da CBS (nominal × redução de alíquota × redutor de compra governamental, em escala inteira de 4 casas) e o valor vCBS sobre a base reduzida, descontando diferimento e devolução.",
+        "Compara a redução de alíquota (pRedAliq) com a prevista na tabela oficial para o cClassTrib, confere se o CST admite ou exige redução e diferimento, recalcula o valor diferido (vDif) e a alíquota efetiva (com o redutor de compra governamental) e, com os valores corretos, recalcula o vCBS. O percentual de diferimento (pDif) é aceito como declarado, porque não consta das tabelas oficiais.",
       triggersWhen:
-        "A alíquota efetiva declarada (pAliqEfet) diverge da recalculada ou o valor vCBS diverge do recalculado em mais de R$ 0,01.",
+        "O grupo gRed ou gDif falta quando é exigido ou aparece quando não é admitido; pRedAliq difere da tabela; pAliqEfet difere da recalculada; vDif ou vCBS diferem do recalculado em mais de R$ 0,01; ou há devolução de tributo (gDevTrib) em nota emitida a partir de 09/12/2026. Antes dessa data, gDevTrib gera aviso, não erro.",
       basis: buildCr004LegalBasis(),
     },
     {
       code: "CR005",
-      title: "Recálculo do IBS UF, IBS Municipal e vIBS",
+      title: "Redução, diferimento e valor do IBS",
       checks:
-        "Recalcula alíquotas efetivas e valores de gIBSUF, gIBSMun e o total vIBS do item (considerando compra governamental e dedução de crédito presumido quando indDeduzCredPres = 1).",
+        "Faz as mesmas conferências da CR004 em separado para o IBS da UF e do Município e recalcula vIBSUF, vIBSMun e o total vIBS do item (considerando compra governamental e dedução de crédito presumido quando indDeduzCredPres = 1).",
       triggersWhen:
-        "Alguma alíquota efetiva diverge da recalculada ou vIBSUF, vIBSMun ou vIBS divergem do recalculado em mais de R$ 0,01.",
+        "Ocorre, no IBS da UF ou do Município, alguma das situações de redução ou diferimento descritas na CR004; vIBSUF, vIBSMun ou vIBS diferem do recalculado em mais de R$ 0,01; ou há devolução de tributo (gDevTrib) em nota emitida a partir de 03/08/2026. Antes dessa data, gDevTrib gera aviso, não erro.",
       basis: buildCr005LegalBasis(),
     },
     {

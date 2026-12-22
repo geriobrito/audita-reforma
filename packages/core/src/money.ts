@@ -165,6 +165,20 @@ export function calculateExpectedTaxCents(params: {
   return Number(net);
 }
 
+/** Recalcula vDif em centavos inteiros: vBC × alíquota × pDif, com um único arredondamento. */
+export function calculateDeferralCents(
+  baseCents: number,
+  rateScale4: number,
+  deferralRateScale4: number,
+): number {
+  return Number(
+    roundHalfUpDiv(
+      BigInt(baseCents) * BigInt(rateScale4) * BigInt(deferralRateScale4),
+      RATE_SCALE4_ONE_HUNDRED_PERCENT_BIGINT * RATE_SCALE4_ONE_HUNDRED_PERCENT_BIGINT,
+    ),
+  );
+}
+
 /**
  * Soma exata de centavos via BigInt, verificando estouro do limite seguro.
  */

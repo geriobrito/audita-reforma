@@ -1,0 +1,187 @@
+import type { IsoDate } from "@audita-reforma/dados";
+import { calculateDeferralCents, formatCentsBrl, formatRateScale4Percent } from "../money.js";
+import type { AuditFinding, AuditNotice, ParsedTaxSlice } from "../types.js";
+import { formatIsoDateBr, toCalendarDate } from "./calendar-date.js";
+import { TOLERANCE_CENTS, createSliceFinding } from "./tax-slice.js";
+import type { NtValidation, TaxSliceContext, TaxSliceName } from "./tax-slice.js";
+
+interface DeferralValidations {
+  /** gDif informado com CST que não admite diferimento. */
+  readonly notAllowed: NtValidation;
+  /** gDif ausente com CST que exige diferimento. */
+  readonly missing: NtValidation;
+  /** vDif diferente do recalculado. */
+  readonly wrongValue: NtValidation;
+}
+
+/** NT 2025.002 v1.61, grupo UB. */
+const DEFERRAL_VALIDATIONS: Record<TaxSliceName, DeferralValidations> = {
+  gIBSUF: {
+    notAllowed: { rejection: "1029", rule: "UB22-10" },
+    missing: { rejection: "1030", rule: "UB22-20" },
+    wrongValue: { rejection: "1031", rule: "UB23-10" },
+  },
+  gIBSMun: {
+    notAllowed: { rejection: "1083", rule: "UB40-20" },
+    missing: { rejection: "1044", rule: "UB40-10" },
+    wrongValue: { rejection: "1045", rule: "UB42-10" },
+  },
+  gCBS: {
+    notAllowed: { rejection: "1090", rule: "UB59-20" },
+    missing: { rejection: "1061", rule: "UB59-10" },
+    wrongValue: { rejection: "1062", rule: "UB61-10" },
+  },
+};
+
+/**
+ * Proibição de gDevTrib e data em que passou a valer em produção: IBS pelo cronograma da
+ * v1.40; CBS pela v1.61 (publicada em 09/12/2026, com implantação imediata), que também
+ * revogou as regras de cálculo de vDevTrib (UB62a-10 e UB63-10).
+ */
+const REFUND_PROHIBITIONS: Record<TaxSliceName, NtValidation & { readonly since: IsoDate }> = {
+  gIBSUF: { rejection: "1111", rule: "UB24-10", since: "2026-08-03" },
+  gIBSMun: { rejection: "1112", rule: "UB43-10", since: "2026-08-03" },
+  gCBS: { rejection: "1187", rule: "UB62-10", since: "2026-12-09" },
+};
+
+export interface DeferralEvaluation {
+  readonly findings: readonly AuditFinding[];
+  /** Diferimento a descontar do imposto; null quando falta gDif e não há como determiná-lo. */
+  readonly deferralCents: number | null;
+}
+
+/**
+ * Confere gDif (presença conforme o CST e vDif) e determina o diferimento a descontar.
+ * pDif não consta das tabelas oficiais: o percentual declarado é aceito, só o valor é conferido.
+ */
+export function evaluateDeferral(
+  context: TaxSliceContext,
+  slice: ParsedTaxSlice,
+  baseCents: number,
+  expectedRateScale4: number,
+): DeferralEvaluation {
+  const { cst, ofTax } = context;
+  const { deferral } = slice;
+  const validations = DEFERRAL_VALIDATIONS[context.name];
+
+  if (cst === null) {
+    return { findings: [], deferralCents: deferral?.deferralCents ?? 0 };
+  }
+
+  if (!cst.flags.deferral) {
+    const findings =
+      deferral === null
+        ? []
+        : [
+            createSliceFinding(context, validations.notAllowed, {
+              field: "gDif",
+              problem: `grupo gDif ${ofTax} informado, embora o CST ${cst.code} (${cst.description}) não admita diferimento.`,
+              expected: "Grupo <gDif> não informado",
+              found: "informado",
+              reference: { officialTable: "cst" },
+            }),
+          ];
+    return { findings, deferralCents: 0 };
+  }
+
+  if (deferral === null) {
+    return {
+      findings: [
+        createSliceFinding(context, validations.missing, {
+          field: "gDif",
+          problem: `grupo gDif ${ofTax} ausente, embora o CST ${cst.code} (${cst.description}) exija diferimento. Sem ele, o valor ${ofTax} não foi conferido.`,
+          expected: "Grupo <gDif> preenchido",
+          found: "ausente",
+          reference: { officialTable: "cst" },
+        }),
+      ],
+      deferralCents: null,
+    };
+  }
+
+  // A NT confere vDif com a alíquota efetiva declarada: um erro em pRedAliq não se repete aqui.
+  const declaredRateScale4 = slice.reduction?.effectiveRateScale4 ?? slice.nominalRateScale4;
+  const expectedCents = calculateDeferralCents(
+    baseCents,
+    declaredRateScale4,
+    deferral.deferralRateScale4,
+  );
+  const findings: AuditFinding[] = [];
+  if (Math.abs(deferral.deferralCents - expectedCents) > TOLERANCE_CENTS) {
+    const expected = formatCentsBrl(expectedCents);
+    const found = formatCentsBrl(deferral.deferralCents);
+    findings.push(
+      createSliceFinding(context, validations.wrongValue, {
+        field: "gDif.vDif",
+        problem: `valor do diferimento ${ofTax} (${found}) diverge do recalculado (${expected}): base de ${formatCentsBrl(baseCents)} × alíquota de ${formatRateScale4Percent(declaredRateScale4)} × diferimento de ${formatRateScale4Percent(deferral.deferralRateScale4)}, com tolerância de R$ 0,01.`,
+        expected,
+        found,
+        cents: { expected: expectedCents, found: deferral.deferralCents },
+      }),
+    );
+  }
+
+  const officialCents = calculateDeferralCents(
+    baseCents,
+    expectedRateScale4,
+    deferral.deferralRateScale4,
+  );
+  const withinTolerance = Math.abs(deferral.deferralCents - officialCents) <= TOLERANCE_CENTS;
+  return { findings, deferralCents: withinTolerance ? deferral.deferralCents : officialCents };
+}
+
+export interface RefundEvaluation {
+  readonly findings: readonly AuditFinding[];
+  readonly notices: readonly AuditNotice[];
+  /** Devolução a descontar do imposto. */
+  readonly refundCents: number;
+}
+
+/** Aponta gDevTrib a partir da data em que a NT passou a proibi-lo; antes disso, só avisa. */
+export function evaluateRefund(
+  context: TaxSliceContext,
+  slice: ParsedTaxSlice,
+  issuedAt: IsoDate | null,
+): RefundEvaluation {
+  const { itemNumber, ofTax } = context;
+  const { refund } = slice;
+  if (refund === null) {
+    return { findings: [], notices: [], refundCents: 0 };
+  }
+
+  const prohibition = REFUND_PROHIBITIONS[context.name];
+  const since = formatIsoDateBr(prohibition.since);
+  const issueDate = toCalendarDate(issuedAt);
+
+  if (issueDate === null || issueDate < prohibition.since) {
+    const reason =
+      issueDate === null
+        ? `a nota não tem data de emissão válida, e o grupo só é proibido a partir de ${since}`
+        : `a nota foi emitida em ${formatIsoDateBr(issueDate)}, antes de o grupo ser proibido (${since})`;
+    return {
+      findings: [],
+      notices: [
+        {
+          code: "NOT_CHECKED",
+          itemNumber,
+          group: "gDevTrib",
+          message: `Item ${itemNumber}: devolução de tributo (gDevTrib) ${ofTax} não conferida: ${reason}. O valor declarado foi aceito no cálculo do imposto.`,
+        },
+      ],
+      refundCents: refund.refundCents,
+    };
+  }
+
+  return {
+    findings: [
+      createSliceFinding(context, prohibition, {
+        field: "gDevTrib",
+        problem: `grupo gDevTrib ${ofTax} informado, embora proibido na NF-e desde ${since}.`,
+        expected: "Grupo <gDevTrib> não informado",
+        found: "informado",
+      }),
+    ],
+    notices: [],
+    refundCents: 0,
+  };
+}

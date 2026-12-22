@@ -57,14 +57,16 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stderr).toBe("");
     expect(exitCode).toBe(1);
     expect(stdout).toContain("00.000.000/0001-91 — EMPRESA SINTETICA MODELO LTDA");
-    expect(stdout).toContain("Total de notas     : 15");
-    expect(stdout).toContain("OK                 : 5");
-    expect(stdout).toContain("Com divergências   : 6");
+    expect(stdout).toContain("Total de notas     : 22");
+    expect(stdout).toContain("OK                 : 6");
+    expect(stdout).toContain("Com divergências   : 12");
     expect(stdout).toContain("Não conferidas     : 4");
     expect(stdout).toContain("Erros              : 0");
-    // CR005 (vIBS = 0,80 vs 0,50 -> +R$ 0,30) e CR004 (vCBS = 1,50 vs 0,90 -> +R$ 0,60), sem dupla contagem
+    // Sem dupla contagem: só vIBS (CR005) e vCBS (CR004) entram na soma.
+    // CR005: +0,30; CR004: +0,60; redução (IBS e CBS) divergente: -0,40 e -3,60; indevida: -0,60 e -5,40; ausente: +1,20 e +10,80
+    // diferimento indevido: 0,00 e -9,00; devolução de tributo indevida: -0,20 e -1,80
     expect(stdout).toContain("Soma diferenças IBS (itens): +R$ 0,30");
-    expect(stdout).toContain("Soma diferenças CBS (itens): +R$ 0,60");
+    expect(stdout).toContain("Soma diferenças CBS (itens): -R$ 8,40");
     expect(stdout).toContain("[CR001]");
     expect(stdout).toContain("[CR002]");
     expect(stdout).toContain("[CR003]");
@@ -232,11 +234,11 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
       invoices: Array<{ document: { issuer: { taxIdFormatted: string; name: string } | null } }>;
     };
     expect(parsed.schemaVersion).toBe(1);
-    expect(parsed.summary.totalInvoices).toBe(15);
+    expect(parsed.summary.totalInvoices).toBe(22);
     expect(parsed.summary.totalIbsDifferenceCents).toBe(30);
-    expect(parsed.summary.totalCbsDifferenceCents).toBe(60);
+    expect(parsed.summary.totalCbsDifferenceCents).toBe(-840);
     expect(parsed.summary.totalIbsDifferenceFormatted).toBe("+R$ 0,30");
-    expect(parsed.summary.totalCbsDifferenceFormatted).toBe("+R$ 0,60");
+    expect(parsed.summary.totalCbsDifferenceFormatted).toBe("-R$ 8,40");
     expect(parsed.invoices[0]?.document.issuer).toMatchObject({
       taxIdFormatted: "00.000.000/0001-91",
       name: "EMPRESA SINTETICA MODELO LTDA",

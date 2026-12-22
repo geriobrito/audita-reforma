@@ -210,8 +210,11 @@ export interface AuditFinding {
 export interface AuditNotice {
   readonly code: "NOT_CHECKED";
   readonly itemNumber: number | null;
-  /** Grupo não conferido; IBSCBS e gIBSCBS indicam ausência com exigência incerta (CR001). */
-  readonly group: SpecialIbsCbsGroup | "cCredPres" | "IBSCBS" | "gIBSCBS";
+  /**
+   * Grupo não conferido. IBSCBS e gIBSCBS indicam ausência com exigência incerta (CR001);
+   * gDevTrib indica devolução de tributo em nota anterior à proibição ou sem data válida.
+   */
+  readonly group: SpecialIbsCbsGroup | "cCredPres" | "IBSCBS" | "gIBSCBS" | "gDevTrib";
   readonly message: string;
 }
 
