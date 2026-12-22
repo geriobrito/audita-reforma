@@ -116,12 +116,12 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
       cite(
         { ibsUfRate: "0.0500", ibsUfValue: "9.00", ibsMunRate: "0.0500", ibsMunValue: "0.50" },
         "gIBSUF.vIBSUF",
-        { issuedAt: "2027-02-01T12:00:00-04:00" },
+        { issuedAt: "2027-03-01T12:00:00-04:00" },
       ),
     ).toEqual(["art. 344", CREDIT, DECLARED]);
     // A lei fixa a CBS de 0,9% só para 2026; os arts. 343 e 346 não alcançam 2025.
     expect(
-      cite({ cbsValue: "99.00" }, "gCBS.vCBS", { issuedAt: "2027-02-01T12:00:00-04:00" }),
+      cite({ cbsValue: "99.00" }, "gCBS.vCBS", { issuedAt: "2027-03-01T12:00:00-04:00" }),
     ).toEqual([CREDIT, DECLARED]);
     expect(
       cite({ cbsValue: "99.00" }, "gCBS.vCBS", { issuedAt: "2025-12-01T12:00:00-04:00" }),
@@ -154,7 +154,7 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
       PENALTY,
     ]);
 
-    const in2027 = wrongReduction("2027-02-01T12:00:00-04:00", {
+    const in2027 = wrongReduction("2027-03-01T12:00:00-04:00", {
       uf: "0.0500",
       mun: "0.0500",
       cbs: "0.9000",
@@ -187,8 +187,8 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
     const citeGov = (issuedAt: string, field: string) =>
       cite({ cbsValue: "1.00" }, field, { issuedAt, ide: govIde });
 
-    expect(citeGov("2027-02-01T12:00:00-04:00", "gCBS.gRed")).toEqual([GOV, DECLARED]);
-    expect(citeGov("2027-02-01T12:00:00-04:00", "gCBS.vCBS")).toEqual([
+    expect(citeGov("2027-03-01T12:00:00-04:00", "gCBS.gRed")).toEqual([GOV, DECLARED]);
+    expect(citeGov("2027-03-01T12:00:00-04:00", "gCBS.vCBS")).toEqual([
       GOV,
       CREDIT,
       DECLARED,
@@ -203,10 +203,10 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
     const rateNotice = (options: Options) =>
       audit(buildGIbsCbs(), options).notices.find((notice) => notice.group === "pCBS")?.message;
 
-    expect(rateNotice({ issuedAt: "2027-02-01T12:00:00-04:00", ide })).toContain(
+    expect(rateNotice({ issuedAt: "2027-03-01T12:00:00-04:00", ide })).toContain(
       "LC 214/2025, art. 473",
     );
-    expect(rateNotice({ issuedAt: "2027-02-01T12:00:00-04:00" })).not.toContain("art. 473");
+    expect(rateNotice({ issuedAt: "2027-03-01T12:00:00-04:00" })).not.toContain("art. 473");
   });
 
   it("cita o artigo do crédito presumido deduzido de vIBS, conforme o código", () => {

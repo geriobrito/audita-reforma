@@ -1,6 +1,7 @@
 import { getManifest } from "@audita-reforma/dados";
 import type { IsoDate, OfficialTableName } from "@audita-reforma/dados";
 import type { LegalBasis, OfficialTableProvenance, SchemaProvenance } from "../types.js";
+import { isInPostponedPeriod } from "./postponement.js";
 
 /**
  * Proveniência do esquema XML oficial da NF-e consultado para o parser e as regras do núcleo.
@@ -133,8 +134,8 @@ function applyTableReference(basis: LegalBasis, reference: RuleTableReference): 
 
 /** O que determina os artigos citados em um achado da CR004 ou da CR005. */
 export interface TaxLegalReference extends RuleTableReference {
-  /** Ano do fato gerador, ou null quando a nota não tem data de emissão válida. */
-  readonly year?: string | null;
+  /** Data de emissão, ou null quando a nota não tem uma válida. */
+  readonly issuedAt?: IsoDate | null;
   /** Artigo que fixa a alíquota nominal usada no cálculo; null se ela não é a da lei. */
   readonly nominalRateArticle?: string | null;
   /** O achado envolve redução de alíquota de regime diferenciado ou específico. */
@@ -184,7 +185,10 @@ const DEDUCTED_CREDIT_ARTICLES: Readonly<Record<string, string>> = {
 
 function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): readonly string[] {
   const { nominalRateArticle, deductedCreditArticle, differenceCents } = reference;
-  const year = reference.year ?? "";
+  const issuedAt = reference.issuedAt ?? null;
+  const year = issuedAt?.slice(0, 4) ?? "";
+  // No bimestre adiado não se citam as regras de transição de 2027 (arts. 344 e 472) nem a multa.
+  const isPostponed = issuedAt !== null && isInPostponedPeriod(issuedAt);
   const articles: string[] = [];
 
   if (nominalRateArticle) {
@@ -194,11 +198,11 @@ function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): read
     articles.push(TAX_ARTICLES.reduction);
     if (year === "2026") {
       articles.push(TAX_ARTICLES.reduction2026);
-    } else if (tax === "IBS" && (year === "2027" || year === "2028")) {
+    } else if (tax === "IBS" && !isPostponed && (year === "2027" || year === "2028")) {
       articles.push(TAX_ARTICLES.ibsReduction2027);
     }
   }
-  if (reference.hasGovReduction && year >= "2027") {
+  if (reference.hasGovReduction && !isPostponed && year >= "2027") {
     articles.push(TAX_ARTICLES.govReduction);
   }
   if (deductedCreditArticle) {
@@ -216,7 +220,7 @@ function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): read
   }
   // Os primeiros fatos geradores são de 2026: não há tributo a declarar em nota anterior.
   const isBeforeTax = year !== "" && year < "2026";
-  if (differenceCents !== undefined && differenceCents < 0 && !isBeforeTax) {
+  if (differenceCents !== undefined && differenceCents < 0 && !isBeforeTax && !isPostponed) {
     articles.push(TAX_ARTICLES.penalty);
   }
   return articles;

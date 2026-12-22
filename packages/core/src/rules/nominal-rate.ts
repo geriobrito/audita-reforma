@@ -8,6 +8,7 @@ import type {
   ParsedNfeItem,
 } from "../types.js";
 import { findStatutoryRate } from "./legal-rates.js";
+import { POSTPONED_RATES_MESSAGE, isInPostponedPeriod } from "./postponement.js";
 import { buildTaxSliceContext, getTaxSlice } from "./tax-slice.js";
 import type { NtValidation, TaxSliceName } from "./tax-slice.js";
 
@@ -62,6 +63,9 @@ function findLegalRate(
 ): LegalRate | null {
   if (isRegularTaxation) {
     return ZERO_FOR_REGULAR_TAXATION;
+  }
+  if (isInPostponedPeriod(issuedAt)) {
+    return null;
   }
   const year = issuedAt.slice(0, 4);
   if (rates.tag === "pCBS" && details.hasCbsAlcZfm && year >= "2027") {
@@ -172,7 +176,14 @@ export function evaluateNominalRates(
     }
   }
 
-  if (unknownTags.size > 0) {
+  if (unknownTags.size > 0 && isInPostponedPeriod(issuedAt)) {
+    notices.push({
+      code: "NOT_CHECKED",
+      itemNumber: null,
+      group: "pCBS",
+      message: POSTPONED_RATES_MESSAGE,
+    });
+  } else if (unknownTags.size > 0) {
     const isCbsUnknown = unknownTags.has("pCBS");
     const isIbsUnknown = unknownTags.has("pIBSUF") || unknownTags.has("pIBSMun");
     const taxes = [isIbsUnknown ? "do IBS" : null, isCbsUnknown ? "da CBS" : null]

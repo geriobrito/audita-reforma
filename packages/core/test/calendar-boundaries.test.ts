@@ -6,6 +6,10 @@ import type { GIbsCbsOptions, NfeOptions } from "./nfe-builder.js";
 /**
  * Fixa o resultado nos dias em que o calendário das regras muda ou pode mudar (issue #43). Um
  * teste que falhe aqui indica mudança de data: só deve ser ajustado com a fonte oficial citada.
+ *
+ * Janeiro e fevereiro de 2027 seguem o acordo nas ADIs 8.053 e 8.071 (cláusulas 1.2 a 1.6 e 2.2),
+ * homologado em 21/12/2026 e sujeito a referendo do plenário do STF: sem alíquota a comparar, e
+ * aviso em vez de erro na importação e na monofásica sem o grupo.
  */
 const DAYS = ["2026-12-31", "2027-01-01", "2027-02-28", "2027-03-01"] as const;
 
@@ -68,7 +72,7 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
     [
       "tributada com as alíquotas de 2026",
       { rates: RATES_2026 },
-      ["ok", "~pIBSUF, ~pIBSMun, ~pCBS", "~pIBSUF, ~pIBSMun, ~pCBS", "~pIBSUF, ~pIBSMun, ~pCBS"],
+      ["ok", "~pCBS", "~pCBS", "~pIBSUF, ~pIBSMun, ~pCBS"],
     ],
     [
       "tributada com o IBS de 2027",
@@ -80,17 +84,12 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
     [
       "importação sem IBSCBS",
       { isGroupMissing: true, cfop: "3102" },
-      ["~IBSCBS", "CR001 IBSCBS", "CR001 IBSCBS", "CR001 IBSCBS"],
+      ["~IBSCBS", "~IBSCBS", "~IBSCBS", "CR001 IBSCBS"],
     ],
     [
       "monofásica sem gIBSCBSMono",
       { cst: "620", cClassTrib: "620001" },
-      [
-        "~gIBSCBSMono",
-        "CR001 IBSCBS.gIBSCBSMono",
-        "CR001 IBSCBS.gIBSCBSMono",
-        "CR001 IBSCBS.gIBSCBSMono",
-      ],
+      ["~gIBSCBSMono", "~gIBSCBSMono", "~gIBSCBSMono", "CR001 IBSCBS.gIBSCBSMono"],
     ],
     [
       "Simples Nacional sem IBSCBS",
@@ -124,8 +123,10 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
         .flatMap((finding) => finding.legalBasis.articles)
         .flatMap((article) => /art\. 34[346]\b/.exec(article) ?? []);
     expect(rateArticles("2026-12-31", RATES_2026)).toEqual(["art. 343"]);
-    for (const day of ["2027-01-01", "2027-02-28", "2027-03-01"]) {
-      expect(rateArticles(day, RATES_2027)).toEqual(["art. 344"]);
+    // No bimestre adiado não há alíquota a afirmar, e por isso não há artigo a citar.
+    for (const day of ["2027-01-01", "2027-02-28"]) {
+      expect(rateArticles(day, RATES_2027)).toEqual([]);
     }
+    expect(rateArticles("2027-03-01", RATES_2027)).toEqual(["art. 344"]);
   });
 });

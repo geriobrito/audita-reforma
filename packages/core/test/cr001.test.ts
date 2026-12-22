@@ -152,11 +152,14 @@ describe("CR001 — grupo IBSCBS ausente: finalidade, regime e data", () => {
     ["tpNFCredito fora do domínio", { ide: "<tpNFCredito>99</tpNFCredito>" }, "NOT_CHECKED"],
     ["tpNFDebito fora do domínio", { ide: "<tpNFDebito>99</tpNFDebito>" }, "NOT_CHECKED"],
     ["tpRegimeIBSCBS inválido", { emit: "<tpRegimeIBSCBS>9</tpRegimeIBSCBS>" }, "NOT_CHECKED"],
-    // Importação: só até 31/12/2026
+    // Importação: dúvida até 28/02/2027 (Ato Conjunto nº 4/2026 e acordo nas ADIs 8.053 e 8.071)
     ["CFOP 3102 em 31/12/2026", { issuedAt: "2026-12-31", tags: { CFOP: "3102" } }, "NOT_CHECKED"],
-    ["CFOP 3102 em 01/01/2027", { issuedAt: "2027-01-01", tags: { CFOP: "3102" } }, "error"],
+    ["CFOP 3102 em 01/01/2027", { issuedAt: "2027-01-01", tags: { CFOP: "3102" } }, "NOT_CHECKED"],
+    ["CFOP 3102 em 28/02/2027", { issuedAt: "2027-02-28", tags: { CFOP: "3102" } }, "NOT_CHECKED"],
+    ["CFOP 3102 em 01/03/2027", { issuedAt: "2027-03-01", tags: { CFOP: "3102" } }, "error"],
     ["sem CFOP em 2026", { issuedAt: "2026-10-15", tags: { CFOP: null } }, "NOT_CHECKED"],
-    ["sem CFOP em 2027", { tags: { CFOP: null } }, "error"],
+    ["sem CFOP em 28/02/2027", { issuedAt: "2027-02-28", tags: { CFOP: null } }, "NOT_CHECKED"],
+    ["sem CFOP em 01/03/2027", { issuedAt: "2027-03-01", tags: { CFOP: null } }, "error"],
     // Combustível: a tabela oficial de monofásicos não está em packages/dados
     [
       "cProdANP em 2027",

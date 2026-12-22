@@ -97,7 +97,7 @@ function evaluateIbsItemTotal(
         foundCents: details.ibsTotalCents,
         differenceCents,
         legalBasis: buildCr005LegalBasis({
-          year: toCalendarDate(document.issuedAt)?.slice(0, 4) ?? null,
+          issuedAt: toCalendarDate(document.issuedAt),
           deductedCreditArticle:
             deductedCents !== 0 ? findLawArticleNumber(credPresEntry?.lc214Reference) : null,
           differenceCents,

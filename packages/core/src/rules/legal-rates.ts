@@ -1,5 +1,6 @@
 import { isValidAtDate } from "@audita-reforma/dados";
 import type { IsoDate, ValidityPeriod } from "@audita-reforma/dados";
+import { isInPostponedPeriod } from "./postponement.js";
 import type { TaxSliceName } from "./tax-slice.js";
 
 /** Alíquota fixada em lei, na escala inteira 10^-4, com o artigo da LC 214/2025 que a fixa. */
@@ -35,6 +36,10 @@ const STATUTORY_RATES: Record<TaxSliceName, readonly DatedRate[]> = {
   gCBS: [{ rateScale4: 9_000, article: "art. 346", validity: TEST_PERIOD }],
 };
 
+/** Alíquota da lei na data, ou null quando não há número a afirmar (inclusive no bimestre adiado). */
 export function findStatutoryRate(name: TaxSliceName, issuedAt: IsoDate): StatutoryRate | null {
+  if (isInPostponedPeriod(issuedAt)) {
+    return null;
+  }
   return STATUTORY_RATES[name].find((rate) => isValidAtDate(rate.validity, issuedAt)) ?? null;
 }

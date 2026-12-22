@@ -11,6 +11,7 @@ import { GOV_PURCHASE_VALIDATIONS, GROUP_RULES } from "./group-rules.js";
 import type { GroupRule } from "./group-rules.js";
 import { buildCr001LegalBasis } from "./legal-basis.js";
 import type { RuleTableReference } from "./legal-basis.js";
+import { POSTPONED_OBLIGATION_REASON, isInPostponedPeriod } from "./postponement.js";
 import { buildContext, findUnusableTags } from "./requirement-context.js";
 import type { RequirementContext } from "./requirement-context.js";
 import { describeRejection } from "./tax-slice.js";
@@ -123,16 +124,21 @@ function resolveIbsCbsRequirement(
     );
   }
   // CFOP 3xxx são entradas do exterior; o grupo inclui casos que não são importação.
-  if (issuedAt < IMPORT_MANDATORY_DATE) {
+  const isImportPostponed = isInPostponedPeriod(issuedAt);
+  if (issuedAt < IMPORT_MANDATORY_DATE || isImportPostponed) {
     const cfop = item.cfop ?? null;
     if (cfop === null || !CFOP_CODES.test(cfop)) {
       return uncertain(
-        "sem um CFOP válido, não é possível saber se é importação, cuja obrigação só começa em 01/01/2027",
+        isImportPostponed
+          ? `sem um CFOP válido, não é possível saber se é importação, cuja obrigação, prevista para 01/01/2027, ${POSTPONED_OBLIGATION_REASON}`
+          : "sem um CFOP válido, não é possível saber se é importação, cuja obrigação só começa em 01/01/2027",
       );
     }
     if (cfop.startsWith("3")) {
       return uncertain(
-        `o CFOP ${cfop} indica entrada do exterior, e na importação de bens materiais a obrigação só começa em 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 3º)`,
+        isImportPostponed
+          ? `o CFOP ${cfop} indica entrada do exterior, e a obrigação na importação de bens materiais, prevista para 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 3º), ${POSTPONED_OBLIGATION_REASON}`
+          : `o CFOP ${cfop} indica entrada do exterior, e na importação de bens materiais a obrigação só começa em 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 3º)`,
       );
     }
   }
@@ -211,6 +217,11 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
   if ((taxRegimeCode === "1" || taxRegimeCode === "2") && issuedAt < SIMPLES_MANDATORY_DATE) {
     return uncertain(
       "para o optante pelo Simples Nacional, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II)",
+    );
+  }
+  if (isInPostponedPeriod(issuedAt)) {
+    return uncertain(
+      `a obrigação de informar a tributação monofásica de combustíveis, prevista para 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 2º), ${POSTPONED_OBLIGATION_REASON}`,
     );
   }
   // O MEI com data e finalidade válidas não chega aqui: o próprio IBSCBS é indevido.

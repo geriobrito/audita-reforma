@@ -50,9 +50,11 @@ describe("alíquota nominal", () => {
     ["2026 com CBS de 0,01%", "2026-06-15", { ...RATES_2026, cbs: "0.0100" }, ["1 pCBS"]],
     ["2026 com CBS zero", "2026-06-15", { ...RATES_2026, cbs: "0.0000" }, ["1 pCBS"]],
     ["2026 com IBS municipal", "2026-06-15", { ...RATES_2026, mun: "0.0500" }, ["1 pIBSMun"]],
-    ["2027 com IBS legal", "2027-01-01", RATES_2027, [CBS_UNKNOWN]],
+    ["março de 2027 com IBS legal", "2027-03-01", RATES_2027, [CBS_UNKNOWN]],
     ["2028 com IBS legal", "2028-12-31", RATES_2027, [CBS_UNKNOWN]],
-    ["2027 com alíquotas de 2026", "2027-01-01", RATES_2026, ["1 pIBSUF", "1 pIBSMun", CBS_UNKNOWN]],
+    ["março de 2027 com alíquotas de 2026", "2027-03-01", RATES_2026, ["1 pIBSUF", "1 pIBSMun", CBS_UNKNOWN]],
+    ["bimestre adiado com alíquotas de 2026", "2027-01-01", RATES_2026, [CBS_UNKNOWN]],
+    ["bimestre adiado com IBS de 2027", "2027-02-28", RATES_2027, [CBS_UNKNOWN]],
     ["2029, sem alíquota em lei", "2029-01-01", RATES_2027, [CBS_UNKNOWN]],
   ])("%s", (_label, issuedAt, rates, expected) => {
     expect(summarize(rateNotices(issuedAt, rates))).toEqual(expected);
@@ -78,7 +80,7 @@ describe("alíquota nominal", () => {
     const xml = buildNfe({
       cst: "000",
       cClassTrib: "000001",
-      issuedAt: "2027-01-15T12:00:00-03:00",
+      issuedAt: "2027-06-15T12:00:00-03:00",
       inner: buildGIbsCbs({ ibsUfRate: "0.0500", ibsMunRate: "0.0500", cbsRate: "1.0000" }),
     }).replace(/<det nItem="1">.*<\/det>/, (det) => det + det.replace('nItem="1"', 'nItem="2"'));
     const { notices } = auditNfeXml(xml);
@@ -102,7 +104,7 @@ describe("alíquota nominal", () => {
     ["crédito 03", "<finNFe>5</finNFe><tpNFCredito>03</tpNFCredito>"],
     ["débito 09", "<finNFe>6</finNFe><tpNFDebito>09</tpNFDebito>"],
   ])("%s com IBS de outro ano: manda conferir com a nota de origem", (_label, ide) => {
-    const [notice] = rateNotices("2027-01-15", { ...RATES_2027, uf: "0.1000" }, { ide });
+    const [notice] = rateNotices("2027-06-15", { ...RATES_2027, uf: "0.1000" }, { ide });
     expect(notice?.group).toBe("pIBSUF");
     expect(notice?.message).toContain("não se aplica a esta finalidade");
     expect(notice?.message).not.toContain("pode rejeitar");

@@ -11,7 +11,10 @@ describe("alíquotas fixadas em lei, por intervalo de datas", () => {
     ["2024-12-31", null, null, null],
     ["2025-01-01", TEST_UF, TEST_MUN, TEST_CBS],
     ["2026-12-31", TEST_UF, TEST_MUN, TEST_CBS],
-    ["2027-01-01", TRANSITION, TRANSITION, null],
+    // Bimestre adiado pelo acordo nas ADIs 8.053 e 8.071: nenhum número a afirmar.
+    ["2027-01-01", null, null, null],
+    ["2027-02-28", null, null, null],
+    ["2027-03-01", TRANSITION, TRANSITION, null],
     ["2028-12-31", TRANSITION, TRANSITION, null],
     ["2029-01-01", null, null, null],
   ])("%s", (issuedAt, ibsUf, ibsMun, cbs) => {
