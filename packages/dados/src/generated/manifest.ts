@@ -1,8 +1,8 @@
 // Manifesto oficial versionado — IBS/CBS
 // Arquivo gerado por packages/dados/scripts/import-official-tables.mjs — não editar manualmente.
-import type { DataManifest } from "../types.js";
+import type { TableManifest } from "../types.js";
 
-export const DATA_MANIFEST: DataManifest = {
+export const DATA_MANIFEST: TableManifest = {
   "schemaVersion": 2,
   "entries": [
     {

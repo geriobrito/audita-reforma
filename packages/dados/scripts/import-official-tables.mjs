@@ -183,9 +183,9 @@ async function main() {
       path.join(GENERATED_DIR, "manifest.ts"),
       renderGeneratedFile(
         "Manifesto oficial versionado — IBS/CBS",
-        ['import type { DataManifest } from "../types.js";'],
+        ['import type { TableManifest } from "../types.js";'],
         "DATA_MANIFEST",
-        "DataManifest",
+        "TableManifest",
         manifest,
       ),
     ],

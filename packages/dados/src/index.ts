@@ -1,4 +1,5 @@
 export { canonicalStringify } from "./canonical.js";
+export { CBS_REFERENCE_ENTRIES, findCbsReference } from "./legal-acts.js";
 export {
   DATA_MANIFEST,
   getManifest,
@@ -19,6 +20,7 @@ export {
 } from "./tables.js";
 export { isValidAtDate } from "./validity.js";
 export type {
+  CbsReferenceEntry,
   ClassTribDocuments,
   ClassTribEntry,
   ClassTribFlags,
@@ -30,7 +32,9 @@ export type {
   DataManifest,
   DataManifestEntry,
   IsoDate,
+  LegalActEntry,
   OfficialTableName,
   SourcedRecord,
+  TableManifest,
   ValidityPeriod,
 } from "./types.js";

@@ -1,11 +1,12 @@
-import { DATA_MANIFEST } from "./generated/manifest.js";
+import { DATA_MANIFEST as TABLE_MANIFEST } from "./generated/manifest.js";
+import { LEGAL_ACTS } from "./legal-acts.js";
 import type { DataManifest, DataManifestEntry, SourcedRecord } from "./types.js";
+
+export const DATA_MANIFEST: DataManifest = { ...TABLE_MANIFEST, legalActs: LEGAL_ACTS };
 
 const MANIFEST_BY_ID = new Map<string, DataManifestEntry>(
   DATA_MANIFEST.entries.map((entry) => [entry.id, entry]),
 );
-
-export { DATA_MANIFEST };
 
 export function getManifest(): DataManifest {
   return DATA_MANIFEST;

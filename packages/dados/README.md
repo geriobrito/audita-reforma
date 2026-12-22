@@ -2,7 +2,7 @@
 
 Pacote de tabelas oficiais versionadas do IBS e da CBS para o **Audita Reforma**, com proveniência completa, vigência por código e verificação criptográfica de integridade.
 
-Nenhum código, descrição, percentual ou base legal é editado, traduzido ou inventado manualmente: todos os arquivos em `src/generated/` são gerados diretamente a partir das planilhas oficiais publicadas pelo **Portal Nacional da NF-e** (usadas na conferência de NF-e modelo 55 nesta versão).
+Nenhum código, descrição, percentual ou base legal é inventado: todos os arquivos em `src/generated/` são gerados diretamente a partir das planilhas oficiais publicadas pelo **Portal Nacional da NF-e** (usadas na conferência de NF-e modelo 55 nesta versão).
 
 - **Site (100% no navegador):** https://auditareforma.com.br/
 - **Repositório:** https://github.com/geriobrito/audita-reforma
@@ -46,6 +46,18 @@ console.log(getManifest().entries.map((e) => `${e.table}: ${e.documentVersion}`)
 
 Verificação cruzada: os 18 CSTs e 173 cClassTribs coincidem integralmente com o Portal DF-e / Conformidade Fácil SVRS (`https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria`).
 
+## Atos transcritos do Diário Oficial
+
+Alguns valores não vêm de planilha, e sim do texto de um ato. Eles são transcritos à mão em `src/legal-acts.ts`, e o ato fica registrado em `getManifest().legalActs`, com publicação, endereço oficial, data de coleta e SHA-256 do PDF da página. O PDF não é versionado.
+
+| Ato | Publicação | Valores | URL oficial | SHA-256 (`sourceSha256`) |
+| --- | --- | --- | --- | --- |
+| Resolução do Senado Federal nº 61, de 2026 | DOU nº 233, de 11/12/2026, Seção 1, p. 4 | Exercício de 2027: alíquota de referência da CBS de 10,5% (art. 1º) e redutor de 39,7% nas compras governamentais (art. 2º) | `https://pesquisa.in.gov.br/imprensa/servlet/INPDFViewer?jornal=515&pagina=4&data=11/12/2026&captchafield=firstAccess` | `2efb248b2e4ce04d5e0fdc77040f28aa29f28273c56984e35748f449c6d970de` |
+
+`findCbsReference(data)` devolve os valores do exercício da data informada. A alíquota de referência ainda não é a que vai na nota: em 2027 e 2028, a LC 214/2025, art. 347, manda reduzi-la em 0,1 ponto percentual.
+
+A automação semanal não acompanha esses atos.
+
 ## Semântica de vigência (`ValidityPeriod` e `isValidAtDate`)
 
 As datas `start` (`dIniVig` / `dIniVigCBS` / `dIniVigIBS`) e `end` (`dFimVig` / `dFimVigCBS` / `dFimVigIBS`) seguem o formato calendário ISO `YYYY-MM-DD` com **intervalo fechado `[start, end]`** (padrão das tabelas DF-e do IT/NT 2025.002):
@@ -60,7 +72,7 @@ As datas `start` (`dIniVig` / `dIniVigCBS` / `dIniVigIBS`) e `end` (`dFimVig` / 
 
 ## Representação de percentuais (sem float)
 
-- `reductionIbsBps`, `reductionCbsBps`, `cbsFixedRateBps` e `ibsFixedRateBps` usam **pontos-base inteiros (`bps`)** de `0` a `10000`, onde `100 bps = 1%` (`60% = 6000`, `7% = 700`, `7,5% = 750`, `100% = 10000`).
+- `reductionIbsBps`, `reductionCbsBps`, `cbsFixedRateBps`, `ibsFixedRateBps`, `referenceRateBps` e `govPurchaseReductionBps` usam **pontos-base inteiros (`bps`)** de `0` a `10000`, onde `100 bps = 1%` (`60% = 6000`, `7% = 700`, `7,5% = 750`, `100% = 10000`).
 - Em `cCredPres`, `cbsRateRule` e `ibsRateRule` preservam sempre o valor bruto vindo da célula oficial; `cbsFixedRateBps` e `ibsFixedRateBps` só são preenchidos quando a célula traz uma alíquota fixa numérica única e inequívoca (normalizando artefatos binários de float do Excel como `7.0000000000000007E-2` → `700` e `7.4999999999999997E-2` → `750`).
 
 ## Algoritmo exato do `datasetSha256`
