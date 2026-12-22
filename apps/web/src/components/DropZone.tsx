@@ -6,10 +6,12 @@ import type { WebInputFile } from "../web-batch";
 
 interface DropZoneProps {
   readonly disabled: boolean;
+  /** Com resultado na tela, a área vira uma faixa para enviar outro lote. */
+  readonly isCompact: boolean;
   readonly onFilesSelected: (files: readonly WebInputFile[], fromDirectory: boolean) => void;
 }
 
-export function DropZone({ disabled, onFilesSelected }: DropZoneProps) {
+export function DropZone({ disabled, isCompact, onFilesSelected }: DropZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dirInputRef = useRef<HTMLInputElement | null>(null);
@@ -69,10 +71,19 @@ export function DropZone({ disabled, onFilesSelected }: DropZoneProps) {
     }
   };
 
+  const zoneClassName = [
+    "dropzone",
+    isDragging && "dropzone--active",
+    disabled && "dropzone--disabled",
+    isCompact && "dropzone--compact",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <section className="card card--upload" aria-labelledby="upload-heading">
       <div
-        className={`dropzone${isDragging ? " dropzone--active" : ""}${disabled ? " dropzone--disabled" : ""}`}
+        className={zoneClassName}
         tabIndex={disabled ? -1 : 0}
         role="region"
         aria-labelledby="upload-heading"
@@ -99,11 +110,20 @@ export function DropZone({ disabled, onFilesSelected }: DropZoneProps) {
         </div>
 
         <h2 id="upload-heading" className="dropzone__title">
-          Arraste XMLs ou pastas de NF-e (modelo 55) para conferir
+          {isDragging ? (
+            "Solte para conferir"
+          ) : isCompact ? (
+            "Conferir outro lote"
+          ) : (
+            <>
+              Arraste XMLs ou pastas de <span className="nowrap">NF-e</span> (modelo 55) para
+              conferir
+            </>
+          )}
         </h2>
         <p className="dropzone__subtitle">
-          Ou selecione manualmente no computador. O processamento ocorre exclusivamente na memória
-          do seu navegador, sem upload e sem chamadas de rede.
+          O processamento ocorre exclusivamente na memória do seu navegador, sem upload e sem
+          chamadas de rede.
         </p>
 
         <div className="dropzone__actions">
@@ -125,13 +145,26 @@ export function DropZone({ disabled, onFilesSelected }: DropZoneProps) {
           </button>
         </div>
 
-        <p id="upload-limits-hint" className="dropzone__hint">
-          Limites de segurança: até <strong>5 MiB</strong> por XML, <strong>5.000 arquivos</strong>{" "}
-          e <strong>250 MiB</strong> por lote. O relatório detalha até{" "}
-          <strong>200.000 ocorrências</strong>; acima disso, as somas e os contadores continuam
-          completos. Arquivos <code>.zip</code> são recusados nesta versão (descompacte antes de
-          conferir).
-        </p>
+        <div id="upload-limits-hint" className="dropzone__limits">
+          <ul className="limit-list" aria-label="Limites de segurança">
+            <li>
+              até <strong>5 MiB</strong> por XML
+            </li>
+            <li>
+              até <strong>5.000</strong> arquivos por lote
+            </li>
+            <li>
+              até <strong>250 MiB</strong> por lote
+            </li>
+            <li>
+              <code>.zip</code> não é aceito: descompacte antes
+            </li>
+          </ul>
+          <p className="dropzone__hint">
+            O relatório detalha até 200.000 ocorrências; acima disso, as somas e os contadores
+            continuam completos.
+          </p>
+        </div>
 
         <input
           ref={fileInputRef}

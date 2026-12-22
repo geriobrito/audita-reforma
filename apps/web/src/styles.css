@@ -1,4 +1,5 @@
 /* Estilos por área; o Vite junta tudo em um único arquivo local. A ordem importa. */
 @import "./styles/base.css";
 @import "./styles/shell.css";
+@import "./styles/upload.css";
 @import "./styles/legacy.css";
