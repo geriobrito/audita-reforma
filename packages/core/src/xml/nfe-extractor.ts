@@ -3,6 +3,7 @@ import { parseMoneyToCents, parseRateToScale4 } from "../money.js";
 import type {
   ParseOptions,
   ParsedCredPresOper,
+  ParsedCreditReversal,
   ParsedDeferral,
   ParsedGovPurchase,
   ParsedIbsCbsDetails,
@@ -20,6 +21,49 @@ import type {
 } from "../types.js";
 import { parseXmlStrict } from "./parser.js";
 import type { XmlElementNode } from "./parser.js";
+
+/** Filhos previstos no esquema oficial (PL_010i v1.03, DFeTiposBasicos_v1.00.xsd). */
+const SCHEMA_CHILDREN = {
+  IBSCBS: [
+    "CST",
+    "cClassTrib",
+    "indDoacao",
+    "gIBSCBS",
+    "gIBSCBSMono",
+    "gTransfCred",
+    "gAjusteCompet",
+    "gTribSN",
+    "gEstornoCred",
+    "gCredPresOper",
+    "gCredPresIBSZFM",
+  ],
+  gIBSCBS: [
+    "vBC",
+    "gRedBC",
+    "gIBSUF",
+    "gIBSMun",
+    "vIBS",
+    "gCBS",
+    "gTribRegular",
+    "gTribCompraGov",
+  ],
+  gIBSUF: ["pIBSUF", "gDif", "gDevTrib", "gRed", "vIBSUF"],
+  gIBSMun: ["pIBSMun", "gDif", "gDevTrib", "gRed", "vIBSMun"],
+  gCBS: ["pCBS", "indTransicao408", "gDif", "gDevTrib", "gRed", "gALCZFMCBS", "vCBS"],
+  IBSCBSTot: ["vBCIBSCBS", "gIBS", "gCBS", "gMono", "gEstornoCred", "gTribSN"],
+} as const satisfies Record<string, readonly string[]>;
+
+function findUnrecognizedTags(
+  node: XmlElementNode,
+  schemaName: keyof typeof SCHEMA_CHILDREN,
+  pathPrefix = "",
+): readonly string[] {
+  const known: readonly string[] = SCHEMA_CHILDREN[schemaName];
+  const unrecognized = node.children
+    .filter((child) => !known.includes(child.name))
+    .map((child) => `${pathPrefix}${child.name}`);
+  return [...new Set(unrecognized)];
+}
 
 function findAllChildren(parent: XmlElementNode, name: string): readonly XmlElementNode[] {
   return parent.children.filter((child) => child.name === name);
@@ -226,6 +270,43 @@ function extractIbsCbsDetails(
   };
 }
 
+function extractCreditReversal(
+  parent: XmlElementNode,
+  context: string,
+): ParsedCreditReversal | null {
+  const node = findUniqueChild(parent, "gEstornoCred", context);
+  if (!node) {
+    return null;
+  }
+  const subCtx = `${context}/gEstornoCred`;
+  return {
+    ibsCents: parseMoneyToCents(
+      requireText(node, "vIBSEstCred", subCtx),
+      `${subCtx}/vIBSEstCred`,
+    ),
+    cbsCents: parseMoneyToCents(
+      requireText(node, "vCBSEstCred", subCtx),
+      `${subCtx}/vCBSEstCred`,
+    ),
+  };
+}
+
+function findUnrecognizedItemTags(
+  ibsCbsNode: XmlElementNode,
+  gIbsCbsNode: XmlElementNode | null,
+): readonly string[] {
+  const tags = [...findUnrecognizedTags(ibsCbsNode, "IBSCBS")];
+  if (gIbsCbsNode) {
+    tags.push(...findUnrecognizedTags(gIbsCbsNode, "gIBSCBS", "gIBSCBS/"));
+    for (const child of gIbsCbsNode.children) {
+      if (child.name === "gIBSUF" || child.name === "gIBSMun" || child.name === "gCBS") {
+        tags.push(...findUnrecognizedTags(child, child.name, `gIBSCBS/${child.name}/`));
+      }
+    }
+  }
+  return tags;
+}
+
 function extractIbsCbsGroup(impostoNode: XmlElementNode, itemNumber: number): ParsedIbsCbsGroup | null {
   const ctx = `det[${itemNumber}]/imposto`;
   const ibsCbsNode = findUniqueChild(impostoNode, "IBSCBS", ctx);
@@ -245,6 +326,7 @@ function extractIbsCbsGroup(impostoNode: XmlElementNode, itemNumber: number): Pa
     "gAjusteCompet",
     "gTribSN",
     "gCredPresIBSZFM",
+    "gEstornoCred",
   ] as const) {
     if (findUniqueChild(ibsCbsNode, groupTag, ibsCtx) !== null) {
       specialGroups.push(groupTag);
@@ -252,6 +334,9 @@ function extractIbsCbsGroup(impostoNode: XmlElementNode, itemNumber: number): Pa
   }
   if (details?.hasTribRegular) {
     specialGroups.push("gTribRegular");
+  }
+  if (gIbsCbsNode && findUniqueChild(gIbsCbsNode, "gTribCompraGov", `${ibsCtx}/gIBSCBS`)) {
+    specialGroups.push("gTribCompraGov");
   }
   if (details?.hasCbsAlcZfm) {
     specialGroups.push("gALCZFMCBS");
@@ -266,6 +351,8 @@ function extractIbsCbsGroup(impostoNode: XmlElementNode, itemNumber: number): Pa
     details,
     credPresOper,
     specialGroups,
+    creditReversal: extractCreditReversal(ibsCbsNode, ibsCtx),
+    unrecognizedTags: findUnrecognizedItemTags(ibsCbsNode, gIbsCbsNode),
   };
 }
 
@@ -343,6 +430,8 @@ function extractTotals(infNfe: XmlElementNode): ParsedIbsCbsTotals | null {
           ),
         }
       : null,
+    creditReversal: extractCreditReversal(ibsCbsTot, ctx),
+    unrecognizedTags: findUnrecognizedTags(ibsCbsTot, "IBSCBSTot"),
   };
 }
 

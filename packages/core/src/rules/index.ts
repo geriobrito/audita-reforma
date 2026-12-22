@@ -14,6 +14,7 @@ import { evaluateCr003 } from "./cr003.js";
 import { evaluateCr004 } from "./cr004.js";
 import { evaluateCr005 } from "./cr005.js";
 import { evaluateCr006 } from "./cr006.js";
+import { buildUnrecognizedTagsNotices } from "./unrecognized-tags.js";
 
 const SPECIAL_GROUP_LABELS: Record<SpecialIbsCbsGroup, string> = {
   gIBSCBSMono: "tributação monofásica (gIBSCBSMono)",
@@ -24,6 +25,8 @@ const SPECIAL_GROUP_LABELS: Record<SpecialIbsCbsGroup, string> = {
   gTribRegular: "tributação regular complementar (gTribRegular)",
   gALCZFMCBS: "regime específico ALC/ZFM da CBS (gALCZFMCBS)",
   indTransicao408: "regra de transição do art. 408 da LC 214/2025 (indTransicao408)",
+  gEstornoCred: "estorno de crédito (gEstornoCred)",
+  gTribCompraGov: "tributação de compra governamental (gTribCompraGov)",
 };
 
 export const CORE_VERSION = "0.1.1";
@@ -46,6 +49,13 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
           message: `Item ${item.itemNumber}: contém ${SPECIAL_GROUP_LABELS[group]}, ainda não recalculado automaticamente por esta versão do núcleo.`,
         });
       }
+      notices.push(
+        ...buildUnrecognizedTagsNotices(
+          item.itemNumber,
+          "IBSCBS",
+          item.ibsCbs.unrecognizedTags ?? [],
+        ),
+      );
     }
 
     const cr001 = evaluateCr001(item, nfe.document);
@@ -63,6 +73,9 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     notices.push(...cr005.notices);
   }
 
+  notices.push(
+    ...buildUnrecognizedTagsNotices(null, "IBSCBSTot", nfe.totals?.unrecognizedTags ?? []),
+  );
   findings.push(...evaluateCr006(nfe));
 
   const errorCount = findings.filter((item) => item.severity === "error").length;
