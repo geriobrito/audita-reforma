@@ -8,15 +8,18 @@
       <serie>1</serie>
       <nNF>2</nNF>
       <dhEmi>2027-01-15T11:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
     </ide>
     <emit>
       <CNPJ>00000000000191</CNPJ>
       <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      <CRT>3</CRT>
     </emit>
     <det nItem="1">
       <prod>
         <cProd>SINT-TRANSF</cProd>
         <xProd>Transferência entre estabelecimentos do mesmo contribuinte</xProd>
+        <CFOP>5152</CFOP>
       </prod>
       <imposto>
         <IBSCBS>

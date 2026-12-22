@@ -91,6 +91,10 @@ export interface ParsedNfeItem {
   readonly itemNumber: number;
   readonly productCode: string | null;
   readonly description: string | null;
+  /** CFOP do item (<prod>/<CFOP>), como informado no XML. */
+  readonly cfop?: string | null;
+  /** Código de produto da ANP (<prod>/<comb>/<cProdANP>), como informado no XML. */
+  readonly anpProductCode?: string | null;
   readonly ibsCbs: ParsedIbsCbsGroup | null;
 }
 
@@ -133,6 +137,10 @@ export interface ParsedNfeIssuer {
   readonly taxIdType: "CNPJ" | "CPF" | null;
   /** Razão social ou nome do emitente (<emit>/<xNome>). */
   readonly name: string | null;
+  /** Código de Regime Tributário (<emit>/<CRT>), como informado no XML. */
+  readonly taxRegimeCode?: string | null;
+  /** Regime de apuração do IBS e da CBS (<emit>/<tpRegimeIBSCBS>), como informado no XML. */
+  readonly ibsCbsRegimeType?: string | null;
 }
 
 export interface ParsedNfeDocumentMeta {
@@ -142,6 +150,12 @@ export interface ParsedNfeDocumentMeta {
   readonly series: string | null;
   /** Data de emissão YYYY-MM-DD extraída de dhEmi (ou null se ausente). */
   readonly issuedAt: IsoDate | null;
+  /** Finalidade de emissão (<ide>/<finNFe>), como informada no XML. */
+  readonly issuePurpose?: string | null;
+  /** Tipo de nota de débito (<ide>/<tpNFDebito>), como informado no XML. */
+  readonly debitNoteType?: string | null;
+  /** Tipo de nota de crédito (<ide>/<tpNFCredito>), como informado no XML. */
+  readonly creditNoteType?: string | null;
   /** Dados do emitente (<emit>), quando presentes no XML. */
   readonly issuer?: ParsedNfeIssuer | null;
   readonly govPurchase: ParsedGovPurchase | null;
