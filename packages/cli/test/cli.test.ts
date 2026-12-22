@@ -154,7 +154,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
         </IBSCBS>
       </imposto>
     </det>
-    <total/>
+    <total><IBSCBSTot/></total>
   </infNFe>
 </NFe>`;
     fs.writeFileSync(path.join(dir, "monofasica.xml"), monoXml, "utf8");

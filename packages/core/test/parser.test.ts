@@ -18,8 +18,8 @@ describe("@audita-reforma/core — parser XML seguro de NF-e (modelo 55)", () =>
     const parsed = parseNfeXml(xml);
 
     expect(parsed.document.model).toBe("55");
-    expect(parsed.document.accessKey).toBe("51270100000000000191550010000000011000000010");
-    expect(parsed.document.issuedAt).toBe("2027-01-15");
+    expect(parsed.document.accessKey).toBe("51261200000000000191550010000000011000000011");
+    expect(parsed.document.issuedAt).toBe("2026-12-15");
     expect(parsed.document.issuer).toEqual({
       taxId: "00000000000191",
       taxIdType: "CNPJ",
@@ -37,11 +37,11 @@ describe("@audita-reforma/core — parser XML seguro de NF-e (modelo 55)", () =>
     expect(parsed.items[1]?.ibsCbs?.cst).toBe("200");
     expect(parsed.items[1]?.ibsCbs?.cClassTrib).toBe("200030");
     expect(parsed.items[1]?.ibsCbs?.details?.cbs.reduction?.reductionRateScale4).toBe(600_000);
-    expect(parsed.items[1]?.ibsCbs?.details?.cbs.reduction?.effectiveRateScale4).toBe(8_000);
+    expect(parsed.items[1]?.ibsCbs?.details?.cbs.reduction?.effectiveRateScale4).toBe(3_600);
 
     expect(parsed.totals?.baseCents).toBe(30_000);
-    expect(parsed.totals?.ibs?.totalCents).toBe(135);
-    expect(parsed.totals?.cbs?.totalCents).toBe(250);
+    expect(parsed.totals?.ibs?.totalCents).toBe(18);
+    expect(parsed.totals?.cbs?.totalCents).toBe(162);
   });
 
   it("aceita UTF-8 BOM, declaração XML, comentários, CDATA, processing instructions e prefixos de namespace", () => {

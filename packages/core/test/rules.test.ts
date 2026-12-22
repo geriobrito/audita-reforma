@@ -70,12 +70,12 @@ describe("@audita-reforma/core — regras CR001 a CR006 com fixtures sintéticas
       .replace("<cClassTrib>000001</cClassTrib>", "<cClassTrib>220001</cClassTrib>");
 
     const inPeriod = auditNfeXml(
-      baseXml.replace("2027-01-15T10:30:00-04:00", "2026-01-01T10:30:00-04:00"),
+      baseXml.replace("2026-12-15T10:30:00-04:00", "2026-01-01T10:30:00-04:00"),
     );
     expect(inPeriod.findings.filter((f) => f.ruleCode === "CR003")).toEqual([]);
 
     const expired = auditNfeXml(
-      baseXml.replace("2027-01-15T10:30:00-04:00", "2026-06-15T10:30:00-04:00"),
+      baseXml.replace("2026-12-15T10:30:00-04:00", "2026-06-15T10:30:00-04:00"),
     );
     const expiredCr003 = expired.findings.filter((f) => f.ruleCode === "CR003");
     expect(expiredCr003).toHaveLength(1);
@@ -92,12 +92,12 @@ describe("@audita-reforma/core — regras CR001 a CR006 com fixtures sintéticas
     expect(cr004[0]?.foundCents).toBe(150);
     expect(cr004[0]?.differenceCents).toBe(60);
 
-    // Se pAliqEfet no XML estiver errada (ex.: 1.2000% em vez de 0.8000%) e vCBS seguir o erro (2.40),
+    // Se pAliqEfet no XML estiver errada (ex.: 0.5400% em vez de 0.3600%) e vCBS seguir o erro (1.08),
     // o núcleo recalcula a alíquota efetiva e dispara CR004 tanto em pAliqEfet quanto em vCBS.
     const wrongEffective = loadFixture("nfe-valida.xml")
-      .replace("<pAliqEfet>0.8000</pAliqEfet>", "<pAliqEfet>1.2000</pAliqEfet>")
-      .replace("<vCBS>1.60</vCBS>", "<vCBS>2.40</vCBS>")
-      .replace("<vCBS>2.50</vCBS>", "<vCBS>3.30</vCBS>");
+      .replace("<pAliqEfet>0.3600</pAliqEfet>", "<pAliqEfet>0.5400</pAliqEfet>")
+      .replace("<vCBS>0.72</vCBS>", "<vCBS>1.08</vCBS>")
+      .replace("<vCBS>1.62</vCBS>", "<vCBS>1.98</vCBS>");
     const resWrongEfet = auditNfeXml(wrongEffective);
     const cr004Fields = resWrongEfet.findings
       .filter((f) => f.ruleCode === "CR004")
@@ -116,8 +116,8 @@ describe("@audita-reforma/core — regras CR001 a CR006 com fixtures sintéticas
       "IBSCBS.gIBSCBS.gIBSUF.vIBSUF",
       "IBSCBS.gIBSCBS.vIBS",
     ]);
-    expect(cr005[0]?.expectedCents).toBe(50);
-    expect(cr005[0]?.foundCents).toBe(80);
+    expect(cr005[0]?.expectedCents).toBe(10);
+    expect(cr005[0]?.foundCents).toBe(40);
 
     // Compra governamental com pRedutor = 25%: nominal 2% * (1 - 60%) * (1 - 25%) = 0.6000%
     // Base 200,00 -> CBS esperada = 1,20; IBS UF nominal 1% -> 0.3000% -> 0,60; IBS Mun 0.5% -> 0.1500% -> 0,30; vIBS = 0,90
@@ -230,7 +230,7 @@ describe("@audita-reforma/core — regras CR001 a CR006 com fixtures sintéticas
         </IBSCBS>
       </imposto>
     </det>
-    <total/>
+    <total><IBSCBSTot/></total>
   </infNFe>
 </NFe>`;
     const res = auditNfeXml(monoXml);

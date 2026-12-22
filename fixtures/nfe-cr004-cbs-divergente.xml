@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Fixture sintética — CR004: item 1 com CBS divergente (R$ 1,50 vs R$ 0,90); item 2 dentro da tolerância de 1 centavo (R$ 0,91 vs R$ 0,90) -->
 <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
-  <infNFe Id="NFe51270100000000000191550010000000061000000060" versao="4.00">
+  <infNFe Id="NFe51261200000000000191550010000000061000000069" versao="4.00">
     <ide>
       <cUF>51</cUF>
       <mod>55</mod>
       <serie>1</serie>
       <nNF>6</nNF>
-      <dhEmi>2027-01-15T14:00:00-04:00</dhEmi>
+      <dhEmi>2026-12-15T14:00:00-04:00</dhEmi>
     </ide>
     <emit>
       <CNPJ>00000000000191</CNPJ>

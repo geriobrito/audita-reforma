@@ -28,6 +28,8 @@
         </IBSCBS>
       </imposto>
     </det>
-    <total/>
+    <total>
+      <IBSCBSTot/>
+    </total>
   </infNFe>
 </NFe>

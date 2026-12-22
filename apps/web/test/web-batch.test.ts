@@ -111,7 +111,7 @@ describe("@audita-reforma/web — conferência local em lote e exportação", ()
         </IBSCBS>
       </imposto>
     </det>
-    <total/>
+    <total><IBSCBSTot/></total>
   </infNFe>
 </NFe>`;
 
