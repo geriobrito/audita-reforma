@@ -53,7 +53,7 @@ console.log(buildCr001LegalBasis().articles);
 
 | Regra | O que confere |
 | --- | --- |
-| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro. |
+| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro. Também aponta `<IBSCBS>` informado em NF-e de ajuste (`finNFe=3`, a partir de 04/12/2026) ou de MEI (`CRT=4`, a partir de 30/10/2026). |
 | `CR002` | Existência e vigência do `CST` na data de emissão (`dhEmi`) conforme tabela oficial. |
 | `CR003` | Existência, compatibilidade com o `CST`, permissão de uso na NF-e (modelo 55) e vigência do `cClassTrib` em `dhEmi`. |
 | `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
@@ -61,6 +61,8 @@ console.log(buildCr001LegalBasis().articles);
 | `CR006` | Presença de `total/IBSCBSTot` quando algum item tem `IBSCBS` e totalizadores, inclusive o estorno de crédito, comparados à soma exata dos itens. Total ausente conta como zero; só `vBCIBSCBS` é opcional. |
 
 Os valores recalculados têm tolerância de R$ 0,01. O `vIBS` do item e os totais da `CR006` são somas de valores declarados e são comparados sem tolerância.
+
+Quando o próprio `<IBSCBS>` é indevido (NF-e de ajuste ou de MEI), a `CR001` gera um único achado por item. As regras `CR002` a `CR006` e os avisos abaixo não são aplicados à nota, porque a correção é retirar o grupo e os totais. Na devolução e no retorno por recusa emitidos por MEI, o grupo pode ser devido: a nota recebe um aviso, e as outras conferências continuam.
 
 Avisos `NOT_CHECKED` que não dependem de uma regra:
 

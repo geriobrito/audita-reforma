@@ -30,6 +30,11 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
   - **CSV**: aspas em todo campo textual, para que vírgula ou tabulação não abram célula nova em outras configurações de planilha;
   - **conteúdo do XML**: modelo, `CST`, `cClassTrib`, `cCredPres`, chave, número, série e CNPJ/CPF fora do formato oficial não são mais repetidos no relatório, e o nome do emitente é limitado a 60 caracteres;
   - **fundamentação da `CR004` e da `CR005`**: a multa do art. 341-F, I só é citada em imposto declarado a menor, agora com o § 3º (multa de 50%); a descrição do art. 47, § 2º, I segue o texto da lei; saem os arts. 12, 14 e 15, que tratam do que a regra não confere; entram, conforme o achado, os arts. 343, 344, 346 e 348 (transição), 472 (compra governamental) e 171, 444 e 462 (crédito presumido deduzido). O art. 473 é citado só no aviso de alíquota não conferida.
+- **`CR001`** aponta o grupo `IBSCBS` informado em nota que não deve levá-lo ([#36](https://github.com/geriobrito/audita-reforma/issues/36)):
+  - erro em NF-e de ajuste (`finNFe=3`) emitida a partir de 04/12/2026 e de MEI (`CRT=4`) emitida a partir de 30/10/2026, datas em que cada proibição foi publicada (NT 2025.002, regra UB12-05, e NT 2026.005, item 2.3);
+  - aviso `NOT_CHECKED` antes dessas datas, sem data de emissão válida e, para o MEI, em devolução ou retorno por recusa, em que o grupo espelha a nota de fornecimento, ou quando a finalidade não está clara;
+  - a mensagem diz que a nota contraria a legislação e informa a situação da rejeição: a 1307 (ajuste) ainda não está ativa em produção, e para o MEI não há rejeição específica;
+  - é um único achado por item: o conteúdo do grupo e `IBSCBSTot` não são conferidos, porque os dois devem sair da nota.
 
 ### Alterado
 
@@ -37,6 +42,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 - **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr001(item, document)` recebe também os dados do documento e devolve `{ findings, notices }` em vez da lista de achados. `AuditNotice.group` aceita também `"IBSCBS"` e `"gIBSCBS"`.
 - **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr004(item, document)` e `evaluateCr005(item, document)` recebem os dados do documento em vez do redutor de compra governamental, e a `evaluateCr004` passa a devolver `{ findings, notices }`. `AuditNotice.group` aceita também `"gDevTrib"`.
 - **Notas tributadas emitidas a partir de 01/01/2027 passam a sair como "Não conferida"**, e não "OK", mesmo sem divergência: a alíquota da CBS desse período ainda não está em `@audita-reforma/dados`. É um aviso por nota, até a importação da tabela oficial de alíquotas (IT 2026.002).
+- **Notas de ajuste ou de MEI com `IBSCBS` deixam de sair como "OK"**: passam a "Com divergências" ou, nos casos de aviso, a "Não conferida".
 - **`@audita-reforma/core`**: `document.issuedAt` é `null` quando `dhEmi` traz data que não existe no calendário. `AuditNotice.group` aceita também `"gEstornoCred"`, `"gTribCompraGov"`, `"naoReconhecido"`, `"dhEmi"`, `"pIBSUF"`, `"pIBSMun"` e `"pCBS"`.
 - **Relatório JSON (mudança incompatível no formato)**: passa a `schemaVersion: 2`. Cada achado traz `legalBasisId` no lugar de `legalBasis` e `legalBasisSummary`, e o texto fica uma única vez em `legalBases`.
 - **Relatório CSV (mudança incompatível no formato)**: a coluna `fundamentacao` traz o código, e a legenda vem no fim, em linhas com `tipo_registro` igual a `fundamentacao`. Há a coluna nova `repetida_de`, no fim, e os tipos de registro `nota_repetida` e `detalhes_omitidos`.
