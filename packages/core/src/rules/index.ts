@@ -16,6 +16,7 @@ import { evaluateCr004 } from "./cr004.js";
 import { evaluateCr005 } from "./cr005.js";
 import { evaluateCr006 } from "./cr006.js";
 import { evaluateNominalRates } from "./nominal-rate.js";
+import { isIbsCbsUndue } from "./undue-ibscbs.js";
 import { buildUnrecognizedTagsNotices } from "./unrecognized-tags.js";
 
 const SPECIAL_GROUP_LABELS: Record<SpecialIbsCbsGroup, string> = {
@@ -51,10 +52,20 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     });
   }
 
+  // IBSCBS indevido (ajuste ou MEI): a CR001 aponta o grupo, e o conteúdo dele e os totais não são
+  // conferidos, porque a correção é retirá-los da nota.
+  const isGroupUndue =
+    isIbsCbsUndue(nfe.document) && nfe.items.some((item) => item.ibsCbs !== null);
+
   let checkedItems = 0;
 
   for (const item of nfe.items) {
     checkedItems += 1;
+
+    if (isGroupUndue) {
+      findings.push(...evaluateCr001(item, nfe.document).findings);
+      continue;
+    }
 
     if (item.ibsCbs) {
       for (const group of item.ibsCbs.specialGroups) {
@@ -89,23 +100,25 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     notices.push(...cr005.notices);
   }
 
-  notices.push(...evaluateNominalRates(nfe, issuedAt));
-  for (const totalGroup of nfe.totals?.uncheckedGroups ?? []) {
-    const group = UNCHECKED_TOTAL_GROUPS[totalGroup];
-    // Com o grupo no item, o aviso do item já diz que ele não foi recalculado.
-    if (!nfe.items.some((item) => item.ibsCbs?.specialGroups.includes(group))) {
-      notices.push({
-        code: "NOT_CHECKED",
-        itemNumber: null,
-        group,
-        message: `Totais da nota: o grupo ${totalGroup} de IBSCBSTot foi informado, mas nenhum item tem ${SPECIAL_GROUP_LABELS[group]}. O total não foi conferido.`,
-      });
+  if (!isGroupUndue) {
+    notices.push(...evaluateNominalRates(nfe, issuedAt));
+    for (const totalGroup of nfe.totals?.uncheckedGroups ?? []) {
+      const group = UNCHECKED_TOTAL_GROUPS[totalGroup];
+      // Com o grupo no item, o aviso do item já diz que ele não foi recalculado.
+      if (!nfe.items.some((item) => item.ibsCbs?.specialGroups.includes(group))) {
+        notices.push({
+          code: "NOT_CHECKED",
+          itemNumber: null,
+          group,
+          message: `Totais da nota: o grupo ${totalGroup} de IBSCBSTot foi informado, mas nenhum item tem ${SPECIAL_GROUP_LABELS[group]}. O total não foi conferido.`,
+        });
+      }
     }
+    notices.push(
+      ...buildUnrecognizedTagsNotices(null, "IBSCBSTot", nfe.totals?.unrecognizedTags ?? []),
+    );
+    findings.push(...evaluateCr006(nfe));
   }
-  notices.push(
-    ...buildUnrecognizedTagsNotices(null, "IBSCBSTot", nfe.totals?.unrecognizedTags ?? []),
-  );
-  findings.push(...evaluateCr006(nfe));
 
   const errorCount = findings.filter((item) => item.severity === "error").length;
   const warningCount = findings.filter((item) => item.severity === "warning").length;

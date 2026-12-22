@@ -1,6 +1,5 @@
 import { findClassTrib, findCst } from "@audita-reforma/dados";
 import type { ClassTribEntry, CstEntry, IsoDate } from "@audita-reforma/dados";
-import { toCalendarDate } from "../calendar-date.js";
 import type {
   AuditFinding,
   AuditNotice,
@@ -12,7 +11,10 @@ import { GOV_PURCHASE_VALIDATIONS, GROUP_RULES } from "./group-rules.js";
 import type { GroupRule } from "./group-rules.js";
 import { buildCr001LegalBasis } from "./legal-basis.js";
 import type { RuleTableReference } from "./legal-basis.js";
+import { buildContext, findUnusableTags } from "./requirement-context.js";
+import type { RequirementContext } from "./requirement-context.js";
 import { describeRejection } from "./tax-slice.js";
+import { evaluateUndueIbsCbs } from "./undue-ibscbs.js";
 
 export interface Cr001Evaluation {
   readonly findings: readonly AuditFinding[];
@@ -40,25 +42,10 @@ const MONOPHASIC_MANDATORY_DATE = "2027-01-01";
  */
 const REVERSAL_EXCEPTION_END_DATE = "2027-03-22";
 
-// Domínios do esquema oficial (PL_010i v1.03, leiauteNFe_v4.00.xsd).
-const ISSUE_PURPOSES = /^[1-6]$/;
-const TAX_REGIME_CODES = /^[1-4]$/;
-const IBS_CBS_REGIME_TYPES = /^[1-4]$/;
-const CREDIT_NOTE_TYPES = /^0[1-6]$/;
-const DEBIT_NOTE_TYPES = /^0[1-9]$/;
+/** Primeiro dígito do CFOP no esquema oficial (PL_010i v1.03, leiauteNFe_v4.00.xsd). */
 const CFOP_CODES = /^[123567]\d{3}$/;
 
 type NoticeGroup = "IBSCBS" | GroupRule["group"];
-
-/** Dados da nota que definem se o grupo é exigível. */
-interface RequirementContext {
-  readonly issuedAt: IsoDate | null;
-  readonly issuePurpose: string | null;
-  readonly creditNoteType: string | null;
-  readonly debitNoteType: string | null;
-  readonly taxRegimeCode: string | null;
-  readonly ibsCbsRegimeType: string | null;
-}
 
 /**
  * Exigibilidade do grupo: `waived` só com dispensa certa; `uncertain` vira aviso NOT_CHECKED;
@@ -74,44 +61,6 @@ const NOTHING: Cr001Evaluation = { findings: [], notices: [] };
 
 function uncertain(reason: string): Requirement {
   return { kind: "uncertain", reason };
-}
-
-function buildContext(document: ParsedNfeDocumentMeta): RequirementContext {
-  return {
-    issuedAt: toCalendarDate(document.issuedAt),
-    issuePurpose: document.issuePurpose ?? null,
-    creditNoteType: document.creditNoteType ?? null,
-    debitNoteType: document.debitNoteType ?? null,
-    taxRegimeCode: document.issuer?.taxRegimeCode ?? null,
-    ibsCbsRegimeType: document.issuer?.ibsCbsRegimeType ?? null,
-  };
-}
-
-/** Nomeia as tags ausentes ou fora do domínio que impedem definir a exigência. */
-function findUnusableTags(context: RequirementContext): readonly string[] {
-  const isInvalidOptional = (value: string | null, domain: RegExp): boolean =>
-    value !== null && !domain.test(value);
-
-  const unusable: string[] = [];
-  if (context.issuedAt === null) {
-    unusable.push("dhEmi");
-  }
-  if (context.issuePurpose === null || !ISSUE_PURPOSES.test(context.issuePurpose)) {
-    unusable.push("finNFe");
-  }
-  if (context.taxRegimeCode === null || !TAX_REGIME_CODES.test(context.taxRegimeCode)) {
-    unusable.push("CRT");
-  }
-  if (isInvalidOptional(context.creditNoteType, CREDIT_NOTE_TYPES)) {
-    unusable.push("tpNFCredito");
-  }
-  if (isInvalidOptional(context.debitNoteType, DEBIT_NOTE_TYPES)) {
-    unusable.push("tpNFDebito");
-  }
-  if (isInvalidOptional(context.ibsCbsRegimeType, IBS_CBS_REGIME_TYPES)) {
-    unusable.push("tpRegimeIBSCBS");
-  }
-  return unusable;
 }
 
 function describeUnusableTags(tags: readonly string[]): string {
@@ -264,9 +213,7 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
       "para o optante pelo Simples Nacional, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II)",
     );
   }
-  if (taxRegimeCode === "4") {
-    return uncertain("o MEI (CRT=4) não deve informar o grupo IBSCBS (NT 2026.005)");
-  }
+  // O MEI com data e finalidade válidas não chega aqui: o próprio IBSCBS é indevido.
   return { kind: "required", issuedAt };
 }
 
@@ -507,7 +454,8 @@ function evaluateGovPurchaseGroup(
  * CR001 — Confere a presença do grupo IBSCBS no item e dos grupos que o CST e o cClassTrib exigem
  * ou proíbem nas tabelas oficiais. A falta de IBSCBS, gIBSCBS e gIBSCBSMono também depende da
  * finalidade, do regime do emitente e da data de emissão: só gera erro quando a exigência é
- * certa; na dúvida, devolve aviso NOT_CHECKED.
+ * certa; na dúvida, devolve aviso NOT_CHECKED. IBSCBS indevido em NF-e de ajuste ou de MEI gera
+ * um único achado no item.
  */
 export function evaluateCr001(
   item: ParsedNfeItem,
@@ -534,6 +482,12 @@ export function evaluateCr001(
     );
   }
 
+  const undue = evaluateUndueIbsCbs(itemNumber, context);
+  if (undue.finding !== null) {
+    // A correção é retirar o grupo: apontar erros dentro dele daria instruções contraditórias.
+    return { findings: [undue.finding], notices: [] };
+  }
+
   // CST inexistente ou ausente é apontado pela CR002; sem ele, não há indicador a conferir.
   const codes = findItemCodes(ibsCbs);
   const evaluations =
@@ -552,6 +506,9 @@ export function evaluateCr001(
         context,
       ),
     ],
-    notices: evaluations.flatMap((evaluation) => evaluation.notices),
+    notices: [
+      ...(undue.notice !== null ? [undue.notice] : []),
+      ...evaluations.flatMap((evaluation) => evaluation.notices),
+    ],
   };
 }

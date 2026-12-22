@@ -25,7 +25,7 @@ function getRulesCatalog(): readonly RuleDocItem[] {
       checks:
         "Verifica se cada item da NF-e traz o grupo <IBSCBS> e exatamente os grupos que o CST e o cClassTrib exigem na tabela oficial: tributação normal, monofásica ou regular, transferência e estorno de crédito, ajuste de competência e crédito presumido da Zona Franca de Manaus. Confere também o grupo de compra governamental. Leva em conta a finalidade da nota (finNFe), o regime do emitente (CRT) e a data de emissão.",
       triggersWhen:
-        "Falta <IBSCBS> ou outro grupo exigido, ou aparece um grupo que o CST ou o cClassTrib não admite. A falta do grupo da tributação monofásica só é erro em notas emitidas a partir de 01/01/2027. Quando não dá para afirmar que o grupo é exigido, a nota recebe um aviso NOT_CHECKED em vez de erro.",
+        "Falta <IBSCBS> ou outro grupo exigido, ou aparece um grupo que o CST ou o cClassTrib não admite. Também é erro informar <IBSCBS> em nota de ajuste emitida a partir de 04/12/2026 (NT 2025.002, regra UB12-05) ou em nota de MEI emitida a partir de 30/10/2026 (NT 2026.005), exceto devolução e retorno por recusa. Quando o grupo é indevido, o conteúdo dele e os totais não são conferidos. A falta do grupo da tributação monofásica só é erro em notas emitidas a partir de 01/01/2027. Quando não dá para afirmar que o grupo é exigido ou proibido, a nota recebe um aviso NOT_CHECKED em vez de erro.",
       basis: buildCr001LegalBasis(),
     },
     {
