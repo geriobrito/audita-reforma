@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Fixture sintética — CR005: item com IBS UF e vIBS divergentes (R$ 0,80 vs R$ 0,50) -->
+<!-- Fixture sintética — CR005: item com IBS UF e vIBS divergentes (R$ 0,40 vs R$ 0,10) -->
 <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
-  <infNFe Id="NFe51270100000000000191550010000000071000000079" versao="4.00">
+  <infNFe Id="NFe51261200000000000191550010000000071000000074" versao="4.00">
     <ide>
       <cUF>51</cUF>
       <mod>55</mod>
       <serie>1</serie>
       <nNF>7</nNF>
-      <dhEmi>2027-01-15T15:00:00-04:00</dhEmi>
+      <dhEmi>2026-12-15T15:00:00-04:00</dhEmi>
     </ide>
     <emit>
       <CNPJ>00000000000191</CNPJ>
@@ -25,14 +25,14 @@
           <gIBSCBS>
             <vBC>100.00</vBC>
             <gIBSUF>
-              <pIBSUF>0.5000</pIBSUF>
-              <vIBSUF>0.80</vIBSUF>
+              <pIBSUF>0.1000</pIBSUF>
+              <vIBSUF>0.40</vIBSUF>
             </gIBSUF>
             <gIBSMun>
               <pIBSMun>0.0000</pIBSMun>
               <vIBSMun>0.00</vIBSMun>
             </gIBSMun>
-            <vIBS>0.80</vIBS>
+            <vIBS>0.40</vIBS>
             <gCBS>
               <pCBS>0.9000</pCBS>
               <vCBS>0.90</vCBS>
@@ -48,14 +48,14 @@
           <gIBSUF>
             <vDif>0.00</vDif>
             <vDevTrib>0.00</vDevTrib>
-            <vIBSUF>0.80</vIBSUF>
+            <vIBSUF>0.40</vIBSUF>
           </gIBSUF>
           <gIBSMun>
             <vDif>0.00</vDif>
             <vDevTrib>0.00</vDevTrib>
             <vIBSMun>0.00</vIBSMun>
           </gIBSMun>
-          <vIBS>0.80</vIBS>
+          <vIBS>0.40</vIBS>
           <vCredPres>0.00</vCredPres>
           <vCredPresCondSus>0.00</vCredPresCondSus>
         </gIBS>

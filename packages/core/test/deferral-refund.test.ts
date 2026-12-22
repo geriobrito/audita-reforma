@@ -153,7 +153,9 @@ describe("CR004/CR005 — devolução de tributo (gDevTrib)", () => {
   ])("%s", (_label, issuedAt, fields, noticeCount) => {
     const result = auditRefund(issuedAt);
     expect(result.fields).toEqual(fields);
-    expect(result.notices.map((notice) => notice.group)).toEqual(
+    // Sem data válida, a nota recebe também o aviso geral de dhEmi.
+    const itemNotices = result.notices.filter((notice) => notice.itemNumber !== null);
+    expect(itemNotices.map((notice) => notice.group)).toEqual(
       Array.from({ length: noticeCount }, () => "gDevTrib"),
     );
   });

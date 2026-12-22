@@ -56,8 +56,15 @@ export function FaqSection() {
               tabelado) cujo recálculo automático ainda está fora do escopo desta versão, ou não
               traz o grupo de IBS/CBS sem que seja possível confirmar se ele era exigido (como em
               devoluções e combustíveis). Também recebe o aviso a nota com devolução de tributo (
-              <code>gDevTrib</code>) emitida antes de esse grupo ser proibido. Em vez de gerar um alerta falso, o sistema separa esses casos como aviso{" "}
+              <code>gDevTrib</code>) emitida antes de esse grupo ser proibido, com data de emissão
+              inválida, com tags que o esquema oficial não prevê ou com alíquota diferente da fixada
+              em lei. Em vez de gerar um alerta falso, o sistema separa esses casos como aviso{" "}
               <code>NOT_CHECKED</code> para revisão manual do contador.
+            </p>
+            <p>
+              Nas notas tributadas emitidas a partir de 2027, esse status é esperado: a tabela
+              oficial com a alíquota da CBS ainda não faz parte desta versão, e a alíquota informada
+              na nota não tem com o que ser comparada. As demais regras continuam valendo.
             </p>
           </div>
         </details>

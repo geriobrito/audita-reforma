@@ -47,14 +47,23 @@ console.log(buildCr001LegalBasis().articles);
 
 | Regra | O que confere |
 | --- | --- |
-| `CR001` | Presença do grupo `<IBSCBS>` e de `<gIBSCBS>` quando o CST exige tributação normal, conforme a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro. |
+| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro. |
 | `CR002` | Existência e vigência do `CST` na data de emissão (`dhEmi`) conforme tabela oficial. |
-| `CR003` | Existência, compatibilidade com o `CST` e vigência do `cClassTrib` em `dhEmi`. |
+| `CR003` | Existência, compatibilidade com o `CST`, permissão de uso na NF-e (modelo 55) e vigência do `cClassTrib` em `dhEmi`. |
 | `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
 | `CR005` | IBS da UF e do Município: as mesmas conferências da `CR004` (`gDevTrib` proibido a partir de 03/08/2026) e recálculo de `vIBSUF`, `vIBSMun` e `vIBS`, incluindo compra governamental e dedução de crédito presumido quando `indDeduzCredPres = 1`. |
-| `CR006` | Totalizadores presentes em `total/IBSCBSTot` comparados à soma exata dos itens. |
+| `CR006` | Presença de `total/IBSCBSTot` quando algum item tem `IBSCBS` e totalizadores, inclusive o estorno de crédito, comparados à soma exata dos itens. Total ausente conta como zero; só `vBCIBSCBS` é opcional. |
 
-Os valores recalculados têm tolerância de R$ 0,01.
+Os valores recalculados têm tolerância de R$ 0,01. Os totais da `CR006` são comparados sem tolerância.
+
+Avisos `NOT_CHECKED` que não dependem de uma regra:
+
+- **Grupo presente, mas não recalculado:** `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gTribSN`, `gCredPresIBSZFM`, `gTribRegular`, `gEstornoCred`, `gTribCompraGov`, `gALCZFMCBS` e `indTransicao408`.
+- **Tag desconhecida (`naoReconhecido`):** tag que o esquema oficial não prevê em `IBSCBS`, `gIBSCBS`, `gIBSUF`, `gIBSMun`, `gCBS` ou `IBSCBSTot`.
+- **Data de emissão (`dhEmi`):** ausente, ilegível ou inexistente no calendário. Sem ela, a vigência de `CST` e `cClassTrib` não é conferida.
+- **Alíquota nominal (`pIBSUF`, `pIBSMun`, `pCBS`):** diferente da fixada na LC 214/2025 (0,1% de IBS e 0,9% de CBS em 2026; 0,05% de IBS estadual e 0,05% de IBS municipal em 2027 e 2028), ou diferente de zero nos códigos de tributação regular.
+
+A alíquota da CBS a partir de 2027 e a do IBS a partir de 2029 ainda não estão em `@audita-reforma/dados`, e o IBS de compra governamental a partir de 2027 não é comparado. Nesses casos, a nota recebe um único aviso: **toda nota tributada emitida a partir de 2027 fica, no mínimo, como não conferida**.
 
 Limites da conferência de `CR004` e `CR005`:
 

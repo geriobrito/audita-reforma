@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — estorno de crédito de 999,00 no item e de 1,00 no total -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51261200000000000191550010000003131000003131" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>313</nNF>
+      <dhEmi>2026-12-15T12:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
+    </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      <CRT>3</CRT>
+    </emit>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-313</cProd>
+        <xProd>Item sintético para conferência de grupos obrigatórios</xProd>
+        <CFOP>5102</CFOP>
+      </prod>
+      <imposto>
+        <IBSCBS>
+          <CST>410</CST>
+          <cClassTrib>410030</cClassTrib>
+          <gEstornoCred>
+            <vIBSEstCred>999.00</vIBSEstCred>
+            <vCBSEstCred>999.00</vCBSEstCred>
+          </gEstornoCred>
+        </IBSCBS>
+      </imposto>
+    </det>
+    <total>
+      <IBSCBSTot>
+        <gEstornoCred>
+          <vIBSEstCred>1.00</vIBSEstCred>
+          <vCBSEstCred>1.00</vCBSEstCred>
+        </gEstornoCred>
+      </IBSCBSTot>
+    </total>
+  </infNFe>
+</NFe>

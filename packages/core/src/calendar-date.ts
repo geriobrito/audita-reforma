@@ -1,6 +1,6 @@
 import type { IsoDate } from "@audita-reforma/dados";
 
-/** Aceita só datas que existem no calendário: o extrator valida apenas o formato. */
+/** Aceita só datas no formato AAAA-MM-DD que existem no calendário. */
 export function toCalendarDate(value: IsoDate | null): IsoDate | null {
   if (value === null || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return null;

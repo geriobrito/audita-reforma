@@ -1,4 +1,5 @@
 import { getManifest } from "@audita-reforma/dados";
+import { toCalendarDate } from "../calendar-date.js";
 import type {
   AuditFinding,
   AuditNotice,
@@ -14,6 +15,8 @@ import { evaluateCr003 } from "./cr003.js";
 import { evaluateCr004 } from "./cr004.js";
 import { evaluateCr005 } from "./cr005.js";
 import { evaluateCr006 } from "./cr006.js";
+import { evaluateNominalRates } from "./nominal-rate.js";
+import { buildUnrecognizedTagsNotices } from "./unrecognized-tags.js";
 
 const SPECIAL_GROUP_LABELS: Record<SpecialIbsCbsGroup, string> = {
   gIBSCBSMono: "tributação monofásica (gIBSCBSMono)",
@@ -24,13 +27,29 @@ const SPECIAL_GROUP_LABELS: Record<SpecialIbsCbsGroup, string> = {
   gTribRegular: "tributação regular complementar (gTribRegular)",
   gALCZFMCBS: "regime específico ALC/ZFM da CBS (gALCZFMCBS)",
   indTransicao408: "regra de transição do art. 408 da LC 214/2025 (indTransicao408)",
+  gEstornoCred: "estorno de crédito (gEstornoCred)",
+  gTribCompraGov: "tributação de compra governamental (gTribCompraGov)",
 };
+
+/** Grupo do item que corresponde a cada grupo de total ainda não conferido. */
+const UNCHECKED_TOTAL_GROUPS = { gMono: "gIBSCBSMono", gTribSN: "gTribSN" } as const;
 
 export const CORE_VERSION = "0.1.1";
 
 export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   const findings: AuditFinding[] = [];
   const notices: AuditNotice[] = [];
+
+  const issuedAt = toCalendarDate(nfe.document.issuedAt);
+  if (issuedAt === null) {
+    notices.push({
+      code: "NOT_CHECKED",
+      itemNumber: null,
+      group: "dhEmi",
+      message:
+        "Data de emissão (dhEmi) ausente ou inválida. Sem ela, não foram conferidas a vigência do CST e do cClassTrib nem as demais regras que dependem da data.",
+    });
+  }
 
   let checkedItems = 0;
 
@@ -46,14 +65,21 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
           message: `Item ${item.itemNumber}: contém ${SPECIAL_GROUP_LABELS[group]}, ainda não recalculado automaticamente por esta versão do núcleo.`,
         });
       }
+      notices.push(
+        ...buildUnrecognizedTagsNotices(
+          item.itemNumber,
+          "IBSCBS",
+          item.ibsCbs.unrecognizedTags ?? [],
+        ),
+      );
     }
 
     const cr001 = evaluateCr001(item, nfe.document);
     findings.push(...cr001.findings);
     notices.push(...cr001.notices);
 
-    findings.push(...evaluateCr002(item, nfe.document.issuedAt));
-    findings.push(...evaluateCr003(item, nfe.document.issuedAt));
+    findings.push(...evaluateCr002(item, issuedAt));
+    findings.push(...evaluateCr003(item, issuedAt));
     const cr004 = evaluateCr004(item, nfe.document);
     findings.push(...cr004.findings);
     notices.push(...cr004.notices);
@@ -63,6 +89,22 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     notices.push(...cr005.notices);
   }
 
+  notices.push(...evaluateNominalRates(nfe, issuedAt));
+  for (const totalGroup of nfe.totals?.uncheckedGroups ?? []) {
+    const group = UNCHECKED_TOTAL_GROUPS[totalGroup];
+    // Com o grupo no item, o aviso do item já diz que ele não foi recalculado.
+    if (!nfe.items.some((item) => item.ibsCbs?.specialGroups.includes(group))) {
+      notices.push({
+        code: "NOT_CHECKED",
+        itemNumber: null,
+        group,
+        message: `Totais da nota: o grupo ${totalGroup} de IBSCBSTot foi informado, mas nenhum item tem ${SPECIAL_GROUP_LABELS[group]}. O total não foi conferido.`,
+      });
+    }
+  }
+  notices.push(
+    ...buildUnrecognizedTagsNotices(null, "IBSCBSTot", nfe.totals?.unrecognizedTags ?? []),
+  );
   findings.push(...evaluateCr006(nfe));
 
   const errorCount = findings.filter((item) => item.severity === "error").length;

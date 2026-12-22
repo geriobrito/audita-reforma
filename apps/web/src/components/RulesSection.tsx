@@ -21,11 +21,11 @@ function getRulesCatalog(): readonly RuleDocItem[] {
   return [
     {
       code: "CR001",
-      title: "Presença do grupo IBSCBS",
+      title: "Presença dos grupos de IBS e CBS",
       checks:
-        "Verifica se cada item da NF-e traz o grupo <IBSCBS> e, quando o CST exige tributação normal, se o subgrupo <gIBSCBS> foi preenchido. Leva em conta a finalidade da nota (finNFe), o regime do emitente (CRT) e a data de emissão.",
+        "Verifica se cada item da NF-e traz o grupo <IBSCBS> e exatamente os grupos que o CST e o cClassTrib exigem na tabela oficial: tributação normal, monofásica ou regular, transferência e estorno de crédito, ajuste de competência e crédito presumido da Zona Franca de Manaus. Confere também o grupo de compra governamental. Leva em conta a finalidade da nota (finNFe), o regime do emitente (CRT) e a data de emissão.",
       triggersWhen:
-        "O grupo era exigido na data de emissão e o item não possui <IBSCBS>, ou traz um CST que exige tributação sem informar <gIBSCBS> (nem outro grupo específico aplicável). Quando não dá para afirmar que o grupo é exigido, a nota recebe um aviso NOT_CHECKED em vez de erro.",
+        "Falta <IBSCBS> ou outro grupo exigido, ou aparece um grupo que o CST ou o cClassTrib não admite. A falta do grupo da tributação monofásica só é erro em notas emitidas a partir de 01/01/2027. Quando não dá para afirmar que o grupo é exigido, a nota recebe um aviso NOT_CHECKED em vez de erro.",
       basis: buildCr001LegalBasis(),
     },
     {
@@ -39,11 +39,11 @@ function getRulesCatalog(): readonly RuleDocItem[] {
     },
     {
       code: "CR003",
-      title: "Compatibilidade e vigência do cClassTrib",
+      title: "Compatibilidade, modelo e vigência do cClassTrib",
       checks:
-        "Confere se o cClassTrib de 6 dígitos existe na tabela oficial, se pertence ao mesmo CST informado no item e se estava vigente em dhEmi.",
+        "Confere se o cClassTrib de 6 dígitos existe na tabela oficial, se pertence ao mesmo CST informado no item, se é permitido na NF-e (modelo 55) e se estava vigente em dhEmi.",
       triggersWhen:
-        "O cClassTrib está ausente, não existe na tabela oficial, aponta para outro CST ou estava fora de vigência na data de emissão.",
+        "O cClassTrib está ausente, não existe na tabela oficial, pertence a outro CST, não é permitido na NF-e ou estava fora de vigência na data de emissão.",
       basis: buildCr003LegalBasis(),
     },
     {
@@ -68,9 +68,9 @@ function getRulesCatalog(): readonly RuleDocItem[] {
       code: "CR006",
       title: "Totalização em total/IBSCBSTot",
       checks:
-        "Soma os itens da nota e compara com cada totalizador presente em IBSCBSTot (vBCIBSCBS quando informado, vDif, vDevTrib, vIBSUF, vIBSMun, vIBS, vCBS, vCredPres e vCredPresCondSus).",
+        "Soma os itens da nota e compara com os totalizadores de IBSCBSTot (vBCIBSCBS quando informado, vDif, vDevTrib, vIBSUF, vIBSMun, vIBS, vCBS, vCredPres, vCredPresCondSus e o estorno de crédito). Total não informado conta como zero.",
       triggersWhen:
-        "O grupo IBSCBSTot está ausente havendo itens tributados/com crédito presumido, ou qualquer totalizador presente difere da soma exata dos itens.",
+        "O grupo IBSCBSTot está ausente e algum item tem o grupo IBSCBS, mesmo sem tributação, ou algum totalizador difere da soma exata dos itens.",
       basis: buildCr006LegalBasis(),
     },
   ];

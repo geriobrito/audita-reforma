@@ -2,13 +2,13 @@
 <!-- Fixture sintética (dados fictícios) — NF-e modelo 55 válida com 2 itens e assinatura sintética -->
 <nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
   <NFe xmlns="http://www.portalfiscal.inf.br/nfe">
-    <infNFe Id="NFe51270100000000000191550010000000011000000010" versao="4.00">
+    <infNFe Id="NFe51261200000000000191550010000000011000000011" versao="4.00">
       <ide>
         <cUF>51</cUF>
         <mod>55</mod>
         <serie>1</serie>
         <nNF>1</nNF>
-        <dhEmi>2027-01-15T10:30:00-04:00</dhEmi>
+        <dhEmi>2026-12-15T10:30:00-04:00</dhEmi>
       </ide>
       <emit>
         <CNPJ>00000000000191</CNPJ>
@@ -30,10 +30,10 @@
                 <vIBSUF>0.10</vIBSUF>
               </gIBSUF>
               <gIBSMun>
-                <pIBSMun>0.0500</pIBSMun>
-                <vIBSMun>0.05</vIBSMun>
+                <pIBSMun>0.0000</pIBSMun>
+                <vIBSMun>0.00</vIBSMun>
               </gIBSMun>
-              <vIBS>0.15</vIBS>
+              <vIBS>0.10</vIBS>
               <gCBS>
                 <pCBS>0.9000</pCBS>
                 <vCBS>0.90</vCBS>
@@ -54,29 +54,29 @@
             <gIBSCBS>
               <vBC>200.00</vBC>
               <gIBSUF>
-                <pIBSUF>1.0000</pIBSUF>
+                <pIBSUF>0.1000</pIBSUF>
                 <gRed>
                   <pRedAliq>60.0000</pRedAliq>
-                  <pAliqEfet>0.4000</pAliqEfet>
+                  <pAliqEfet>0.0400</pAliqEfet>
                 </gRed>
-                <vIBSUF>0.80</vIBSUF>
+                <vIBSUF>0.08</vIBSUF>
               </gIBSUF>
               <gIBSMun>
-                <pIBSMun>0.5000</pIBSMun>
+                <pIBSMun>0.0000</pIBSMun>
                 <gRed>
                   <pRedAliq>60.0000</pRedAliq>
-                  <pAliqEfet>0.2000</pAliqEfet>
+                  <pAliqEfet>0.0000</pAliqEfet>
                 </gRed>
-                <vIBSMun>0.40</vIBSMun>
+                <vIBSMun>0.00</vIBSMun>
               </gIBSMun>
-              <vIBS>1.20</vIBS>
+              <vIBS>0.08</vIBS>
               <gCBS>
-                <pCBS>2.0000</pCBS>
+                <pCBS>0.9000</pCBS>
                 <gRed>
                   <pRedAliq>60.0000</pRedAliq>
-                  <pAliqEfet>0.8000</pAliqEfet>
+                  <pAliqEfet>0.3600</pAliqEfet>
                 </gRed>
-                <vCBS>1.60</vCBS>
+                <vCBS>0.72</vCBS>
               </gCBS>
             </gIBSCBS>
           </IBSCBS>
@@ -89,21 +89,21 @@
             <gIBSUF>
               <vDif>0.00</vDif>
               <vDevTrib>0.00</vDevTrib>
-              <vIBSUF>0.90</vIBSUF>
+              <vIBSUF>0.18</vIBSUF>
             </gIBSUF>
             <gIBSMun>
               <vDif>0.00</vDif>
               <vDevTrib>0.00</vDevTrib>
-              <vIBSMun>0.45</vIBSMun>
+              <vIBSMun>0.00</vIBSMun>
             </gIBSMun>
-            <vIBS>1.35</vIBS>
+            <vIBS>0.18</vIBS>
             <vCredPres>0.00</vCredPres>
             <vCredPresCondSus>0.00</vCredPresCondSus>
           </gIBS>
           <gCBS>
             <vDif>0.00</vDif>
             <vDevTrib>0.00</vDevTrib>
-            <vCBS>2.50</vCBS>
+            <vCBS>1.62</vCBS>
             <vCredPres>0.00</vCredPres>
             <vCredPresCondSus>0.00</vCredPresCondSus>
           </gCBS>
@@ -114,7 +114,7 @@
       <SignedInfo>
         <CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/>
         <SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1"/>
-        <Reference URI="#NFe51270100000000000191550010000000011000000010">
+        <Reference URI="#NFe51261200000000000191550010000000011000000011">
           <DigestValue>SINTETICOBASE64DIGEST==</DigestValue>
         </Reference>
       </SignedInfo>

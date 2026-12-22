@@ -1,13 +1,18 @@
-import { findCst } from "@audita-reforma/dados";
-import type { IsoDate } from "@audita-reforma/dados";
+import { findClassTrib, findCst } from "@audita-reforma/dados";
+import type { ClassTribEntry, CstEntry, IsoDate } from "@audita-reforma/dados";
+import { toCalendarDate } from "../calendar-date.js";
 import type {
   AuditFinding,
   AuditNotice,
+  ParsedIbsCbsGroup,
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
 } from "../types.js";
-import { toCalendarDate } from "./calendar-date.js";
+import { GOV_PURCHASE_VALIDATIONS, GROUP_RULES } from "./group-rules.js";
+import type { GroupRule } from "./group-rules.js";
 import { buildCr001LegalBasis } from "./legal-basis.js";
+import type { RuleTableReference } from "./legal-basis.js";
+import { describeRejection } from "./tax-slice.js";
 
 export interface Cr001Evaluation {
   readonly findings: readonly AuditFinding[];
@@ -27,6 +32,13 @@ const IMPORT_MANDATORY_DATE = "2027-01-01";
  * optantes pelo Simples Nacional. Em 2026, ver também a LC 214/2025, art. 348, III, "c".
  */
 const SIMPLES_MANDATORY_DATE = "2027-03-01";
+/** Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 2º: tributação monofásica de combustíveis. */
+const MONOPHASIC_MANDATORY_DATE = "2027-01-01";
+/**
+ * NT 2025.002 v1.60, cronograma: nesta data a regra UB116-10 perde, em produção, a exceção da
+ * nota de débito por perda em estoque (tpNFDebito=07).
+ */
+const REVERSAL_EXCEPTION_END_DATE = "2027-03-22";
 
 // Domínios do esquema oficial (PL_010i v1.03, leiauteNFe_v4.00.xsd).
 const ISSUE_PURPOSES = /^[1-6]$/;
@@ -36,7 +48,7 @@ const CREDIT_NOTE_TYPES = /^0[1-6]$/;
 const DEBIT_NOTE_TYPES = /^0[1-9]$/;
 const CFOP_CODES = /^[123567]\d{3}$/;
 
-type NoticeGroup = "IBSCBS" | "gIBSCBS";
+type NoticeGroup = "IBSCBS" | GroupRule["group"];
 
 /** Dados da nota que definem se o grupo é exigível. */
 interface RequirementContext {
@@ -58,6 +70,7 @@ type Requirement =
   | { readonly kind: "required"; readonly issuedAt: IsoDate };
 
 const WAIVED: Requirement = { kind: "waived" };
+const NOTHING: Cr001Evaluation = { findings: [], notices: [] };
 
 function uncertain(reason: string): Requirement {
   return { kind: "uncertain", reason };
@@ -180,24 +193,38 @@ function resolveIbsCbsRequirement(
   return { kind: "required", issuedAt };
 }
 
-/** Exigibilidade do subgrupo gIBSCBS quando o CST exige tributação (regra UB13-30). */
-function resolveGIbsCbsRequirement(context: RequirementContext): Requirement {
-  const { issuedAt, issuePurpose, creditNoteType, debitNoteType } = context;
-
-  // NT 2025.002 v1.61, regra UB13-30, exceção 1.
-  if (
+/** NT 2025.002 v1.61: exceção comum às regras UB13-30 (exceção 1) e UB13-40. */
+function mirrorsAnotherInvoice(context: RequirementContext): boolean {
+  const { issuePurpose, creditNoteType, debitNoteType } = context;
+  return (
     issuePurpose === "4" ||
     creditNoteType === "03" ||
     creditNoteType === "06" ||
     debitNoteType === "07" ||
     debitNoteType === "09"
-  ) {
+  );
+}
+
+/** Exigibilidade do subgrupo gIBSCBS quando o CST exige tributação (regra UB13-30). */
+function resolveGIbsCbsRequirement(
+  context: RequirementContext,
+  hasSimplesGroup: boolean,
+): Requirement {
+  const { issuedAt } = context;
+  const isSimplesWithoutRegime =
+    context.taxRegimeCode === "1" && context.ibsCbsRegimeType === null;
+
+  // NT 2026.005 v1.01: o Simples sem tpRegimeIBSCBS informa gTribSN no lugar de gIBSCBS.
+  if (isSimplesWithoutRegime && hasSimplesGroup) {
+    return WAIVED;
+  }
+  if (mirrorsAnotherInvoice(context)) {
     return uncertain(
       "a rejeição 1022 não se aplica a devolução, retorno por recusa ou perda em estoque (NT 2025.002, regra UB13-30, exceção 1); confira o item com a nota de origem",
     );
   }
   // NT 2025.002 v1.61, regra UB13-30, exceção 2.
-  if (context.taxRegimeCode === "1" && context.ibsCbsRegimeType === null) {
+  if (isSimplesWithoutRegime) {
     return uncertain(
       "a rejeição 1022 não se aplica ao Simples Nacional (CRT=1) sem tpRegimeIBSCBS (NT 2025.002, regra UB13-30, exceção 2); confira se o grupo do Simples (gTribSN) é devido",
     );
@@ -214,6 +241,35 @@ function resolveGIbsCbsRequirement(context: RequirementContext): Requirement {
   return { kind: "required", issuedAt };
 }
 
+/** Exigibilidade de gIBSCBSMono quando o CST exige tributação monofásica (regra UB13-40). */
+function resolveMonophasicRequirement(context: RequirementContext): Requirement {
+  const { issuedAt, taxRegimeCode } = context;
+
+  if (mirrorsAnotherInvoice(context)) {
+    return uncertain(
+      "a rejeição 1116 não se aplica a devolução, retorno por recusa ou perda em estoque (NT 2025.002, regra UB13-40, exceção); confira o item com a nota de origem",
+    );
+  }
+  const unusableTags = findUnusableTags(context);
+  if (issuedAt === null || unusableTags.length > 0) {
+    return uncertain(describeUnusableTags(unusableTags));
+  }
+  if (issuedAt < MONOPHASIC_MANDATORY_DATE) {
+    return uncertain(
+      "a obrigação de informar a tributação monofásica de combustíveis só começa em 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 2º)",
+    );
+  }
+  if ((taxRegimeCode === "1" || taxRegimeCode === "2") && issuedAt < SIMPLES_MANDATORY_DATE) {
+    return uncertain(
+      "para o optante pelo Simples Nacional, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II)",
+    );
+  }
+  if (taxRegimeCode === "4") {
+    return uncertain("o MEI (CRT=4) não deve informar o grupo IBSCBS (NT 2026.005)");
+  }
+  return { kind: "required", issuedAt };
+}
+
 function buildMissingIbsCbsMessage(itemNumber: number, issuedAt: IsoDate): string {
   // O XML não identifica com segurança o emitente que não é contribuinte do ICMS.
   const nonIcmsCaveat =
@@ -224,7 +280,7 @@ function buildMissingIbsCbsMessage(itemNumber: number, issuedAt: IsoDate): strin
 }
 
 function toNotice(itemNumber: number, group: NoticeGroup, reason: string): AuditNotice {
-  const label = group === "IBSCBS" ? "grupo IBSCBS" : "subgrupo gIBSCBS";
+  const label = group === "gIBSCBS" ? "subgrupo gIBSCBS" : `grupo ${group}`;
   return {
     code: "NOT_CHECKED",
     itemNumber,
@@ -241,7 +297,7 @@ function toEvaluation(
 ): Cr001Evaluation {
   switch (requirement.kind) {
     case "waived":
-      return { findings: [], notices: [] };
+      return NOTHING;
     case "uncertain":
       return { findings: [], notices: [toNotice(itemNumber, group, requirement.reason)] };
     case "required":
@@ -249,11 +305,209 @@ function toEvaluation(
   }
 }
 
+/** Entradas oficiais do item. classTrib é null se não existe ou é de outro CST (CR003). */
+interface ItemCodes {
+  readonly cst: CstEntry;
+  readonly classTrib: ClassTribEntry | null;
+}
+
+/** Código que decide o grupo, com a tabela que o fundamenta. */
+interface GroupDecision {
+  readonly isRequired: boolean;
+  readonly code: string;
+  readonly reference: RuleTableReference;
+}
+
+function findItemCodes(ibsCbs: ParsedIbsCbsGroup): ItemCodes | null {
+  const cst = ibsCbs.cst !== null ? findCst(ibsCbs.cst) : undefined;
+  if (!cst) {
+    return null;
+  }
+  const classTrib = ibsCbs.cClassTrib !== null ? findClassTrib(ibsCbs.cClassTrib) : undefined;
+  return { cst, classTrib: classTrib?.cst === cst.code ? classTrib : null };
+}
+
+function decideGroup(rule: GroupRule, codes: ItemCodes): GroupDecision | null {
+  if (rule.source === "cst") {
+    const { cst } = codes;
+    return {
+      isRequired: rule.requires(cst),
+      code: `o CST ${cst.code} (${cst.description})`,
+      reference: { officialTable: "cst" },
+    };
+  }
+  const { classTrib } = codes;
+  return classTrib === null
+    ? null
+    : {
+        isRequired: rule.requires(classTrib),
+        code: `o cClassTrib ${classTrib.code} (${classTrib.name})`,
+        reference: {
+          officialTable: "cClassTrib",
+          specificArticle: classTrib.legalBasis.lc214Article,
+        },
+      };
+}
+
+function isGroupPresent(ibsCbs: ParsedIbsCbsGroup, group: GroupRule["group"]): boolean {
+  return group === "gIBSCBS" ? ibsCbs.details !== null : ibsCbs.specialGroups.includes(group);
+}
+
+function createGroupFinding(
+  itemNumber: number,
+  context: RequirementContext,
+  detail: {
+    readonly field: string;
+    readonly problem: string;
+    readonly consequence: string;
+    readonly isMissing: boolean;
+    readonly reference?: RuleTableReference;
+  },
+): AuditFinding {
+  const tag = `<${detail.field.split(".").at(-1)}>`;
+  return {
+    ruleCode: "CR001",
+    severity: "error",
+    itemNumber,
+    field: detail.field,
+    message: `Item ${itemNumber}: ${detail.problem} ${detail.consequence}`,
+    expected: detail.isMissing ? `Grupo ${tag} preenchido` : `Grupo ${tag} não informado`,
+    found: detail.isMissing ? "ausente" : "informado",
+    legalBasis: buildCr001LegalBasis(context.issuedAt ?? undefined, detail.reference),
+  };
+}
+
+function resolveGroupRequirement(
+  rule: GroupRule,
+  ibsCbs: ParsedIbsCbsGroup,
+  context: RequirementContext,
+): Requirement | null {
+  switch (rule.group) {
+    case "gIBSCBS":
+      return resolveGIbsCbsRequirement(context, ibsCbs.specialGroups.includes("gTribSN"));
+    case "gIBSCBSMono":
+      return resolveMonophasicRequirement(context);
+    default:
+      // A NT não prevê exceção: basta o indicador da tabela oficial.
+      return null;
+  }
+}
+
+/** Confere um grupo contra o indicador oficial do CST ou do cClassTrib. */
+function evaluateGroupRule(
+  rule: GroupRule,
+  itemNumber: number,
+  ibsCbs: ParsedIbsCbsGroup,
+  codes: ItemCodes,
+  context: RequirementContext,
+): Cr001Evaluation {
+  const decision = decideGroup(rule, codes);
+  const isPresent = isGroupPresent(ibsCbs, rule.group);
+  // Subgrupo de gIBSCBS só é exigido quando gIBSCBS existe; a falta deste já é apontada.
+  const isParentMissing = rule.parent === "IBSCBS.gIBSCBS" && ibsCbs.details === null;
+  if (decision === null || decision.isRequired === isPresent || isParentMissing) {
+    return NOTHING;
+  }
+
+  const field = `${rule.parent}.${rule.group}`;
+  const { code, reference } = decision;
+
+  if (isPresent) {
+    const { issuedAt } = context;
+    if (
+      rule.group === "gEstornoCred" &&
+      context.debitNoteType === "07" &&
+      (issuedAt === null || issuedAt < REVERSAL_EXCEPTION_END_DATE)
+    ) {
+      return {
+        findings: [],
+        notices: [
+          {
+            code: "NOT_CHECKED",
+            itemNumber,
+            group: rule.group,
+            message: `Item ${itemNumber}: grupo gEstornoCred informado, embora ${code} não o admita. Não foi apontado como erro porque a rejeição 1172 só passa a valer para nota de débito por perda em estoque em 22/03/2027 (NT 2025.002 v1.60).`,
+          },
+        ],
+      };
+    }
+    return {
+      findings: [
+        createGroupFinding(itemNumber, context, {
+          field,
+          problem: `grupo ${rule.group} (${rule.purpose}) informado, embora ${code} não o admita.`,
+          consequence: describeRejection(rule.notAllowed),
+          isMissing: false,
+          reference,
+        }),
+      ],
+      notices: [],
+    };
+  }
+
+  const finding = createGroupFinding(itemNumber, context, {
+    field,
+    problem: `grupo ${rule.group} (${rule.purpose}) ausente, embora ${code} o exija.`,
+    consequence:
+      rule.group === "gIBSCBSMono"
+        ? "Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1116 ainda não está ativa em produção (NT 2025.002 v1.61), por isso a SEFAZ pode autorizar a nota mesmo assim."
+        : describeRejection(rule.missing),
+    isMissing: true,
+    reference,
+  });
+  const requirement = resolveGroupRequirement(rule, ibsCbs, context);
+  return requirement === null
+    ? { findings: [finding], notices: [] }
+    : toEvaluation(requirement, itemNumber, rule.group, () => finding);
+}
+
+/** Confere gTribCompraGov contra a indicação de compra governamental no cabeçalho da nota. */
+function evaluateGovPurchaseGroup(
+  itemNumber: number,
+  ibsCbs: ParsedIbsCbsGroup,
+  codes: ItemCodes | null,
+  isGovPurchase: boolean,
+  context: RequirementContext,
+): readonly AuditFinding[] {
+  const field = "IBSCBS.gIBSCBS.gTribCompraGov";
+  const isPresent = ibsCbs.specialGroups.includes("gTribCompraGov");
+
+  if (isPresent && !isGovPurchase) {
+    return [
+      createGroupFinding(itemNumber, context, {
+        field,
+        problem:
+          "grupo gTribCompraGov informado, embora a nota não indique compra governamental (gCompraGov).",
+        consequence: describeRejection(GOV_PURCHASE_VALIDATIONS.notAllowed),
+        isMissing: false,
+      }),
+    ];
+  }
+  if (
+    !isPresent &&
+    isGovPurchase &&
+    ibsCbs.details !== null &&
+    codes?.cst.flags.requiresTaxation === true
+  ) {
+    return [
+      createGroupFinding(itemNumber, context, {
+        field,
+        problem:
+          "grupo gTribCompraGov ausente, embora a nota indique compra governamental (gCompraGov).",
+        consequence: describeRejection(GOV_PURCHASE_VALIDATIONS.missing),
+        isMissing: true,
+        reference: { officialTable: "cst" },
+      }),
+    ];
+  }
+  return [];
+}
+
 /**
- * CR001 — Verifica a presença do grupo IBSCBS no item (e do subgrupo gIBSCBS quando o CST
- * oficial exige tributação regular e não há grupo especial alternativo), conforme a finalidade,
- * o regime do emitente e a data de emissão. Só gera erro quando a exigência é certa; na dúvida,
- * devolve aviso NOT_CHECKED.
+ * CR001 — Confere a presença do grupo IBSCBS no item e dos grupos que o CST e o cClassTrib exigem
+ * ou proíbem nas tabelas oficiais. A falta de IBSCBS, gIBSCBS e gIBSCBSMono também depende da
+ * finalidade, do regime do emitente e da data de emissão: só gera erro quando a exigência é
+ * certa; na dúvida, devolve aviso NOT_CHECKED.
  */
 export function evaluateCr001(
   item: ParsedNfeItem,
@@ -280,34 +534,24 @@ export function evaluateCr001(
     );
   }
 
-  if (!ibsCbs.details && ibsCbs.cst !== null) {
-    const cstEntry = findCst(ibsCbs.cst);
-    const hasAlternativeGroup = ibsCbs.specialGroups.some(
-      (group) =>
-        group === "gIBSCBSMono" ||
-        group === "gTransfCred" ||
-        group === "gAjusteCompet" ||
-        group === "gTribSN",
-    );
+  // CST inexistente ou ausente é apontado pela CR002; sem ele, não há indicador a conferir.
+  const codes = findItemCodes(ibsCbs);
+  const evaluations =
+    codes === null
+      ? []
+      : GROUP_RULES.map((rule) => evaluateGroupRule(rule, itemNumber, ibsCbs, codes, context));
 
-    if (cstEntry?.flags.requiresTaxation && !hasAlternativeGroup) {
-      return toEvaluation(
-        resolveGIbsCbsRequirement(context),
+  return {
+    findings: [
+      ...evaluations.flatMap((evaluation) => evaluation.findings),
+      ...evaluateGovPurchaseGroup(
         itemNumber,
-        "gIBSCBS",
-        (issuedAt) => ({
-          ruleCode: "CR001",
-          severity: "error",
-          itemNumber,
-          field: "IBSCBS.gIBSCBS",
-          message: `Item ${itemNumber}: subgrupo gIBSCBS ausente, embora o CST ${cstEntry.code} (${cstEntry.description}) exija tributação de IBS/CBS. Seria rejeitada hoje pela SEFAZ: rejeição 1022 (NT 2025.002 v1.61, regra UB13-30).`,
-          expected: "Subgrupo <gIBSCBS> preenchido",
-          found: "ausente",
-          legalBasis: buildCr001LegalBasis(issuedAt),
-        }),
-      );
-    }
-  }
-
-  return { findings: [], notices: [] };
+        ibsCbs,
+        codes,
+        document.govPurchase !== null,
+        context,
+      ),
+    ],
+    notices: evaluations.flatMap((evaluation) => evaluation.notices),
+  };
 }

@@ -77,7 +77,15 @@ export type SpecialIbsCbsGroup =
   | "gCredPresIBSZFM"
   | "gTribRegular"
   | "gALCZFMCBS"
-  | "indTransicao408";
+  | "indTransicao408"
+  | "gEstornoCred"
+  | "gTribCompraGov";
+
+/** Estorno de crédito (gEstornoCred), no item ou em IBSCBSTot. */
+export interface ParsedCreditReversal {
+  readonly ibsCents: number;
+  readonly cbsCents: number;
+}
 
 export interface ParsedIbsCbsGroup {
   readonly cst: string | null;
@@ -85,6 +93,9 @@ export interface ParsedIbsCbsGroup {
   readonly details: ParsedIbsCbsDetails | null;
   readonly credPresOper: ParsedCredPresOper | null;
   readonly specialGroups: readonly SpecialIbsCbsGroup[];
+  readonly creditReversal?: ParsedCreditReversal | null;
+  /** Tags fora do esquema oficial, com o caminho a partir de IBSCBS (ex.: "gIBSCBS/gNovo"). */
+  readonly unrecognizedTags?: readonly string[];
 }
 
 export interface ParsedNfeItem {
@@ -121,6 +132,11 @@ export interface ParsedIbsCbsTotals {
     readonly presumedCreditCents: number;
     readonly suspendedPresumedCreditCents: number;
   } | null;
+  readonly creditReversal?: ParsedCreditReversal | null;
+  /** Grupos de total presentes que o núcleo reconhece, mas não confere. */
+  readonly uncheckedGroups?: readonly ("gMono" | "gTribSN")[];
+  /** Tags fora do esquema oficial, com o caminho a partir de IBSCBSTot. */
+  readonly unrecognizedTags?: readonly string[];
 }
 
 export interface ParsedGovPurchase {
@@ -148,7 +164,7 @@ export interface ParsedNfeDocumentMeta {
   readonly accessKey: string | null;
   readonly number: string | null;
   readonly series: string | null;
-  /** Data de emissão YYYY-MM-DD extraída de dhEmi (ou null se ausente). */
+  /** Data de emissão YYYY-MM-DD extraída de dhEmi (ou null se ausente, ilegível ou inexistente). */
   readonly issuedAt: IsoDate | null;
   /** Finalidade de emissão (<ide>/<finNFe>), como informada no XML. */
   readonly issuePurpose?: string | null;
@@ -211,10 +227,24 @@ export interface AuditNotice {
   readonly code: "NOT_CHECKED";
   readonly itemNumber: number | null;
   /**
-   * Grupo não conferido. IBSCBS e gIBSCBS indicam ausência com exigência incerta (CR001);
-   * gDevTrib indica devolução de tributo em nota anterior à proibição ou sem data válida.
+   * Grupo não conferido. IBSCBS, gIBSCBS e gIBSCBSMono também indicam ausência com exigência
+   * incerta (CR001);
+   * gDevTrib indica devolução de tributo em nota anterior à proibição ou sem data válida;
+   * naoReconhecido indica tags fora do esquema oficial, listadas na mensagem; dhEmi indica data
+   * de emissão ausente ou inválida; pIBSUF, pIBSMun e pCBS indicam alíquota nominal diferente
+   * da legal ou sem valor oficial a comparar.
    */
-  readonly group: SpecialIbsCbsGroup | "cCredPres" | "IBSCBS" | "gIBSCBS" | "gDevTrib";
+  readonly group:
+    | SpecialIbsCbsGroup
+    | "cCredPres"
+    | "IBSCBS"
+    | "gIBSCBS"
+    | "gDevTrib"
+    | "naoReconhecido"
+    | "dhEmi"
+    | "pIBSUF"
+    | "pIBSMun"
+    | "pCBS";
   readonly message: string;
 }
 

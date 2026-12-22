@@ -35,7 +35,7 @@ function loadAllFixturesAsWebFiles(): WebInputFile[] {
 }
 
 describe("@audita-reforma/web — conferência local em lote e exportação", () => {
-  it("confere todas as 22 fixtures de fixtures/ com totais e diferenças IBS/CBS idênticos aos da CLI", async () => {
+  it("confere todas as 36 fixtures de fixtures/ com totais e diferenças IBS/CBS idênticos aos da CLI", async () => {
     const files = loadAllFixturesAsWebFiles();
     const progressCalls: number[] = [];
 
@@ -45,18 +45,18 @@ describe("@audita-reforma/web — conferência local em lote e exportação", ()
       onProgress: (p) => progressCalls.push(p.processed),
     });
 
-    expect(progressCalls).toEqual(Array.from({ length: 22 }, (_, index) => index + 1));
-    expect(report.summary.totalInvoices).toBe(22);
+    expect(progressCalls).toEqual(Array.from({ length: 36 }, (_, index) => index + 1));
+    expect(report.summary.totalInvoices).toBe(36);
     expect(report.summary.okCount).toBe(6);
-    expect(report.summary.divergentCount).toBe(12);
-    expect(report.summary.notCheckedCount).toBe(4);
+    expect(report.summary.divergentCount).toBe(22);
+    expect(report.summary.notCheckedCount).toBe(8);
     expect(report.summary.errorCount).toBe(0);
     expect(report.summary.totalIbsDifferenceCents).toBe(30n);
     expect(report.summary.totalCbsDifferenceCents).toBe(-840n);
 
-    expect(filterInvoicesByStatus(report.invoices, "todos")).toHaveLength(22);
+    expect(filterInvoicesByStatus(report.invoices, "todos")).toHaveLength(36);
     expect(filterInvoicesByStatus(report.invoices, "ok")).toHaveLength(6);
-    expect(filterInvoicesByStatus(report.invoices, "divergencias")).toHaveLength(12);
+    expect(filterInvoicesByStatus(report.invoices, "divergencias")).toHaveLength(22);
     expect(filterInvoicesByStatus(report.invoices, "erro")).toHaveLength(0);
   });
 
@@ -111,7 +111,7 @@ describe("@audita-reforma/web — conferência local em lote e exportação", ()
         </IBSCBS>
       </imposto>
     </det>
-    <total/>
+    <total><IBSCBSTot/></total>
   </infNFe>
 </NFe>`;
 

@@ -220,7 +220,9 @@ describe("CR001 — subgrupo gIBSCBS ausente com CST que exige tributação", ()
     const result = auditMissingGIbsCbs(overrides);
     expect(outcomeOf(result)).toBe(expected);
     if (expected === "NOT_CHECKED") {
-      expect(result.notices.map((notice) => notice.group)).toEqual(["gIBSCBS"]);
+      // Sem data válida, a nota recebe também o aviso geral de dhEmi.
+      const itemNotices = result.notices.filter((notice) => notice.itemNumber !== null);
+      expect(itemNotices.map((notice) => notice.group)).toEqual(["gIBSCBS"]);
     }
   });
 

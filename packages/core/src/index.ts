@@ -50,6 +50,7 @@ export type {
   OfficialTableProvenance,
   ParseOptions,
   ParsedCredPresOper,
+  ParsedCreditReversal,
   ParsedDeferral,
   ParsedGovPurchase,
   ParsedIbsCbsDetails,

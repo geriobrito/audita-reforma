@@ -80,7 +80,7 @@ node packages/cli/dist/index.js conferir fixtures/nfe-valida.xml fixtures/nfe-cr
 
 - **`ok`**: XML válido, sem divergências (`CR001`–`CR006`) e sem avisos `NOT_CHECKED`.
 - **`divergencias`**: XML válido com uma ou mais divergências apontadas pelas regras `CR001`–`CR006`.
-- **`nao_conferido`**: XML válido sem divergências, mas com grupos especiais ainda fora do recálculo automático com grupo ausente cuja exigência não pôde ser confirmada ou com devolução de tributo (`gDevTrib`) anterior à proibição (avisos `NOT_CHECKED`, exibidos separadamente — nunca contados como divergência).
+- **`nao_conferido`**: XML válido sem divergências, mas com algo que esta versão não confere: grupos especiais fora do recálculo automático, grupo ausente cuja exigência não pôde ser confirmada, devolução de tributo (`gDevTrib`) anterior à proibição, tags fora do esquema oficial, data de emissão inválida ou alíquota nominal diferente da legal. É também o caso de toda nota tributada emitida a partir de 2027, porque a alíquota da CBS desse período ainda não está nas tabelas embarcadas (avisos `NOT_CHECKED`, exibidos separadamente — nunca contados como divergência).
 - **`erro`**: falha individual ao ler, validar ou interpretar o arquivo (XML malformado, payload XXE/DTD bloqueado, arquivo acima do limite ou `.zip` recusado). Um arquivo ruim **não interrompe** o restante do lote.
 
 ## Soma das diferenças de IBS e CBS
