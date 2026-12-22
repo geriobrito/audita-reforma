@@ -49,7 +49,10 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
       }
     }
 
-    findings.push(...evaluateCr001(item));
+    const cr001 = evaluateCr001(item, nfe.document);
+    findings.push(...cr001.findings);
+    notices.push(...cr001.notices);
+
     findings.push(...evaluateCr002(item, nfe.document.issuedAt));
     findings.push(...evaluateCr003(item, nfe.document.issuedAt));
     findings.push(...evaluateCr004(item, govReduction));

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — CR001: Simples Nacional em 2027 com CST 000, sem gIBSCBS e sem tpRegimeIBSCBS -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51270300000000000191550010000001051000001058" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>105</nNF>
+      <dhEmi>2027-03-15T12:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
+    </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      <CRT>1</CRT>
+    </emit>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-SN-2027</cProd>
+        <xProd>Item sintético de optante pelo Simples Nacional</xProd>
+        <CFOP>5102</CFOP>
+      </prod>
+      <imposto>
+        <IBSCBS>
+          <CST>000</CST>
+          <cClassTrib>000001</cClassTrib>
+        </IBSCBS>
+      </imposto>
+    </det>
+    <total/>
+  </infNFe>
+</NFe>

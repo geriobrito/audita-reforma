@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — CR001: optante pelo Simples Nacional em 2026, sem IBSCBS -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51261000000000000191550010000001021000001021" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>102</nNF>
+      <dhEmi>2026-10-15T12:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
+    </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      <CRT>1</CRT>
+    </emit>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-SN-2026</cProd>
+        <xProd>Item sintético de optante pelo Simples Nacional</xProd>
+        <CFOP>5102</CFOP>
+      </prod>
+      <imposto/>
+    </det>
+    <total/>
+  </infNFe>
+</NFe>

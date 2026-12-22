@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — CR001: emissão anterior à obrigatoriedade, sem IBSCBS -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51251100000000000191550010000001031000001039" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>103</nNF>
+      <dhEmi>2025-11-15T12:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
+    </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      <CRT>3</CRT>
+    </emit>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-2025</cProd>
+        <xProd>Item sintético emitido em 2025</xProd>
+        <CFOP>5102</CFOP>
+      </prod>
+      <imposto/>
+    </det>
+    <total/>
+  </infNFe>
+</NFe>
