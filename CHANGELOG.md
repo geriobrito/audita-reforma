@@ -6,6 +6,24 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 ## [Não publicado]
 
+### Corrigido
+
+- **`CR001`** deixa de apontar erro quando o grupo de IBS/CBS não é exigido, conforme a finalidade, o regime e a data de emissão ([#31](https://github.com/geriobrito/audita-reforma/issues/31)):
+  - sem achado em NF-e de ajuste (`finNFe=3`), de MEI (`CRT=4`), de optante pelo Simples Nacional emitida até 28/02/2027 e em qualquer NF-e emitida até 31/12/2025;
+  - aviso `NOT_CHECKED` quando a exigência é incerta: regime normal entre 01/01 e 02/08/2026, nota complementar, devolução, retorno por recusa, item com `cProdANP`, entrada do exterior em 2026 e nota sem `CRT`, `finNFe` ou `dhEmi` válidos;
+  - sem erro, com aviso, nas exceções da rejeição 1022 (falta de `gIBSCBS`).
+
+### Alterado
+
+- As mensagens da `CR001` distinguem o que seria rejeitado hoje pela SEFAZ (rejeição 1022) do que contraria a legislação, mas ainda não é rejeitado em produção (rejeição 1115). A fundamentação passa a citar os Atos Conjuntos RFB/CGIBS nº 4 e nº 7/2026 e, para notas de 2026, o prazo de 60 dias do art. 348, § 3º, da LC 214/2025.
+- **`@audita-reforma/core` (mudança incompatível na API)**: `evaluateCr001(item, document)` recebe também os dados do documento e devolve `{ findings, notices }` em vez da lista de achados. `AuditNotice.group` aceita também `"IBSCBS"` e `"gIBSCBS"`.
+
+- **`@audita-reforma/cli`**: o formato texto passa a mostrar a mensagem de cada divergência, já presente no CSV, no JSON e no site.
+
+### Adicionado
+
+- **`@audita-reforma/core`**: leitura de `finNFe`, `tpNFDebito`, `tpNFCredito`, `CRT`, `tpRegimeIBSCBS`, `CFOP` e `cProdANP`, com rejeição de tags duplicadas.
+
 ## [0.1.1] — 2026-12-21
 
 ### Alterado

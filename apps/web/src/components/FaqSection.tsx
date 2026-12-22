@@ -53,7 +53,9 @@ export function FaqSection() {
             <p>
               Significa que a nota não apresentou divergência nas regras ativas, mas contém algum
               grupo especial (como tributação monofásica ou código de crédito presumido não
-              tabelado) cujo recálculo automático ainda está fora do escopo desta versão. Em vez de
+              tabelado) cujo recálculo automático ainda está fora do escopo desta versão, ou não
+              traz o grupo de IBS/CBS sem que seja possível confirmar se ele era exigido (como em
+              devoluções e combustíveis). Em vez de
               gerar um alerta falso, o sistema separa esses casos como aviso{" "}
               <code>NOT_CHECKED</code> para revisão manual do contador.
             </p>

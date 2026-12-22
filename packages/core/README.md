@@ -47,7 +47,7 @@ console.log(buildCr001LegalBasis().articles);
 
 | Regra | O que confere |
 | --- | --- |
-| `CR001` | Presença do grupo `<IBSCBS>` e de `<gIBSCBS>` quando o CST exige tributação normal. |
+| `CR001` | Presença do grupo `<IBSCBS>` e de `<gIBSCBS>` quando o CST exige tributação normal, conforme a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro. |
 | `CR002` | Existência e vigência do `CST` na data de emissão (`dhEmi`) conforme tabela oficial. |
 | `CR003` | Existência, compatibilidade com o `CST` e vigência do `cClassTrib` em `dhEmi`. |
 | `CR004` | Recálculo da alíquota efetiva (`pAliqEfet`) e de `vCBS` (tolerância de R$ 0,01), incluindo compra governamental (`gCompraGov/pRedutor`). |
