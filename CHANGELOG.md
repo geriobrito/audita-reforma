@@ -8,6 +8,14 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ## [Não publicado]
 
+### Para quem confere notas
+
+- **Link do site:** mostra uma imagem de prévia quando compartilhado no WhatsApp e em outros aplicativos. Nada muda na conferência.
+
+### Adicionado
+
+- **Prévia de compartilhamento do site**: imagem em `/og.png` (1200x630) e as meta tags `og:image` e `twitter:image`, com teste sobre o site gerado.
+
 ## [0.2.0] — 2026-12-22
 
 ### Para quem confere notas
