@@ -20,6 +20,15 @@ import type {
   ParsedTaxSlice,
   SpecialIbsCbsGroup,
 } from "../types.js";
+import {
+  describeModel,
+  limitName,
+  readAccessKey,
+  readCnpj,
+  readCpf,
+  readInvoiceNumber,
+  readSeries,
+} from "./official-format.js";
 import { parseXmlStrict } from "./parser.js";
 import type { XmlElementNode } from "./parser.js";
 
@@ -453,10 +462,12 @@ function extractIssuer(infNfe: XmlElementNode): ParsedNfeIssuer | null {
       `Tags mutuamente exclusivas <CNPJ> e <CPF> presentes em ${ctx}.`,
     );
   }
+  const validCnpj = readCnpj(cnpj);
+  const validCpf = readCpf(cpf);
   return {
-    taxId: cnpj ?? cpf ?? null,
-    taxIdType: cnpj !== null ? "CNPJ" : cpf !== null ? "CPF" : null,
-    name: getOptionalText(emitNode, "xNome", ctx),
+    taxId: validCnpj ?? validCpf,
+    taxIdType: validCnpj !== null ? "CNPJ" : validCpf !== null ? "CPF" : null,
+    name: limitName(getOptionalText(emitNode, "xNome", ctx)),
     taxRegimeCode: getOptionalText(emitNode, "CRT", ctx),
     ibsCbsRegimeType: getOptionalText(emitNode, "tpRegimeIBSCBS", ctx),
   };
@@ -509,12 +520,11 @@ export function parseNfeXml(xmlInput: string, options: ParseOptions = {}): Parse
   if (model !== "55") {
     throw new XmlParseError(
       "XML_UNSUPPORTED_MODEL",
-      `Modelo de documento fiscal não suportado (${model}); apenas NF-e modelo 55 é suportada.`,
+      `Modelo de documento fiscal não suportado (${describeModel(model)}); apenas NF-e modelo 55 é suportada.`,
     );
   }
 
-  const rawId = infNfe.attributes.get("Id") ?? null;
-  const accessKey = rawId && rawId.startsWith("NFe") ? rawId.slice(3) : rawId;
+  const accessKey = readAccessKey(infNfe.attributes.get("Id") ?? null);
   const issuedAt = extractIssuedDate(getOptionalText(ide, "dhEmi", "infNFe/ide"));
 
   const detNodes = findAllChildren(infNfe, "det");
@@ -557,8 +567,8 @@ export function parseNfeXml(xmlInput: string, options: ParseOptions = {}): Parse
     document: {
       model,
       accessKey,
-      number: getOptionalText(ide, "nNF", "infNFe/ide"),
-      series: getOptionalText(ide, "serie", "infNFe/ide"),
+      number: readInvoiceNumber(getOptionalText(ide, "nNF", "infNFe/ide")),
+      series: readSeries(getOptionalText(ide, "serie", "infNFe/ide")),
       issuedAt,
       issuePurpose: getOptionalText(ide, "finNFe", "infNFe/ide"),
       debitNoteType: getOptionalText(ide, "tpNFDebito", "infNFe/ide"),

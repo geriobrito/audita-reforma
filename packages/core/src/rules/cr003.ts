@@ -1,6 +1,7 @@
 import { findClassTrib, isValidAtDate } from "@audita-reforma/dados";
 import type { IsoDate } from "@audita-reforma/dados";
 import type { AuditFinding, ParsedNfeItem } from "../types.js";
+import { describeCode, quoteCode } from "../xml/official-format.js";
 import { buildCr003LegalBasis } from "./legal-basis.js";
 import { describeRejection } from "./tax-slice.js";
 
@@ -40,9 +41,9 @@ export function evaluateCr003(
         severity: "error",
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
-        message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" não existe na tabela oficial de IBS/CBS.`,
+        message: `Item ${item.itemNumber}: cClassTrib ${quoteCode("cClassTrib", cClassTrib)} não existe na tabela oficial de IBS/CBS.`,
         expected: "cClassTrib constante da tabela oficial (IT 2025.002 v1.71)",
-        found: cClassTrib,
+        found: describeCode("cClassTrib", cClassTrib),
         legalBasis: buildCr003LegalBasis(),
       },
     ];
@@ -56,9 +57,9 @@ export function evaluateCr003(
       severity: "error",
       itemNumber: item.itemNumber,
       field: "IBSCBS.cClassTrib",
-      message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) pertence ao CST "${classEntry.cst}", mas o item informa CST "${cst}".`,
+      message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) pertence ao CST "${classEntry.cst}", mas o item informa CST ${quoteCode("CST", cst)}.`,
       expected: `CST ${classEntry.cst} para cClassTrib ${cClassTrib}`,
-      found: `CST ${cst}`,
+      found: `CST ${describeCode("CST", cst)}`,
       legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
     });
   }

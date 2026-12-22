@@ -6,6 +6,7 @@ import type {
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
 } from "../types.js";
+import { quoteCode } from "../xml/official-format.js";
 import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { buildCr005LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
@@ -48,7 +49,7 @@ function evaluateIbsItemTotal(item: ParsedNfeItem): Cr005Evaluation {
       code: "NOT_CHECKED",
       itemNumber,
       group: "cCredPres",
-      message: `Item ${itemNumber}: código de crédito presumido "${credPresOper.code}" não encontrado na tabela oficial. Não é possível saber se vCredPres deve ser deduzido de vIBS; só é apontado erro se o valor não fechar nem com a dedução nem sem ela.`,
+      message: `Item ${itemNumber}: código de crédito presumido ${quoteCode("cCredPres", credPresOper.code)} não encontrado na tabela oficial. Não é possível saber se vCredPres deve ser deduzido de vIBS; só é apontado erro se o valor não fechar nem com a dedução nem sem ela.`,
     });
     const withoutDeduction = Math.abs(details.ibsTotalCents - slicesCents);
     const withDeduction = Math.abs(details.ibsTotalCents - (slicesCents - creditCents));
