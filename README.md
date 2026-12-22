@@ -34,16 +34,13 @@ Passos manuais de deploy:
 # 1. Autenticar no Firebase CLI (fora do repositório, via npx ou instalação global)
 npx firebase-tools login
 
-# 2. Informar o ID real do projeto Firebase em .firebaserc (ou passar --project <id>)
-#    No arquivo .firebaserc, substitua "SUBSTITUA-PELO-ID-DO-PROJETO-FIREBASE".
-
-# 3. Gerar o build de produção de todos os pacotes e do site (apps/web/dist)
+# 2. Gerar o build de produção de todos os pacotes e do site (apps/web/dist)
 npm run build
 
-# 4. Publicar somente o Hosting
+# 3. Publicar somente o Hosting
 npx firebase-tools deploy --only hosting
 
-# 5. Conferir os cabeçalhos HTTP de segurança e cache após a publicação
+# 4. Conferir os cabeçalhos HTTP de segurança e cache após a publicação
 curl -I https://auditareforma.com.br/
 ```
 
