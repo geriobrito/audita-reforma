@@ -36,6 +36,7 @@ function formatInvoiceBlock(invoice: BatchInvoiceReport): string {
       const itemLabel = finding.itemNumber !== null ? `Item ${finding.itemNumber}` : "Total da NF-e";
       const sevLabel = finding.severity === "error" ? "erro" : "alerta";
       lines.push(`    - [${finding.ruleCode}] (${sevLabel}) ${itemLabel} | Campo: ${finding.field}`);
+      lines.push(`      Mensagem: ${finding.message}`);
       if (finding.expected !== null || finding.found !== null) {
         const diffPart =
           finding.differenceCents !== undefined

@@ -73,6 +73,20 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout).toContain("[CR006]");
   });
 
+  it("mostra no terminal a mensagem do achado, com a ressalva do não contribuinte do ICMS", () => {
+    const dir = createTempDir("audita-mensagem-");
+    const xml = fs
+      .readFileSync(path.join(FIXTURES_DIR, "nfe-cr001-sem-ibscbs.xml"), "utf8")
+      .replace("<dhEmi>2027-01-15", "<dhEmi>2026-10-15");
+    fs.writeFileSync(path.join(dir, "normal-2026.xml"), xml, "utf8");
+
+    const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir });
+    expect(exitCode).toBe(1);
+    expect(stdout).toContain("Mensagem: Item 1: grupo IBSCBS ausente");
+    expect(stdout).toContain("A rejeição 1115 ainda não está ativa em produção");
+    expect(stdout).toContain("se o emitente não é contribuinte do ICMS");
+  });
+
   it("continua o lote quando há arquivo malformado, XXE, ZIP recusado ou arquivo acima do limite", () => {
     const dir = createTempDir("audita-lote-resiliente-");
     const validXml = fs.readFileSync(path.join(FIXTURES_DIR, "nfe-valida.xml"), "utf8");
