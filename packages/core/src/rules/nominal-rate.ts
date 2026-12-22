@@ -6,14 +6,14 @@ import type {
   ParsedNfe,
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
-  ParsedTaxSlice,
 } from "../types.js";
-import { buildTaxSliceContext } from "./tax-slice.js";
+import { findStatutoryRate } from "./legal-rates.js";
+import { buildTaxSliceContext, getTaxSlice } from "./tax-slice.js";
 import type { NtValidation, TaxSliceName } from "./tax-slice.js";
 
 type RateTag = "pIBSUF" | "pIBSMun" | "pCBS";
 
-/** Alíquota fixada em lei, na escala inteira 10^-4, com o dispositivo que a fixa. */
+/** Alíquota que o item deveria informar, na escala inteira 10^-4, e de onde ela vem. */
 interface LegalRate {
   readonly rateScale4: number;
   readonly source: string;
@@ -22,53 +22,24 @@ interface LegalRate {
 interface SliceRates {
   readonly name: TaxSliceName;
   readonly tag: RateTag;
-  readonly getSlice: (details: ParsedIbsCbsDetails) => ParsedTaxSlice;
   readonly validation: NtValidation;
-  /** Alíquota legal por ano de emissão; ano ausente é ano que esta versão não confere. */
-  readonly byYear: Readonly<Record<string, LegalRate>>;
 }
 
-const IBS_UF_TEST = { rateScale4: 1_000, source: "LC 214/2025, art. 343" };
-const IBS_MUN_TEST = { rateScale4: 0, source: "LC 214/2025, art. 343" };
-const IBS_TRANSITION = { rateScale4: 500, source: "LC 214/2025, art. 344" };
-const CBS_TEST = { rateScale4: 9_000, source: "LC 214/2025, art. 346" };
-
-/**
- * Só os valores que a lei fixa em número. A CBS a partir de 2027 e o IBS a partir de 2029 dependem
- * de alíquota de referência publicada à parte e ficam sem valor até a tabela oficial (IT 2026.002)
- * entrar em packages/dados. A NT 2025.002 aplica a 2025 as mesmas alíquotas de 2026.
- */
 const SLICE_RATES: readonly SliceRates[] = [
   {
     name: "gIBSUF",
     tag: "pIBSUF",
-    getSlice: (details) => details.ibsUf,
     validation: { rejection: "1026", rule: "UB18-10" },
-    byYear: {
-      "2025": IBS_UF_TEST,
-      "2026": IBS_UF_TEST,
-      "2027": IBS_TRANSITION,
-      "2028": IBS_TRANSITION,
-    },
   },
   {
     name: "gIBSMun",
     tag: "pIBSMun",
-    getSlice: (details) => details.ibsMun,
     validation: { rejection: "1036", rule: "UB37-10" },
-    byYear: {
-      "2025": IBS_MUN_TEST,
-      "2026": IBS_MUN_TEST,
-      "2027": IBS_TRANSITION,
-      "2028": IBS_TRANSITION,
-    },
   },
   {
     name: "gCBS",
     tag: "pCBS",
-    getSlice: (details) => details.cbs,
     validation: { rejection: "1037", rule: "UB56-10" },
-    byYear: { "2025": CBS_TEST, "2026": CBS_TEST },
   },
 ];
 
@@ -100,7 +71,10 @@ function findLegalRate(
   if (document.govPurchase !== null && year >= "2027") {
     return null;
   }
-  return rates.byYear[year] ?? null;
+  const statutory = findStatutoryRate(rates.name, year);
+  return statutory === null
+    ? null
+    : { rateScale4: statutory.rateScale4, source: `LC 214/2025, ${statutory.article}` };
 }
 
 /** NT 2025.002 v1.61: notas em que a SEFAZ não confere a alíquota contra a do ano de emissão. */
@@ -165,7 +139,11 @@ export function evaluateNominalRates(
       continue;
     }
     for (const rates of SLICE_RATES) {
-      const { cst, classTrib, ofTax } = buildTaxSliceContext(item, rates.name);
+      const { cst, classTrib, ofTax } = buildTaxSliceContext(
+        item,
+        rates.name,
+        nfe.document,
+      );
       // Código inválido (CR002, CR003) ou que não admite gIBSCBS (CR001) já é erro no item.
       if (cst === null || classTrib === null || !cst.flags.requiresTaxation) {
         continue;
@@ -181,7 +159,7 @@ export function evaluateNominalRates(
         unknownTags.add(rates.tag);
         continue;
       }
-      const declaredScale4 = rates.getSlice(details).nominalRateScale4;
+      const declaredScale4 = getTaxSlice(details, rates.name).nominalRateScale4;
       // NT 2025.002, regra UB56-10, exceções 3 e 5: nesses casos a CBS pode ser zero.
       const isAllowedZero =
         rates.tag === "pCBS" &&
@@ -199,11 +177,16 @@ export function evaluateNominalRates(
     const taxes = [isIbsUnknown ? "do IBS" : null, isCbsUnknown ? "da CBS" : null]
       .filter((label) => label !== null)
       .join(" e ");
+    // LC 214/2025, art. 473: na compra governamental, a alíquota se concentra no ente comprador.
+    const govPurchaseNote =
+      nfe.document.govPurchase !== null && year >= "2027"
+        ? " Em compra governamental, a alíquota se concentra no ente comprador e vai a zero nos demais (LC 214/2025, art. 473), o que esta versão também não confere."
+        : "";
     notices.push({
       code: "NOT_CHECKED",
       itemNumber: null,
       group: isCbsUnknown ? "pCBS" : "pIBSUF",
-      message: `Alíquota nominal ${taxes} não conferida: esta versão ainda não tem a tabela oficial de alíquotas para esta nota, emitida em ${year}. Os valores foram calculados com as alíquotas informadas na nota.`,
+      message: `Alíquota nominal ${taxes} não conferida: esta versão ainda não tem a tabela oficial de alíquotas para esta nota, emitida em ${year}. Os valores foram calculados com as alíquotas informadas na nota.${govPurchaseNote}`,
     });
   }
   return notices;

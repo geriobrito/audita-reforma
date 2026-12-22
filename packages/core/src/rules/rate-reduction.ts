@@ -91,6 +91,7 @@ export function evaluateRateReduction(
             : "Grupo <gRed> preenchido",
         found: "ausente",
         reference: classTrib !== null ? classTribReference : cstReference,
+        legalScope: "reduction",
       }),
     );
   }
@@ -104,6 +105,7 @@ export function evaluateRateReduction(
           expected: "Grupo <gRed> não informado",
           found: "informado",
           reference: cstReference,
+          legalScope: "reduction",
         }),
       );
     } else if (officialScale4 !== null && reduction.reductionRateScale4 !== officialScale4) {
@@ -116,6 +118,7 @@ export function evaluateRateReduction(
           expected: official,
           found: declared,
           reference: classTribReference,
+          legalScope: "reduction",
         }),
       );
     }
@@ -137,6 +140,7 @@ export function evaluateRateReduction(
           problem: `alíquota efetiva ${ofTax} (${declared}) diverge da recalculada (${expected}).`,
           expected,
           found: declared,
+          legalScope: "effectiveRate",
         }),
       );
     }

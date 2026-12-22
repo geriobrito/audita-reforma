@@ -1,8 +1,18 @@
 import { findClassTrib, findCst } from "@audita-reforma/dados";
 import type { ClassTribEntry, CstEntry } from "@audita-reforma/dados";
-import type { AuditFinding, LegalBasis, ParsedNfeItem } from "../types.js";
+import { toCalendarDate } from "../calendar-date.js";
+import { formatCentsBrl } from "../money.js";
+import type {
+  AuditFinding,
+  LegalBasis,
+  ParsedIbsCbsDetails,
+  ParsedNfeDocumentMeta,
+  ParsedNfeItem,
+  ParsedTaxSlice,
+} from "../types.js";
 import { buildCr004LegalBasis, buildCr005LegalBasis } from "./legal-basis.js";
-import type { RuleTableReference } from "./legal-basis.js";
+import type { RuleTableReference, TaxLegalReference } from "./legal-basis.js";
+import { findStatutoryRate } from "./legal-rates.js";
 
 /** Tolerância da NT 2025.002 para valores recalculados: R$ 0,01 a mais ou a menos. */
 export const TOLERANCE_CENTS = 1;
@@ -31,19 +41,73 @@ export interface TaxSliceContext {
   readonly cst: CstEntry | null;
   /** null quando o cClassTrib não existe ou não pertence ao CST do item (apontado pela CR003). */
   readonly classTrib: ClassTribEntry | null;
+  /** Fatos da nota e do item que determinam os artigos de lei citados no achado. */
+  readonly legal: Required<
+    Pick<TaxLegalReference, "year" | "nominalRateArticle" | "hasReduction" | "hasGovReduction">
+  >;
 }
 
-export function buildTaxSliceContext(item: ParsedNfeItem, name: TaxSliceName): TaxSliceContext {
+const SLICE_GETTERS: Record<TaxSliceName, (details: ParsedIbsCbsDetails) => ParsedTaxSlice> = {
+  gIBSUF: (details) => details.ibsUf,
+  gIBSMun: (details) => details.ibsMun,
+  gCBS: (details) => details.cbs,
+};
+
+export function getTaxSlice(details: ParsedIbsCbsDetails, name: TaxSliceName): ParsedTaxSlice {
+  return SLICE_GETTERS[name](details);
+}
+
+function buildLegalFacts(
+  name: TaxSliceName,
+  slice: ParsedTaxSlice | null,
+  document: ParsedNfeDocumentMeta,
+  cst: CstEntry | null,
+  classTrib: ClassTribEntry | null,
+): TaxSliceContext["legal"] {
+  const year = toCalendarDate(document.issuedAt)?.slice(0, 4) ?? null;
+  const { govPurchase } = document;
+  // Os arts. 343 e 346 tratam de fatos geradores de 2026; em compra governamental, a partir de
+  // 2027, a alíquota segue o art. 473, que esta versão não confere.
+  const isRateSetByLaw =
+    year !== null &&
+    year >= "2026" &&
+    !(govPurchase !== null && year >= "2027") &&
+    classTrib?.flags.regularTaxation !== true;
+  const statutory = isRateSetByLaw ? findStatutoryRate(name, year) : null;
+  const reduction = slice?.reduction ?? null;
+  return {
+    year,
+    nominalRateArticle:
+      statutory !== null && statutory.rateScale4 === slice?.nominalRateScale4
+        ? statutory.article
+        : null,
+    // Em compra governamental, gRed é obrigatório mesmo sem redução: pRedAliq vem zerado.
+    hasReduction:
+      cst?.flags.rateReduction === true ||
+      (reduction !== null && (reduction.reductionRateScale4 > 0 || govPurchase === null)),
+    hasGovReduction: (govPurchase?.reductionRateScale4 ?? 0) > 0,
+  };
+}
+
+export function buildTaxSliceContext(
+  item: ParsedNfeItem,
+  name: TaxSliceName,
+  document: ParsedNfeDocumentMeta,
+): TaxSliceContext {
   const cstCode = item.ibsCbs?.cst ?? null;
   const classTribCode = item.ibsCbs?.cClassTrib ?? null;
   const cst = cstCode !== null ? (findCst(cstCode) ?? null) : null;
-  const classTrib = classTribCode !== null ? (findClassTrib(classTribCode) ?? null) : null;
+  const classTribEntry = classTribCode !== null ? (findClassTrib(classTribCode) ?? null) : null;
+  const classTrib = cst !== null && classTribEntry?.cst === cst.code ? classTribEntry : null;
+  const details = item.ibsCbs?.details ?? null;
+  const slice = details !== null ? getTaxSlice(details, name) : null;
   return {
     itemNumber: item.itemNumber,
     name,
     ofTax: SLICE_LABELS[name],
     cst,
-    classTrib: cst !== null && classTrib?.cst === cst.code ? classTrib : null,
+    classTrib,
+    legal: buildLegalFacts(name, slice, document, cst, classTrib),
   };
 }
 
@@ -51,8 +115,53 @@ export function describeRejection(validation: NtValidation): string {
   return `Seria rejeitada hoje pela SEFAZ: rejeição ${validation.rejection} (NT 2025.002 v1.61, regra ${validation.rule}).`;
 }
 
-function buildSliceLegalBasis(name: TaxSliceName, reference: RuleTableReference): LegalBasis {
-  return name === "gCBS" ? buildCr004LegalBasis(reference) : buildCr005LegalBasis(reference);
+/**
+ * O que o achado confere, e portanto o que ele pode citar: a redução de alíquota, a alíquota
+ * efetiva (nominal e reduções) ou, por padrão, nenhuma das duas (diferimento e devolução).
+ */
+export type SliceLegalScope = "reduction" | "effectiveRate" | "none";
+
+function buildSliceLegalBasis(
+  { name, legal }: TaxSliceContext,
+  scope: SliceLegalScope,
+  reference: RuleTableReference,
+): LegalBasis {
+  const { year, nominalRateArticle, hasReduction, hasGovReduction } = legal;
+  const taxReference: TaxLegalReference = {
+    ...reference,
+    year,
+    ...(scope !== "none" ? { hasReduction, hasGovReduction } : {}),
+    ...(scope === "effectiveRate" ? { nominalRateArticle } : {}),
+  };
+  return name === "gCBS" ? buildCr004LegalBasis(taxReference) : buildCr005LegalBasis(taxReference);
+}
+
+/** Achado de valor do imposto diferente do recalculado, com a fundamentação do sentido do erro. */
+export function createTaxValueFinding(
+  context: TaxSliceContext,
+  valueTag: string,
+  valueLabel: string,
+  cents: { readonly expected: number; readonly found: number },
+): AuditFinding {
+  const { itemNumber, name, legal } = context;
+  const differenceCents = cents.found - cents.expected;
+  const expected = formatCentsBrl(cents.expected);
+  const found = formatCentsBrl(cents.found);
+  const reference: TaxLegalReference = { ...legal, differenceCents };
+  return {
+    ruleCode: name === "gCBS" ? "CR004" : "CR005",
+    severity: "error",
+    itemNumber,
+    field: `IBSCBS.gIBSCBS.${name}.${valueTag}`,
+    message: `Item ${itemNumber}: valor ${valueLabel} (${found}) diverge do recalculado (${expected}) em ${formatCentsBrl(Math.abs(differenceCents))}, acima da tolerância de R$ 0,01.`,
+    expected,
+    found,
+    expectedCents: cents.expected,
+    foundCents: cents.found,
+    differenceCents,
+    legalBasis:
+      name === "gCBS" ? buildCr004LegalBasis(reference) : buildCr005LegalBasis(reference),
+  };
 }
 
 /** Monta um achado da CR004 (CBS) ou da CR005 (IBS) sobre um campo do tributo. */
@@ -65,6 +174,7 @@ export function createSliceFinding(
     readonly expected: string;
     readonly found: string;
     readonly reference?: RuleTableReference;
+    readonly legalScope?: SliceLegalScope;
     readonly cents?: { readonly expected: number; readonly found: number };
   },
 ): AuditFinding {
@@ -83,6 +193,6 @@ export function createSliceFinding(
           differenceCents: detail.cents.found - detail.cents.expected,
         }
       : {}),
-    legalBasis: buildSliceLegalBasis(context.name, detail.reference ?? {}),
+    legalBasis: buildSliceLegalBasis(context, detail.legalScope ?? "none", detail.reference ?? {}),
   };
 }

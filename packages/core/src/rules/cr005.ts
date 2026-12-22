@@ -1,4 +1,5 @@
 import { findCredPres } from "@audita-reforma/dados";
+import { toCalendarDate } from "../calendar-date.js";
 import { calculateExpectedTaxCents, formatCentsBrl } from "../money.js";
 import type {
   AuditFinding,
@@ -10,7 +11,13 @@ import { quoteCode } from "../xml/official-format.js";
 import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { buildCr005LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
-import { TOLERANCE_CENTS, buildTaxSliceContext, describeRejection } from "./tax-slice.js";
+import {
+  TOLERANCE_CENTS,
+  buildTaxSliceContext,
+  createTaxValueFinding,
+  describeRejection,
+  getTaxSlice,
+} from "./tax-slice.js";
 
 const IBS_SLICES = [
   { name: "gIBSUF", valueTag: "vIBSUF", valueLabel: "IBS UF" },
@@ -22,6 +29,11 @@ export interface Cr005Evaluation {
   readonly notices: readonly AuditNotice[];
 }
 
+/** Número do artigo no início do texto da tabela oficial (ex.: "Art. 171. O contribuinte…"). */
+function findLawArticleNumber(reference: string | null | undefined): string | null {
+  return /^\s*Art\. (\d+)/.exec(reference ?? "")?.[1] ?? null;
+}
+
 /** NT 2025.002 v1.61: vIBS é a soma exata das parcelas declaradas. */
 const IBS_TOTAL_VALIDATION = { rejection: "1150", rule: "UB54a-10" } as const;
 
@@ -30,7 +42,10 @@ const IBS_TOTAL_VALIDATION = { rejection: "1150", rule: "UB54a-10" } as const;
  * a tabela oficial manda deduzi-lo (indDeduzCredPres = 1). O erro de uma parcela é apontado nela
  * e não se repete em vIBS.
  */
-function evaluateIbsItemTotal(item: ParsedNfeItem): Cr005Evaluation {
+function evaluateIbsItemTotal(
+  item: ParsedNfeItem,
+  document: ParsedNfeDocumentMeta,
+): Cr005Evaluation {
   const { itemNumber } = item;
   const details = item.ibsCbs?.details;
   if (!details) {
@@ -81,7 +96,12 @@ function evaluateIbsItemTotal(item: ParsedNfeItem): Cr005Evaluation {
         expectedCents,
         foundCents: details.ibsTotalCents,
         differenceCents,
-        legalBasis: buildCr005LegalBasis(),
+        legalBasis: buildCr005LegalBasis({
+          year: toCalendarDate(document.issuedAt)?.slice(0, 4) ?? null,
+          deductedCreditArticle:
+            deductedCents !== 0 ? findLawArticleNumber(credPresEntry?.lc214Reference) : null,
+          differenceCents,
+        }),
       },
     ],
     notices,
@@ -106,8 +126,8 @@ export function evaluateCr005(
   const notices: AuditNotice[] = [];
 
   for (const { name, valueTag, valueLabel } of IBS_SLICES) {
-    const slice = name === "gIBSUF" ? details.ibsUf : details.ibsMun;
-    const context = buildTaxSliceContext(item, name);
+    const slice = getTaxSlice(details, name);
+    const context = buildTaxSliceContext(item, name, document);
     const reduction = evaluateRateReduction(context, slice, document.govPurchase);
     const deferral = evaluateDeferral(
       context,
@@ -132,25 +152,17 @@ export function evaluateCr005(
       refundCents: refund.refundCents,
     });
 
-    const diffCents = slice.valueCents - expectedCents;
-    if (Math.abs(diffCents) > TOLERANCE_CENTS) {
-      findings.push({
-        ruleCode: "CR005",
-        severity: "error",
-        itemNumber: item.itemNumber,
-        field: `IBSCBS.gIBSCBS.${name}.${valueTag}`,
-        message: `Item ${item.itemNumber}: valor do ${valueLabel} (${formatCentsBrl(slice.valueCents)}) diverge do recalculado (${formatCentsBrl(expectedCents)}) em ${formatCentsBrl(Math.abs(diffCents))}, acima da tolerância de R$ 0,01.`,
-        expected: formatCentsBrl(expectedCents),
-        found: formatCentsBrl(slice.valueCents),
-        expectedCents,
-        foundCents: slice.valueCents,
-        differenceCents: diffCents,
-        legalBasis: buildCr005LegalBasis(),
-      });
+    if (Math.abs(slice.valueCents - expectedCents) > TOLERANCE_CENTS) {
+      findings.push(
+        createTaxValueFinding(context, valueTag, `do ${valueLabel}`, {
+          expected: expectedCents,
+          found: slice.valueCents,
+        }),
+      );
     }
   }
 
-  const total = evaluateIbsItemTotal(item);
+  const total = evaluateIbsItemTotal(item, document);
   return {
     findings: [...findings, ...total.findings],
     notices: [...notices, ...total.notices],

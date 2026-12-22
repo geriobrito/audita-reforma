@@ -109,38 +109,145 @@ function applyTableReference(basis: LegalBasis, reference: RuleTableReference): 
   };
 }
 
-export function buildCr004LegalBasis(reference: RuleTableReference = {}): LegalBasis {
+/** O que determina os artigos citados em um achado da CR004 ou da CR005. */
+export interface TaxLegalReference extends RuleTableReference {
+  /** Ano do fato gerador, ou null quando a nota não tem data de emissão válida. */
+  readonly year?: string | null;
+  /** Artigo que fixa a alíquota nominal usada no cálculo; null se ela não é a da lei. */
+  readonly nominalRateArticle?: string | null;
+  /** O achado envolve redução de alíquota de regime diferenciado ou específico. */
+  readonly hasReduction?: boolean;
+  /** O achado envolve o redutor de compra governamental. */
+  readonly hasGovReduction?: boolean;
+  /** Número do artigo do crédito presumido deduzido de vIBS. */
+  readonly deductedCreditArticle?: string | null;
+  /** Diferença (encontrado − esperado) no valor do imposto; ausente em achado de outro campo. */
+  readonly differenceCents?: number;
+}
+
+/** Artigos da LC 214/2025, conferidos no texto consolidado com a redação da LC 227/2026. */
+const TAX_ARTICLES = {
+  reduction:
+    "LC 214/2025, art. 16, parágrafo único (redução de alíquota dos regimes diferenciados e específicos; redação dada pela LC 227/2026)",
+  reduction2026:
+    'LC 214/2025, art. 348, III, "a" (fatos geradores de 2026: as alíquotas dos arts. 343 e 346 são aplicadas com a respectiva redução)',
+  ibsReduction2027:
+    "LC 214/2025, art. 344, parágrafo único, I (fatos geradores de 2027 e 2028: as alíquotas do IBS são aplicadas com a respectiva redução)",
+  govReduction:
+    "LC 214/2025, art. 472, caput e I (redutor de alíquota em compra governamental a partir de 2027; redação dada pela LC 227/2026)",
+  buyerCredit:
+    "LC 214/2025, art. 47, § 2º, I (o crédito do adquirente corresponde ao débito destacado no documento fiscal e extinto)",
+  declaration:
+    "LC 214/2025, art. 60, § 1º (caráter declaratório e confissão do valor consignado)",
+  waiver2026:
+    "LC 214/2025, art. 348, § 1º (fatos geradores de 2026: recolhimento dispensado para quem cumpre as obrigações acessórias)",
+  penalty:
+    "LC 214/2025, art. 341-F, I e § 3º (tributo declarado a menor e não pago: em lançamento de ofício, multa de 75%, ou de 50% se o bem ou serviço, as quantidades e o valor da operação foram descritos corretamente; incluído pela LC 227/2026)",
+} as const;
+
+const NOMINAL_RATE_ARTICLES: Readonly<Record<string, string>> = {
+  "art. 343": "LC 214/2025, art. 343 (alíquota do IBS em 2026: 0,1% estadual)",
+  "art. 344": "LC 214/2025, art. 344 (alíquota do IBS em 2027 e 2028: 0,05% estadual e 0,05% municipal)",
+  "art. 346": "LC 214/2025, art. 346 (alíquota da CBS em 2026: 0,9%)",
+};
+
+const DEDUCTED_CREDIT_ARTICLES: Readonly<Record<string, string>> = {
+  "171":
+    "LC 214/2025, art. 171, § 2º (crédito presumido de bem móvel usado, deduzido do imposto devido na revenda)",
+  "444":
+    "LC 214/2025, art. 444, § 2º (crédito presumido na Zona Franca de Manaus, deduzido do IBS da importação)",
+  "462":
+    "LC 214/2025, art. 462, § 2º (crédito presumido em Área de Livre Comércio, deduzido do IBS da importação)",
+};
+
+function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): readonly string[] {
+  const { nominalRateArticle, deductedCreditArticle, differenceCents } = reference;
+  const year = reference.year ?? "";
+  const articles: string[] = [];
+
+  if (nominalRateArticle) {
+    articles.push(NOMINAL_RATE_ARTICLES[nominalRateArticle] ?? `LC 214/2025, ${nominalRateArticle}`);
+  }
+  if (reference.hasReduction) {
+    articles.push(TAX_ARTICLES.reduction);
+    if (year === "2026") {
+      articles.push(TAX_ARTICLES.reduction2026);
+    } else if (tax === "IBS" && (year === "2027" || year === "2028")) {
+      articles.push(TAX_ARTICLES.ibsReduction2027);
+    }
+  }
+  if (reference.hasGovReduction && year >= "2027") {
+    articles.push(TAX_ARTICLES.govReduction);
+  }
+  if (deductedCreditArticle) {
+    articles.push(
+      DEDUCTED_CREDIT_ARTICLES[deductedCreditArticle] ??
+        `LC 214/2025, art. ${deductedCreditArticle} (crédito presumido)`,
+    );
+  }
+  if (differenceCents !== undefined) {
+    articles.push(TAX_ARTICLES.buyerCredit);
+  }
+  articles.push(TAX_ARTICLES.declaration);
+  if (differenceCents !== undefined && year === "2026") {
+    articles.push(TAX_ARTICLES.waiver2026);
+  }
+  // Os primeiros fatos geradores são de 2026: não há tributo a declarar em nota anterior.
+  const isBeforeTax = year !== "" && year < "2026";
+  if (differenceCents !== undefined && differenceCents < 0 && !isBeforeTax) {
+    articles.push(TAX_ARTICLES.penalty);
+  }
+  return articles;
+}
+
+/** Tudo o que a regra pode citar, para o catálogo de regras (sem um achado específico). */
+const CR004_CATALOG_ARTICLES: readonly string[] = [
+  NOMINAL_RATE_ARTICLES["art. 346"]!,
+  TAX_ARTICLES.reduction,
+  TAX_ARTICLES.reduction2026,
+  TAX_ARTICLES.govReduction,
+  TAX_ARTICLES.buyerCredit,
+  TAX_ARTICLES.declaration,
+  TAX_ARTICLES.waiver2026,
+  TAX_ARTICLES.penalty,
+];
+const CR005_CATALOG_ARTICLES: readonly string[] = [
+  NOMINAL_RATE_ARTICLES["art. 343"]!,
+  NOMINAL_RATE_ARTICLES["art. 344"]!,
+  TAX_ARTICLES.reduction,
+  TAX_ARTICLES.reduction2026,
+  TAX_ARTICLES.ibsReduction2027,
+  TAX_ARTICLES.govReduction,
+  ...Object.values(DEDUCTED_CREDIT_ARTICLES),
+  TAX_ARTICLES.buyerCredit,
+  TAX_ARTICLES.declaration,
+  TAX_ARTICLES.waiver2026,
+  TAX_ARTICLES.penalty,
+];
+
+/**
+ * Fundamentação da CR004. Com referência, cita só o que sustenta aquele achado; sem ela
+ * (catálogo de regras), reúne tudo o que a regra pode citar.
+ */
+export function buildCr004LegalBasis(reference?: TaxLegalReference): LegalBasis {
   const basis: LegalBasis = {
     legislation: LC_CONSOLIDATED,
-    articles: [
-      "LC 214/2025, art. 12 (base de cálculo)",
-      "LC 214/2025, art. 14, I (alíquota da CBS)",
-      "LC 214/2025, art. 16, parágrafo único (redação dada pela LC 227/2026, art. 174)",
-      "LC 214/2025, art. 47, § 2º, I (crédito condicionado ao destaque correto)",
-      "LC 214/2025, art. 60, § 1º (caráter declaratório e confissão do valor consignado)",
-      "LC 214/2025, art. 341-F, I (incluído pela LC 227/2026, art. 174)",
-    ],
+    articles: reference ? listTaxArticles("CBS", reference) : CR004_CATALOG_ARTICLES,
     technicalNote: "NT 2025.002 v1.61 — Cálculo de gCBS (gRed, gDif, gDevTrib e vCBS)",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
-  return applyTableReference(basis, reference);
+  return applyTableReference(basis, reference ?? {});
 }
 
-export function buildCr005LegalBasis(reference: RuleTableReference = {}): LegalBasis {
+/** Fundamentação da CR005, com o mesmo critério da CR004. */
+export function buildCr005LegalBasis(reference?: TaxLegalReference): LegalBasis {
   const basis: LegalBasis = {
     legislation: LC_CONSOLIDATED,
-    articles: [
-      "LC 214/2025, art. 12 (base de cálculo)",
-      "LC 214/2025, art. 14, II a IV, e art. 15 (alíquota do IBS: UF + Município ou DF)",
-      "LC 214/2025, art. 16, parágrafo único (redação dada pela LC 227/2026, art. 174)",
-      "LC 214/2025, art. 47, § 2º, I (crédito condicionado ao destaque correto)",
-      "LC 214/2025, art. 60, § 1º (caráter declaratório e confissão do valor consignado)",
-      "LC 214/2025, art. 341-F, I (incluído pela LC 227/2026, art. 174)",
-    ],
+    articles: reference ? listTaxArticles("IBS", reference) : CR005_CATALOG_ARTICLES,
     technicalNote: "NT 2025.002 v1.61 — Cálculo de gIBSUF, gIBSMun (gRed, gDif, gDevTrib e valores) e vIBS",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
-  return applyTableReference(basis, reference);
+  return applyTableReference(basis, reference ?? {});
 }
 
 export function buildCr006LegalBasis(): LegalBasis {
