@@ -58,7 +58,8 @@ export function FaqSection() {
               devoluções e combustíveis). Também recebe o aviso a nota com devolução de tributo (
               <code>gDevTrib</code>) emitida antes de esse grupo ser proibido, com data de emissão
               inválida ou com tags que o esquema oficial não prevê, e a nota com diferimento, porque
-              as tabelas oficiais não trazem o percentual (<code>pDif</code>). Alíquota diferente da prevista é
+              as tabelas oficiais não trazem o percentual (<code>pDif</code>), ou com redução da base (
+              <code>gRedBC</code>), que depende da nota de aquisição do bem. Alíquota diferente da prevista é
               erro em nota de 2026 e aviso nas de 2027 em diante, porque a tabela oficial ainda não
               traz a alíquota desses anos. Em vez de gerar um alerta falso, o sistema separa esses casos como aviso{" "}
               <code>NOT_CHECKED</code> para revisão manual do contador.

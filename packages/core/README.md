@@ -72,6 +72,7 @@ Avisos `NOT_CHECKED` que não dependem de uma regra:
 - **Data de emissão (`dhEmi`):** ausente, ilegível ou inexistente no calendário. Sem ela, a vigência de `CST` e `cClassTrib` não é conferida.
 - **Redutor de compra governamental (`pRedutor`):** diferente de 39,7% em notas emitidas de 01/03 a 31/12/2027 (Resolução do Senado Federal nº 61/2026, art. 2º). É aviso porque a compra pode estar nas exceções do art. 472, parágrafo único, da LC 214/2025: compra presencial com dispensa de licitação ou alíquota nacionalmente uniforme. A terceira exceção, do Simples Nacional e do MEI, é reconhecida pelo `CRT`: fornecedor fora do regime regular fica sem a comparação. De 2028 em diante, o redutor recebe aviso de não conferido, porque é fixado ano a ano e ainda não há percentual publicado; o de 2027 não é reutilizado.
 - **Percentual de diferimento (`pDif`):** informado em `CST` que exige diferimento (510 e 515). As tabelas oficiais e a NT não trazem o percentual, e 100% não é presumido, porque o art. 138, § 3º, da LC 214/2025 limita o diferimento a uma parcela dos insumos. O cálculo usa o percentual da nota, e o aviso o mostra, um por item.
+- **Redução da base (`gRedBC`):** grupo presente, mesmo vazio. A NT 2025.002 v1.61 só o admite na venda ou revenda de bens de capital usados, e o valor depende do valor líquido e do ano de aquisição do bem (LC 214/2025, arts. 406 e 407), que estão em outra nota. O cálculo usa a redução da nota, e o aviso a mostra, um por item. As rejeições 1308 a 1312 ainda não são apontadas.
 - **`gRed` em compra governamental:** a NT 2025.002 v1.61 o exige mesmo em `CST` sem redução, com `pRedAliq` zero (regras UB26-20 e UB27-10, e equivalentes do Município e da CBS), e isso não gera achado. Em `CST` com redução, `pRedAliq` segue o percentual da tabela oficial, e zero é divergência.
 
 ### Alíquota nominal (`CR007`)
@@ -114,6 +115,7 @@ O período e os textos ficam em `src/rules/postponement.ts`, para que a decisão
 Limites da conferência de `CR004` e `CR005`:
 
 - No diferimento, a presença do grupo e o valor (`vDif`) são conferidos. O percentual (`pDif`) não é: o cálculo usa o da nota, e o item recebe aviso `NOT_CHECKED`.
+- A redução da base (`gRedBC`) não é conferida: o cálculo usa a da nota, e o item recebe aviso `NOT_CHECKED`.
 - Quando falta o `gDif` exigido pelo `CST`, a falta é apontada, mas o valor daquele tributo não é recalculado.
 - `gDevTrib` em nota emitida antes da proibição, ou sem `dhEmi` válida, gera aviso `NOT_CHECKED`, e o valor declarado é aceito no cálculo.
 - Se o `cCredPres` não existe na tabela oficial, não há como saber se `vCredPres` deve ser deduzido de `vIBS`: a nota recebe aviso, e `vIBS` só é apontado se não fechar nem com a dedução nem sem ela.

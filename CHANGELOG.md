@@ -14,6 +14,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **Detalhe da nota por tributo:** cada nota mostra um cartão para o IBS e outro para a CBS, com status, base, alíquota, valor destacado e recalculado. Se parte do tributo não foi conferida, o status diz isso.
 - **Alíquota errada em nota de 2026 agora é erro:** antes era só aviso. Valem 0,1% de IBS e 0,9% de CBS. Notas de homologação e as que a Nota Técnica dispensa continuam com aviso.
 - **Nota com diferimento agora sai como "Não conferida":** as tabelas oficiais e a Nota Técnica não trazem o percentual de diferimento. O valor é recalculado com o percentual da nota, e o aviso pede a conferência dele.
+- **Redução da base de cálculo agora gera aviso:** a nota sai como "Não conferida", porque o valor da redução depende da nota de aquisição do bem. O imposto é recalculado com a redução informada na nota.
 - **Compra governamental em 2027 e 2028:** a alíquota passa a ser comparada conforme o comprador (União, Estado, Distrito Federal ou Município). Diferença gera aviso.
 - **Redutor de compra governamental:** em 2028, a nota passa a avisar que o redutor não foi conferido, porque o percentual do ano ainda não foi publicado. Em 2027, o esperado segue 39,7%, e notas de fornecedor do Simples Nacional ou MEI fora do regime regular não recebem mais esse aviso.
 - **CBS de 2027 continua como aviso:** a tabela oficial do Portal da NF-e ainda diz "aguarda legislação" para esse ano. A de 2028 segue sem alíquota publicada.
@@ -26,6 +27,8 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 
 - **Regra nova `CR007`**: `RuleCode` ganha `"CR007"`, e nota de 2026 com alíquota nominal divergente passa de `nao_conferido` a `divergencias`. Na CLI, o código de saída desse lote passa de `0` a `1`. O achado não traz valor em reais nem entra nas somas de diferença.
 - **Aviso novo `pDif`**: `AuditNotice.group` ganha `"pDif"`, e nota com diferimento e contas corretas passa de `ok` a `nao_conferido`. O código de saída da CLI não muda. Trate o valor novo em `switch` exaustivo.
+- **Aviso novo `gRedBC`**: `AuditNotice.group` ganha `"gRedBC"`, e nota com redução da base e contas corretas passa de `ok` a `nao_conferido`. O código de saída da CLI não muda. Trate o valor novo em `switch` exaustivo.
+- **`ParsedIbsCbsDetails`** ganha o campo obrigatório `hasBaseReduction`, que distingue `gRedBC` vazio de ausente. Só muda algo para quem monta esse objeto no próprio código.
 - **`@audita-reforma/cli`, formato texto**: as linhas `Diferença IBS (itens)` e `Diferença CBS (itens)` dão lugar ao bloco `Impacto das divergências`, no começo do resumo. CSV, JSON e códigos de saída não mudam.
 - **`AuditResult` e `BatchInvoiceReport`** ganham o campo obrigatório `taxes`. Só muda algo para quem monta esses objetos no próprio código, por exemplo em testes. CSV, JSON e CLI não mudam.
 - **`@audita-reforma/dados`**: o manifesto tem uma quarta tabela, e `OfficialTableName` ganha `"pCBS"`. Trate os valores novos em `switch` exaustivo.
@@ -45,6 +48,8 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 
 - **Alíquota da CBS a partir de 2027**: o aviso citava a regra UB56-10 da NT 2025.002 e dizia que a SEFAZ poderia rejeitar devoluções, notas complementares e alguns créditos e débitos. A regra do período é a UB56-20, que dispensa esses casos.
 - **Percentual de diferimento** ([#56](https://github.com/geriobrito/audita-reforma/issues/56)): o `pDif` era aceito como a nota declarava, e a nota saía como `ok`. Agora cada item com diferimento recebe um aviso `NOT_CHECKED`.
+- **Redução da base de cálculo** ([#60](https://github.com/geriobrito/audita-reforma/issues/60)): o `gRedBC` era aceito como a nota declarava, e a nota saía como `ok`. Agora cada item com o grupo recebe um aviso `NOT_CHECKED`.
+- **Cartões por tributo no celular**: a alíquota efetiva do IBS não separa mais "UF" do percentual.
 - **Redutor de compra governamental** ([#39](https://github.com/geriobrito/audita-reforma/issues/39)): de 2028 em diante faltava o aviso `NOT_CHECKED` de `pRedutor`. Fornecedor do Simples Nacional ou MEI fora do regime regular recebia aviso indevido em 2027 (LC 214/2025, art. 472, parágrafo único, III).
 - **Fixtures de compra governamental da União**: traziam a alíquota dividida entre os entes, contra o art. 473 da LC 214/2025.
 

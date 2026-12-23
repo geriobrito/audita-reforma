@@ -665,13 +665,17 @@
 
 .tax-card__values > div {
   display: grid;
-  grid-template-columns: fit-content(60%) minmax(0, 1fr);
-  gap: 0 1rem;
+  /* O valor tem prioridade: na tela estreita, quem quebra a linha é o rótulo. */
+  grid-template-columns: minmax(min-content, 1fr) fit-content(65%);
+  grid-template-rows: auto 1fr;
+  gap: 0 0.6rem;
   padding: 0.45rem 0;
   border-top: 1px solid var(--border);
 }
 
 .tax-card__values dt {
+  /* Rótulo de várias linhas não afasta a segunda linha do valor. */
+  grid-row: 1 / span 2;
   font-size: 0.9rem;
   color: var(--text-secondary);
 }
