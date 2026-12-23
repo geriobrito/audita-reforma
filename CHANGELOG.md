@@ -8,6 +8,8 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ## [Não publicado]
 
+## [0.3.0] — 2026-12-22
+
 ### Para quem confere notas
 
 - **Impacto em reais no resumo do lote:** o topo mostra quanto o IBS e a CBS destacados diferem do recalculado, com o total. Se houver nota não conferida ou divergência que não entra na soma, o resumo avisa que o número pode estar incompleto.
@@ -56,11 +58,9 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 
 ### Corrigido
 
-- **Resumo do impacto**: as frases sobre arquivos com erro diziam que eles não puderam ser "lidos". Agora dizem "conferidos", porque uma NFC-e, por exemplo, é lida e não é conferida.
 - **Alíquota da CBS a partir de 2027**: o aviso citava a regra UB56-10 da NT 2025.002 e dizia que a SEFAZ poderia rejeitar devoluções, notas complementares e alguns créditos e débitos. A regra do período é a UB56-20, que dispensa esses casos.
 - **Percentual de diferimento** ([#56](https://github.com/geriobrito/audita-reforma/issues/56)): o `pDif` era aceito como a nota declarava, e a nota saía como `ok`. Agora cada item com diferimento recebe um aviso `NOT_CHECKED`.
 - **Redução da base de cálculo** ([#60](https://github.com/geriobrito/audita-reforma/issues/60)): o `gRedBC` era aceito como a nota declarava, e a nota saía como `ok`. Agora cada item com o grupo recebe um aviso `NOT_CHECKED`.
-- **Cartões por tributo no celular**: a alíquota efetiva do IBS não separa mais "UF" do percentual.
 - **Redutor de compra governamental** ([#39](https://github.com/geriobrito/audita-reforma/issues/39)): de 2028 em diante faltava o aviso `NOT_CHECKED` de `pRedutor`. Fornecedor do Simples Nacional ou MEI fora do regime regular recebia aviso indevido em 2027 (LC 214/2025, art. 472, parágrafo único, III).
 - **Fixtures de compra governamental da União**: traziam a alíquota dividida entre os entes, contra o art. 473 da LC 214/2025.
 

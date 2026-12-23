@@ -18,7 +18,7 @@ import type {
   CliExitCode,
 } from "./types.js";
 
-export const CLI_VERSION = "0.2.0";
+export const CLI_VERSION = "0.3.0";
 
 export interface BatchAuditOptions {
   readonly limits?: Partial<BatchLimits>;

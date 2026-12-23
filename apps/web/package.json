@@ -1,12 +1,12 @@
 {
   "name": "@audita-reforma/web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "license": "MIT",
   "dependencies": {
-    "@audita-reforma/core": "0.2.0",
-    "@audita-reforma/dados": "0.2.0",
+    "@audita-reforma/core": "0.3.0",
+    "@audita-reforma/dados": "0.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
