@@ -2,7 +2,7 @@ import {
   CORE_VERSION,
   CoreError,
   DEFAULT_BATCH_LIMITS,
-  auditNfeXml,
+  auditXml,
   createBatchCollector,
   createErrorInvoiceReport,
   createInvoiceReportFromAudit,
@@ -171,7 +171,7 @@ export async function auditWebFiles(
           displayPath,
           displayPath,
           "UNSUPPORTED_FILE_TYPE",
-          `Tipo de arquivo não suportado (${ext || "sem extensão"}); selecione arquivos XML de NF-e (.xml).`,
+          `Tipo de arquivo não suportado (${ext || "sem extensão"}); selecione arquivos XML de NF-e ou NFS-e (.xml).`,
         ),
       );
     } else if (file.size > limits.maxFileBytes) {
@@ -186,7 +186,7 @@ export async function auditWebFiles(
     } else {
       try {
         const xmlText = await file.text();
-        const result = auditNfeXml(xmlText, { maxXmlBytes: limits.maxFileBytes });
+        const result = auditXml(xmlText, { maxXmlBytes: limits.maxFileBytes });
         batch.add(createInvoiceReportFromAudit(displayPath, displayPath, result));
       } catch (err) {
         if (err instanceof CoreError) {

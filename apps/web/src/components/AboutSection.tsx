@@ -20,7 +20,7 @@ export function AboutSection({ manifest }: AboutSectionProps) {
             O <strong>Audita Reforma</strong> é um projeto <em>open source</em> (licença{" "}
             <strong>MIT</strong>) mantido por um contador em <strong>Cuiabá/MT</strong>, criado para
             ajudar escritórios contábeis e equipes fiscais a conferir os novos grupos de IBS e CBS
-            nos XMLs de NF-e durante a transição da Reforma Tributária, de forma transparente,
+            nos XMLs de NF-e e NFS-e durante a transição da Reforma Tributária, de forma transparente,
             reproduzível e sem expor documentos de clientes a serviços externos.
           </p>
           <p className="body-paragraph">

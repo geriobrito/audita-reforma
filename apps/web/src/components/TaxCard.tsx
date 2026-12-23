@@ -10,6 +10,8 @@ import { FindingList, NoticeList } from "./FindingList";
 
 interface TaxCardProps {
   readonly summary: TaxSummary;
+  /** A NFS-e não tem itens. */
+  readonly hasItems: boolean;
   /** Achados e avisos só deste tributo. */
   readonly findings: readonly AuditFinding[];
   readonly notices: readonly AuditNotice[];
@@ -63,7 +65,11 @@ function describeRecalculated(summary: TaxSummary): string {
 }
 
 /** Explica os centavos que separam os dois valores e não geram achado. */
-function describeTolerance(summary: TaxSummary, reportedDifferenceCents: bigint): string | null {
+function describeTolerance(
+  summary: TaxSummary,
+  reportedDifferenceCents: bigint,
+  hasItems: boolean,
+): string | null {
   const { declaredCents, recalculatedCents } = summary;
   if (
     recalculatedCents === null ||
@@ -71,9 +77,10 @@ function describeTolerance(summary: TaxSummary, reportedDifferenceCents: bigint)
   ) {
     return null;
   }
+  const tolerance = `da tolerância de R$ 0,01${hasItems ? " por item" : ""}.`;
   return reportedDifferenceCents === 0n
-    ? "Diferença dentro da tolerância de R$ 0,01 por item."
-    : "Parte da diferença está dentro da tolerância de R$ 0,01 por item.";
+    ? `Diferença dentro ${tolerance}`
+    : `Parte da diferença está dentro ${tolerance}`;
 }
 
 function TaxValues({ summary }: { readonly summary: TaxSummary }) {
@@ -121,6 +128,7 @@ function TaxValues({ summary }: { readonly summary: TaxSummary }) {
 /** Situação, valores e ocorrências de um tributo na nota. */
 export function TaxCard({
   summary,
+  hasItems,
   findings,
   notices,
   reportedDifferenceCents,
@@ -130,7 +138,7 @@ export function TaxCard({
   const { tax, status, itemCount } = summary;
   const { symbol, label, tone } = STATUS[status];
   const phrases = PHRASES[tax];
-  const tolerance = describeTolerance(summary, reportedDifferenceCents);
+  const tolerance = describeTolerance(summary, reportedDifferenceCents, hasItems);
 
   return (
     <section className="tax-card" aria-label={`${tax}: ${label}`}>
@@ -145,7 +153,8 @@ export function TaxCard({
         <TaxValues summary={summary} />
       ) : (
         <p className="tax-card__note">
-          A nota não traz {tax} no grupo <code>gIBSCBS</code>.
+          A nota não traz {hasItems ? tax : `valores de ${tax}`} no grupo{" "}
+          <code>{hasItems ? "gIBSCBS" : "IBSCBS"}</code>.
         </p>
       )}
       {tolerance !== null && <p className="tax-card__note">{tolerance}</p>}

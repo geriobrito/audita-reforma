@@ -31,13 +31,20 @@ export function FaqSection() {
           </summary>
           <div className="faq-item__answer">
             <p>
-              Nesta versão, o motor confere <strong>NF-e (modelo 55)</strong> com os grupos{" "}
+              A ferramenta confere <strong>NF-e (modelo 55)</strong>, com os grupos{" "}
               <code>det/imposto/IBSCBS</code>, <code>gIBSCBS</code>, <code>ide/gCompraGov</code>,{" "}
-              <code>gCredPresOper</code> e <code>total/IBSCBSTot</code> frente às regras CR001 a
+              <code>gCredPresOper</code> e <code>total/IBSCBSTot</code> pelas regras CR001 a
               CR007.
             </p>
             <p>
-              Ainda não cobre NFC-e (modelo 65), NFS-e, CT-e nem o recálculo automático de regimes
+              Confere também <strong>NFS-e do padrão nacional</strong> (leiautes 1.01 e 1.02), pelas
+              regras CR101 a CR108, quando o prestador é do regime regular e a competência vai até
+              31/12/2026. Nota do Simples Nacional, de MEI, de compra governamental, com imóvel, avulsa,
+              transcrita de prefeitura ou com competência de 2027 em diante sai como &ldquo;Não
+              conferida&rdquo;, com o motivo.
+            </p>
+            <p>
+              Ainda não cobre NFC-e (modelo 65), NFS-e em formato próprio de prefeitura, CT-e nem o recálculo automático de regimes
               específicos como tributação monofásica (<code>gIBSCBSMono</code>), tributação regular
               complementar (<code>gTribRegular</code>), transferência/ajuste de crédito, Simples
               Nacional (<code>gTribSN</code>) ou regimes ALC/ZFM.
@@ -76,11 +83,27 @@ export function FaqSection() {
 
         <details className="faq-item">
           <summary className="faq-item__question">
+            Por que a base de cálculo da NFS-e aparece como não conferida?
+          </summary>
+          <div className="faq-item__answer">
+            <p>
+              Em 2026, a base do IBS e da CBS é o valor do serviço menos o desconto incondicional, o
+              ISS, o PIS e a COFINS. A ferramenta só confere essa conta quando a nota traz todos esses
+              valores sem dúvida. Se há dedução, repasse ou reembolso, se o PIS e a COFINS não foram
+              informados ou se aparecem como retidos, a nota recebe um aviso. Nesse caso, o IBS e a CBS
+              são recalculados sobre a base informada.
+            </p>
+          </div>
+        </details>
+
+        <details className="faq-item">
+          <summary className="faq-item__question">
             Como ficam as notas de janeiro e fevereiro de 2027?
           </summary>
           <div className="faq-item__answer">
             <p>
-              O calendário de 2027 está em discussão no STF, nas ADIs 8.053 e 8.071. O acordo
+              Esta resposta vale para a NF-e; a NFS-e com competência de 2027 ainda não é conferida. O
+              calendário de 2027 está em discussão no STF, nas ADIs 8.053 e 8.071. O acordo
               homologado em 21/12/2026 adia o início da cobrança para 01/03/2027, mas ainda depende
               de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da
               Receita Federal e do CGIBS, e a NT 2025.002 v1.61 ainda traz para 2027 alíquotas

@@ -18,8 +18,8 @@ export function PrivacySection() {
           <h3 className="card-subheading">Garantias técnicas aplicadas</h3>
           <ul className="check-list">
             <li>
-              <strong>Processamento 100% em memória local:</strong> o parser XML, as regras CR001 a
-              CR007, as tabelas oficiais e os exportadores CSV/JSON rodam no seu computador. Nenhum
+              <strong>Processamento 100% em memória local:</strong> o parser XML, as regras de
+              conferência, as tabelas oficiais e os exportadores CSV/JSON rodam no seu computador. Nenhum
               XML, nome de arquivo ou resultado sai da máquina.
             </li>
             <li>

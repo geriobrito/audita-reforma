@@ -78,7 +78,7 @@ describe("@audita-reforma/web — status geral no topo do detalhe", () => {
   });
 });
 
-describe("@audita-reforma/web — arquivo que não é NF-e modelo 55", () => {
+describe("@audita-reforma/web — arquivo que não é NF-e nem NFS-e nacional", () => {
   const SCOPE =
     "O Audita Reforma confere só NF-e, modelo 55, e NFS-e do padrão nacional, e não conferiu este arquivo.";
 
@@ -107,7 +107,7 @@ describe("@audita-reforma/web — arquivo que não é NF-e modelo 55", () => {
       `${banner("erro", "×", "Arquivo não conferido", `${description} ${SCOPE}`)}</div>`,
     );
     const table = renderTable(report);
-    expect(table).toContain("Não é NF-e modelo 55");
+    expect(table).toContain("Não é NF-e nem NFS-e nacional");
     expect(detail + table).not.toContain("XML_");
   });
 

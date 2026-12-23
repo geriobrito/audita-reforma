@@ -9,12 +9,11 @@ export function ValueCards() {
               <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
             </svg>
           </div>
-          <h2 className="value-card__title">Regras CR001–CR007</h2>
+          <h2 className="value-card__title">NF-e e NFS-e nacional</h2>
           <p className="value-card__text">
             Confere presença do grupo <code>IBSCBS</code>, validade e vigência de <code>CST</code> e{" "}
             <code>cClassTrib</code>, alíquotas, recálculo exato de CBS/IBS em centavos inteiros e
-            totalizadores{" "}
-            <code>IBSCBSTot</code>.
+            totais, com regras próprias para cada documento.
           </p>
         </article>
 

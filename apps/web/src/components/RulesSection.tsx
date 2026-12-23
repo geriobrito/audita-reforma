@@ -6,6 +6,14 @@ import {
   buildCr005LegalBasis,
   buildCr006LegalBasis,
   buildCr007LegalBasis,
+  buildCr101LegalBasis,
+  buildCr102LegalBasis,
+  buildCr103LegalBasis,
+  buildCr104LegalBasis,
+  buildCr105LegalBasis,
+  buildCr106LegalBasis,
+  buildCr107LegalBasis,
+  buildCr108LegalBasis,
   formatLegalBasisSummary,
 } from "@audita-reforma/core";
 import type { LegalBasis, RuleCode } from "@audita-reforma/core";
@@ -19,7 +27,7 @@ interface RuleDocItem {
   readonly basis: LegalBasis;
 }
 
-function getRulesCatalog(): readonly RuleDocItem[] {
+function getNfeRules(): readonly RuleDocItem[] {
   return [
     {
       code: "CR001",
@@ -87,15 +95,128 @@ function getRulesCatalog(): readonly RuleDocItem[] {
   ];
 }
 
+function getNfseRules(): readonly RuleDocItem[] {
+  return [
+    {
+      code: "CR101",
+      title: "Falta do destaque de IBS e CBS",
+      checks:
+        "Verifica se a NFS-e com competência a partir de 01/10/2026 traz o grupo IBSCBS, com CST, cClassTrib, base, alíquotas e valores, nos serviços da lista da LC 116/2003.",
+      triggersWhen:
+        "Falta o grupo inteiro ou, em CST com tributação, faltam a base, as alíquotas ou os valores. Gera aviso, e não erro, quando não dá para afirmar que o destaque já é exigido: competência anterior a 01/10/2026; nota de homologação; código de serviço inválido; subitens 1.03, 1.05, 1.09 e 16.01 e operações fora da lista, que têm data própria; serviços que podem ser registrados na DeRE; possível plataforma digital; e emitente sem CNPJ. Em 2026, a falta do grupo não gera rejeição.",
+      basis: buildCr101LegalBasis(),
+    },
+    {
+      code: "CR102",
+      title: "Validade e vigência do CST",
+      checks:
+        "Confere se o CST existe na tabela oficial e se está vigente na data de competência (dCompet).",
+      triggersWhen: "O CST está ausente, não consta na tabela oficial ou está fora de vigência.",
+      basis: buildCr102LegalBasis(),
+    },
+    {
+      code: "CR103",
+      title: "Compatibilidade, uso na NFS-e e vigência do cClassTrib",
+      checks:
+        "Confere se o cClassTrib existe na tabela oficial, pertence ao CST da nota, é permitido na NFS-e e está vigente na data de competência.",
+      triggersWhen:
+        "O cClassTrib está ausente, não existe, é de outro CST, não é permitido na NFS-e ou está fora de vigência.",
+      basis: buildCr103LegalBasis(),
+    },
+    {
+      code: "CR104",
+      title: "Redução, alíquota efetiva e valor da CBS",
+      checks:
+        "Compara a redução de alíquota com a da tabela oficial para o cClassTrib, confere a alíquota efetiva e recalcula o vCBS sobre a base informada.",
+      triggersWhen:
+        "A redução falta, é indevida ou difere da tabela; a alíquota efetiva difere da recalculada; ou o vCBS difere em mais de R$ 0,01. Diferimento, tributação regular, crédito presumido e operação com a Zona Franca de Manaus geram aviso.",
+      basis: buildCr104LegalBasis(),
+    },
+    {
+      code: "CR105",
+      title: "Redução, alíquota efetiva e valor do IBS",
+      checks:
+        "Faz as mesmas conferências da CR104, em separado, para o IBS do estado e do município.",
+      triggersWhen:
+        "Ocorre, no IBS estadual ou no municipal, alguma das situações da CR104: redução ou alíquota efetiva errada, ou valor com diferença maior que R$ 0,01.",
+      basis: buildCr105LegalBasis(),
+    },
+    {
+      code: "CR106",
+      title: "Total do IBS e total da nota",
+      checks:
+        "Confere se vIBSTot é a soma do IBS estadual com o municipal e se vTotNF é igual ao valor líquido (vLiq). Em 2026, o IBS e a CBS ainda não são somados ao total.",
+      triggersWhen:
+        "vIBSTot difere da soma em mais de R$ 0,01, ou vTotNF difere do valor líquido em qualquer valor.",
+      basis: buildCr106LegalBasis(),
+    },
+    {
+      code: "CR107",
+      title: "Alíquotas de 2026",
+      checks:
+        "Compara as alíquotas da nota com as da lei: 0,1% de IBS estadual, 0% de IBS municipal e 0,9% de CBS.",
+      triggersWhen:
+        "Uma dessas alíquotas é diferente. Gera aviso, e não erro, em nota de homologação ou com cClassTrib que não usa a alíquota padrão.",
+      basis: buildCr107LegalBasis(),
+    },
+    {
+      code: "CR108",
+      title: "Base de cálculo",
+      checks:
+        "Recalcula a base de 2026: valor do serviço, menos desconto incondicional, ISS, PIS e COFINS.",
+      triggersWhen:
+        "A base informada difere da recalculada em qualquer valor. Gera aviso, e não erro, quando há dedução, repasse, reembolso ou outro ajuste, quando falta o ISS, ou quando o PIS e a COFINS estão ausentes, retidos ou ambíguos. A diferença de base não entra no impacto em reais.",
+      basis: buildCr108LegalBasis(),
+    },
+  ];
+}
+
+function RuleCard({ rule }: { readonly rule: RuleDocItem }) {
+  return (
+    <article className="rule-card">
+      <div className="rule-card__head">
+        <span className="rule-code">{rule.code}</span>
+        <h4 className="rule-card__title">{rule.title}</h4>
+      </div>
+      <dl className="rule-card__meta">
+        <div>
+          <dt>O que confere</dt>
+          <dd>{rule.checks}</dd>
+        </div>
+      </dl>
+      <details className="rule-card__details">
+        <summary className="rule-card__toggle">
+          Critérios e fundamentação legal<span className="sr-only"> da {rule.code}</span>
+        </summary>
+        <dl className="rule-card__meta">
+          <div>
+            <dt>Quando aponta divergência</dt>
+            <dd>{rule.triggersWhen}</dd>
+          </div>
+          <div>
+            <dt>Fundamentação legal</dt>
+            <dd className="rule-card__basis">
+              <LegalText text={formatLegalBasisSummary(rule.basis)} />
+            </dd>
+          </div>
+        </dl>
+      </details>
+    </article>
+  );
+}
+
 export function RulesSection() {
-  const rules = getRulesCatalog();
+  const groups = [
+    { title: "NF-e, modelo 55 (CR001 a CR007)", rules: getNfeRules() },
+    { title: "NFS-e nacional (CR101 a CR108)", rules: getNfseRules() },
+  ];
 
   return (
     <section id="regras" className="content-section" aria-labelledby="regras-heading">
       <div className="content-section__header">
         <p className="content-section__eyebrow">CONFERÊNCIA FISCAL</p>
         <h2 id="regras-heading" className="content-section__title">
-          Regras de conferência (CR001 a CR007)
+          Regras de conferência
         </h2>
         <p className="content-section__lead">
           Todas as regras executam cálculos em centavos inteiros e <code>BigInt</code> (sem ponto
@@ -103,39 +224,16 @@ export function RulesSection() {
         </p>
       </div>
 
-      <div className="rules-grid">
-        {rules.map((rule) => (
-          <article key={rule.code} className="rule-card">
-            <div className="rule-card__head">
-              <span className="rule-code">{rule.code}</span>
-              <h3 className="rule-card__title">{rule.title}</h3>
-            </div>
-            <dl className="rule-card__meta">
-              <div>
-                <dt>O que confere</dt>
-                <dd>{rule.checks}</dd>
-              </div>
-            </dl>
-            <details className="rule-card__details">
-              <summary className="rule-card__toggle">
-                Critérios e fundamentação legal<span className="sr-only"> da {rule.code}</span>
-              </summary>
-              <dl className="rule-card__meta">
-                <div>
-                  <dt>Quando aponta divergência</dt>
-                  <dd>{rule.triggersWhen}</dd>
-                </div>
-                <div>
-                  <dt>Fundamentação legal</dt>
-                  <dd className="rule-card__basis">
-                    <LegalText text={formatLegalBasisSummary(rule.basis)} />
-                  </dd>
-                </div>
-              </dl>
-            </details>
-          </article>
-        ))}
-      </div>
+      {groups.map(({ title, rules }) => (
+        <div key={title} className="rules-group">
+          <h3 className="rules-group__title">{title}</h3>
+          <div className="rules-grid">
+            {rules.map((rule) => (
+              <RuleCard key={rule.code} rule={rule} />
+            ))}
+          </div>
+        </div>
+      ))}
     </section>
   );
 }

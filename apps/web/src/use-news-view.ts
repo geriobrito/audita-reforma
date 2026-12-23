@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export const NEWS_HASH = "#novidades";
 
-const HOME_TITLE = "Audita Reforma — Conferência local de IBS e CBS em NF-e";
+const HOME_TITLE = "Audita Reforma — Conferência local de IBS e CBS em NF-e e NFS-e";
 const NEWS_TITLE = "Novidades — Audita Reforma";
 
 function readHash(): string {

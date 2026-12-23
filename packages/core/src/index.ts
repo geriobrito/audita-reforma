@@ -35,6 +35,17 @@ export {
 } from "./rules/index.js";
 export { auditXml } from "./rules/audit-xml.js";
 export { auditNfseXml, auditParsedNfse } from "./rules/nfse/index.js";
+export {
+  NFSE_SCHEMA_PROVENANCE,
+  buildCr101LegalBasis,
+  buildCr102LegalBasis,
+  buildCr103LegalBasis,
+  buildCr104LegalBasis,
+  buildCr105LegalBasis,
+  buildCr106LegalBasis,
+  buildCr107LegalBasis,
+  buildCr108LegalBasis,
+} from "./rules/nfse/legal-basis.js";
 export { getFindingScope, getNoticeScope } from "./rules/tax-summary.js";
 export type { OccurrenceScope } from "./rules/tax-summary.js";
 export {

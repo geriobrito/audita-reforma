@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ACTION_GUIDANCE, auditNfeXml } from "../src/index.js";
+import { ACTION_GUIDANCE, auditNfeXml, auditXml } from "../src/index.js";
 import type { AuditNotice } from "../src/index.js";
 import { FINDING_ACTIONS } from "../src/rules/actions.js";
 import { buildGIbsCbs, buildNfe } from "./nfe-builder.js";
@@ -598,8 +598,8 @@ describe("o que fazer — avisos de valor, alíquota e dado não conferido", () 
 describe("o que fazer — limites do texto", () => {
   const results = fs
     .readdirSync(FIXTURES_DIR)
-    .filter((name) => /^nfe-.*\.xml$/.test(name))
-    .map((name) => auditNfeXml(loadFixture(name.replace(/\.xml$/, ""))));
+    .filter((name) => /\.xml$/.test(name))
+    .map((name) => auditXml(loadFixture(name.replace(/\.xml$/, ""))));
   const findings = results.flatMap((result) => result.findings.map(({ action }) => action));
   const notices = results.flatMap((result) => result.notices.map(({ action }) => action));
 
