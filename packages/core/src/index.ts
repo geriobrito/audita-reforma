@@ -29,6 +29,8 @@ export {
   evaluateCr006,
   evaluateCr007,
 } from "./rules/index.js";
+export { getFindingScope, getNoticeScope } from "./rules/tax-summary.js";
+export type { OccurrenceScope } from "./rules/tax-summary.js";
 export {
   NFE_SCHEMA_PROVENANCE,
   buildCr001LegalBasis,
@@ -67,6 +69,10 @@ export type {
   ParsedReduction,
   ParsedTaxRefund,
   ParsedTaxSlice,
+  TaxName,
+  TaxRateSummary,
+  TaxStatus,
+  TaxSummary,
   RuleCode,
   SchemaProvenance,
   SpecialIbsCbsGroup,

@@ -7,6 +7,7 @@ import type {
   ParseOptions,
   ParsedNfe,
   SpecialIbsCbsGroup,
+  TaxName,
 } from "../types.js";
 import { parseNfeXml } from "../xml/nfe-extractor.js";
 import { evaluateCr001 } from "./cr001.js";
@@ -16,6 +17,7 @@ import { evaluateCr004 } from "./cr004.js";
 import { evaluateCr005 } from "./cr005.js";
 import { evaluateCr006 } from "./cr006.js";
 import { evaluateCr007 } from "./cr007.js";
+import { summarizeTaxes } from "./tax-summary.js";
 import { isIbsCbsUndue } from "./undue-ibscbs.js";
 import { buildUnrecognizedTagsNotices } from "./unrecognized-tags.js";
 
@@ -30,6 +32,13 @@ const SPECIAL_GROUP_LABELS: Record<SpecialIbsCbsGroup, string> = {
   indTransicao408: "regra de transição do art. 408 da LC 214/2025 (indTransicao408)",
   gEstornoCred: "estorno de crédito (gEstornoCred)",
   gTribCompraGov: "tributação de compra governamental (gTribCompraGov)",
+};
+
+/** Grupos especiais que só existem em um dos tributos. */
+const SPECIAL_GROUP_TAXES: Partial<Record<SpecialIbsCbsGroup, TaxName>> = {
+  gCredPresIBSZFM: "IBS",
+  gALCZFMCBS: "CBS",
+  indTransicao408: "CBS",
 };
 
 /** Grupo do item que corresponde a cada grupo de total ainda não conferido. */
@@ -58,21 +67,28 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     isIbsCbsUndue(nfe.document) && nfe.items.some((item) => item.ibsCbs !== null);
 
   let checkedItems = 0;
+  const recalculated = { IBS: [] as (number | null)[], CBS: [] as (number | null)[] };
 
   for (const item of nfe.items) {
     checkedItems += 1;
 
     if (isGroupUndue) {
       findings.push(...evaluateCr001(item, nfe.document).findings);
+      if (item.ibsCbs?.details) {
+        recalculated.IBS.push(null);
+        recalculated.CBS.push(null);
+      }
       continue;
     }
 
     if (item.ibsCbs) {
       for (const group of item.ibsCbs.specialGroups) {
+        const tax = SPECIAL_GROUP_TAXES[group];
         notices.push({
           code: "NOT_CHECKED",
           itemNumber: item.itemNumber,
           group,
+          ...(tax !== undefined ? { tax } : {}),
           message: `Item ${item.itemNumber}: contém ${SPECIAL_GROUP_LABELS[group]}, ainda não recalculado automaticamente por esta versão do núcleo.`,
         });
       }
@@ -98,6 +114,11 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     const cr005 = evaluateCr005(item, nfe.document);
     findings.push(...cr005.findings);
     notices.push(...cr005.notices);
+
+    if (item.ibsCbs?.details) {
+      recalculated.IBS.push(cr005.recalculatedCents);
+      recalculated.CBS.push(cr004.recalculatedCents);
+    }
   }
 
   if (!isGroupUndue) {
@@ -140,6 +161,7 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     },
     findings,
     notices,
+    taxes: summarizeTaxes(nfe, recalculated, findings, notices),
   };
 }
 
