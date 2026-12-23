@@ -390,7 +390,7 @@ describe("@audita-reforma/cli — nota repetida e limite de ocorrências", () =>
     expect(invokeCliInMemory(["conferir", dir], { cwd: dir }).stdout).not.toContain("Impacto");
     fs.writeFileSync(path.join(dir, "ruim.xml"), "<NFe>", "utf8");
     const { stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir });
-    expect(stdout).toContain("Impacto não calculado: nenhum arquivo do lote pôde ser lido.");
+    expect(stdout).toContain("Impacto não calculado: nenhum arquivo do lote pôde ser conferido.");
     expect(stdout).not.toContain("Líquida");
   });
 

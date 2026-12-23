@@ -44,10 +44,6 @@ export function limitName(name: string | null): string | null {
     : `${characters.slice(0, MAX_NAME_LENGTH).join("")}…`;
 }
 
-export function describeModel(model: string): string {
-  return /^[0-9]{2}$/.test(model) ? model : "fora do formato oficial";
-}
-
 function describeInvalidFormat(name: OfficialCodeName): string {
   return `fora do formato oficial (${CODE_FORMATS[name].digits} dígitos)`;
 }

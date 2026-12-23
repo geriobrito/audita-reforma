@@ -21,7 +21,6 @@ import type {
   SpecialIbsCbsGroup,
 } from "../types.js";
 import {
-  describeModel,
   limitName,
   readAccessKey,
   readCnpj,
@@ -29,6 +28,7 @@ import {
   readInvoiceNumber,
   readSeries,
 } from "./official-format.js";
+import { describeOtherDocument, describeOtherModel } from "./other-document.js";
 import { parseXmlStrict } from "./parser.js";
 import type { XmlElementNode } from "./parser.js";
 
@@ -508,10 +508,7 @@ export function parseNfeXml(xmlInput: string, options: ParseOptions = {}): Parse
   } else if (root.name === "NFe") {
     nfeNode = root;
   } else {
-    throw new XmlParseError(
-      "XML_NOT_NFE",
-      "Documento XML não é uma NF-e (esperado elemento raiz <nfeProc> ou <NFe>).",
-    );
+    throw new XmlParseError("XML_NOT_NFE", describeOtherDocument(root));
   }
 
   const infNfe = requireUniqueChild(nfeNode, "infNFe", "NFe");
@@ -519,10 +516,7 @@ export function parseNfeXml(xmlInput: string, options: ParseOptions = {}): Parse
   const model = requireText(ide, "mod", "infNFe/ide");
 
   if (model !== "55") {
-    throw new XmlParseError(
-      "XML_UNSUPPORTED_MODEL",
-      `Modelo de documento fiscal não suportado (${describeModel(model)}); apenas NF-e modelo 55 é suportada.`,
-    );
+    throw new XmlParseError("XML_UNSUPPORTED_MODEL", describeOtherModel(model));
   }
 
   const accessKey = readAccessKey(infNfe.attributes.get("Id") ?? null);

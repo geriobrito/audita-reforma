@@ -17,6 +17,7 @@ export {
   sumCentsSafe,
   utf8ByteLength,
 } from "./money.js";
+export { isOtherDocumentError } from "./xml/other-document.js";
 export { OFFICIAL_SOURCE_HOSTS, splitLegalCitations } from "./legal-sources.js";
 export type { LegalCitationPart, LegalSourceFormat, LegalSourceLink } from "./legal-sources.js";
 export { ACTION_GUIDANCE } from "./rules/actions.js";
