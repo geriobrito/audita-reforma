@@ -11,7 +11,7 @@ export interface ValidityPeriod {
   readonly end: IsoDate | null;
 }
 
-export type OfficialTableName = "cst" | "cClassTrib" | "cCredPres";
+export type OfficialTableName = "cst" | "cClassTrib" | "cCredPres" | "pCBS";
 
 export interface DataManifestEntry {
   readonly id: string;
@@ -54,6 +54,16 @@ export interface DataManifest extends TableManifest {
 
 export interface SourcedRecord {
   readonly sourceId: string;
+}
+
+/** Linha da tabela oficial de alíquotas da CBS (IT 2026.002), uma por ano. */
+export interface CbsRateEntry extends SourcedRecord {
+  readonly year: number;
+  /** Alíquota em pontos-base inteiros (90 = 0,9%), ou null se a tabela não traz número para o ano. */
+  readonly rateBps: number | null;
+  /** Texto oficial bruto da célula "Alíquota". */
+  readonly rateText: string;
+  readonly validity: ValidityPeriod;
 }
 
 /** Valores que o Senado Federal fixa por exercício para a CBS (LC 214/2025, arts. 14, 18 e 370). */

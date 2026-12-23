@@ -7,9 +7,11 @@ export {
   getSourceById,
 } from "./manifest.js";
 export {
+  CBS_RATE_ENTRIES,
   CLASS_TRIB_ENTRIES,
   CRED_PRES_ENTRIES,
   CST_ENTRIES,
+  findCbsRate,
   findClassTrib,
   findClassTribsByCst,
   findCredPres,
@@ -20,6 +22,7 @@ export {
 } from "./tables.js";
 export { isValidAtDate } from "./validity.js";
 export type {
+  CbsRateEntry,
   CbsReferenceEntry,
   ClassTribDocuments,
   ClassTribEntry,

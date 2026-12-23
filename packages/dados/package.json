@@ -1,7 +1,7 @@
 {
   "name": "@audita-reforma/dados",
   "version": "0.2.0",
-  "description": "Tabelas oficiais versionadas de CST, cClassTrib e cCredPres do IBS/CBS (Portal NF-e / IT 2025.002) com proveniência e SHA-256",
+  "description": "Tabelas oficiais versionadas de CST, cClassTrib, cCredPres e alíquotas da CBS (Portal NF-e / IT 2025.002 e IT 2026.002) com proveniência e SHA-256",
   "type": "module",
   "sideEffects": false,
   "license": "MIT",
