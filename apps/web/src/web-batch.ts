@@ -98,7 +98,7 @@ export function browserFileToWebInput(file: File, relativePathOverride?: string)
 
 /**
  * Confere um lote de arquivos localmente (no navegador ou em testes Node) aplicando
- * exatamente os mesmos limites de segurança, regras CR001–CR006 e formato de relatório da CLI.
+ * exatamente os mesmos limites de segurança, regras CR001–CR007 e formato de relatório da CLI.
  */
 export async function auditWebFiles(
   files: readonly WebInputFile[],

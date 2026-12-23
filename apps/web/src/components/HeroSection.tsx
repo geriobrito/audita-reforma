@@ -15,7 +15,7 @@ export function HeroSection({ isCompact }: HeroSectionProps) {
           Confira IBS e CBS dos seus XMLs, sem enviar nada para servidor.
         </h1>
         <p className="hero__subtitle">
-          Audite lotes de NF-e (modelo 55) diretamente no navegador frente às regras CR001 a CR006,
+          Audite lotes de NF-e (modelo 55) diretamente no navegador frente às regras CR001 a CR007,
           com fundamentação legal verificada e exportação imediata em CSV ou JSON.
         </p>
 

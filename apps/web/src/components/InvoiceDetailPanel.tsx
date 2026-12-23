@@ -31,7 +31,7 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
 
       {invoice.findingsCount === 0 && invoice.noticesCount === 0 && (
         <p className="detail-panel__ok-text">
-          Nenhuma divergência encontrada nas regras CR001 a CR006 para esta NF-e.
+          Nenhuma divergência encontrada nas regras CR001 a CR007 para esta NF-e.
         </p>
       )}
 

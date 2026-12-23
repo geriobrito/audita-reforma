@@ -50,6 +50,11 @@
   align-items: start;
 }
 
+/* Número ímpar de regras: a última ocupa a linha inteira. */
+.rules-grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .value-card,
 .rule-card,
 .contact-card {

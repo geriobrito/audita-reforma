@@ -25,9 +25,9 @@ export function AboutSection({ manifest }: AboutSectionProps) {
           </p>
           <p className="body-paragraph">
             Todos os códigos tributários (<code>CST</code>, <code>cClassTrib</code> e{" "}
-            <code>cCredPres</code>) vêm diretamente das planilhas oficiais publicadas no Portal
-            NF-e (Informe Técnico 2025.002), registradas em manifesto versionado com URL de origem,
-            data de coleta e hash SHA-256 auditável — nenhum código ou alíquota é inventado.
+            <code>cCredPres</code>) e a tabela de alíquotas da CBS (<code>pCBS</code>) vêm
+            diretamente das planilhas oficiais publicadas no Portal NF-e (Informes Técnicos 2025.002
+            e 2026.002), registradas em manifesto versionado com URL de origem, data de coleta e hash SHA-256 auditável — nenhum código ou alíquota é inventado.
           </p>
           <ul className="inline-meta-list" aria-label="Fontes oficiais embarcadas">
             {manifest.entries.map((entry) => (

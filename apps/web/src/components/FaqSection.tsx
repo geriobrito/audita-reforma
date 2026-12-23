@@ -34,7 +34,7 @@ export function FaqSection() {
               Nesta versão, o motor confere <strong>NF-e (modelo 55)</strong> com os grupos{" "}
               <code>det/imposto/IBSCBS</code>, <code>gIBSCBS</code>, <code>ide/gCompraGov</code>,{" "}
               <code>gCredPresOper</code> e <code>total/IBSCBSTot</code> frente às regras CR001 a
-              CR006.
+              CR007.
             </p>
             <p>
               Ainda não cobre NFC-e (modelo 65), NFS-e, CT-e nem o recálculo automático de regimes
@@ -57,15 +57,17 @@ export function FaqSection() {
               traz o grupo de IBS/CBS sem que seja possível confirmar se ele era exigido (como em
               devoluções e combustíveis). Também recebe o aviso a nota com devolução de tributo (
               <code>gDevTrib</code>) emitida antes de esse grupo ser proibido, com data de emissão
-              inválida, com tags que o esquema oficial não prevê ou com alíquota diferente da fixada
-              em lei. Em vez de gerar um alerta falso, o sistema separa esses casos como aviso{" "}
+              inválida ou com tags que o esquema oficial não prevê. Alíquota diferente da prevista é
+              erro em nota de 2026 e aviso nas de 2027 em diante, porque a tabela oficial ainda não
+              traz a alíquota desses anos. Em vez de gerar um alerta falso, o sistema separa esses casos como aviso{" "}
               <code>NOT_CHECKED</code> para revisão manual do contador.
             </p>
             <p>
               Esse status é esperado nas notas tributadas de janeiro e fevereiro de 2027 (veja a
-              próxima pergunta), nas compras governamentais a partir de 2027 e nas notas tributadas a
-              partir de 2028, porque a alíquota da CBS desse ano ainda não foi publicada. As demais
-              regras continuam valendo.
+              próxima pergunta) e nas notas tributadas a partir de 2028, porque a alíquota da CBS
+              desse ano ainda não foi publicada. Também é esperado nas compras de consórcio público e
+              do Comitê Gestor do IBS a partir de 2027, em que a lei e a Nota Técnica indicam
+              alíquotas diferentes. As demais regras continuam valendo.
             </p>
           </div>
         </details>

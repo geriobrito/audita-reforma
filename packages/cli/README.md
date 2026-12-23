@@ -1,6 +1,6 @@
 # `@audita-reforma/cli`
 
-Interface de linha de comando do **Audita Reforma** para conferência local em lote de arquivos XML de **NF-e (modelo 55)** frente às regras de IBS e CBS da Reforma Tributária (`CR001` a `CR006`).
+Interface de linha de comando do **Audita Reforma** para conferência local em lote de arquivos XML de **NF-e (modelo 55)** frente às regras de IBS e CBS da Reforma Tributária (`CR001` a `CR007`).
 
 Nenhum dado fiscal sai da máquina do usuário: toda a leitura, conferência e geração de relatório ocorre offline usando `@audita-reforma/core` e `@audita-reforma/dados`.
 
@@ -78,9 +78,9 @@ node packages/cli/dist/index.js conferir fixtures/nfe-valida.xml fixtures/nfe-cr
 
 ## Classificação por nota
 
-- **`ok`**: XML válido, sem divergências (`CR001`–`CR006`) e sem avisos `NOT_CHECKED`.
-- **`divergencias`**: XML válido com uma ou mais divergências apontadas pelas regras `CR001`–`CR006`. NF-e de ajuste ou de MEI com o grupo `IBSCBS` indevido traz só o achado da `CR001`: o conteúdo do grupo e os totais não são conferidos nem entram nas somas de diferença.
-- **`nao_conferido`**: XML válido sem divergências, mas com algo que esta versão não confere: grupos especiais fora do recálculo automático, grupo ausente cuja exigência não pôde ser confirmada, devolução de tributo (`gDevTrib`) anterior à proibição, tags fora do esquema oficial, data de emissão inválida ou alíquota nominal diferente da legal. É também o caso das notas tributadas de janeiro e fevereiro de 2027, cujo calendário está em discussão no STF: o acordo homologado adia a cobrança para 01/03/2027, mas depende de referendo do plenário, e a alíquota do bimestre aguarda ato da Receita Federal e do CGIBS. O mesmo vale para as notas tributadas a partir de 2028, porque a alíquota da CBS ainda não foi publicada (avisos `NOT_CHECKED`, exibidos separadamente — nunca contados como divergência).
+- **`ok`**: XML válido, sem divergências (`CR001`–`CR007`) e sem avisos `NOT_CHECKED`.
+- **`divergencias`**: XML válido com uma ou mais divergências apontadas pelas regras `CR001`–`CR007`. NF-e de ajuste ou de MEI com o grupo `IBSCBS` indevido traz só o achado da `CR001`: o conteúdo do grupo e os totais não são conferidos nem entram nas somas de diferença.
+- **`nao_conferido`**: XML válido sem divergências, mas com algo que esta versão não confere: grupos especiais fora do recálculo automático, grupo ausente cuja exigência não pôde ser confirmada, devolução de tributo (`gDevTrib`) anterior à proibição, tags fora do esquema oficial, data de emissão inválida ou alíquota nominal que diverge sem ser erro (nota de 2025, de 2027 em diante, de homologação ou dispensada pela NT; em nota de 2026, a divergência é erro da `CR007`). É também o caso das notas tributadas de janeiro e fevereiro de 2027, cujo calendário está em discussão no STF: o acordo homologado adia a cobrança para 01/03/2027, mas depende de referendo do plenário, e a alíquota do bimestre aguarda ato da Receita Federal e do CGIBS. O mesmo vale para as notas tributadas a partir de 2028, porque a alíquota da CBS ainda não foi publicada (avisos `NOT_CHECKED`, exibidos separadamente — nunca contados como divergência).
 - **`erro`**: falha individual ao ler, validar ou interpretar o arquivo (XML malformado, payload XXE/DTD bloqueado, arquivo acima do limite ou `.zip` recusado). Um arquivo ruim **não interrompe** o restante do lote.
 
 ## Soma das diferenças de IBS e CBS
@@ -92,7 +92,7 @@ O resumo final soma as diferenças (`encontrado − esperado`) no valor do impos
 - **Líquida e absoluta**: na líquida, diferenças a mais e a menos se compensam (+5,00 e −5,00 dão 0,00); a absoluta soma os valores sem sinal (10,00).
 - **Nota repetida**: se a mesma chave de acesso aparece em mais de um arquivo, só o primeiro entra na soma. Os demais continuam na lista e nos contadores, sinalizados como repetidos, com alerta se o resultado da conferência for diferente.
 
-Diferenças em `vDif` e nos totalizadores (`CR006`) não entram na soma.
+Diferenças em `vDif`, nos totalizadores (`CR006`) e na alíquota nominal (`CR007`) não entram na soma.
 
 ## Formato dos relatórios
 
@@ -108,7 +108,7 @@ Com `--saida`, o relatório é gravado em um arquivo temporário (`.parcial`) na
 | Código | Significado |
 | --- | --- |
 | `0` | Lote concluído sem divergências e sem erros de arquivo (`ok` e/ou `nao_conferido`, inclusive pasta vazia). |
-| `1` | Lote concluído com ao menos uma nota com divergência (`CR001`–`CR006`) ou arquivo individual com erro (parse, segurança ou ZIP). |
+| `1` | Lote concluído com ao menos uma nota com divergência (`CR001`–`CR007`) ou arquivo individual com erro (parse, segurança ou ZIP). |
 | `2` | Erro de uso (comando/opção inválida), caminho raiz inexistente/ilegível, destino `--saida` inválido ou limite global do lote excedido. |
 
 ## Garantias e limites de segurança

@@ -1,6 +1,6 @@
 # `@audita-reforma/core`
 
-Motor puro de conferência fiscal do **Audita Reforma** para XMLs de **NF-e (modelo 55)** frente às regras de IBS e CBS da Reforma Tributária (`CR001` a `CR006`).
+Motor puro de conferência fiscal do **Audita Reforma** para XMLs de **NF-e (modelo 55)** frente às regras de IBS e CBS da Reforma Tributária (`CR001` a `CR007`).
 
 - **Zero dependência de framework ou rede:** roda em Node.js (`>= 20`) e diretamente no navegador.
 - **Parser XML seguro:** linear, sem dependências externas, com bloqueio estrito de DTD, XXE e entidades customizadas e limites explícitos em bytes UTF-8, profundidade, nós e atributos.
@@ -32,7 +32,7 @@ const xml = `<!-- XML de NF-e modelo 55 -->`;
 const result = auditNfeXml(xml);
 
 console.log(result.summary.isValid);
-console.log(result.findings); // Achados CR001–CR006 com fundamentação legal
+console.log(result.findings); // Achados CR001–CR007 com fundamentação legal
 console.log(result.notices);  // Avisos NOT_CHECKED separados de divergências
 
 // Relatório em lote e exportação CSV (padrão Excel pt-BR com ';' e BOM UTF-8)
@@ -59,6 +59,7 @@ console.log(buildCr001LegalBasis().articles);
 | `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
 | `CR005` | IBS da UF e do Município: as mesmas conferências da `CR004` (`gDevTrib` proibido a partir de 03/08/2026) e recálculo de `vIBSUF` e `vIBSMun`, incluindo compra governamental. `vIBS` é conferido contra `vIBSUF + vIBSMun` declarados no item, menos `vCredPres` quando `indDeduzCredPres = 1` (rejeição 1150). |
 | `CR006` | Presença de `total/IBSCBSTot` quando algum item tem `IBSCBS` e totalizadores, inclusive o estorno de crédito, comparados à soma exata dos itens. Total ausente conta como zero; só `vBCIBSCBS` é opcional. |
+| `CR007` | Alíquotas nominais (`pIBSUF`, `pIBSMun` e `pCBS`) comparadas com a lei e com a tabela oficial de alíquotas da CBS. É erro nas notas de 2026 e aviso nas demais; veja a tabela abaixo. |
 
 Os valores recalculados têm tolerância de R$ 0,01. O `vIBS` do item e os totais da `CR006` são somas de valores declarados e são comparados sem tolerância.
 
@@ -69,13 +70,34 @@ Avisos `NOT_CHECKED` que não dependem de uma regra:
 - **Grupo presente, mas não recalculado:** `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gTribSN`, `gCredPresIBSZFM`, `gTribRegular`, `gEstornoCred`, `gTribCompraGov`, `gALCZFMCBS` e `indTransicao408`.
 - **Tag desconhecida (`naoReconhecido`):** tag que o esquema oficial não prevê em `IBSCBS`, `gIBSCBS`, `gIBSUF`, `gIBSMun`, `gCBS` ou `IBSCBSTot`.
 - **Data de emissão (`dhEmi`):** ausente, ilegível ou inexistente no calendário. Sem ela, a vigência de `CST` e `cClassTrib` não é conferida.
-- **Alíquota nominal (`pIBSUF`, `pIBSMun`, `pCBS`):** diferente da legal, ou diferente de zero nos códigos de tributação regular. As alíquotas comparadas são:
-  - em 2026, 0,1% de IBS e 0,9% de CBS (LC 214/2025, arts. 343 e 346);
-  - de 01/03/2027 a 31/12/2028, 0,05% de IBS estadual e 0,05% de IBS municipal (art. 344);
-  - de 01/03 a 31/12/2027, 10,4% de CBS: a alíquota de referência de 10,5%, da Resolução do Senado Federal nº 61/2026, menos 0,1 ponto percentual (art. 347).
 - **Redutor de compra governamental (`pRedutor`):** diferente de 39,7% em notas emitidas de 01/03 a 31/12/2027 (Resolução do Senado Federal nº 61/2026, art. 2º). É aviso porque a nota não informa se a compra está nas exceções do art. 472 da LC 214/2025.
 
-A CBS a partir de 2028 e o IBS a partir de 2029 dependem de atos ainda não publicados, e as alíquotas de compra governamental a partir de 2027 não são comparadas. Nesses casos, a nota recebe um único aviso e fica, no mínimo, como não conferida.
+### Alíquota nominal (`CR007`)
+
+| Emissão | IBS (UF + Município) | CBS | Divergência |
+| --- | --- | --- | --- |
+| 2025 | 0,1% + 0% (NT 2025.002) | 0,9% (NT 2025.002) | aviso |
+| 2026 | 0,1% + 0% (LC 214/2025, art. 343) | 0,9% (art. 346 e tabela do IT 2026.002) | **erro** |
+| 01/01 a 28/02/2027 | não conferida | não conferida | aviso único |
+| 01/03 a 31/12/2027 | 0,05% + 0,05% (art. 344) | 10,4%: referência de 10,5% da Resolução do Senado Federal nº 61/2026 menos 0,1 ponto percentual (art. 347) | aviso |
+| 2028 | 0,05% + 0,05% (art. 344) | não conferida: aguarda resolução do Senado | aviso |
+| 2029 em diante | não conferida | não conferida | aviso único |
+
+A tabela oficial de alíquotas da CBS (IT 2026.002 v1.00) traz 2027 como "aguarda legislação". Quando ela trouxer o número, a divergência da CBS de 2027 passa a ser erro sem mudança na regra.
+
+Mesmo em 2026, a divergência é aviso quando a nota é de homologação (`tpAmb` = 2), quando a NT dispensa a finalidade ou o regime dessa conferência (regras UB18-10, UB37-10 e UB56-10) ou quando a tabela oficial traz o `cClassTrib` como "Sem alíquota". Nos códigos de tributação regular, a alíquota do item deve ser zero.
+
+**Compra governamental, de 01/03/2027 a 31/12/2028** (arts. 372 e 473; NT, regras UB18-20, UB37-20 e UB56-20):
+
+| Comprador (`tpEnteGov`) | `pIBSUF` | `pIBSMun` | `pCBS` em 2027 |
+| --- | --- | --- | --- |
+| 1 — União | 0% | 0% | 10,5% |
+| 2 — Estado e 3 — Distrito Federal | 0,1% | 0% | 10,4% |
+| 4 — Município | 0% | 0,1% | 10,4% |
+
+A divergência é aviso, porque a nota não informa se a compra foi presencial e com dispensa de licitação (art. 473, § 2º). Em compra de consórcio público (5) e do Comitê Gestor do IBS (6), a lei e a NT indicam alíquotas diferentes, e nada é comparado.
+
+Sem alíquota oficial para comparar, a nota recebe um único aviso e fica, no mínimo, como não conferida.
 
 ### Notas de 01/01 a 28/02/2027 (texto provisório)
 
@@ -93,7 +115,7 @@ Limites da conferência de `CR004` e `CR005`:
 - Quando falta o `gDif` exigido pelo `CST`, a falta é apontada, mas o valor daquele tributo não é recalculado.
 - `gDevTrib` em nota emitida antes da proibição, ou sem `dhEmi` válida, gera aviso `NOT_CHECKED`, e o valor declarado é aceito no cálculo.
 - Se o `cCredPres` não existe na tabela oficial, não há como saber se `vCredPres` deve ser deduzido de `vIBS`: a nota recebe aviso, e `vIBS` só é apontado se não fechar nem com a dedução nem sem ela.
-- A base de cálculo (`vBC`) é aceita como declarada, e em compra governamental a destinação da alíquota ao ente comprador (LC 214/2025, art. 473) não é conferida.
+- A base de cálculo (`vBC`) é aceita como declarada, e em compra governamental a destinação da alíquota ao ente comprador (LC 214/2025, art. 473) é conferida só na alíquota (`CR007`); o conteúdo de `gTribCompraGov` não é.
 - Se o `CST` e o `cClassTrib` não formam um par válido (`CR002` e `CR003`), o percentual de redução não é comparado com a tabela.
 
 Cada achado cita só os artigos que sustentam aquela conferência. A multa do art. 341-F, por exemplo, só aparece quando o imposto foi declarado a menor. Chamados sem argumento, `buildCr004LegalBasis()` e `buildCr005LegalBasis()` devolvem tudo o que a regra pode citar.

@@ -5,6 +5,7 @@ import {
   buildCr004LegalBasis,
   buildCr005LegalBasis,
   buildCr006LegalBasis,
+  buildCr007LegalBasis,
   formatLegalBasisSummary,
 } from "@audita-reforma/core";
 import type { LegalBasis, RuleCode } from "@audita-reforma/core";
@@ -73,6 +74,15 @@ function getRulesCatalog(): readonly RuleDocItem[] {
         "O grupo IBSCBSTot está ausente e algum item tem o grupo IBSCBS, mesmo sem tributação, ou algum totalizador difere da soma exata dos itens.",
       basis: buildCr006LegalBasis(),
     },
+    {
+      code: "CR007",
+      title: "Alíquota nominal de IBS e CBS",
+      checks:
+        "Compara pIBSUF, pIBSMun e pCBS com as alíquotas da lei e, na CBS, com a tabela oficial do Informe Técnico 2026.002. Em 2026: 0,1% para a UF, 0% para o Município e 0,9% de CBS. De 01/03 a 31/12/2027: 0,05% para a UF, 0,05% para o Município e 10,4% de CBS. Em 2028, só o IBS. Em compra governamental de 2027 e 2028, o IBS vai todo para o ente comprador e, na compra da União, é somado à CBS. Nos códigos de tributação regular, a alíquota do item deve ser zero.",
+      triggersWhen:
+        "Uma dessas alíquotas é diferente em nota de 2026. Gera aviso, e não erro, em nota de outro ano, de homologação, com código que a tabela oficial traz como “Sem alíquota” ou em finalidade e regime que a NT 2025.002 dispensa dessa conferência. A CBS de 2027 passa a erro quando a tabela oficial trouxer o número, que hoje consta como “aguarda legislação”. Sem alíquota oficial para comparar, como a CBS a partir de 2028, a nota recebe um único aviso.",
+      basis: buildCr007LegalBasis(),
+    },
   ];
 }
 
@@ -84,7 +94,7 @@ export function RulesSection() {
       <div className="content-section__header">
         <p className="content-section__eyebrow">CONFERÊNCIA FISCAL</p>
         <h2 id="regras-heading" className="content-section__title">
-          Regras de conferência (CR001 a CR006)
+          Regras de conferência (CR001 a CR007)
         </h2>
         <p className="content-section__lead">
           Todas as regras executam cálculos em centavos inteiros e <code>BigInt</code> (sem ponto

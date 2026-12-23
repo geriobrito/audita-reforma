@@ -12,7 +12,7 @@ function loadFixture(filename: string): string {
   return fs.readFileSync(path.join(FIXTURES_DIR, filename), "utf8");
 }
 
-describe("@audita-reforma/core — regras CR001 a CR006 com fixtures sintéticas", () => {
+describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas", () => {
   it("aprova NF-e sintética válida sem achados (e NF-e não tributada CST 410)", () => {
     const valid = auditNfeXml(loadFixture("nfe-valida.xml"));
     expect(valid.summary.isValid).toBe(true);
