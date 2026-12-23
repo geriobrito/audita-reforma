@@ -130,6 +130,8 @@ O relatório em lote detalha até 200.000 ocorrências (`DEFAULT_BATCH_LIMITS.ma
 
 Cada achado e cada aviso traz em `action` o que fazer. No achado, é a correção, e o código, o percentual ou o valor indicado vem da tabela oficial, da lei ou do recálculo. No aviso, é só o que conferir. Quando a resposta depende de algo fora da nota, o texto pede a confirmação. Mostre `ACTION_GUIDANCE` junto das ações: ela diz que o texto parte só dos dados da nota e não substitui a análise do contador.
 
+`splitLegalCitations(texto)` separa uma fundamentação ou mensagem em trechos e põe em `link` a URL da fonte oficial de cada citação: artigos da LC 214/2025, NT 2025.002, NT 2026.005, Informes Técnicos do manifesto, Atos Conjuntos nº 4 e nº 7/2026 e Resolução do Senado nº 61/2026. As URLs vêm de uma lista conferida, nunca do XML, e só apontam para os domínios de `OFFICIAL_SOURCE_HOSTS`. Artigo sem âncora no Planalto ou versão fora da lista fica sem `link`. Ao citar uma versão nova da NT, atualize a lista em `src/legal-sources.ts`: até lá, a citação aparece como texto.
+
 `auditNfeXml(xml).taxes` traz um resumo do IBS e outro da CBS, com a base, as alíquotas, o valor destacado e o recalculado, somados dos itens. O campo `status` de cada um diz:
 
 | `status` | Quando |
