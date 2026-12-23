@@ -3,6 +3,7 @@ import type {
   AuditNotice,
   ParsedIbsCbsDetails,
   ParsedTaxSlice,
+  RuleCode,
   TaxName,
   TaxRateSummary,
   TaxStatus,
@@ -10,6 +11,10 @@ import type {
 } from "../types.js";
 
 const MAX_LISTED_RATES = 3;
+/** Regras da NFS-e nacional: CR101 em diante. */
+const NFSE_RULE = /^CR1/;
+/** Regras de CST e cClassTrib: sem códigos válidos, redução e alíquota não são comparadas. */
+const CODE_RULES: ReadonlySet<RuleCode> = new Set(["CR002", "CR003", "CR102", "CR103"]);
 
 /** Onde mostrar um achado ou aviso, e que tributo ele atinge. */
 export interface OccurrenceScope {
@@ -19,17 +24,24 @@ export interface OccurrenceScope {
   readonly isDocumentWide: boolean;
 }
 
-/** Tributo de um campo como IBSCBS.gIBSCBS.gCBS.vCBS ou IBSCBSTot.gIBS.vIBS. */
+/**
+ * Tributo de um campo como IBSCBS.gIBSCBS.gCBS.vCBS ou IBSCBSTot.gIBS.vIBS. Na NFS-e, as alíquotas
+ * ficam em IBSCBS.valores.uf, .mun (IBS) e .fed (CBS).
+ */
 function findFieldTax(field: string): TaxName | null {
-  if (/\b(?:gCBS|vCBSEstCred)\b/.test(field)) {
+  if (/\b(?:gCBS|vCBSEstCred|valores\.fed)\b/.test(field)) {
     return "CBS";
   }
-  return /\b(?:gIBS|gIBSUF|gIBSMun|vIBS|vIBSEstCred)\b/.test(field) ? "IBS" : null;
+  return /\b(?:gIBS|gIBSUF|gIBSMun|vIBS|vIBSEstCred|valores\.uf|valores\.mun)\b/.test(field)
+    ? "IBS"
+    : null;
 }
 
 export function getFindingScope(finding: AuditFinding): OccurrenceScope {
   const tax = findFieldTax(finding.field);
-  return { tax, isDocumentWide: tax === null || finding.itemNumber === null };
+  // A NFS-e não tem itens: a falta do número não indica um campo de totais.
+  const isTotal = finding.itemNumber === null && !NFSE_RULE.test(finding.ruleCode);
+  return { tax, isDocumentWide: tax === null || isTotal };
 }
 
 export function getNoticeScope(notice: AuditNotice): OccurrenceScope {
@@ -89,11 +101,10 @@ function summarizeTax(
   const isFullyRecalculated = recalculated.length === details.length;
 
   const hasFinding = findings.some((finding) => affects(getFindingScope(finding), tax));
-  // Sem CST e cClassTrib válidos, a redução e a alíquota não são comparadas com as tabelas.
   const isPartial =
     !isFullyRecalculated ||
     notices.some((notice) => affects(getNoticeScope(notice), tax)) ||
-    findings.some(({ ruleCode }) => ruleCode === "CR002" || ruleCode === "CR003");
+    findings.some(({ ruleCode }) => CODE_RULES.has(ruleCode));
 
   const slices = SLICES[tax].map(({ label, get }) => ({ label, slices: details.map(get) }));
   return {

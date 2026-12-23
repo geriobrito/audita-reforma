@@ -20,6 +20,8 @@ import { evaluateCr102, evaluateCr103 } from "./codes.js";
 import { evaluateCr101 } from "./cr101.js";
 import type { NfseEvaluation } from "./cr101.js";
 import { findOutOfScopeNotices } from "./scope.js";
+import { evaluateNfseTaxes } from "./taxes.js";
+import type { NfseTaxEvaluation } from "./taxes.js";
 
 function toTaxSlice(slice: ParsedNfseTaxSlice): ParsedTaxSlice {
   return {
@@ -85,10 +87,7 @@ export function auditParsedNfse(nfse: ParsedNfse): AuditResult {
   const competence = nfse.document.competenceDate ?? null;
   const isInScope =
     notices.length === 0 && content !== null && layout !== null && competence !== null;
-  const recalculated: { IBS: number | null; CBS: number | null } = {
-    IBS: null,
-    CBS: null,
-  };
+  let recalculated: NfseTaxEvaluation["recalculated"] = { IBS: null, CBS: null };
 
   const add = (evaluation: NfseEvaluation): void => {
     findings.push(...evaluation.findings);
@@ -103,6 +102,9 @@ export function auditParsedNfse(nfse: ParsedNfse): AuditResult {
         ...evaluateCr103(declaration, competence, layout),
       );
     }
+    const taxEvaluation = evaluateNfseTaxes(nfse, content, competence, layout);
+    add(taxEvaluation);
+    recalculated = taxEvaluation.recalculated;
     notices.push(...buildUnrecognizedTagsNotice(content.unrecognizedTags));
   }
 
