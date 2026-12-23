@@ -38,12 +38,12 @@ describe("@audita-reforma/web", () => {
     expect(html).toContain("Tabelas oficiais do Portal NF-e");
     expect(html).toContain("Selecionar XMLs");
     expect(html).toContain("Selecionar pasta");
-    expect(html).toContain("Regras CR001–CR006");
+    expect(html).toContain("Regras CR001–CR007");
     expect(html).toContain("Fundamentação legal");
     expect(html).toContain("Relatório em CSV e JSON");
   });
 
-  it("renderiza todas as seções de conteúdo, regras CR001–CR006 e links oficiais de contato sem formulário", () => {
+  it("renderiza todas as seções de conteúdo, regras CR001–CR007 e links oficiais de contato sem formulário", () => {
     const html = renderToStaticMarkup(createElement(App));
 
     // Âncoras de navegação e seções
@@ -51,8 +51,8 @@ describe("@audita-reforma/web", () => {
       expect(html).toContain(`id="${id}"`);
     }
 
-    // Regras CR001 a CR006 derivadas de legal-basis.ts
-    for (const code of ["CR001", "CR002", "CR003", "CR004", "CR005", "CR006"]) {
+    // Regras CR001 a CR007, derivadas de legal-basis.ts
+    for (const code of ["CR001", "CR002", "CR003", "CR004", "CR005", "CR006", "CR007"]) {
       expect(html).toContain(`>${code}<`);
     }
     expect(html).toContain("LC 214/2025, art. 60");

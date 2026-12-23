@@ -4,6 +4,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { downloadOfficialFile } from "./download.mjs";
 import {
+  parseCbsRateRows,
   parseClassTribRows,
   parseCredPresRows,
   parseCstRows,
@@ -60,6 +61,49 @@ async function loadWorkbookBuffer(workbookSpec, fromDir) {
   return downloadOfficialFile(workbookSpec.sourceUrl);
 }
 
+/** Baixa (ou lê) uma planilha do catálogo, confere o tamanho e abre o arquivo. */
+async function loadWorkbook(key, fromDir) {
+  const spec = OFFICIAL_WORKBOOKS.find((item) => item.key === key);
+  if (!spec) {
+    throw new Error(`Catálogo de fontes oficiais incompleto: ${key}.`);
+  }
+  const buffer = await loadWorkbookBuffer(spec, fromDir);
+  if (buffer.length > DEFAULT_XLSX_LIMITS.maxArchiveBytes) {
+    throw new Error(`Planilha ${spec.filename} excede limite de tamanho (${buffer.length} bytes).`);
+  }
+  return {
+    spec,
+    sizeBytes: buffer.length,
+    sourceSha256: sha256Buffer(buffer),
+    workbook: readXlsxWorkbook(buffer),
+  };
+}
+
+/** Linhas da aba e identificador da tabela, na ordem em que os parsers os recebem. */
+function readTable({ spec, workbook }, table) {
+  const { id, sheetName } = spec.tables[table];
+  return [workbook.getSheetRows(sheetName), id];
+}
+
+function buildManifestEntry({ spec, sizeBytes, sourceSha256 }, table, records, collectedAt) {
+  const { id, sheetName } = spec.tables[table];
+  return {
+    id,
+    table,
+    source: spec.source,
+    sourceUrl: spec.sourceUrl,
+    documentVersion: spec.documentVersion,
+    publishedAt: spec.publishedAt,
+    collectedAt,
+    filename: spec.filename,
+    sheetName,
+    sizeBytes,
+    sourceSha256,
+    datasetSha256: sha256Canonical(records),
+    recordCount: records.length,
+  };
+}
+
 function renderGeneratedFile(headerComment, imports, exportName, typeAnnotation, value) {
   return [
     `// ${headerComment}`,
@@ -87,94 +131,27 @@ async function main() {
     ? readExistingCollectedAt(manifestPath, options.collectedAt)
     : options.collectedAt;
 
-  const classTribSpec = OFFICIAL_WORKBOOKS.find((item) => item.key === "classTribWorkbook");
-  const credPresSpec = OFFICIAL_WORKBOOKS.find((item) => item.key === "credPresWorkbook");
+  const classTrib = await loadWorkbook("classTribWorkbook", options.fromDir);
+  const credPresBook = await loadWorkbook("credPresWorkbook", options.fromDir);
+  const cbsRateBook = await loadWorkbook("cbsRateWorkbook", options.fromDir);
+  const classTribSpec = classTrib.spec;
+  const credPresSpec = credPresBook.spec;
+  const cbsRateSpec = cbsRateBook.spec;
 
-  if (!classTribSpec || !credPresSpec) {
-    throw new Error("Catálogo de fontes oficiais incompleto.");
-  }
-
-  const classTribBuffer = await loadWorkbookBuffer(classTribSpec, options.fromDir);
-  const credPresBuffer = await loadWorkbookBuffer(credPresSpec, options.fromDir);
-
-  if (classTribBuffer.length > DEFAULT_XLSX_LIMITS.maxArchiveBytes) {
-    throw new Error(
-      `Planilha cClassTrib excede limite de tamanho (${classTribBuffer.length} bytes).`,
-    );
-  }
-  if (credPresBuffer.length > DEFAULT_XLSX_LIMITS.maxArchiveBytes) {
-    throw new Error(
-      `Planilha cCredPres excede limite de tamanho (${credPresBuffer.length} bytes).`,
-    );
-  }
-
-  const classTribSourceSha256 = sha256Buffer(classTribBuffer);
-  const credPresSourceSha256 = sha256Buffer(credPresBuffer);
-
-  const classTribWorkbook = readXlsxWorkbook(classTribBuffer);
-  const credPresWorkbook = readXlsxWorkbook(credPresBuffer);
-
-  const cstMeta = classTribSpec.tables.cst;
-  const cClassMeta = classTribSpec.tables.cClassTrib;
-  const cCredMeta = credPresSpec.tables.cCredPres;
-
-  const cstRows = classTribWorkbook.getSheetRows(cstMeta.sheetName);
-  const cClassRows = classTribWorkbook.getSheetRows(cClassMeta.sheetName);
-  const cCredRows = credPresWorkbook.getSheetRows(cCredMeta.sheetName);
-
-  const csts = parseCstRows(cstRows, cstMeta.id);
+  const csts = parseCstRows(...readTable(classTrib, "cst"));
   const cstByCode = new Map(csts.map((entry) => [entry.code, entry]));
-  const classTribs = parseClassTribRows(cClassRows, cstByCode, cClassMeta.id);
-  const credPres = parseCredPresRows(cCredRows, cCredMeta.id);
+  const [classTribRows, classTribId] = readTable(classTrib, "cClassTrib");
+  const classTribs = parseClassTribRows(classTribRows, cstByCode, classTribId);
+  const credPres = parseCredPresRows(...readTable(credPresBook, "cCredPres"));
+  const cbsRates = parseCbsRateRows(...readTable(cbsRateBook, "pCBS"));
 
   const manifest = {
     schemaVersion: 2,
     entries: [
-      {
-        id: cstMeta.id,
-        table: "cst",
-        source: classTribSpec.source,
-        sourceUrl: classTribSpec.sourceUrl,
-        documentVersion: classTribSpec.documentVersion,
-        publishedAt: classTribSpec.publishedAt,
-        collectedAt: effectiveCollectedAt,
-        filename: classTribSpec.filename,
-        sheetName: cstMeta.sheetName,
-        sizeBytes: classTribBuffer.length,
-        sourceSha256: classTribSourceSha256,
-        datasetSha256: sha256Canonical(csts),
-        recordCount: csts.length,
-      },
-      {
-        id: cClassMeta.id,
-        table: "cClassTrib",
-        source: classTribSpec.source,
-        sourceUrl: classTribSpec.sourceUrl,
-        documentVersion: classTribSpec.documentVersion,
-        publishedAt: classTribSpec.publishedAt,
-        collectedAt: effectiveCollectedAt,
-        filename: classTribSpec.filename,
-        sheetName: cClassMeta.sheetName,
-        sizeBytes: classTribBuffer.length,
-        sourceSha256: classTribSourceSha256,
-        datasetSha256: sha256Canonical(classTribs),
-        recordCount: classTribs.length,
-      },
-      {
-        id: cCredMeta.id,
-        table: "cCredPres",
-        source: credPresSpec.source,
-        sourceUrl: credPresSpec.sourceUrl,
-        documentVersion: credPresSpec.documentVersion,
-        publishedAt: credPresSpec.publishedAt,
-        collectedAt: effectiveCollectedAt,
-        filename: credPresSpec.filename,
-        sheetName: cCredMeta.sheetName,
-        sizeBytes: credPresBuffer.length,
-        sourceSha256: credPresSourceSha256,
-        datasetSha256: sha256Canonical(credPres),
-        recordCount: credPres.length,
-      },
+      buildManifestEntry(classTrib, "cst", csts, effectiveCollectedAt),
+      buildManifestEntry(classTrib, "cClassTrib", classTribs, effectiveCollectedAt),
+      buildManifestEntry(credPresBook, "cCredPres", credPres, effectiveCollectedAt),
+      buildManifestEntry(cbsRateBook, "pCBS", cbsRates, effectiveCollectedAt),
     ],
   };
 
@@ -219,6 +196,16 @@ async function main() {
         credPres,
       ),
     ],
+    [
+      path.join(GENERATED_DIR, "cbs-rates.ts"),
+      renderGeneratedFile(
+        `Tabela de alíquotas da CBS — ${cbsRateSpec.documentVersion}`,
+        ['import type { CbsRateEntry } from "../types.js";'],
+        "CBS_RATE_ENTRIES",
+        "readonly CbsRateEntry[]",
+        cbsRates,
+      ),
+    ],
   ]);
 
   if (options.verify) {
@@ -243,7 +230,7 @@ async function main() {
     }
 
     console.log(
-      `Verificação OK: ${csts.length} CSTs, ${classTribs.length} cClassTribs e ${credPres.length} cCredPres conferem byte a byte com as fontes oficiais.`,
+      `Verificação OK: ${csts.length} CSTs, ${classTribs.length} cClassTribs, ${credPres.length} cCredPres e ${cbsRates.length} anos de alíquota da CBS conferem byte a byte com as fontes oficiais.`,
     );
     return;
   }
@@ -254,10 +241,11 @@ async function main() {
   }
 
   console.log(
-    `Importação concluída: ${csts.length} CSTs, ${classTribs.length} cClassTribs (${classTribSpec.documentVersion}) e ${credPres.length} cCredPres (${credPresSpec.documentVersion}).`,
+    `Importação concluída: ${csts.length} CSTs, ${classTribs.length} cClassTribs (${classTribSpec.documentVersion}), ${credPres.length} cCredPres (${credPresSpec.documentVersion}) e ${cbsRates.length} anos de alíquota da CBS (${cbsRateSpec.documentVersion}).`,
   );
-  console.log(`  cClassTrib.xlsx SHA-256: ${classTribSourceSha256}`);
-  console.log(`  cCredPres.xlsx  SHA-256: ${credPresSourceSha256}`);
+  for (const { spec, sourceSha256 } of [classTrib, credPresBook, cbsRateBook]) {
+    console.log(`  ${spec.filename} SHA-256: ${sourceSha256}`);
+  }
 }
 
 await main();

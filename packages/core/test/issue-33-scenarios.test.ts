@@ -62,7 +62,36 @@ const SCENARIOS: ReadonlyArray<{
     ],
     notices: ["gEstornoCred"],
   },
-  { fixture: "nfe-aliquota-nominal-divergente", findings: [], notices: ["pCBS"] },
+  {
+    fixture: "nfe-aliquota-nominal-divergente",
+    findings: ["CR007 IBSCBS.gIBSCBS.gCBS.pCBS"],
+    notices: [],
+  },
+  {
+    fixture: "nfe-cr007-ibs-divergente",
+    findings: ["CR007 IBSCBS.gIBSCBS.gIBSUF.pIBSUF", "CR007 IBSCBS.gIBSCBS.gIBSMun.pIBSMun"],
+    notices: [],
+  },
+  {
+    fixture: "nfe-cr007-homologacao-aliquotas-2027",
+    findings: [],
+    notices: ["pIBSUF", "pIBSMun", "pCBS"],
+  },
+  {
+    fixture: "nfe-cr007-compra-estado-2027",
+    findings: [],
+    notices: ["gTribCompraGov"],
+  },
+  {
+    fixture: "nfe-cr007-compra-municipio-divergente",
+    findings: [],
+    notices: ["gTribCompraGov", "pIBSUF", "pIBSMun"],
+  },
+  {
+    fixture: "nfe-cr007-compra-consorcio-2027",
+    findings: [],
+    notices: ["gTribCompraGov", "pCBS"],
+  },
 ];
 
 describe("cenários da issue #33 com fixtures sintéticas", () => {

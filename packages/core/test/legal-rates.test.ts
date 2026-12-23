@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { CBS_RATE_ENTRIES } from "@audita-reforma/dados";
+import { bpsToScale4 } from "../src/index.js";
 import { findStatutoryRate } from "../src/rules/legal-rates.js";
 
 const TEST_UF = { rateScale4: 1_000, article: "art. 343" };
@@ -37,6 +39,29 @@ describe("alíquotas fixadas em lei, por intervalo de datas", () => {
         expect(rate, name).toBeNull();
       } else {
         expect(rate, name).toMatchObject(expected);
+      }
+    }
+  });
+
+  it.each([
+    ["2025-12-31", false, false],
+    ["2026-01-01", true, true],
+    ["2026-12-31", true, true],
+    ["2027-03-01", false, false],
+  ])("%s: alíquota confirmada para erro", (issuedAt, ibs, cbs) => {
+    expect(findStatutoryRate("gIBSUF", issuedAt)?.isConfirmed).toBe(ibs);
+    expect(findStatutoryRate("gIBSMun", issuedAt)?.isConfirmed).toBe(ibs);
+    expect(findStatutoryRate("gCBS", issuedAt)?.isConfirmed).toBe(cbs);
+  });
+
+  it("todo ano com número na tabela oficial da CBS é usado e vale como confirmado", () => {
+    // Falha se a tabela trouxer um ano que a regra ainda não conhece, em vez de ignorá-lo.
+    for (const { year, rateBps } of CBS_RATE_ENTRIES) {
+      if (rateBps !== null) {
+        expect(findStatutoryRate("gCBS", `${year}-06-15`)).toMatchObject({
+          rateScale4: bpsToScale4(rateBps),
+          isConfirmed: true,
+        });
       }
     }
   });

@@ -19,7 +19,7 @@ export function PrivacySection() {
           <ul className="check-list">
             <li>
               <strong>Processamento 100% em memória local:</strong> o parser XML, as regras CR001 a
-              CR006, as tabelas oficiais e os exportadores CSV/JSON rodam no seu computador. Nenhum
+              CR007, as tabelas oficiais e os exportadores CSV/JSON rodam no seu computador. Nenhum
               XML, nome de arquivo ou resultado sai da máquina.
             </li>
             <li>

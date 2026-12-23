@@ -570,6 +570,7 @@ export function parseNfeXml(xmlInput: string, options: ParseOptions = {}): Parse
       number: readInvoiceNumber(getOptionalText(ide, "nNF", "infNFe/ide")),
       series: readSeries(getOptionalText(ide, "serie", "infNFe/ide")),
       issuedAt,
+      environmentType: getOptionalText(ide, "tpAmb", "infNFe/ide"),
       issuePurpose: getOptionalText(ide, "finNFe", "infNFe/ide"),
       debitNoteType: getOptionalText(ide, "tpNFDebito", "infNFe/ide"),
       creditNoteType: getOptionalText(ide, "tpNFCredito", "infNFe/ide"),

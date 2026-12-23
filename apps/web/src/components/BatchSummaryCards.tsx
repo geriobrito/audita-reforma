@@ -55,7 +55,7 @@ export function BatchSummaryCards({
             Resumo do lote
           </h2>
           <p className="section-subtitle">
-            Regras aplicadas: CR001 a CR006 (LC 214/2025 com redação da LC 227/2026 e NT 2025.002 v1.61).
+            Regras aplicadas: CR001 a CR007 (LC 214/2025 com redação da LC 227/2026 e NT 2025.002 v1.61).
           </p>
         </div>
         <div className="action-bar" role="group" aria-label="Ações do relatório">
@@ -148,9 +148,9 @@ export function BatchSummaryCards({
       </div>
       <p className="tax-diff-footnote">
         Diferença = valor da nota − valor recalculado, somando os itens (<code>CR004</code> e{" "}
-        <code>CR005</code>), sem os totalizadores (<code>CR006</code>). Na líquida, diferenças a
-        mais e a menos se compensam; na absoluta, não. Nota com chave de acesso repetida entra uma
-        única vez.
+        <code>CR005</code>), sem os totalizadores (<code>CR006</code>) nem a alíquota nominal (
+        <code>CR007</code>). Na líquida, diferenças a mais e a menos se compensam; na absoluta, não.
+        Nota com chave de acesso repetida entra uma única vez.
       </p>
     </section>
   );

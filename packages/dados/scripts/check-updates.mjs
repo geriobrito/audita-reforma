@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { diffTableRecords, formatUpdatePrBody } from "./diff-tables.mjs";
+import { REPORTED_TABLES, diffTableRecords, formatUpdatePrBody } from "./diff-tables.mjs";
 import { downloadOfficialFile } from "./download.mjs";
 import { sha256Buffer } from "./parsers.mjs";
 import { OFFICIAL_WORKBOOKS } from "./sources.mjs";
@@ -65,6 +65,7 @@ function readCurrentSnapshot() {
       cst: readGeneratedJson("cst.ts"),
       cClassTrib: readGeneratedJson("cclasstrib.ts"),
       cCredPres: readGeneratedJson("ccredpres.ts"),
+      pCBS: readGeneratedJson("cbs-rates.ts"),
     },
   };
 }
@@ -164,11 +165,12 @@ async function main() {
   }
 
   const after = readCurrentSnapshot();
-  const tableDiffs = {
-    cst: diffTableRecords(before.tables.cst, after.tables.cst),
-    cClassTrib: diffTableRecords(before.tables.cClassTrib, after.tables.cClassTrib),
-    cCredPres: diffTableRecords(before.tables.cCredPres, after.tables.cCredPres),
-  };
+  const tableDiffs = Object.fromEntries(
+    REPORTED_TABLES.map((table) => [
+      table,
+      diffTableRecords(before.tables[table], after.tables[table]),
+    ]),
+  );
 
   const reportMarkdown = formatUpdatePrBody({
     beforeManifest: before.manifest,

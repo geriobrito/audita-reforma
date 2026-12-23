@@ -43,8 +43,13 @@ console.log(getManifest().entries.map((e) => `${e.table}: ${e.documentVersion}`)
 | `cst` | `Tabela IT 2025.002 v.1.71 - cClassTrib.xlsx` (aba `CST 2026-09-01`) | `IT 2025.002 v1.71` | `2026-10-30` | `18` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=Lt6DZCZap0g=` | `d104ce4df4d2fd8ea6329ce794d8d8ce03855f3adc1692b99f5446d87c4c71f8` |
 | `cClassTrib` | `Tabela IT 2025.002 v.1.71 - cClassTrib.xlsx` (aba `cClass 2026-09-01`) | `IT 2025.002 v1.71` | `2026-10-30` | `173` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=Lt6DZCZap0g=` | `d104ce4df4d2fd8ea6329ce794d8d8ce03855f3adc1692b99f5446d87c4c71f8` |
 | `cCredPres` | `IT 2025.002 v.1.70 - cCredPres.xlsx` (aba `cCredPres`) | `IT 2025.002 v1.70` | `2026-10-01` | `13` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=2fJ9V18v0U8=` | `5afee01483e532b342700f8c2786f95ba6cf91a4e23ceccfbeb34bf1afef9ee1` |
+| `pCBS` | `IT 2026.002 v.1.00 - Aliquotas da CBS.xlsx` (aba `Planilha1`) | `IT 2026.002 v1.00` | `2026-05-12` | `2` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=LRksVAMl7nQ=` | `33f17aa3322de841c7cb7bd469a2785d34cea34fadd0571e18bd8f7c88872f3b` |
 
 Verificação cruzada: os 18 CSTs e 173 cClassTribs coincidem integralmente com o Portal DF-e / Conformidade Fácil SVRS (`https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria`).
+
+### O que a tabela de alíquotas da CBS traz
+
+São duas linhas: 2026 com 0,9% e 2027 com o texto "aguarda legislação". Ela não traz IBS, 2028 nem compra governamental. `findCbsRate(data)` devolve a linha do ano, e `rateBps` é `null` quando a tabela não traz número. Um teste compara a tabela com o cálculo da lei (referência do Senado menos 0,1 ponto) e falha se um dia divergirem.
 
 ## Atos transcritos do Diário Oficial
 
@@ -72,7 +77,8 @@ As datas `start` (`dIniVig` / `dIniVigCBS` / `dIniVigIBS`) e `end` (`dFimVig` / 
 
 ## Representação de percentuais (sem float)
 
-- `reductionIbsBps`, `reductionCbsBps`, `cbsFixedRateBps`, `ibsFixedRateBps`, `referenceRateBps` e `govPurchaseReductionBps` usam **pontos-base inteiros (`bps`)** de `0` a `10000`, onde `100 bps = 1%` (`60% = 6000`, `7% = 700`, `7,5% = 750`, `100% = 10000`).
+- `reductionIbsBps`, `reductionCbsBps`, `cbsFixedRateBps`, `ibsFixedRateBps`, `rateBps`, `referenceRateBps` e `govPurchaseReductionBps` usam **pontos-base inteiros (`bps`)** de `0` a `10000`, onde `100 bps = 1%` (`60% = 6000`, `7% = 700`, `7,5% = 750`, `100% = 10000`).
+- Na tabela de alíquotas da CBS, `rateText` preserva o texto bruto da célula oficial.
 - Em `cCredPres`, `cbsRateRule` e `ibsRateRule` preservam sempre o valor bruto vindo da célula oficial; `cbsFixedRateBps` e `ibsFixedRateBps` só são preenchidos quando a célula traz uma alíquota fixa numérica única e inequívoca (normalizando artefatos binários de float do Excel como `7.0000000000000007E-2` → `700` e `7.4999999999999997E-2` → `750`).
 
 ## Algoritmo exato do `datasetSha256`
@@ -80,8 +86,8 @@ As datas `start` (`dIniVig` / `dIniVigCBS` / `dIniVigIBS`) e `end` (`dFimVig` / 
 Cada entrada do manifesto (`DATA_MANIFEST.entries`) traz dois hashes SHA-256 em hexadecimal minúsculo (64 caracteres):
 
 1. **`sourceSha256`**: SHA-256 dos bytes exatos do arquivo `.xlsx` original baixado do Portal Nacional da NF-e.
-2. **`datasetSha256`**: SHA-256 da serialização JSON canônica da respectiva lista gerada (`CST_ENTRIES`, `CLASS_TRIB_ENTRIES` ou `CRED_PRES_ENTRIES`), calculado conforme as regras abaixo:
-   - **Ordenação da lista**: os registros já são ordenados crescentemente por `code` (`localeCompare` padrão em dígitos ASCII, equivalente à ordem lexicográfica crescente). A ordem dos arrays não é alterada durante a serialização.
+2. **`datasetSha256`**: SHA-256 da serialização JSON canônica da respectiva lista gerada (`CST_ENTRIES`, `CLASS_TRIB_ENTRIES`, `CRED_PRES_ENTRIES` ou `CBS_RATE_ENTRIES`), calculado conforme as regras abaixo:
+   - **Ordenação da lista**: os registros já são ordenados crescentemente por `code` ou, em `CBS_RATE_ENTRIES`, por `year` (`localeCompare` padrão em dígitos ASCII, equivalente à ordem lexicográfica crescente). A ordem dos arrays não é alterada durante a serialização.
    - **Ordenação recursiva de chaves**: para todo objeto (em qualquer nível de profundidade), as propriedades com valor diferente de `undefined` têm suas chaves ordenadas lexicograficamente por code units UTF-16 (`Array.prototype.sort()` sem locale — equivalente a ordem ASCII para todas as chaves do schema).
    - **Separadores**: JSON compacto produzido por `JSON.stringify` sem espaços nem quebras de linha adicionais (equivalente a `separators=(",", ":")` e `ensure_ascii=False` em Python).
    - **Codificação**: UTF-8 sem BOM.
@@ -101,7 +107,7 @@ def canonical_sha256(records):
 
 Os scripts em `packages/dados/scripts/` não usam nenhuma dependência npm externa (implementam leitura OOXML/ZIP em Node.js puro com limites contra *zip bomb*, *zip slip* e XXE).
 
-- **Verificar se houve mudança nas URLs oficiais** (somente leitura):
+- **Verificar se houve mudança nas URLs oficiais ou versão nova na listagem do Portal** (somente leitura):
   ```bash
   npm run check:dados
   ```
@@ -128,4 +134,5 @@ O workflow `.github/workflows/atualiza-tabelas.yml` roda toda segunda-feira às 
 - **Com mudança**: o job `propose-update` executa o importador oficial, valida `build`, `typecheck`, `lint` e `test`, atualiza a branch `bot/atualiza-tabelas` com `--force-with-lease` e abre (ou atualiza) um único PR contendo hashes antigo/novo e resumo legível de códigos incluídos, removidos e alterados. Nada entra na `main` automaticamente.
 - **Checks no PR do robô**: como o PR é aberto com o `GITHUB_TOKEN` padrão (sem PAT nem segredo adicional), o GitHub não dispara CI e CodeQL automaticamente por proteção anti-recursão. O mantenedor deve **fechar e reabrir o PR** para acionar os checks obrigatórios do ruleset antes de revisar e mergear.
 - **Em caso de falha** (fonte indisponível, erro de hash/parse ou falha nos testes): nenhum PR parcial é aberto e o job `report-failure` abre ou atualiza uma única issue de alerta (`[bot] Falha ao verificar tabelas oficiais IBS/CBS`) com o link dos logs, sem spam.
-- **Limite honesto**: o robô monitora apenas mudanças nos arquivos hospedados nas URLs já conhecidas em `packages/dados/scripts/sources.mjs`. Quando o Portal Nacional da NF-e publicar uma **nova versão do Informe Técnico em uma URL nova**, continua sendo necessária conferência humana e atualização manual do catálogo `packages/dados/scripts/sources.mjs` (seguida de `npm run sync:dados`).
+- **Versão nova em endereço novo**: o Portal publica cada versão em outro endereço e passa a anterior para "Vigência expirada". O job `check-listing` lê a página Documentos > Diversos e, quando um arquivo do catálogo sai de "Vigentes" ou surge uma tabela de alíquotas de IBS/CBS desconhecida, o job `report-new-version` abre ou atualiza uma única issue (`[bot] Versão nova de tabela oficial IBS/CBS no Portal da NF-e`) com os endereços.
+- **Limite**: o robô só avisa da versão nova. A conferência e a atualização de `packages/dados/scripts/sources.mjs` (seguida de `npm run sync:dados`) continuam humanas.

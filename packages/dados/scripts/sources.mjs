@@ -38,6 +38,25 @@ export const OFFICIAL_WORKBOOKS = [
       },
     },
   },
+  {
+    key: "cbsRateWorkbook",
+    source: "Portal Nacional da NF-e — Informe Técnico 2026.002",
+    sourceUrl:
+      "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=LRksVAMl7nQ=",
+    documentVersion: "IT 2026.002 v1.00",
+    publishedAt: "2026-05-12",
+    filename: "IT 2026.002 v.1.00 - Aliquotas da CBS.xlsx",
+    tables: {
+      pCBS: {
+        id: "nfe-it-2026-002-v1.00-pcbs",
+        sheetName: "Planilha1",
+      },
+    },
+  },
 ];
 
 export const ALLOWED_SOURCE_ORIGIN = "https://www.nfe.fazenda.gov.br/";
+
+/** Página Documentos > Diversos, em que o Portal lista as tabelas vigentes e as expiradas. */
+export const OFFICIAL_LISTING_URL =
+  "https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=/NJarYc9nus=";

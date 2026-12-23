@@ -40,7 +40,7 @@ export function SiteFooter({ manifest }: SiteFooterProps) {
               <a href="#conferir">Conferir XMLs</a>
             </li>
             <li>
-              <a href="#regras">Regras CR001–CR006</a>
+              <a href="#regras">Regras CR001–CR007</a>
             </li>
             <li>
               <a href={NEWS_HASH}>Novidades</a>

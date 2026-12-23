@@ -1,14 +1,22 @@
 import { CLASS_TRIB_ENTRIES } from "./generated/cclasstrib.js";
+import { CBS_RATE_ENTRIES } from "./generated/cbs-rates.js";
 import { CRED_PRES_ENTRIES } from "./generated/ccredpres.js";
 import { CST_ENTRIES } from "./generated/cst.js";
-import type { ClassTribEntry, CredPresEntry, CstEntry } from "./types.js";
+import type {
+  CbsRateEntry,
+  ClassTribEntry,
+  CredPresEntry,
+  CstEntry,
+  IsoDate,
+} from "./types.js";
+import { isValidAtDate } from "./validity.js";
 
 let cstByCode: Map<string, CstEntry> | undefined;
 let classTribByCode: Map<string, ClassTribEntry> | undefined;
 let credPresByCode: Map<string, CredPresEntry> | undefined;
 let classTribsByCst: Map<string, readonly ClassTribEntry[]> | undefined;
 
-export { CLASS_TRIB_ENTRIES, CRED_PRES_ENTRIES, CST_ENTRIES };
+export { CBS_RATE_ENTRIES, CLASS_TRIB_ENTRIES, CRED_PRES_ENTRIES, CST_ENTRIES };
 
 export function getAllCsts(): readonly CstEntry[] {
   return CST_ENTRIES;
@@ -48,4 +56,9 @@ export function getAllCredPres(): readonly CredPresEntry[] {
 export function findCredPres(code: string): CredPresEntry | undefined {
   credPresByCode ??= new Map(CRED_PRES_ENTRIES.map((entry) => [entry.code, entry]));
   return credPresByCode.get(code);
+}
+
+/** Linha da tabela de alíquotas da CBS para a data. `rateBps` é null se ela ainda não traz número. */
+export function findCbsRate(isoDate: IsoDate): CbsRateEntry | undefined {
+  return CBS_RATE_ENTRIES.find((entry) => isValidAtDate(entry.validity, isoDate));
 }

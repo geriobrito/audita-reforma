@@ -167,6 +167,58 @@ export function parseExcelFractionCellToBps(cell, context = "alíquota fixa") {
   return rounded;
 }
 
+const PENDING_RATE_TEXT = "aguarda legislação";
+
+/**
+ * Tabela de alíquotas da CBS (colunas "Ano" e "Alíquota"). O ano que a tabela traz sem número
+ * ("aguarda legislação") fica com `rateBps: null`; qualquer outro formato interrompe a importação.
+ */
+export function parseCbsRateRows(rows, sourceId) {
+  const headerIndex = rows.findIndex(
+    (row) => rawCell(row, "A").trim() === "Ano" && rawCell(row, "B").trim() === "Alíquota",
+  );
+  if (headerIndex === -1) {
+    throw new Error('Cabeçalho "Ano | Alíquota" não encontrado na tabela de alíquotas da CBS.');
+  }
+
+  const entries = [];
+  for (const row of rows.slice(headerIndex + 1)) {
+    const filledColumns = Object.keys(row).filter((col) => rawCell(row, col).trim() !== "");
+    if (filledColumns.length === 0) {
+      continue;
+    }
+    const year = rawCell(row, "A").trim();
+    if (!/^20\d{2}$/.test(year)) {
+      throw new Error(`Ano inválido na tabela de alíquotas da CBS: "${year}"`);
+    }
+    const ctx = `alíquota da CBS de ${year}`;
+    if (filledColumns.some((col) => col !== "A" && col !== "B")) {
+      throw new Error(`Coluna inesperada na linha de ${ctx}.`);
+    }
+    if (entries.some((entry) => entry.year === Number(year))) {
+      throw new Error(`Ano repetido na tabela de alíquotas da CBS: ${year}`);
+    }
+    const rateText = preserveRequiredText(row, "B", ctx);
+    const rateBps = parseExcelFractionCellToBps(row.B, ctx);
+    if (rateBps === null && rateText.trim().toLowerCase() !== PENDING_RATE_TEXT) {
+      throw new Error(`Alíquota não reconhecida "${rateText}" (${ctx}).`);
+    }
+    entries.push({
+      year: Number(year),
+      rateBps,
+      rateText,
+      validity: { start: `${year}-01-01`, end: `${year}-12-31` },
+      sourceId,
+    });
+  }
+
+  if (entries.length === 0) {
+    throw new Error("Tabela de alíquotas da CBS sem nenhum ano.");
+  }
+  entries.sort((a, b) => a.year - b.year);
+  return entries;
+}
+
 export function parseCstRows(rows, sourceId) {
   const entries = [];
 

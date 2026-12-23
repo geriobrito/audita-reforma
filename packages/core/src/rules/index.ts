@@ -15,7 +15,7 @@ import { evaluateCr003 } from "./cr003.js";
 import { evaluateCr004 } from "./cr004.js";
 import { evaluateCr005 } from "./cr005.js";
 import { evaluateCr006 } from "./cr006.js";
-import { evaluateNominalRates } from "./nominal-rate.js";
+import { evaluateCr007 } from "./cr007.js";
 import { isIbsCbsUndue } from "./undue-ibscbs.js";
 import { buildUnrecognizedTagsNotices } from "./unrecognized-tags.js";
 
@@ -101,7 +101,9 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   }
 
   if (!isGroupUndue) {
-    notices.push(...evaluateNominalRates(nfe, issuedAt));
+    const cr007 = evaluateCr007(nfe);
+    findings.push(...cr007.findings);
+    notices.push(...cr007.notices);
     for (const totalGroup of nfe.totals?.uncheckedGroups ?? []) {
       const group = UNCHECKED_TOTAL_GROUPS[totalGroup];
       // Com o grupo no item, o aviso do item já diz que ele não foi recalculado.
@@ -153,4 +155,5 @@ export {
   evaluateCr004,
   evaluateCr005,
   evaluateCr006,
+  evaluateCr007,
 };

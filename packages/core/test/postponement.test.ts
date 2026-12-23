@@ -30,12 +30,12 @@ const SCENARIOS: ReadonlyArray<{
   {
     fixture: "nfe-calendario-compra-governamental-marco-2027",
     findings: [],
-    notices: ["gTribCompraGov", "pCBS"],
+    notices: ["gTribCompraGov"],
   },
   {
     fixture: "nfe-calendario-compra-governamental-redutor-divergente",
     findings: [],
-    notices: ["gTribCompraGov", "pRedutor", "pCBS"],
+    notices: ["gTribCompraGov", "pRedutor"],
   },
 ];
 

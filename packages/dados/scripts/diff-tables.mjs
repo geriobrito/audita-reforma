@@ -1,5 +1,13 @@
 import { canonicalStringify } from "./parsers.mjs";
 
+/** Tabelas comparadas pelo robô, na ordem em que aparecem no PR. */
+export const REPORTED_TABLES = ["cst", "cClassTrib", "cCredPres", "pCBS"];
+
+/** Chave do registro: o código ou, na tabela de alíquotas da CBS, o ano. */
+function recordKey(record) {
+  return record.code ?? String(record.year);
+}
+
 function formatScalar(value, maxLength = 72) {
   if (value === null) {
     return "null";
@@ -14,7 +22,7 @@ function formatScalar(value, maxLength = 72) {
 }
 
 function recordLabel(record) {
-  const raw = record.name ?? record.description ?? "";
+  const raw = record.name ?? record.description ?? record.rateText ?? "";
   const oneLine = String(raw).replace(/\s+/g, " ").trim();
   return oneLine.length > 90 ? `${oneLine.slice(0, 89)}…` : oneLine;
 }
@@ -52,11 +60,11 @@ function collectFieldChanges(beforeVal, afterVal, prefix = "") {
 }
 
 /**
- * Compara listas de registros (antes vs. depois) indexadas por `code`.
+ * Compara listas de registros (antes vs. depois) indexadas pelo código ou pelo ano.
  */
 export function diffTableRecords(beforeRecords, afterRecords) {
-  const beforeMap = new Map(beforeRecords.map((item) => [item.code, item]));
-  const afterMap = new Map(afterRecords.map((item) => [item.code, item]));
+  const beforeMap = new Map(beforeRecords.map((item) => [recordKey(item), item]));
+  const afterMap = new Map(afterRecords.map((item) => [recordKey(item), item]));
 
   const added = [];
   const removed = [];
@@ -117,7 +125,7 @@ export function formatUpdatePrBody({
   const afterByTable = new Map(afterManifest.entries.map((entry) => [entry.table, entry]));
 
   const changedTables = [];
-  for (const tableName of ["cst", "cClassTrib", "cCredPres"]) {
+  for (const tableName of REPORTED_TABLES) {
     const beforeEntry = beforeByTable.get(tableName);
     const afterEntry = afterByTable.get(tableName);
     if (!afterEntry) {

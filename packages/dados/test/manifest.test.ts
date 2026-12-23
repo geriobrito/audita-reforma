@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
+  CBS_RATE_ENTRIES,
   CBS_REFERENCE_ENTRIES,
   canonicalStringify,
+  findCbsRate,
   findCbsReference,
   findClassTrib,
   findClassTribsByCst,
@@ -32,7 +34,7 @@ describe("@audita-reforma/dados — integridade estrutural e proveniência", () 
 
   it("expõe manifesto versionado com fontes oficiais do Portal Nacional da NF-e", () => {
     expect(manifest.schemaVersion).toBe(2);
-    expect(manifest.entries).toHaveLength(3);
+    expect(manifest.entries).toHaveLength(4);
 
     const ids = new Set(manifest.entries.map((entry) => entry.id));
     expect(ids.size).toBe(manifest.entries.length);
@@ -73,6 +75,38 @@ describe("@audita-reforma/dados — integridade estrutural e proveniência", () 
     }
     expect(findCbsReference("2026-12-31")).toBeUndefined();
     expect(findCbsReference("2028-01-01")).toBeUndefined();
+  });
+
+  it("traz a alíquota da CBS de 2026 e registra 2027 sem número (IT 2026.002)", () => {
+    const [rate2026, rate2027, ...others] = CBS_RATE_ENTRIES;
+    expect(others).toEqual([]);
+    expect(rate2026).toMatchObject({ year: 2026, rateBps: 90, rateText: "8.9999999999999993E-3" });
+    expect(rate2027).toMatchObject({ year: 2027, rateBps: null, rateText: "aguarda legislação" });
+    expect(getRecordProvenance(rate2026!)).toMatchObject({
+      table: "pCBS",
+      documentVersion: "IT 2026.002 v1.00",
+      publishedAt: "2026-05-12",
+      sourceSha256: "33f17aa3322de841c7cb7bd469a2785d34cea34fadd0571e18bd8f7c88872f3b",
+    });
+    for (const [date, rate] of [
+      ["2025-12-31", undefined],
+      ["2026-01-01", rate2026],
+      ["2026-12-31", rate2026],
+      ["2027-01-01", rate2027],
+      ["2028-01-01", undefined],
+    ] as const) {
+      expect(findCbsRate(date)).toBe(rate);
+    }
+  });
+
+  it("quando a tabela trouxer a alíquota de um ano, ela confere com a da lei (art. 347)", () => {
+    // Se este teste falhar após uma atualização, a tabela e a lei divergem: decidir antes de publicar.
+    for (const { rateBps, validity } of CBS_RATE_ENTRIES) {
+      const reference = findCbsReference(validity.start!);
+      if (rateBps !== null && reference !== undefined) {
+        expect(rateBps).toBe(reference.referenceRateBps - 10);
+      }
+    }
   });
 
   it("valida formato de 3 dígitos, unicidade e proveniência de todos os CSTs", () => {
@@ -179,6 +213,7 @@ describe("@audita-reforma/dados — integridade estrutural e proveniência", () 
       cst: csts,
       cClassTrib: classTribs,
       cCredPres: credPres,
+      pCBS: CBS_RATE_ENTRIES,
     };
 
     for (const entry of manifest.entries) {

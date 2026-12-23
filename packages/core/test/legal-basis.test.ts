@@ -210,14 +210,14 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
     expect(citeGov("2026-12-15T12:00:00-04:00", "gCBS.vCBS")).not.toContain(GOV);
   });
 
-  it("cita o art. 473 só no aviso de alíquota não conferida em compra governamental", () => {
+  it("cita o art. 473 só no aviso de alíquota de compra governamental", () => {
     const ide =
       "<finNFe>1</finNFe><gCompraGov><tpEnteGov>1</tpEnteGov><pRedutor>25.0000</pRedutor><tpOperGov>1</tpOperGov></gCompraGov>";
     const rateNotice = (options: Options) =>
       audit(buildGIbsCbs(), options).notices.find((notice) => notice.group === "pCBS")?.message;
 
-    expect(rateNotice({ issuedAt: "2027-03-01T12:00:00-04:00", ide })).toContain(
-      "LC 214/2025, art. 473",
+    expect(rateNotice({ issuedAt: "2027-03-01T12:00:00-04:00", ide })).toMatch(
+      /art(s)?\. .*473/,
     );
     expect(rateNotice({ issuedAt: "2027-03-01T12:00:00-04:00" })).not.toContain("art. 473");
   });
