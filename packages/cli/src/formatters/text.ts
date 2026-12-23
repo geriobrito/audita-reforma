@@ -2,6 +2,7 @@ import {
   ACTION_GUIDANCE,
   createLegalBasisRegistry,
   describeBatchImpact,
+  isOtherDocumentError,
   joinInParts,
 } from "@audita-reforma/core";
 import type { LegalBasisRegistry } from "@audita-reforma/core";
@@ -41,7 +42,9 @@ function* generateInvoiceLines(
   }
 
   if (invoice.error) {
-    yield `  Erro [${invoice.error.code}]: ${invoice.error.message}`;
+    yield isOtherDocumentError(invoice.error.code)
+      ? `  Não conferido: ${invoice.error.message}`
+      : `  Erro [${invoice.error.code}]: ${invoice.error.message}`;
     return;
   }
 

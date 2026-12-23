@@ -11,7 +11,7 @@ export interface BatchImpactRow {
 
 /** Impacto em reais das divergências do lote, com os textos usados no site e na CLI. */
 export interface BatchImpact {
-  /** Vazio quando nenhum arquivo do lote pôde ser lido. */
+  /** Vazio quando nenhum arquivo do lote pôde ser conferido. */
   readonly rows: readonly BatchImpactRow[];
   readonly headline: string;
   /** O que o número significa; null quando não há número. */
@@ -84,8 +84,8 @@ function buildCaveats(report: BatchAuditReport): readonly string[] {
     ),
     ...count(
       errorCount,
-      "arquivo com erro não pôde ser lido",
-      "arquivos com erro não puderam ser lidos",
+      "arquivo com erro não pôde ser conferido",
+      "arquivos com erro não puderam ser conferidos",
     ),
   ];
 }
@@ -102,7 +102,7 @@ export function describeBatchImpact(report: BatchAuditReport): BatchImpact | nul
   if (summary.errorCount === summary.totalInvoices) {
     return {
       rows: [],
-      headline: "Impacto não calculado: nenhum arquivo do lote pôde ser lido.",
+      headline: "Impacto não calculado: nenhum arquivo do lote pôde ser conferido.",
       explanation: null,
       caveats: [],
     };

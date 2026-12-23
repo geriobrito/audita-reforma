@@ -60,7 +60,7 @@ describe("impacto em reais do lote", () => {
       "1 nota não conferida ficou fora da soma.",
       `2 notas têm ${OUTSIDE_SUM}`,
       "1 nota com divergência também tem partes não conferidas.",
-      "1 arquivo com erro não pôde ser lido.",
+      "1 arquivo com erro não pôde ser conferido.",
     ]);
   });
 
@@ -138,7 +138,7 @@ describe("impacto em reais do lote", () => {
     const impact = impactOf(fileError("a.xml"), fileError("b.xml"));
     expect(impact).toEqual({
       rows: [],
-      headline: "Impacto não calculado: nenhum arquivo do lote pôde ser lido.",
+      headline: "Impacto não calculado: nenhum arquivo do lote pôde ser conferido.",
       explanation: null,
       caveats: [],
     });

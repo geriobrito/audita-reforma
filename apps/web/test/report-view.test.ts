@@ -98,7 +98,7 @@ describe("@audita-reforma/web — impacto em reais", () => {
   it("sem nenhum arquivo lido não mostra tabela de valores", async () => {
     const files = [{ name: "ruim.xml", size: 5, text: () => Promise.resolve("<NFe>") }];
     const html = renderSummary(await auditWebFiles(files, { yieldEvery: 0 }));
-    expect(html).toContain("Impacto não calculado: nenhum arquivo do lote pôde ser lido.");
+    expect(html).toContain("Impacto não calculado: nenhum arquivo do lote pôde ser conferido.");
     expect(html).not.toContain("<table");
   });
 

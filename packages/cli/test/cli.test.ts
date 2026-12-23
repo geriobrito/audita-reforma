@@ -133,6 +133,37 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout.indexOf(ACTION_GUIDANCE)).toBeLessThan(stdout.indexOf("RESUMO FINAL"));
   });
 
+  it("arquivo que não é NF-e: diz o que é, sem código no texto e com o código no CSV e no JSON", () => {
+    const dir = createTempDir("audita-modelo-");
+    const nfce = fs
+      .readFileSync(path.join(FIXTURES_DIR, "nfe-valida.xml"), "utf8")
+      .replace("<mod>55</mod>", "<mod>65</mod>");
+    const cte = "<cteProc><CTe><infCte><ide><mod>57</mod></ide></infCte></CTe></cteProc>";
+    fs.writeFileSync(path.join(dir, "a-nfce.xml"), nfce, "utf8");
+    fs.writeFileSync(path.join(dir, "b-cte.xml"), cte, "utf8");
+    fs.writeFileSync(path.join(dir, "c-ruim.xml"), "<NFe>", "utf8");
+    const scope = "O Audita Reforma confere só NF-e, modelo 55, e não conferiu este arquivo.";
+
+    const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir });
+    expect(exitCode).toBe(1);
+    expect(stdout).toContain(
+      `  Não conferido: Este arquivo é uma NFC-e (nota fiscal de consumidor), modelo 65. ${scope}\n`,
+    );
+    expect(stdout).toContain(
+      `  Não conferido: Este arquivo é um CT-e (conhecimento de transporte), modelo 57. ${scope}\n`,
+    );
+    expect(stdout).not.toMatch(/XML_NOT_NFE|XML_UNSUPPORTED_MODEL/);
+    expect(stdout).toContain("  Erro [XML_MALFORMED]: ");
+    expect(stdout).toContain("  Erros              : 3");
+
+    const run = (format: string) =>
+      invokeCliInMemory(["conferir", dir, "--formato", format], { cwd: dir }).stdout;
+    const { invoices } = JSON.parse(run("json")) as { invoices: { error: { code: string } }[] };
+    const codes = ["XML_UNSUPPORTED_MODEL", "XML_NOT_NFE", "XML_MALFORMED"];
+    expect(invoices.map(({ error }) => error.code)).toEqual(codes);
+    codes.forEach((code) => expect(run("csv")).toContain(`"${code}"`));
+  });
+
   it("não mostra orientação quando a nota não tem achado nem aviso", () => {
     const { stdout } = invokeCliInMemory(["conferir", path.join(FIXTURES_DIR, "nfe-valida.xml")], {
       cwd: REPO_ROOT,
@@ -390,7 +421,7 @@ describe("@audita-reforma/cli — nota repetida e limite de ocorrências", () =>
     expect(invokeCliInMemory(["conferir", dir], { cwd: dir }).stdout).not.toContain("Impacto");
     fs.writeFileSync(path.join(dir, "ruim.xml"), "<NFe>", "utf8");
     const { stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir });
-    expect(stdout).toContain("Impacto não calculado: nenhum arquivo do lote pôde ser lido.");
+    expect(stdout).toContain("Impacto não calculado: nenhum arquivo do lote pôde ser conferido.");
     expect(stdout).not.toContain("Líquida");
   });
 

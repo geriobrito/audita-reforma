@@ -14,6 +14,8 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **Detalhe da nota por tributo:** cada nota mostra um cartão para o IBS e outro para a CBS, com status, base, alíquota, valor destacado e recalculado. Se parte do tributo não foi conferida, o status diz isso.
 - **O que fazer em cada caso:** cada divergência traz uma orientação prática de correção, e cada aviso diz o que conferir. Quando a resposta depende de algo fora da nota, o texto pede a confirmação.
 - **Base legal com link:** a lei, a Nota Técnica, as tabelas oficiais e a Resolução do Senado citadas em cada divergência ou aviso abrem direto na fonte oficial. Quando não há endereço oficial estável, a citação continua como texto.
+- **Resultado da nota em destaque:** o detalhe de cada nota começa dizendo se ela está conforme, com divergência ou não conferida.
+- **Arquivo que não é NF-e:** o site e a CLI dizem o que o arquivo é, como NFC-e, CT-e, NFS-e ou cancelamento, e lembram que a conferência é só de NF-e modelo 55.
 - **Alíquota errada em nota de 2026 agora é erro:** antes era só aviso. Valem 0,1% de IBS e 0,9% de CBS. Notas de homologação e as que a Nota Técnica dispensa continuam com aviso.
 - **Nota com diferimento agora sai como "Não conferida":** as tabelas oficiais e a Nota Técnica não trazem o percentual de diferimento. O valor é recalculado com o percentual da nota, e o aviso pede a conferência dele.
 - **Redução da base de cálculo agora gera aviso:** a nota sai como "Não conferida", porque o valor da redução depende da nota de aquisição do bem. O imposto é recalculado com a redução informada na nota.
@@ -32,6 +34,7 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 - **Aviso novo `gRedBC`**: `AuditNotice.group` ganha `"gRedBC"`, e nota com redução da base e contas corretas passa de `ok` a `nao_conferido`. O código de saída da CLI não muda. Trate o valor novo em `switch` exaustivo.
 - **`AuditFinding` e `AuditNotice`** ganham o campo obrigatório `action`. Só muda algo para quem monta esses objetos no próprio código. Três orientações que estavam em `message` passam para ele: nota de ajuste ou de MEI com `IBSCBS`, alíquota de compra governamental e alíquota em nota que a NT dispensa da regra.
 - **Relatório CSV**: ganha a coluna `o_que_fazer`, a última. As posições das outras não mudam.
+- **Arquivo que não é NF-e modelo 55**: no formato texto da CLI, a linha `Erro [XML_NOT_NFE]: …` ou `Erro [XML_UNSUPPORTED_MODEL]: …` dá lugar a `Não conferido: …`, sem o código. No CSV e no JSON, muda o texto da mensagem, e os códigos continuam. O arquivo segue contado como erro, com código de saída `1`.
 - **`ParsedIbsCbsDetails`** ganha o campo obrigatório `hasBaseReduction`, que distingue `gRedBC` vazio de ausente. Só muda algo para quem monta esse objeto no próprio código.
 - **`@audita-reforma/cli`, formato texto**: as linhas `Diferença IBS (itens)` e `Diferença CBS (itens)` dão lugar ao bloco `Impacto das divergências`, no começo do resumo. CSV, JSON e códigos de saída não mudam.
 - **`AuditResult` e `BatchInvoiceReport`** ganham o campo obrigatório `taxes`. Só muda algo para quem monta esses objetos no próprio código, por exemplo em testes. CSV, JSON e CLI não mudam.
@@ -41,6 +44,7 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 
 - **O que fazer** em cada achado e aviso: o núcleo gera o texto em `action`, e site, CLI, CSV (`o_que_fazer`) e JSON (`action`, com `schemaVersion` ainda 2) usam o mesmo. `ACTION_GUIDANCE` traz a orientação geral, mostrada uma vez por nota no site e uma vez no relatório de texto.
 - **Links da base legal** no site, na fundamentação das divergências, nas mensagens dos avisos e na página de regras. `splitLegalCitations()`, em `@audita-reforma/core`, separa um texto em trechos e põe a URL nas citações com endereço conferido no Planalto, no Portal da NF-e ou no Senado (`OFFICIAL_SOURCE_HOSTS`). O texto, a CLI, o CSV e o JSON não mudam.
+- **Reconhecimento de outros documentos** em `@audita-reforma/core`: NFC-e, CT-e, CT-e OS, MDF-e, NFCom, BP-e, GTV-e, NF3e, NFAg, NFGas, NF-e ABI e DC-e pelo modelo que o XML informa, e NFS-e, evento, inutilização, resumo e lote de envio pela estrutura. `isOtherDocumentError()` diz se o erro é desse tipo.
 - **Impacto das divergências** (`describeBatchImpact` em `@audita-reforma/core`): IBS, CBS e total, líquido e absoluto, com as frases que o site e a CLI mostram no topo do resumo.
 - **Resumo por tributo** em `@audita-reforma/core`: `taxes` traz, para o IBS e para a CBS, a situação e os valores somados dos itens. `AuditNotice` ganha `tax`, opcional, quando o aviso é de um tributo só. `getFindingScope()` e `getNoticeScope()` dizem que tributo cada achado ou aviso atinge.
 - **Tabela oficial de alíquotas da CBS (IT 2026.002 v1.00)** em `@audita-reforma/dados`, com proveniência e hashes: `CBS_RATE_ENTRIES` e `findCbsRate()`. Ela traz 0,9% para 2026 e "aguarda legislação" para 2027, que entra sem número.
@@ -52,6 +56,7 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 
 ### Corrigido
 
+- **Resumo do impacto**: as frases sobre arquivos com erro diziam que eles não puderam ser "lidos". Agora dizem "conferidos", porque uma NFC-e, por exemplo, é lida e não é conferida.
 - **Alíquota da CBS a partir de 2027**: o aviso citava a regra UB56-10 da NT 2025.002 e dizia que a SEFAZ poderia rejeitar devoluções, notas complementares e alguns créditos e débitos. A regra do período é a UB56-20, que dispensa esses casos.
 - **Percentual de diferimento** ([#56](https://github.com/geriobrito/audita-reforma/issues/56)): o `pDif` era aceito como a nota declarava, e a nota saía como `ok`. Agora cada item com diferimento recebe um aviso `NOT_CHECKED`.
 - **Redução da base de cálculo** ([#60](https://github.com/geriobrito/audita-reforma/issues/60)): o `gRedBC` era aceito como a nota declarava, e a nota saía como `ok`. Agora cada item com o grupo recebe um aviso `NOT_CHECKED`.

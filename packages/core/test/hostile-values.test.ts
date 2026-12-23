@@ -33,9 +33,9 @@ describe("valor bruto do XML no relatório", () => {
   it("não repete o modelo do documento quando ele não tem o formato oficial", () => {
     const audit = (model: string) => () =>
       auditNfeXml(valid.replace("<mod>55</mod>", `<mod>${model}</mod>`));
-    expect(audit("65")).toThrow("Modelo de documento fiscal não suportado (65)");
+    expect(audit("65")).toThrow("Este arquivo é uma NFC-e (nota fiscal de consumidor), modelo 65.");
     expect(audit(HUGE)).toThrow(
-      /^Modelo de documento fiscal não suportado \(fora do formato oficial\); apenas NF-e modelo 55 é suportada\.$/,
+      /^O modelo informado neste arquivo está fora do formato oficial\. O Audita Reforma confere só NF-e, modelo 55, e não conferiu este arquivo\.$/,
     );
   });
 
