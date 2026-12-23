@@ -163,49 +163,98 @@
   color: var(--text-secondary);
 }
 
-.tax-diff-bar {
-  margin-top: 0.9rem;
-  padding: 1.1rem 0;
+/* Impacto em reais, no topo do resumo. Valores sem cor de alerta: o sinal já diz o sentido. */
+.impact {
+  margin-bottom: 0.9rem;
+}
+
+.impact__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 2.2rem;
+  padding: 1.25rem 1.5rem;
   border-radius: var(--radius-lg);
   background-color: var(--bg-page);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.tax-diff-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.1rem 1.4rem;
-  border-left: 1px solid #d3dbe6;
+.impact__panel--empty {
+  grid-template-columns: 1fr;
 }
 
-.tax-diff-item:first-child {
-  border-left: 0;
-}
-
-.tax-diff-item__label {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-}
-
-.tax-diff-item__value {
-  font-size: 1.5rem;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+.impact__title {
+  grid-column: 1 / -1;
+  margin: 0 0 0.6rem;
+  font-size: 1.15rem;
   color: var(--navy);
 }
 
-.tax-diff-item--absolute .tax-diff-item__value {
+.impact__table {
+  width: 100%;
+  align-self: start;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.impact__table th,
+.impact__table td {
+  padding: 0.4rem 0 0.4rem 0.8rem;
+  text-align: right;
+}
+
+.impact__table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.impact__table thead th {
+  font-size: 0.88rem;
   font-weight: 500;
   color: var(--text-secondary);
 }
 
-.tax-diff-footnote {
-  margin: 1rem 0 0;
+.impact__table tbody th {
+  font-weight: 500;
+}
+
+.impact__table tbody td {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.impact__table .impact__total > * {
+  border-top: 1px solid #d3dbe6;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.impact__table .impact__total td {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.impact__text p {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.impact__text p.impact__headline {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.impact__text p.impact__footnote {
+  margin-bottom: 0;
   font-size: 0.84rem;
   color: var(--text-secondary);
+}
+
+.impact__caveats {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
 }
 
 .omission-note {
@@ -601,13 +650,13 @@
     margin: 0 0 0.5rem;
   }
 
-  .tax-diff-bar {
-    grid-template-columns: 1fr 1fr;
-    row-gap: 1rem;
+  .impact__panel {
+    grid-template-columns: 1fr;
+    row-gap: 0.8rem;
   }
 
-  .tax-diff-item:nth-child(odd) {
-    border-left: 0;
+  .impact__title {
+    margin-bottom: 0;
   }
 
   /* Sem largura para seis colunas, cada nota vira um cartão. */
@@ -692,12 +741,16 @@
     padding: 0.9rem 1rem;
   }
 
-  .tax-diff-item {
-    padding: 0.1rem 1.1rem;
+  .impact__panel {
+    padding: 1.1rem;
   }
 
-  .tax-diff-item__value {
-    font-size: 1.25rem;
+  .impact__table tbody td {
+    font-size: 1rem;
+  }
+
+  .impact__table .impact__total td {
+    font-size: 1.15rem;
   }
 
   .filter-bar {
@@ -734,7 +787,7 @@
 @media (forced-colors: active) {
   .batch-total,
   .metric-box,
-  .tax-diff-bar,
+  .impact__panel,
   .filter-pill,
   .detail-panel {
     border: 1px solid CanvasText;

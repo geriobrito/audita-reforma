@@ -38,6 +38,73 @@ function renderSummary(report: BatchAuditReport): string {
   );
 }
 
+/** Valores líquido e absoluto de uma linha do impacto. */
+function impactRow(html: string, label: string): readonly string[] {
+  const row = new RegExp(`<th scope="row">${label}</th>((?:<td>[^<]*</td>)+)`).exec(html);
+  return [...(row?.[1] ?? "").matchAll(/<td>([^<]*)<\/td>/g)].map((cell) => cell[1] ?? "");
+}
+
+function auditFixtures(...names: readonly string[]): Promise<BatchAuditReport> {
+  const files = names.map((name) => {
+    const content = fs.readFileSync(path.join(FIXTURES_DIR, `${name}.xml`), "utf8");
+    return { name: `${name}.xml`, size: content.length, text: () => Promise.resolve(content) };
+  });
+  return auditWebFiles(files, { yieldEvery: 0 });
+}
+
+describe("@audita-reforma/web — impacto em reais", () => {
+  const INCOMPLETE = "O impacto pode estar incompleto:";
+
+  it("lote misto: IBS, CBS e total antes dos contadores, com o que ficou de fora", async () => {
+    const html = renderSummary(
+      await auditFixtures(
+        "nfe-valida",
+        "nfe-reducao-ausente",
+        "nfe-cr001-sem-ibscbs",
+        "nfe-cr007-compra-estado-2028",
+      ),
+    );
+    expect(impactRow(html, "IBS")).toEqual(["+R$ 1,20", "R$ 1,20"]);
+    expect(impactRow(html, "CBS")).toEqual(["+R$ 10,80", "R$ 10,80"]);
+    expect(impactRow(html, "Total")).toEqual(["+R$ 12,00", "R$ 12,00"]);
+    expect(html).toContain("as notas destacaram R$ 12,00 a mais que o recalculado.");
+    expect(html).toContain("Não indica economia nem crédito.");
+    expect(html).toContain(INCOMPLETE);
+    expect(html).toContain("<li>1 nota não conferida ficou fora da soma.</li>");
+    expect(html).toContain("<li>1 nota tem divergência que não entra na soma,");
+    expect(html.indexOf("Impacto das divergências")).toBeLessThan(html.indexOf("Total de notas"));
+  });
+
+  it("lote limpo: zero, sem ressalva", async () => {
+    const html = renderSummary(await auditFixtures("nfe-valida"));
+    expect(impactRow(html, "Total")).toEqual(["R$ 0,00", "R$ 0,00"]);
+    expect(html).toContain("Nenhuma divergência de valor encontrada.");
+    expect(html).not.toContain(INCOMPLETE);
+  });
+
+  it("lote só com não conferidas: zero com ressalva", async () => {
+    const html = renderSummary(await auditFixtures("nfe-cr007-compra-estado-2028"));
+    expect(impactRow(html, "Total")).toEqual(["R$ 0,00", "R$ 0,00"]);
+    expect(html).toContain("no que foi possível conferir.");
+    expect(html).toContain(INCOMPLETE);
+  });
+
+  it("sem nenhum arquivo lido não mostra tabela de valores", async () => {
+    const files = [{ name: "ruim.xml", size: 5, text: () => Promise.resolve("<NFe>") }];
+    const html = renderSummary(await auditWebFiles(files, { yieldEvery: 0 }));
+    expect(html).toContain("Impacto não calculado: nenhum arquivo do lote pôde ser lido.");
+    expect(html).not.toContain("<table");
+  });
+
+  it("a tabela tem nome e cabeçalhos para leitor de tela", async () => {
+    const html = renderSummary(await auditFixtures("nfe-valida"));
+    expect(html).toContain('<h3 id="impact-heading"');
+    expect(html).toContain('<table class="impact__table" aria-labelledby="impact-heading">');
+    expect(html.match(/<th scope="col">/g)).toHaveLength(3);
+    expect(html.match(/<th scope="row">/g)).toHaveLength(3);
+  });
+});
+
 describe("@audita-reforma/web — exportação", () => {
   it("devolve mensagem, sem lançar exceção, quando a exportação falha", async () => {
     const report = await auditBatch();
@@ -64,8 +131,9 @@ describe("@audita-reforma/web — somas, nota repetida e detalhes omitidos", () 
     const report = await auditBatch();
     expect(report.summary.totalCbsDifferenceCents).toBe(0n);
     const html = renderSummary(report);
-    expect(html).toMatch(/Diferença líquida da CBS<\/span><strong[^>]*>R\$ 0,00</);
-    expect(html).toMatch(/Diferença absoluta da CBS<\/span><strong[^>]*>R\$ 1,20</);
+    expect(impactRow(html, "CBS")).toEqual(["R$ 0,00", "R$ 1,20"]);
+    expect(impactRow(html, "Total")).toEqual(["R$ 0,00", "R$ 1,20"]);
+    expect(html).toContain("se anulam na líquida");
     expect(html).toMatch(/Repetidas<\/span><strong[^>]*>1</);
     expect(html).not.toContain("sem detalhe");
   });
