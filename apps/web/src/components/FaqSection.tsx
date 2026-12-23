@@ -124,7 +124,7 @@ export function FaqSection() {
                 página de Issues do GitHub
               </a>{" "}
               informando a regra (<code>CRxxx</code>), o comportamento esperado segundo a legislação
-              ou Nota Técnica e um exemplo mínimo <strong>sintético e anonimizado</strong>.{" "}
+              ou Nota Técnica e um exemplo mínimo <strong>sintético</strong>.{" "}
               <strong>Nunca anexe XML real de cliente</strong> em issues públicas.
             </p>
           </div>
