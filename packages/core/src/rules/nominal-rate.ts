@@ -46,6 +46,13 @@ const SLICE_RATES: readonly SliceRates[] = [
   },
 ];
 
+/** A CBS tem uma regra até 2026 (UB56-10) e outra a partir de 2027 (UB56-20), com a mesma rejeição. */
+const CBS_VALIDATION_FROM_2027: NtValidation = { rejection: "1037", rule: "UB56-20" };
+
+function getValidation(rates: SliceRates, year: string): NtValidation {
+  return rates.tag === "pCBS" && year >= "2027" ? CBS_VALIDATION_FROM_2027 : rates.validation;
+}
+
 const ZERO_FOR_REGULAR_TAXATION: LegalRate = {
   rateScale4: 0,
   source: "o cClassTrib exige tributação regular, e a alíquota do item deve ser zero",
@@ -87,16 +94,26 @@ function findLegalRate(
       };
 }
 
-/** NT 2025.002 v1.61: notas em que a SEFAZ não confere a alíquota contra a do ano de emissão. */
-function isExemptFromRateValidation(tag: RateTag, document: ParsedNfeDocumentMeta): boolean {
+/**
+ * NT 2025.002 v1.61: notas em que a SEFAZ não confere a alíquota contra a do ano de emissão. Até
+ * 2026, a regra da CBS (UB56-10) dispensa menos casos que as do IBS; a partir de 2027 (UB56-20),
+ * dispensa os mesmos, além do Simples Nacional com excesso de sublimite.
+ */
+function isExemptFromRateValidation(
+  tag: RateTag,
+  document: ParsedNfeDocumentMeta,
+  year: string,
+): boolean {
   const creditNoteType = document.creditNoteType ?? "";
   const debitNoteType = document.debitNoteType ?? "";
   if (tag === "pCBS") {
     const issuer = document.issuer;
-    return (
-      creditNoteType === "04" ||
-      (issuer?.taxRegimeCode === "2" && (issuer.ibsCbsRegimeType ?? null) === null)
-    );
+    if (issuer?.taxRegimeCode === "2" && (issuer.ibsCbsRegimeType ?? null) === null) {
+      return true;
+    }
+    if (year < "2027") {
+      return creditNoteType === "04";
+    }
   }
   return (
     document.issuePurpose === "2" ||
@@ -113,9 +130,10 @@ function buildRateNotice(
   declaredScale4: number,
   legal: LegalRate,
   document: ParsedNfeDocumentMeta,
+  year: string,
 ): AuditNotice {
-  const { rejection, rule } = rates.validation;
-  const consequence = isExemptFromRateValidation(rates.tag, document)
+  const { rejection, rule } = getValidation(rates, year);
+  const consequence = isExemptFromRateValidation(rates.tag, document, year)
     ? `A regra ${rule} da NT 2025.002 não se aplica a esta finalidade ou regime: confira a alíquota com a nota de origem ou com o regime do emitente.`
     : `Confira: a SEFAZ pode rejeitar a nota (rejeição ${rejection}, NT 2025.002 v1.61, regra ${rule}).`;
   return {
@@ -199,13 +217,13 @@ export function evaluateNominalRates(
         continue;
       }
       const declaredScale4 = getTaxSlice(details, rates.name).nominalRateScale4;
-      // NT 2025.002, regra UB56-10, exceções 3 e 5: nesses casos a CBS pode ser zero.
+      // NT 2025.002, regras UB56-10 e UB56-20, exceções 3 e 5: nesses casos a CBS pode ser zero.
       const isAllowedZero =
         rates.tag === "pCBS" &&
         declaredScale4 === 0 &&
         (details.hasCbsAlcZfm || details.hasCbsTransition408);
       if (declaredScale4 !== legal.rateScale4 && !isAllowedZero) {
-        notices.push(buildRateNotice(item, rates, ofTax, declaredScale4, legal, nfe.document));
+        notices.push(buildRateNotice(item, rates, ofTax, declaredScale4, legal, nfe.document, year));
       }
     }
   }

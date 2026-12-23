@@ -119,6 +119,37 @@ describe("alíquota nominal", () => {
     expect(notice?.message).not.toContain("pode rejeitar");
   });
 
+  it.each([
+    ["devolução", "<finNFe>4</finNFe>"],
+    ["complementar", "<finNFe>2</finNFe>"],
+    ["crédito 01", "<finNFe>5</finNFe><tpNFCredito>01</tpNFCredito>"],
+    ["crédito 03", "<finNFe>5</finNFe><tpNFCredito>03</tpNFCredito>"],
+    ["crédito 04", "<finNFe>5</finNFe><tpNFCredito>04</tpNFCredito>"],
+    ["crédito 06", "<finNFe>5</finNFe><tpNFCredito>06</tpNFCredito>"],
+    ["débito 04", "<finNFe>6</finNFe><tpNFDebito>04</tpNFDebito>"],
+    ["débito 09", "<finNFe>6</finNFe><tpNFDebito>09</tpNFDebito>"],
+  ])("%s com CBS de 2026 em 2027: não fala em rejeição (UB56-20, exceção 2)", (_label, ide) => {
+    const [notice] = rateNotices("2027-06-15", { ...RATES_2027, cbs: "0.9000" }, { ide });
+    expect(notice?.group).toBe("pCBS");
+    expect(notice?.message).toContain("regra UB56-20 da NT 2025.002 não se aplica");
+    expect(notice?.message).not.toContain("pode rejeitar");
+  });
+
+  it("cita a regra da CBS de cada período", () => {
+    const [in2026] = rateNotices("2026-06-15", { ...RATES_2026, cbs: "0.0100" });
+    expect(in2026?.message).toContain("regra UB56-10");
+    const [in2027] = rateNotices("2027-06-15", { ...RATES_2027, cbs: "10.5000" });
+    expect(in2027?.message).toContain("rejeição 1037, NT 2025.002 v1.61, regra UB56-20");
+  });
+
+  it("em 2026, a devolução não dispensa a CBS (UB56-10), só o IBS", () => {
+    const ide = "<finNFe>4</finNFe>";
+    const [cbs] = rateNotices("2026-06-15", { ...RATES_2026, cbs: "0.0100" }, { ide });
+    expect(cbs?.message).toContain("rejeição 1037");
+    const [ibs] = rateNotices("2026-06-15", { ...RATES_2026, uf: "0.0500" }, { ide });
+    expect(ibs?.message).toContain("não se aplica a esta finalidade");
+  });
+
   it("aceita CBS zero em área incentivada e na transição do art. 408", () => {
     const zeroCbs = { ...RATES_2026, cbs: "0.0000" };
     for (const cbsExtra of ["<gALCZFMCBS/>", "<indTransicao408>1</indTransicao408>"]) {
