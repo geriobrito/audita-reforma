@@ -316,7 +316,7 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
   it("em todas as fixtures, cada achado e aviso aparece uma vez e nunca sob cartão verde", async () => {
     const names = fs
       .readdirSync(FIXTURES_DIR)
-      .filter((name) => name.endsWith(".xml"))
+      .filter((name) => /^nfe-.*\.xml$/.test(name))
       .map((name) => name.replace(/\.xml$/, ""));
     const report = await auditFixtures(...names);
     for (const invoice of report.invoices) {

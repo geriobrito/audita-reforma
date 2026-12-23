@@ -10,6 +10,13 @@ function toDisplayName(tag: string): string {
   return safe.length > MAX_TAG_LENGTH ? `${safe.slice(0, MAX_TAG_LENGTH)}…` : safe;
 }
 
+/** Lista curta das tags, com a contagem das que ficaram de fora. */
+export function listUnrecognizedTags(tags: readonly string[]): string {
+  const listed = tags.slice(0, MAX_LISTED_TAGS).map(toDisplayName).join(", ");
+  const omitted = tags.length - MAX_LISTED_TAGS;
+  return `${listed}${omitted > 0 ? ` e mais ${omitted}` : ""}`;
+}
+
 /**
  * Avisa, uma vez por item ou por total, que há tags que o esquema oficial não prevê: o que elas
  * dizem não entrou na conferência.
@@ -22,16 +29,13 @@ export function buildUnrecognizedTagsNotices(
   if (tags.length === 0) {
     return [];
   }
-  const listed = tags.slice(0, MAX_LISTED_TAGS).map(toDisplayName).join(", ");
-  const omitted = tags.length - MAX_LISTED_TAGS;
-  const suffix = omitted > 0 ? ` e mais ${omitted}` : "";
   const prefix = itemNumber === null ? "Totais da nota" : `Item ${itemNumber}`;
   return [
     {
       code: "NOT_CHECKED",
       itemNumber,
       group: "naoReconhecido",
-      message: `${prefix}: o grupo ${parentGroup} tem tags que o esquema oficial da NF-e (PL_010i v1.03) não prevê: ${listed}${suffix}. O conteúdo delas não foi conferido.`,
+      message: `${prefix}: o grupo ${parentGroup} tem tags que o esquema oficial da NF-e (PL_010i v1.03) não prevê: ${listUnrecognizedTags(tags)}. O conteúdo delas não foi conferido.`,
       action: NOTICE_ACTIONS.unrecognizedTags,
     },
   ];

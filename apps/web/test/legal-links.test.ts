@@ -17,7 +17,7 @@ import { RulesSection } from "../src/components/RulesSection";
 const FIXTURES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures");
 const audits = fs
   .readdirSync(FIXTURES_DIR)
-  .filter((name) => name.endsWith(".xml"))
+  .filter((name) => /^nfe-.*\.xml$/.test(name))
   .map((name) => auditNfeXml(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8")));
 
 const renderText = (text: string) => renderToStaticMarkup(createElement(LegalText, { text }));

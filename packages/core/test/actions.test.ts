@@ -598,7 +598,7 @@ describe("o que fazer — avisos de valor, alíquota e dado não conferido", () 
 describe("o que fazer — limites do texto", () => {
   const results = fs
     .readdirSync(FIXTURES_DIR)
-    .filter((name) => name.endsWith(".xml"))
+    .filter((name) => /^nfe-.*\.xml$/.test(name))
     .map((name) => auditNfeXml(loadFixture(name.replace(/\.xml$/, ""))));
   const findings = results.flatMap((result) => result.findings.map(({ action }) => action));
   const notices = results.flatMap((result) => result.notices.map(({ action }) => action));

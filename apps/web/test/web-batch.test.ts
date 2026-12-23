@@ -27,7 +27,7 @@ function makeMemoryFile(name: string, content: string, options: { relativePath?:
 function loadAllFixturesAsWebFiles(): WebInputFile[] {
   return fs
     .readdirSync(FIXTURES_DIR)
-    .filter((name) => name.endsWith(".xml"))
+    .filter((name) => /^nfe-.*\.xml$/.test(name))
     .map((name) => {
       const content = fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8");
       return makeMemoryFile(name, content, { relativePath: `fixtures/${name}` });

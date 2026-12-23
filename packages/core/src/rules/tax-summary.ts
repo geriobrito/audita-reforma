@@ -2,7 +2,6 @@ import type {
   AuditFinding,
   AuditNotice,
   ParsedIbsCbsDetails,
-  ParsedNfe,
   ParsedTaxSlice,
   TaxName,
   TaxRateSummary,
@@ -81,12 +80,11 @@ function sumBigInt(values: readonly number[]): bigint {
 
 function summarizeTax(
   tax: TaxName,
-  nfe: ParsedNfe,
+  details: readonly ParsedIbsCbsDetails[],
   recalculatedByItem: readonly (number | null)[],
   findings: readonly AuditFinding[],
   notices: readonly AuditNotice[],
 ): TaxSummary {
-  const details = nfe.items.flatMap((item) => item.ibsCbs?.details ?? []);
   const recalculated = recalculatedByItem.filter((cents) => cents !== null);
   const isFullyRecalculated = recalculated.length === details.length;
 
@@ -134,14 +132,17 @@ export interface RecalculatedTaxes {
   readonly CBS: readonly (number | null)[];
 }
 
-/** Resume o IBS e a CBS da nota: valores somados dos itens e situação de cada tributo. */
+/**
+ * Resume o IBS e a CBS da nota: valores somados dos itens com cálculo e situação de cada tributo.
+ * A NFS-e, que não tem itens, entra como um só.
+ */
 export function summarizeTaxes(
-  nfe: ParsedNfe,
+  details: readonly ParsedIbsCbsDetails[],
   recalculated: RecalculatedTaxes,
   findings: readonly AuditFinding[],
   notices: readonly AuditNotice[],
 ): readonly TaxSummary[] {
   return (["IBS", "CBS"] as const).map((tax) =>
-    summarizeTax(tax, nfe, recalculated[tax], findings, notices),
+    summarizeTax(tax, details, recalculated[tax], findings, notices),
   );
 }

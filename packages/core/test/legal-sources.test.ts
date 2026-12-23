@@ -28,7 +28,7 @@ const linksOf = (text: string) =>
 /** Tudo o que o site mostra com citação: fundamentações, avisos e catálogo de regras. */
 function collectTexts(): readonly string[] {
   const texts = new Set<string>();
-  for (const name of fs.readdirSync(FIXTURES_DIR).filter((file) => file.endsWith(".xml"))) {
+  for (const name of fs.readdirSync(FIXTURES_DIR).filter((file) => /^nfe-.*\.xml$/.test(file))) {
     const result = auditNfeXml(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8"));
     result.findings.forEach((finding) => texts.add(formatLegalBasisSummary(finding.legalBasis)));
     result.notices.forEach((notice) => texts.add(notice.message));

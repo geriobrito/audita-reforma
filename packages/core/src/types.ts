@@ -328,6 +328,21 @@ export interface AuditFinding {
 
 export type TaxName = "IBS" | "CBS";
 
+/** Campos que só aparecem em avisos da NFS-e. */
+export type NfseNoticeGroup =
+  | "versao"
+  | "opSimpNac"
+  | "dCompet"
+  | "tpEmis"
+  | "cStat"
+  | "tpEmit"
+  | "finNFSe"
+  | "tpEnteGov"
+  | "cTribNac"
+  | "cClassTrib"
+  | "vBC"
+  | "indZFMALC";
+
 export interface AuditNotice {
   readonly code: "NOT_CHECKED";
   readonly itemNumber: number | null;
@@ -343,6 +358,9 @@ export interface AuditNotice {
    * da legal ou sem valor oficial a comparar; pRedutor indica redutor de compra governamental
    * diferente do fixado pelo Senado Federal; pDif indica percentual de diferimento, que não tem
    * valor oficial a comparar; gRedBC indica redução da base, que depende da nota de aquisição.
+   * Só na NFS-e: versao, opSimpNac, dCompet, tpEmis, cStat, tpEmit, finNFSe, tpEnteGov, cTribNac e
+   * cClassTrib indicam por que a nota ficou fora da conferência; vBC, a base não conferida; e
+   * indZFMALC, a CBS de operação com a Zona Franca de Manaus ou área de livre comércio.
    */
   readonly group:
     | SpecialIbsCbsGroup
@@ -357,7 +375,8 @@ export interface AuditNotice {
     | "pCBS"
     | "pRedutor"
     | "pDif"
-    | "gRedBC";
+    | "gRedBC"
+    | NfseNoticeGroup;
   readonly message: string;
   /** O que conferir à mão; nunca manda corrigir. */
   readonly action: string;

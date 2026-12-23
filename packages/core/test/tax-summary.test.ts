@@ -14,7 +14,7 @@ import type { AuditResult, TaxName, TaxStatus, TaxSummary } from "../src/index.j
 import { buildGIbsCbs, buildNfe } from "./nfe-builder.js";
 
 const FIXTURES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures");
-const FIXTURES = fs.readdirSync(FIXTURES_DIR).filter((name) => name.endsWith(".xml"));
+const FIXTURES = fs.readdirSync(FIXTURES_DIR).filter((name) => /^nfe-.*\.xml$/.test(name));
 
 const auditFixture = (name: string): AuditResult =>
   auditNfeXml(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8"));

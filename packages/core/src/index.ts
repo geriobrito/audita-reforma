@@ -33,6 +33,8 @@ export {
   evaluateCr006,
   evaluateCr007,
 } from "./rules/index.js";
+export { auditXml } from "./rules/audit-xml.js";
+export { auditNfseXml, auditParsedNfse } from "./rules/nfse/index.js";
 export { getFindingScope, getNoticeScope } from "./rules/tax-summary.js";
 export type { OccurrenceScope } from "./rules/tax-summary.js";
 export {
@@ -57,6 +59,7 @@ export type {
   DocumentType,
   FindingSeverity,
   LegalBasis,
+  NfseNoticeGroup,
   OfficialTableProvenance,
   ParseOptions,
   ParsedCredPresOper,
