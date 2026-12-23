@@ -17,6 +17,7 @@ import { evaluateCr004 } from "./cr004.js";
 import { evaluateCr005 } from "./cr005.js";
 import { evaluateCr006 } from "./cr006.js";
 import { evaluateCr007 } from "./cr007.js";
+import { buildBaseReductionNotice } from "./base-reduction.js";
 import { buildDeferralRateNotice } from "./deferral-refund.js";
 import { summarizeTaxes } from "./tax-summary.js";
 import { isIbsCbsUndue } from "./undue-ibscbs.js";
@@ -116,10 +117,14 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     findings.push(...cr005.findings);
     notices.push(...cr005.notices);
 
-    const deferralNotice = buildDeferralRateNotice(item);
-    if (deferralNotice !== null) {
-      notices.push(deferralNotice);
-    }
+    const declaredValueNotices = [
+      buildDeferralRateNotice(item),
+      buildBaseReductionNotice(item, {
+        IBS: cr005.recalculatedCents !== null,
+        CBS: cr004.recalculatedCents !== null,
+      }),
+    ];
+    notices.push(...declaredValueNotices.filter((notice) => notice !== null));
 
     if (item.ibsCbs?.details) {
       recalculated.IBS.push(cr005.recalculatedCents);

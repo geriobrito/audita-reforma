@@ -266,6 +266,7 @@ function extractIbsCbsDetails(
 
   return {
     baseCents: parseMoneyToCents(requireText(gIbsCbsNode, "vBC", context), `${context}/vBC`),
+    hasBaseReduction: gRedBc !== null,
     baseReductionIbsCents:
       vRedBcIbsRaw !== null ? parseMoneyToCents(vRedBcIbsRaw, `${context}/gRedBC/vRedBCIBS`) : 0,
     baseReductionCbsCents:

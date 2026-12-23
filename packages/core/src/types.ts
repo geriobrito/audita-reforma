@@ -58,6 +58,8 @@ export interface ParsedCredPresOper {
 export interface ParsedIbsCbsDetails {
   /** Base de cálculo em centavos inteiros (vBC). */
   readonly baseCents: number;
+  /** Grupo gRedBC presente, mesmo vazio. */
+  readonly hasBaseReduction: boolean;
   readonly baseReductionIbsCents: number;
   readonly baseReductionCbsCents: number;
   readonly ibsUf: ParsedTaxSlice;
@@ -242,7 +244,7 @@ export interface AuditNotice {
    * de emissão ausente ou inválida; pIBSUF, pIBSMun e pCBS indicam alíquota nominal diferente
    * da legal ou sem valor oficial a comparar; pRedutor indica redutor de compra governamental
    * diferente do fixado pelo Senado Federal; pDif indica percentual de diferimento, que não tem
-   * valor oficial a comparar.
+   * valor oficial a comparar; gRedBC indica redução da base, que depende da nota de aquisição.
    */
   readonly group:
     | SpecialIbsCbsGroup
@@ -256,7 +258,8 @@ export interface AuditNotice {
     | "pIBSMun"
     | "pCBS"
     | "pRedutor"
-    | "pDif";
+    | "pDif"
+    | "gRedBC";
   readonly message: string;
 }
 

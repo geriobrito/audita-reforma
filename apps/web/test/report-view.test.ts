@@ -291,6 +291,16 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(statusOf(missing, "CBS")).toBe("Com divergência, não conferido em parte");
   });
 
+  it("redução da base: aviso só no cartão do tributo reduzido", async () => {
+    const [html = ""] = await renderDetails("nfe-reducao-base-informada");
+    expect(statusOf(html, "IBS")).toBe("Conforme");
+    expect(statusOf(html, "CBS")).toBe("Não conferido em parte");
+    expect(valueRow(card(html, "CBS"), "Redução da base (informada)")).toEqual(["R$ 6.000,00"]);
+    expect(card(html, "CBS")).toContain("Não conferido (1)");
+    expect(card(html, "IBS")).not.toContain("gRedBC");
+    expect(html).not.toContain(DOCUMENT_NOTICES);
+  });
+
   it("em todas as fixtures, cada achado e aviso aparece uma vez e nunca sob cartão verde", async () => {
     const names = fs
       .readdirSync(FIXTURES_DIR)
