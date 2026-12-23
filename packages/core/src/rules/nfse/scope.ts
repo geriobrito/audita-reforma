@@ -1,0 +1,200 @@
+import { formatIsoDateBr } from "../../calendar-date.js";
+import type { AuditNotice, NfseNoticeGroup, ParsedNfse } from "../../types.js";
+import { NFSE_NOTICE_ACTIONS } from "./actions.js";
+
+/** LC 214/2025, arts. 343 e 346: alíquotas dos fatos geradores de 2026. */
+const FIRST_COMPETENCE = "2026-01-01";
+const LAST_COMPETENCE = "2026-12-31";
+
+/**
+ * cClassTrib cuja nota não é conferida: a tabela da NF-e reserva os planos funerários e de animais
+ * à DeRE, e o Anexo VIII da NFS-e os admite; a locação de imóvel do art. 487 tem alíquota própria.
+ */
+const DIVERGENT_CLASS_TRIBS: ReadonlySet<string> = new Set(["011001", "011005"]);
+const REAL_ESTATE_LEASE_CLASS_TRIB = "221001";
+
+interface OutOfScopeReason {
+  readonly group: NfseNoticeGroup;
+  readonly reason: string;
+  readonly action: string;
+}
+
+function findRegimeReason({ simplesOption, statusCode }: ParsedNfse): OutOfScopeReason | null {
+  const group = "opSimpNac";
+  if (simplesOption === "2" || statusCode === "107") {
+    return {
+      group,
+      reason:
+        "o prestador é MEI, que recolhe valor fixo mensal, e não há fonte oficial que diga como destacar o IBS e a CBS por nota",
+      action: NFSE_NOTICE_ACTIONS.simples,
+    };
+  }
+  if (simplesOption === "3") {
+    return {
+      group,
+      reason:
+        "o prestador é optante pelo Simples Nacional (ME ou EPP), e o leiaute em produção não tem campo para o IBS e a CBS apurados nesse regime",
+      action: NFSE_NOTICE_ACTIONS.simples,
+    };
+  }
+  return simplesOption === "1"
+    ? null
+    : {
+        group,
+        reason: "ela não informa um regime de tributação válido do prestador (opSimpNac)",
+        action: NFSE_NOTICE_ACTIONS.unknownRegime,
+      };
+}
+
+function findCompetenceReason({ document }: ParsedNfse): OutOfScopeReason | null {
+  const group = "dCompet";
+  const competence = document.competenceDate ?? null;
+  if (competence === null) {
+    return {
+      group,
+      reason: "a data de competência (dCompet), que define a alíquota, está ausente ou é inválida",
+      action: NFSE_NOTICE_ACTIONS.invalidCompetence,
+    };
+  }
+  if (competence < FIRST_COMPETENCE) {
+    return {
+      group,
+      reason: `a competência é ${formatIsoDateBr(competence)}, e as alíquotas de IBS e CBS começam nos fatos geradores de 2026`,
+      action: NFSE_NOTICE_ACTIONS.outOfPeriod,
+    };
+  }
+  return competence <= LAST_COMPETENCE
+    ? null
+    : {
+        group,
+        reason: `a competência é ${formatIsoDateBr(competence)}, e esta versão confere NFS-e com competência até 31/12/2026`,
+        action: NFSE_NOTICE_ACTIONS.outOfPeriod,
+      };
+}
+
+function findOriginReasons(nfse: ParsedNfse): readonly (OutOfScopeReason | null)[] {
+  const { emissionType, statusCode, issuerRole } = nfse;
+  return [
+    emissionType === "1"
+      ? null
+      : {
+          group: "tpEmis",
+          reason:
+            emissionType === "2"
+              ? "ela foi emitida em leiaute próprio da prefeitura e transcrita para o padrão nacional"
+              : "ela não informa um tipo de emissão válido (tpEmis)",
+          action: NFSE_NOTICE_ACTIONS.transcribed,
+        },
+    // O MEI (107) já é tratado pelo regime.
+    statusCode === "100" || statusCode === "107"
+      ? null
+      : {
+          group: "cStat",
+          reason:
+            statusCode === "102"
+              ? "ela foi gerada por decisão judicial ou administrativa"
+              : statusCode === "103"
+                ? "ela é uma NFS-e avulsa"
+                : "ela não informa uma situação válida (cStat)",
+          action: NFSE_NOTICE_ACTIONS.specialStatus,
+        },
+    issuerRole === "1"
+      ? null
+      : {
+          group: "tpEmit",
+          reason:
+            issuerRole === "2"
+              ? "ela foi emitida pelo tomador do serviço"
+              : issuerRole === "3"
+                ? "ela foi emitida pelo intermediário do serviço"
+                : "ela não informa um emitente válido (tpEmit)",
+          action: NFSE_NOTICE_ACTIONS.otherIssuer,
+        },
+  ];
+}
+
+/** finNFSe é obrigatório no 1.02; no 1.01, só existe dentro do grupo IBSCBS. */
+function findPurposeReason({ purpose, layout, content }: ParsedNfse): OutOfScopeReason | null {
+  const isExpected = layout === "1.02" || (content?.declaration ?? null) !== null;
+  if (purpose === "0" || (purpose === null && !isExpected)) {
+    return null;
+  }
+  return {
+    group: "finNFSe",
+    reason:
+      purpose === "1"
+        ? "ela é uma nota de crédito, que ajusta outra nota"
+        : purpose === "2"
+          ? "ela é uma nota de débito, que ajusta outra nota"
+          : "ela não informa uma finalidade válida (finNFSe)",
+    action: NFSE_NOTICE_ACTIONS.adjustmentNote,
+  };
+}
+
+function findOperationReasons(nfse: ParsedNfse): readonly (OutOfScopeReason | null)[] {
+  const subitem = nfse.serviceCode?.slice(0, 4) ?? "";
+  const classTrib = nfse.content?.declaration?.cClassTrib ?? "";
+  return [
+    nfse.isGovPurchase
+      ? {
+          group: "tpEnteGov",
+          reason: "ela é de compra governamental, que tem redutor e destinação próprios",
+          action: NFSE_NOTICE_ACTIONS.govPurchase,
+        }
+      : null,
+    subitem === "9903" || subitem === "9905"
+      ? {
+          group: "cTribNac",
+          reason:
+            subitem === "9903"
+              ? "ela é de operação com imóvel (99.03), cujos redutores não aparecem por completo no XML"
+              : "ela é de condomínio (99.05), que tem regime próprio",
+          action: NFSE_NOTICE_ACTIONS.specialService,
+        }
+      : null,
+    DIVERGENT_CLASS_TRIBS.has(classTrib)
+      ? {
+          group: "cClassTrib",
+          reason: `as tabelas oficiais divergem sobre o cClassTrib ${classTrib}: o Anexo VIII o indica para a NFS-e, e a IT 2025.002 v1.71, só para a DeRE`,
+          action: NFSE_NOTICE_ACTIONS.divergentTables,
+        }
+      : null,
+    classTrib === REAL_ESTATE_LEASE_CLASS_TRIB && subitem !== "9903"
+      ? {
+          group: "cClassTrib",
+          reason: `o cClassTrib ${classTrib} é de locação de imóvel com alíquota própria`,
+          action: NFSE_NOTICE_ACTIONS.specialService,
+        }
+      : null,
+  ];
+}
+
+/**
+ * Motivos para a nota inteira ficar sem conferência. Lista vazia: é do regime regular, com
+ * competência de 2026, emitida pelo prestador no padrão nacional e sem caso especial.
+ */
+export function findOutOfScopeNotices(nfse: ParsedNfse): readonly AuditNotice[] {
+  const reasons: readonly (OutOfScopeReason | null)[] = [
+    nfse.layout === null
+      ? {
+          group: "versao",
+          reason: "a versão do leiaute não é a 1.01 nem a 1.02",
+          action: NFSE_NOTICE_ACTIONS.unknownLayout,
+        }
+      : null,
+    findRegimeReason(nfse),
+    findCompetenceReason(nfse),
+    ...findOriginReasons(nfse),
+    findPurposeReason(nfse),
+    ...findOperationReasons(nfse),
+  ];
+  return reasons
+    .filter((item) => item !== null)
+    .map(({ group, reason, action }) => ({
+      code: "NOT_CHECKED",
+      itemNumber: null,
+      group,
+      message: `NFS-e não conferida: ${reason}.`,
+      action,
+    }));
+}

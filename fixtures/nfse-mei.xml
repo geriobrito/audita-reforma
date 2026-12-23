@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética (dados fictícios) — NFS-e de MEI, sem o grupo de IBS e CBS -->
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
+  <infNFSe Id="NFS51034031200000000000191000000000001426120000000145">
+    <xLocEmi>Cuiabá</xLocEmi>
+    <xLocPrestacao>Cuiabá</xLocPrestacao>
+    <nNFSe>14</nNFSe>
+    <cLocIncid>5103403</cLocIncid>
+    <xLocIncid>Cuiabá</xLocIncid>
+    <xTribNac>Serviço sintético para teste</xTribNac>
+    <verAplic>SINTETICO</verAplic>
+    <ambGer>2</ambGer>
+    <tpEmis>1</tpEmis>
+    <cStat>107</cStat>
+    <dhProc>2026-12-15T10:35:00-04:00</dhProc>
+    <nDFSe>14</nDFSe>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>PRESTADOR SINTETICO MODELO LTDA</xNome>
+      <enderNac>
+        <xLgr>Rua Sintética</xLgr>
+        <nro>1</nro>
+        <xBairro>Centro</xBairro>
+        <cMun>5103403</cMun>
+        <UF>MT</UF>
+        <CEP>78000000</CEP>
+      </enderNac>
+    </emit>
+    <valores>
+      <vLiq>1000.00</vLiq>
+    </valores>
+    <DPS versao="1.02">
+      <infDPS Id="DPS510340320000000000019100001000000000000014">
+        <tpAmb>1</tpAmb>
+        <dhEmi>2026-12-15T10:30:00-04:00</dhEmi>
+        <verAplic>SINTETICO</verAplic>
+        <serie>1</serie>
+        <nDPS>14</nDPS>
+        <dCompet>2026-12-15</dCompet>
+        <tpEmit>1</tpEmit>
+        <finNFSe>0</finNFSe>
+        <cLocEmi>5103403</cLocEmi>
+        <prest>
+          <CNPJ>00000000000191</CNPJ>
+          <regTrib>
+            <opSimpNac>2</opSimpNac>
+            <regEspTrib>0</regEspTrib>
+          </regTrib>
+        </prest>
+        <toma>
+          <CNPJ>00000000000272</CNPJ>
+          <xNome>TOMADOR SINTETICO LTDA</xNome>
+        </toma>
+        <indDest>0</indDest>
+        <serv>
+          <locPrest>
+            <cLocPrestacao>5103403</cLocPrestacao>
+          </locPrest>
+          <cServ>
+            <cTribNac>170101</cTribNac>
+            <xDescServ>Serviço sintético</xDescServ>
+          </cServ>
+        </serv>
+        <valores>
+          <vServPrest>
+            <vServ>1000.00</vServ>
+          </vServPrest>
+          <trib>
+            <tribMun>
+              <tribISSQN>1</tribISSQN>
+              <tpRetISSQN>1</tpRetISSQN>
+            </tribMun>
+            <totTrib>
+              <indTotTrib>0</indTotTrib>
+            </totTrib>
+          </trib>
+        </valores>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>

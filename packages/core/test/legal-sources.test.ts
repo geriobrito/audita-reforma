@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { getAllClassTribs, getManifest } from "@audita-reforma/dados";
 import {
   OFFICIAL_SOURCE_HOSTS,
-  auditNfeXml,
+  auditXml,
   buildCr001LegalBasis,
   buildCr002LegalBasis,
   buildCr003LegalBasis,
@@ -13,6 +13,14 @@ import {
   buildCr005LegalBasis,
   buildCr006LegalBasis,
   buildCr007LegalBasis,
+  buildCr101LegalBasis,
+  buildCr102LegalBasis,
+  buildCr103LegalBasis,
+  buildCr104LegalBasis,
+  buildCr105LegalBasis,
+  buildCr106LegalBasis,
+  buildCr107LegalBasis,
+  buildCr108LegalBasis,
   formatLegalBasisSummary,
   splitLegalCitations,
 } from "../src/index.js";
@@ -28,8 +36,8 @@ const linksOf = (text: string) =>
 /** Tudo o que o site mostra com citação: fundamentações, avisos e catálogo de regras. */
 function collectTexts(): readonly string[] {
   const texts = new Set<string>();
-  for (const name of fs.readdirSync(FIXTURES_DIR).filter((file) => file.endsWith(".xml"))) {
-    const result = auditNfeXml(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8"));
+  for (const name of fs.readdirSync(FIXTURES_DIR).filter((file) => /\.xml$/.test(file))) {
+    const result = auditXml(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8"));
     result.findings.forEach((finding) => texts.add(formatLegalBasisSummary(finding.legalBasis)));
     result.notices.forEach((notice) => texts.add(notice.message));
   }
@@ -40,6 +48,14 @@ function collectTexts(): readonly string[] {
     buildCr005LegalBasis(),
     buildCr006LegalBasis(),
     buildCr007LegalBasis(),
+    buildCr101LegalBasis(),
+    buildCr102LegalBasis(),
+    buildCr103LegalBasis(),
+    buildCr104LegalBasis(),
+    buildCr105LegalBasis(),
+    buildCr106LegalBasis(),
+    buildCr107LegalBasis(),
+    buildCr108LegalBasis(),
     ...getAllClassTribs().map(({ legalBasis }) => buildCr003LegalBasis(legalBasis.lc214Article)),
   ];
   catalog.forEach((basis) => texts.add(formatLegalBasisSummary(basis)));
@@ -75,6 +91,23 @@ describe("links da base legal", () => {
         "https://legis.senado.leg.br/norma/44612226/publicacao/44616287",
       ],
     ]);
+  });
+
+  it("NFS-e: Anexo I e comunicados apontam para as páginas do Portal da NFS-e", () => {
+    const portal = "https://www.gov.br/nfse/pt-br/";
+    expect(linksOf("Anexo I da NFS-e (leiaute 1.02), regra E1582")).toEqual([
+      [
+        "Anexo I da NFS-e",
+        `${portal}biblioteca/documentacao-tecnica/documentacao-atual`,
+      ],
+    ]);
+    const [first, second] = linksOf(
+      "Comunicado do CGNFS-e de 07/08/2026 e Comunicado do CGNFS-e de 29/10/2026",
+    );
+    expect(first?.[1]?.startsWith(portal)).toBe(true);
+    expect(second?.[1]?.startsWith(portal)).toBe(true);
+    expect(first?.[1]).not.toBe(second?.[1]);
+    expect(linksOf("Comunicado do CGNFS-e de 01/01/2026")).toEqual([]);
   });
 
   it("lista de artigos vira um link por artigo", () => {

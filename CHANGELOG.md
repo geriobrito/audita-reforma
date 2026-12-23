@@ -8,6 +8,33 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ## [Não publicado]
 
+### Para quem confere notas
+
+- **NFS-e nacional:** o site e a CLI passam a conferir também a nota de serviço do padrão nacional, nos leiautes 1.01 e 1.02, junto com a NF-e. Nesta primeira etapa, entram as notas de prestador do regime regular com competência até 31/12/2026.
+- **O que é conferido na NFS-e:** falta do destaque desde 01/10/2026, CST e cClassTrib, reduções, alíquotas de 2026, valores de IBS e CBS, totais e base de cálculo. São oito regras, da `CR101` à `CR108`, com o que fazer e a base legal em cada caso.
+- **NFS-e que sai como "Não conferida":** Simples Nacional, MEI, competência de 2027 em diante, compra governamental, imóvel, nota avulsa, emitida por decisão judicial, transcrita do sistema da prefeitura ou emitida pelo tomador. O aviso diz o motivo.
+- **Falta do destaque com dúvida gera aviso, não erro:** é o caso de serviço que tem data própria ou pode ir na DeRE, de possível plataforma digital e de prestador sem CNPJ.
+- **Base de cálculo da NFS-e:** só é conferida quando a nota traz ISS, PIS e COFINS sem dúvida e não tem dedução, repasse ou reembolso. Nos outros casos, a nota recebe aviso, e o imposto é recalculado sobre a base informada.
+- **Base errada e impacto em reais:** a diferença de base não entra na soma. O resumo avisa que o impacto pode ser maior.
+- **NFS-e em formato de prefeitura e DPS:** não são conferidas. O site e a CLI explicam o que o arquivo é.
+
+### Mudanças incompatíveis
+
+Para quem usa os pacotes no próprio código ou lê os relatórios em outro sistema.
+
+- **`RuleCode`** ganha `"CR101"` a `"CR108"`, e **`AuditNotice.group`**, os grupos da NFS-e: `versao`, `opSimpNac`, `dCompet`, `tpEmis`, `cStat`, `tpEmit`, `finNFSe`, `tpEnteGov`, `cTribNac`, `cClassTrib`, `vBC` e `indZFMALC`. Trate os valores novos em `switch` exaustivo.
+- **CLI e site**: a NFS-e nacional, antes contada como erro (`XML_NOT_NFE`), passa a ser conferida. O código de saída da CLI para esse arquivo depende do resultado.
+- **Relatório CSV**: ganha as colunas `tipo_documento` e `data_competencia`, no fim. As posições das outras não mudam.
+- **`BatchInvoiceReport`** ganha os campos obrigatórios `documentType` e `competenceDate`. Só muda algo para quem monta esse objeto no próprio código.
+- **Arquivo de outro documento**: muda o texto das mensagens, que agora citam a NFS-e do padrão nacional. Os códigos continuam.
+
+### Adicionado
+
+- **`auditXml()`** em `@audita-reforma/core`: confere NF-e ou NFS-e nacional, conforme a raiz do XML. `auditNfeXml()` continua só com NF-e. Há também `auditNfseXml()`, `parseNfseXml()` e `auditParsedNfse()`, com o erro `XML_NOT_NFSE` para arquivo que não é NFS-e nacional.
+- **JSON do relatório**: `document.type` e `document.competenceDate`, com `schemaVersion` ainda 2.
+- **Links da base legal da NFS-e**: Anexo I e comunicados do Comitê Gestor da NFS-e, no portal `www.gov.br/nfse`. As fontes estão em `docs/fontes-nfse.md`.
+- **Fixtures sintéticas de NFS-e** em `fixtures/nfse-*.xml`.
+
 ## [0.3.0] — 2026-12-22
 
 ### Para quem confere notas

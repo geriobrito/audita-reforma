@@ -1,6 +1,6 @@
 import {
   CoreError,
-  auditNfeXml,
+  auditXml,
   createBatchCollector,
   createErrorInvoiceReport,
   createInvoiceReportFromAudit,
@@ -57,7 +57,7 @@ export function runBatchAudit(
 
     try {
       const xml = readXmlFileSafely(entry.filePath, limits.maxFileBytes);
-      const result = auditNfeXml(xml, { maxXmlBytes: limits.maxFileBytes });
+      const result = auditXml(xml, { maxXmlBytes: limits.maxFileBytes });
       batch.add(createInvoiceReportFromAudit(entry.filePath, entry.displayPath, result));
     } catch (err) {
       if (err instanceof SafeFileReadError) {

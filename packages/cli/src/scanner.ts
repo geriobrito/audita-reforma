@@ -131,7 +131,7 @@ export function scanInputPaths(
           filePath,
           displayPath,
           code: "UNSUPPORTED_FILE_TYPE",
-          message: `Tipo de arquivo não suportado (${ext || "sem extensão"}); informe arquivos XML de NF-e (.xml).`,
+          message: `Tipo de arquivo não suportado (${ext || "sem extensão"}); informe arquivos XML de NF-e ou NFS-e (.xml).`,
         });
       }
       return;

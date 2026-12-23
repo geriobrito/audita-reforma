@@ -10,6 +10,11 @@ function ActionLine({ action }: { readonly action: string }) {
   );
 }
 
+/** Onde está o achado sem número de item: nos totais da NF-e ou na NFS-e, que não tem itens. */
+function describeWholeDocument({ ruleCode }: AuditFinding): string {
+  return ruleCode.startsWith("CR1") ? "NFS-e" : "Total";
+}
+
 export function FindingList({ findings }: { readonly findings: readonly AuditFinding[] }) {
   return (
     <ul className="finding-list">
@@ -21,7 +26,9 @@ export function FindingList({ findings }: { readonly findings: readonly AuditFin
           <p className="finding__head">
             <span className="code-pill code-pill--error">{finding.ruleCode}</span>
             <span className="finding__item">
-              {finding.itemNumber !== null ? `Item ${finding.itemNumber}` : "Total"}
+              {finding.itemNumber !== null
+                ? `Item ${finding.itemNumber}`
+                : describeWholeDocument(finding)}
             </span>
             <code className="finding__field">{finding.field}</code>
             <span className="severity-tag">{finding.severity === "error" ? "erro" : "alerta"}</span>

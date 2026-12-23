@@ -18,6 +18,7 @@ import { evaluateCr005 } from "./cr005.js";
 import { evaluateCr006 } from "./cr006.js";
 import { evaluateCr007 } from "./cr007.js";
 import { NOTICE_ACTIONS } from "./actions.js";
+import { CORE_VERSION } from "./core-version.js";
 import { buildBaseReductionNotice } from "./base-reduction.js";
 import { buildDeferralRateNotice } from "./deferral-refund.js";
 import { summarizeTaxes } from "./tax-summary.js";
@@ -46,8 +47,6 @@ const SPECIAL_GROUP_TAXES: Partial<Record<SpecialIbsCbsGroup, TaxName>> = {
 
 /** Grupo do item que corresponde a cada grupo de total ainda não conferido. */
 const UNCHECKED_TOTAL_GROUPS = { gMono: "gIBSCBSMono", gTribSN: "gTribSN" } as const;
-
-export const CORE_VERSION = "0.3.0";
 
 export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   const findings: AuditFinding[] = [];
@@ -176,7 +175,12 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     },
     findings,
     notices,
-    taxes: summarizeTaxes(nfe, recalculated, findings, notices),
+    taxes: summarizeTaxes(
+      nfe.items.flatMap((item) => item.ibsCbs?.details ?? []),
+      recalculated,
+      findings,
+      notices,
+    ),
   };
 }
 
@@ -186,6 +190,7 @@ export function auditNfeXml(xmlInput: string, options?: ParseOptions): AuditResu
 }
 
 export {
+  CORE_VERSION,
   evaluateCr001,
   evaluateCr002,
   evaluateCr003,

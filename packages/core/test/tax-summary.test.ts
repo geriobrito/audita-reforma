@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   auditNfeXml,
+  auditXml,
   buildBatchReport,
   createInvoiceReportFromAudit,
   formatReportAsJson,
@@ -14,10 +15,10 @@ import type { AuditResult, TaxName, TaxStatus, TaxSummary } from "../src/index.j
 import { buildGIbsCbs, buildNfe } from "./nfe-builder.js";
 
 const FIXTURES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures");
-const FIXTURES = fs.readdirSync(FIXTURES_DIR).filter((name) => name.endsWith(".xml"));
+const FIXTURES = fs.readdirSync(FIXTURES_DIR).filter((name) => /\.xml$/.test(name));
 
 const auditFixture = (name: string): AuditResult =>
-  auditNfeXml(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8"));
+  auditXml(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8"));
 
 function taxOf(result: AuditResult, tax: TaxName): TaxSummary {
   const summary = result.taxes.find((item) => item.tax === tax);
@@ -50,6 +51,14 @@ describe("situação do IBS e da CBS na nota", () => {
     ["nfe-data-emissao-ilegivel", "nao_conferido_parcial", "nao_conferido_parcial"],
     ["nfe-cr001-importacao-sem-ibscbs", "nao_conferido", "nao_conferido"],
     ["nfe-cr001-simples-2027-sem-gibscbs", "nao_conferido", "nao_conferido"],
+    ["nfse-valida-1.02", "conforme", "conforme"],
+    ["nfse-nao-tributada", "conforme", "conforme"],
+    ["nfse-cr101-sem-destaque", "divergencia", "divergencia"],
+    ["nfse-cr102-cst-inexistente", "divergencia_parcial", "divergencia_parcial"],
+    ["nfse-cr104-cbs-divergente", "conforme", "divergencia"],
+    ["nfse-cr105-ibs-divergente", "divergencia", "conforme"],
+    ["nfse-simples-nacional", "nao_conferido", "nao_conferido"],
+    ["nfse-sem-pis-cofins", "nao_conferido_parcial", "nao_conferido_parcial"],
   ])("%s: IBS %s, CBS %s", (fixture, ibs, cbs) => {
     const result = auditFixture(`${fixture}.xml`);
     expect(result.taxes.map(({ tax, status }) => [tax, status])).toEqual([

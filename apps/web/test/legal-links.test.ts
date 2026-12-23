@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
   OFFICIAL_SOURCE_HOSTS,
-  auditNfeXml,
+  auditXml,
   formatLegalBasisSummary,
   splitLegalCitations,
 } from "@audita-reforma/core";
@@ -17,8 +17,8 @@ import { RulesSection } from "../src/components/RulesSection";
 const FIXTURES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures");
 const audits = fs
   .readdirSync(FIXTURES_DIR)
-  .filter((name) => name.endsWith(".xml"))
-  .map((name) => auditNfeXml(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8")));
+  .filter((name) => /\.xml$/.test(name))
+  .map((name) => auditXml(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8")));
 
 const renderText = (text: string) => renderToStaticMarkup(createElement(LegalText, { text }));
 
@@ -76,7 +76,7 @@ describe("@audita-reforma/web — base legal com link", () => {
 
   it("a página de regras usa os mesmos links", () => {
     const html = renderToStaticMarkup(createElement(RulesSection));
-    expect(anchorsOf(html).length).toBeGreaterThan(7);
+    expect(anchorsOf(html).length).toBeGreaterThan(15);
     expectSafeOfficialLinks(html);
   });
 });

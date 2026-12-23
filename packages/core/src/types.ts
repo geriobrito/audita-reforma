@@ -161,7 +161,13 @@ export interface ParsedNfeIssuer {
   readonly ibsCbsRegimeType?: string | null;
 }
 
+/** Documento fiscal conferido. A NFS-e é a do padrão nacional. */
+export type DocumentType = "NF-e" | "NFS-e";
+
 export interface ParsedNfeDocumentMeta {
+  /** Ausente equivale a "NF-e". */
+  readonly documentType?: DocumentType;
+  /** Modelo do documento; vazio na NFS-e, que não tem modelo. */
   readonly model: string;
   /** Chave de acesso, número e série são null quando ausentes ou fora do formato oficial. */
   readonly accessKey: string | null;
@@ -169,6 +175,8 @@ export interface ParsedNfeDocumentMeta {
   readonly series: string | null;
   /** Data de emissão YYYY-MM-DD extraída de dhEmi (ou null se ausente, ilegível ou inexistente). */
   readonly issuedAt: IsoDate | null;
+  /** Data de competência da NFS-e (dCompet), que define a alíquota. Ausente na NF-e. */
+  readonly competenceDate?: IsoDate | null;
   /** Ambiente de emissão (<ide>/<tpAmb>), como informado no XML: 1 é produção e 2, homologação. */
   readonly environmentType?: string | null;
   /** Finalidade de emissão (<ide>/<finNFe>), como informada no XML. */
@@ -188,7 +196,114 @@ export interface ParsedNfe {
   readonly totals: ParsedIbsCbsTotals | null;
 }
 
-export type RuleCode = "CR001" | "CR002" | "CR003" | "CR004" | "CR005" | "CR006" | "CR007";
+/** Alíquota, redução e valor de um tributo da NFS-e, calculados pelo sistema emissor. */
+export interface ParsedNfseTaxSlice {
+  readonly nominalRateScale4: number;
+  /** Percentual de redução (pRedAliq); null quando não informado. */
+  readonly reductionRateScale4: number | null;
+  readonly effectiveRateScale4: number;
+  readonly deferralCents: number;
+  readonly valueCents: number;
+}
+
+/** Valores de IBS e CBS da NFS-e (infNFSe/IBSCBS). */
+export interface ParsedNfseTaxes {
+  readonly baseCents: number;
+  readonly ibsUf: ParsedNfseTaxSlice;
+  readonly ibsMun: ParsedNfseTaxSlice;
+  readonly cbs: ParsedNfseTaxSlice;
+  readonly ibsTotalCents: number;
+}
+
+/** O que o emitente declarou sobre IBS e CBS (infDPS/IBSCBS). */
+export interface ParsedNfseDeclaration {
+  readonly cst: string | null;
+  readonly cClassTrib: string | null;
+  readonly hasDeferral: boolean;
+  readonly hasRegularTaxation: boolean;
+  /** Campo indZFMALC, da NT 007, que os esquemas em produção não têm. */
+  readonly hasFreeTradeZoneFlag: boolean;
+}
+
+export interface ParsedNfsePisCofins {
+  readonly cst: string | null;
+  readonly pisCents: number | null;
+  readonly cofinsCents: number | null;
+  readonly retentionType: string | null;
+}
+
+/** Valores da NFS-e que formam a base de cálculo e o total. */
+export interface ParsedNfseAmounts {
+  readonly serviceCents: number;
+  readonly unconditionalDiscountCents: number;
+  /** null quando a nota não informa o ISS. */
+  readonly issCents: number | null;
+  /** Tributação do ISS (tribISSQN), como informada: 1 é operação tributável. */
+  readonly issTaxationType: string | null;
+  readonly pisCofins: ParsedNfsePisCofins | null;
+  /** Há dedução, redução, repasse, reembolso ou outro ajuste da base. */
+  readonly hasBaseAdjustment: boolean;
+  readonly netCents: number;
+}
+
+/** Conteúdo tributário da NFS-e, lido só nos leiautes 1.01 e 1.02. */
+export interface ParsedNfseContent {
+  readonly declaration: ParsedNfseDeclaration | null;
+  /** O grupo calculado pelo sistema (infNFSe/IBSCBS) foi informado. */
+  readonly hasCalculatedGroup: boolean;
+  /** null quando o grupo calculado não traz base, alíquotas e valores. */
+  readonly taxes: ParsedNfseTaxes | null;
+  /** Só parte da base, das alíquotas e dos valores foi informada. */
+  readonly hasIncompleteTaxes: boolean;
+  /** Crédito presumido declarado pelo emitente ou calculado pelo sistema. */
+  readonly hasPresumedCredit: boolean;
+  /** Total da nota (vTotNF); null quando não há grupo calculado. */
+  readonly totalCents: number | null;
+  readonly amounts: ParsedNfseAmounts;
+  /** Tags fora do esquema oficial, com o caminho a partir de infNFSe ou de infDPS. */
+  readonly unrecognizedTags: readonly string[];
+}
+
+/** NFS-e do padrão nacional. Os códigos vêm como informados no XML. */
+export interface ParsedNfse {
+  readonly document: ParsedNfeDocumentMeta;
+  /** Versão do leiaute; null quando não é a 1.01 nem a 1.02. */
+  readonly layout: "1.01" | "1.02" | null;
+  /** Tipo de emissão (tpEmis): 1 é emissão direta no padrão nacional. */
+  readonly emissionType: string | null;
+  /** Situação da nota (cStat): 100 é NFS-e gerada. */
+  readonly statusCode: string | null;
+  /** Quem emitiu (tpEmit): 1 é o prestador. */
+  readonly issuerRole: string | null;
+  /** Opção pelo Simples Nacional (opSimpNac): 1 é não optante. */
+  readonly simplesOption: string | null;
+  /** Finalidade (finNFSe): 0 é nota regular; null quando não informada. */
+  readonly purpose: string | null;
+  /** Código de tributação nacional (cTribNac): item, subitem e desdobro. */
+  readonly serviceCode: string | null;
+  readonly hasIntermediary: boolean;
+  readonly isGovPurchase: boolean;
+  /** null quando o leiaute não é conhecido. */
+  readonly content: ParsedNfseContent | null;
+}
+
+/** CR001 a CR007 conferem a NF-e; CR101 a CR108, a NFS-e nacional. */
+export type RuleCode =
+  | "CR001"
+  | "CR002"
+  | "CR003"
+  | "CR004"
+  | "CR005"
+  | "CR006"
+  | "CR007"
+  | "CR101"
+  | "CR102"
+  | "CR103"
+  | "CR104"
+  | "CR105"
+  | "CR106"
+  | "CR107"
+  | "CR108";
 
 export type FindingSeverity = "error" | "warning";
 
@@ -232,6 +347,21 @@ export interface AuditFinding {
 
 export type TaxName = "IBS" | "CBS";
 
+/** Campos que só aparecem em avisos da NFS-e. */
+export type NfseNoticeGroup =
+  | "versao"
+  | "opSimpNac"
+  | "dCompet"
+  | "tpEmis"
+  | "cStat"
+  | "tpEmit"
+  | "finNFSe"
+  | "tpEnteGov"
+  | "cTribNac"
+  | "cClassTrib"
+  | "vBC"
+  | "indZFMALC";
+
 export interface AuditNotice {
   readonly code: "NOT_CHECKED";
   readonly itemNumber: number | null;
@@ -247,6 +377,9 @@ export interface AuditNotice {
    * da legal ou sem valor oficial a comparar; pRedutor indica redutor de compra governamental
    * diferente do fixado pelo Senado Federal; pDif indica percentual de diferimento, que não tem
    * valor oficial a comparar; gRedBC indica redução da base, que depende da nota de aquisição.
+   * Só na NFS-e: versao, opSimpNac, dCompet, tpEmis, cStat, tpEmit, finNFSe, tpEnteGov, cTribNac e
+   * cClassTrib indicam por que a nota ficou fora da conferência; vBC, a base não conferida; e
+   * indZFMALC, a CBS de operação com a Zona Franca de Manaus ou área de livre comércio.
    */
   readonly group:
     | SpecialIbsCbsGroup
@@ -261,7 +394,8 @@ export interface AuditNotice {
     | "pCBS"
     | "pRedutor"
     | "pDif"
-    | "gRedBC";
+    | "gRedBC"
+    | NfseNoticeGroup;
   readonly message: string;
   /** O que conferir à mão; nunca manda corrigir. */
   readonly action: string;

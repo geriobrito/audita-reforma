@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CoreError, auditNfeXml, isOtherDocumentError } from "../src/index.js";
 import { buildNfe } from "./nfe-builder.js";
 
-const SCOPE = "O Audita Reforma confere só NF-e, modelo 55, e não conferiu este arquivo.";
-const UNKNOWN = `Este arquivo é um XML, mas não é uma NF-e. ${SCOPE}`;
+const SCOPE = "O Audita Reforma confere só NF-e, modelo 55, e NFS-e do padrão nacional, e não conferiu este arquivo.";
+const UNKNOWN = `Este arquivo é um XML, mas não é uma NF-e nem uma NFS-e. ${SCOPE}`;
 
 function readError(xml: string): { code: string; message: string } {
   try {
@@ -59,7 +59,10 @@ describe("arquivo que não é NF-e modelo 55", () => {
   const EVENT =
     "Este arquivo é o registro de um evento, como cancelamento ou carta de correção, e não a nota.";
   const UNUSED = "Este arquivo trata da inutilização de números de nota, e não é uma nota.";
-  const SERVICE = "Este arquivo é de NFS-e (nota fiscal de serviço).";
+  const SERVICE =
+    "Este arquivo é de NFS-e (nota fiscal de serviço), mas não está no leiaute nacional, como o formato próprio de uma prefeitura ou o da NFS-e Via.";
+  const DECLARATION =
+    "Este arquivo é uma DPS (declaração que dá origem à NFS-e), e não a nota. Selecione o XML da NFS-e gerada.";
 
   it.each([
     ["procEventoNFe", EVENT],
@@ -75,13 +78,20 @@ describe("arquivo que não é NF-e modelo 55", () => {
     ["resNFe", "Este arquivo é só o resumo de uma NF-e, sem os itens. Baixe o XML completo da nota."],
     ["enviNFe", "Este arquivo é um lote de envio. Selecione o XML de cada nota."],
     ["NFSe", SERVICE],
-    ["DPS", SERVICE],
+    ["DPS", DECLARATION],
     ["CompNfse", SERVICE],
     ["ConsultarNfseRpsResposta", SERVICE],
   ])("raiz %s é reconhecida pela estrutura", (root, description) => {
     const expected = { code: "XML_NOT_NFE", message: `${description} ${SCOPE}` };
     expect(readError(`<${root}><chNFe>1</chNFe></${root}>`)).toEqual(expected);
     expect(readError(`<ns2:${root} xmlns:ns2="urn:x"><a/></ns2:${root}>`)).toEqual(expected);
+  });
+
+  it("auditNfeXml diz que a NFS-e nacional não é NF-e", () => {
+    expect(readError("<NFSe><infNFSe/></NFSe>")).toEqual({
+      code: "XML_NOT_NFE",
+      message: "Este arquivo é uma NFS-e do padrão nacional, e não uma NF-e.",
+    });
   });
 
   it("lote de envio com NF-e dentro continua reconhecido como lote", () => {

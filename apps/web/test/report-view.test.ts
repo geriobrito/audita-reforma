@@ -313,10 +313,29 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(html).not.toContain(DOCUMENT_NOTICES);
   });
 
+  it("NFS-e: mostra a competência e não fala em itens nem em total da NF-e", async () => {
+    const [missing = "", wrongIbs = "", wrongBase = "", valid = ""] = await renderDetails(
+      "nfse-valida-1.02",
+      "nfse-cr105-ibs-divergente",
+      "nfse-cr108-base-divergente",
+      "nfse-cr101-sem-destaque",
+    );
+    expect(valid).toContain("NFS-e nacional, competência 15/12/2026");
+    expect(statusOf(valid, "IBS")).toBe("Conforme");
+    expect(valueRow(card(valid, "CBS"), "Valor recalculado")).toEqual(["R$ 7,72"]);
+    expect(card(wrongIbs, "IBS")).toContain('<span class="finding__item">NFS-e</span>');
+    expect(wrongIbs).not.toContain(DOCUMENT_FINDINGS);
+    expect(wrongBase).toContain(`${DOCUMENT_FINDINGS} (1)`);
+    expect(missing).toContain("A nota não traz valores de CBS no grupo <code>IBSCBS</code>.");
+    for (const html of [valid, wrongIbs, wrongBase, missing]) {
+      expect(html).not.toMatch(/somam os itens|por item|>Total</);
+    }
+  });
+
   it("em todas as fixtures, cada achado e aviso aparece uma vez e nunca sob cartão verde", async () => {
     const names = fs
       .readdirSync(FIXTURES_DIR)
-      .filter((name) => name.endsWith(".xml"))
+      .filter((name) => /\.xml$/.test(name))
       .map((name) => name.replace(/\.xml$/, ""));
     const report = await auditFixtures(...names);
     for (const invoice of report.invoices) {

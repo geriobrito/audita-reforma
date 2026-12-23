@@ -255,7 +255,7 @@ describe("CSV do relatório", () => {
     expect(rows[2]?.mensagem).toContain("LC 214/2025, art. 346");
   });
 
-  it("traz o que fazer na última coluna, só nas linhas de achado e de aviso", () => {
+  it("traz o que fazer depois de repetida_de, só nas linhas de achado e de aviso", () => {
     const wrong = auditNote({ cbsValue: "14.00", key: KEY });
     const special = auditNfeXml(
       buildNfe({ cst: "620", cClassTrib: "620001", inner: "<gIBSCBSMono/>" }),
@@ -267,7 +267,7 @@ describe("CSV do relatório", () => {
       toInvoice("d.xml", auditNote()),
     ]);
     const [header] = formatReportAsCsv(report).split("\r\n");
-    expect(header?.endsWith(";repetida_de;o_que_fazer")).toBe(true);
+    expect(header?.endsWith(";repetida_de;o_que_fazer;tipo_documento;data_competencia")).toBe(true);
     const rows = readCsv(report);
     const actions = [...wrong.findings, ...wrong.findings, ...special.findings, ...special.notices];
     expect(

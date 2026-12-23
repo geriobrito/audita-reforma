@@ -1,6 +1,6 @@
 # `@audita-reforma/cli`
 
-Interface de linha de comando do **Audita Reforma** para conferência local em lote de arquivos XML de **NF-e (modelo 55)** frente às regras de IBS e CBS da Reforma Tributária (`CR001` a `CR007`).
+Interface de linha de comando do **Audita Reforma** para conferência local em lote de arquivos XML de **NF-e (modelo 55)**, regras `CR001` a `CR007`, e de **NFS-e do padrão nacional**, regras `CR101` a `CR108`, frente ao IBS e à CBS da Reforma Tributária.
 
 Nenhum dado fiscal sai da máquina do usuário: toda a leitura, conferência e geração de relatório ocorre offline usando `@audita-reforma/core` e `@audita-reforma/dados`.
 
@@ -19,7 +19,7 @@ npm install -g @audita-reforma/cli
 npx @audita-reforma/cli conferir ./pasta-de-xmls
 ```
 
-> **Escopo e aviso importante:** esta versão confere exclusivamente **NF-e (modelo 55)** e recusa arquivos `.zip` (descompacte antes de executar). O Audita Reforma é uma ferramenta open source de apoio à conferência técnica — ele **não substitui a análise do contador** nem a validação oficial da SEFAZ.
+> **Escopo e aviso importante:** esta versão confere **NF-e (modelo 55)** e **NFS-e do padrão nacional** (leiautes 1.01 e 1.02, prestador do regime regular e competência até 31/12/2026) e recusa arquivos `.zip` (descompacte antes de executar). O Audita Reforma é uma ferramenta open source de apoio à conferência técnica — ele **não substitui a análise do contador** nem a validação oficial da SEFAZ.
 
 ## Uso
 
@@ -52,7 +52,7 @@ node packages/cli/dist/index.js conferir <pasta-ou-arquivos...> [--formato texto
 node packages/cli/dist/index.js conferir fixtures
 ```
 
-2. **Conferir uma única NF-e válida (retorna código de saída `0`):**
+2. **Conferir uma única nota válida (retorna código de saída `0`):**
 
 ```bash
 node packages/cli/dist/index.js conferir fixtures/nfe-valida.xml
@@ -78,15 +78,15 @@ node packages/cli/dist/index.js conferir fixtures/nfe-valida.xml fixtures/nfe-cr
 
 ## Classificação por nota
 
-- **`ok`**: XML válido, sem divergências (`CR001`–`CR007`) e sem avisos `NOT_CHECKED`.
-- **`divergencias`**: XML válido com uma ou mais divergências apontadas pelas regras `CR001`–`CR007`. NF-e de ajuste ou de MEI com o grupo `IBSCBS` indevido traz só o achado da `CR001`: o conteúdo do grupo e os totais não são conferidos nem entram nas somas de diferença.
-- **`nao_conferido`**: XML válido sem divergências, mas com algo que esta versão não confere: grupos especiais fora do recálculo automático, grupo ausente cuja exigência não pôde ser confirmada, devolução de tributo (`gDevTrib`) anterior à proibição, percentual de diferimento (`pDif`), que não tem fonte oficial para comparar, redução da base (`gRedBC`), que depende da nota de aquisição do bem, tags fora do esquema oficial, data de emissão inválida ou alíquota nominal que diverge sem ser erro (nota de 2025, de 2027 em diante, de homologação ou dispensada pela NT; em nota de 2026, a divergência é erro da `CR007`). É também o caso das notas tributadas de janeiro e fevereiro de 2027, cujo calendário está em discussão no STF: o acordo homologado adia a cobrança para 01/03/2027, mas depende de referendo do plenário, e a alíquota do bimestre aguarda ato da Receita Federal e do CGIBS. O mesmo vale para as notas tributadas a partir de 2028, porque a alíquota da CBS ainda não foi publicada (avisos `NOT_CHECKED`, exibidos separadamente — nunca contados como divergência).
-- **`erro`**: falha individual ao ler, validar ou interpretar o arquivo (XML malformado, payload XXE/DTD bloqueado, arquivo acima do limite ou `.zip` recusado) ou arquivo que não é NF-e modelo 55. Um arquivo ruim **não interrompe** o restante do lote.
+- **`ok`**: XML válido, sem divergências e sem avisos `NOT_CHECKED`.
+- **`divergencias`**: XML válido com uma ou mais divergências apontadas pelas regras. NF-e de ajuste ou de MEI com o grupo `IBSCBS` indevido traz só o achado da `CR001`: o conteúdo do grupo e os totais não são conferidos nem entram nas somas de diferença.
+- **`nao_conferido`**: XML válido sem divergências, mas com algo que esta versão não confere: grupos especiais fora do recálculo automático, grupo ausente cuja exigência não pôde ser confirmada, devolução de tributo (`gDevTrib`) anterior à proibição, percentual de diferimento (`pDif`), que não tem fonte oficial para comparar, redução da base (`gRedBC`), que depende da nota de aquisição do bem, tags fora do esquema oficial, data de emissão inválida ou alíquota nominal que diverge sem ser erro (nota de 2025, de 2027 em diante, de homologação ou dispensada pela NT; em nota de 2026, a divergência é erro da `CR007`). É também o caso das notas tributadas de janeiro e fevereiro de 2027, cujo calendário está em discussão no STF: o acordo homologado adia a cobrança para 01/03/2027, mas depende de referendo do plenário, e a alíquota do bimestre aguarda ato da Receita Federal e do CGIBS. O mesmo vale para as notas tributadas a partir de 2028, porque a alíquota da CBS ainda não foi publicada (avisos `NOT_CHECKED`, exibidos separadamente — nunca contados como divergência). Na NFS-e, saem assim as notas fora do escopo (Simples Nacional, MEI, competência de 2027 em diante e casos especiais), a falta do destaque quando a exigência é incerta e a base de cálculo que não dá para recompor. A lista completa está no [README do núcleo](https://github.com/geriobrito/audita-reforma/blob/main/packages/core/README.md).
+- **`erro`**: falha individual ao ler, validar ou interpretar o arquivo (XML malformado, payload XXE/DTD bloqueado, arquivo acima do limite ou `.zip` recusado) ou arquivo que não é NF-e modelo 55 nem NFS-e nacional. Um arquivo ruim **não interrompe** o restante do lote.
 
 Quando o arquivo é outro documento, o relatório diz qual, sem o código do erro. O CSV e o JSON mantêm o código (`XML_NOT_NFE` ou `XML_UNSUPPORTED_MODEL`):
 
 ```text
-  Não conferido: Este arquivo é uma NFC-e (nota fiscal de consumidor), modelo 65. O Audita Reforma confere só NF-e, modelo 55, e não conferiu este arquivo.
+  Não conferido: Este arquivo é uma NFC-e (nota fiscal de consumidor), modelo 65. O Audita Reforma confere só NF-e, modelo 55, e NFS-e do padrão nacional, e não conferiu este arquivo.
 ```
 
 ## Impacto das divergências em reais
@@ -97,22 +97,22 @@ O resumo final começa pelo impacto: a diferença entre o destacado nas notas e 
 RESUMO FINAL
   Impacto das divergências
              Líquida  Absoluta
-    IBS     +R$ 0,66   R$ 3,06
-    CBS    +R$ 29,22  R$ 68,82
-    Total  +R$ 29,88  R$ 71,88
-  Na soma líquida, as notas destacaram R$ 29,88 a mais que o recalculado.
+    IBS     +R$ 1,66   R$ 4,06
+    CBS    +R$ 30,22  R$ 69,82
+    Total  +R$ 31,88  R$ 73,88
+  Na soma líquida, as notas destacaram R$ 31,88 a mais que o recalculado.
 ```
 
-Logo abaixo, o resumo avisa quando o número pode estar incompleto: notas não conferidas, no todo ou em parte, arquivos com erro e divergências que não entram na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.
+Logo abaixo, o resumo avisa quando o número pode estar incompleto: notas não conferidas, no todo ou em parte, arquivos com erro e divergências que não entram na soma, como grupo ausente, código inválido, total divergente, alíquota nominal errada ou base de cálculo da NFS-e.
 
-A soma é das diferenças (`encontrado − esperado`) no valor do imposto de cada item, em centavos inteiros (`BigInt`, sem ponto flutuante):
+A soma é das diferenças (`encontrado − esperado`) no valor do imposto, por item na NF-e e por nota na NFS-e, em centavos inteiros (`BigInt`, sem ponto flutuante):
 
-- **CBS**: `vCBS` (`CR004`).
-- **IBS**: `vIBSUF`, `vIBSMun` e `vIBS` (`CR005`). Não há dupla contagem: `vIBS` é conferido contra as parcelas declaradas na nota, então só entra na soma o erro próprio dele.
+- **CBS**: `vCBS` (`CR004` e `CR104`).
+- **IBS**: `vIBSUF`, `vIBSMun` e `vIBS` (`CR005`) e, na NFS-e, `vIBSUF`, `vIBSMun` e `vIBSTot` (`CR105` e `CR106`). Não há dupla contagem: o total é conferido contra as parcelas declaradas na nota, então só entra na soma o erro próprio dele.
 - **Líquida e absoluta**: na líquida, diferenças a mais e a menos se compensam (+5,00 e −5,00 dão 0,00); a absoluta soma os valores sem sinal (10,00).
 - **Nota repetida**: se a mesma chave de acesso aparece em mais de um arquivo, só o primeiro entra na soma. Os demais continuam na lista e nos contadores, sinalizados como repetidos, com alerta se o resultado da conferência for diferente.
 
-O recálculo usa a base e a alíquota informadas na nota. Diferenças em `vDif`, nos totalizadores (`CR006`) e na alíquota nominal (`CR007`) não entram na soma.
+O recálculo usa a base e a alíquota informadas na nota. Diferenças em `vDif`, nos totalizadores da NF-e (`CR006`), no total da NFS-e (`vTotNF`), na alíquota nominal (`CR007` e `CR107`) e na base da NFS-e (`CR108`) não entram na soma.
 
 ## Formato dos relatórios
 
@@ -128,8 +128,8 @@ Cada achado e cada aviso traz uma linha "O que fazer": a correção, no achado, 
 
 A fundamentação legal de cada achado aparece como código (ex.: `CR004-1`), e o texto completo vem uma única vez, no fim do relatório.
 
-- **CSV**: todo campo textual vem entre aspas. A coluna `tipo_registro` diz o que a linha traz: `divergencia`, `aviso`, `ok`, `erro`, `nota_repetida`, `detalhes_omitidos` ou `fundamentacao` (a legenda, no fim do arquivo). A coluna `repetida_de` traz o primeiro arquivo com a mesma chave: para somar na planilha sem duplicar, filtre as linhas em que ela está vazia. A última coluna, `o_que_fazer`, só vem preenchida em `divergencia` e `aviso`.
-- **JSON** (`schemaVersion: 2`): cada achado traz `legalBasisId`, e o objeto `legalBases` traz o texto e a proveniência de cada código. Achados e avisos trazem o que fazer em `action`.
+- **CSV**: todo campo textual vem entre aspas. A coluna `tipo_registro` diz o que a linha traz: `divergencia`, `aviso`, `ok`, `erro`, `nota_repetida`, `detalhes_omitidos` ou `fundamentacao` (a legenda, no fim do arquivo). A coluna `repetida_de` traz o primeiro arquivo com a mesma chave: para somar na planilha sem duplicar, filtre as linhas em que ela está vazia. A coluna `o_que_fazer` só vem preenchida em `divergencia` e `aviso`. As duas últimas, `tipo_documento` (`NF-e` ou `NFS-e`) e `data_competencia` (só na NFS-e), identificam o documento.
+- **JSON** (`schemaVersion: 2`): cada achado traz `legalBasisId`, e o objeto `legalBases` traz o texto e a proveniência de cada código. Achados e avisos trazem o que fazer em `action`. `document.type` e `document.competenceDate` trazem o tipo e a competência.
 
 Com `--saida`, o relatório é gravado em um arquivo temporário (`.parcial`) na mesma pasta e só substitui o anterior quando termina.
 
@@ -138,7 +138,7 @@ Com `--saida`, o relatório é gravado em um arquivo temporário (`.parcial`) na
 | Código | Significado |
 | --- | --- |
 | `0` | Lote concluído sem divergências e sem erros de arquivo (`ok` e/ou `nao_conferido`, inclusive pasta vazia). |
-| `1` | Lote concluído com ao menos uma nota com divergência (`CR001`–`CR007`) ou arquivo individual com erro (parse, segurança, ZIP ou documento que não é NF-e modelo 55). |
+| `1` | Lote concluído com ao menos uma nota com divergência ou arquivo individual com erro (parse, segurança, ZIP ou documento que não é NF-e modelo 55 nem NFS-e nacional). |
 | `2` | Erro de uso (comando/opção inválida), caminho raiz inexistente/ilegível, destino `--saida` inválido ou limite global do lote excedido. |
 
 ## Garantias e limites de segurança

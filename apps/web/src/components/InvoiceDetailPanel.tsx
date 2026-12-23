@@ -2,6 +2,7 @@ import {
   ACTION_GUIDANCE,
   describeDuplicateInvoice,
   describeInvoiceOmission,
+  formatIssuedAtPtBr,
   getFindingScope,
   getNoticeScope,
   isOtherDocumentError,
@@ -45,6 +46,7 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
   }
 
   const { findings, notices, taxes } = invoice;
+  const isNfse = invoice.documentType === "NFS-e";
   const documentFindings = findings.filter((finding) => getFindingScope(finding).isDocumentWide);
   const documentNotices = notices.filter((notice) => getNoticeScope(notice).isDocumentWide);
 
@@ -52,6 +54,11 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
     <div className="detail-panel">
       <InvoiceStatusHeader invoice={invoice} />
 
+      {isNfse && (
+        <p className="detail-panel__notice-hint">
+          NFS-e nacional, competência {formatIssuedAtPtBr(invoice.competenceDate)}
+        </p>
+      )}
       {invoice.duplicateOf !== null && (
         <p className="omission-note">{describeDuplicateInvoice(invoice.duplicateOf)}</p>
       )}
@@ -62,7 +69,8 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
             Divergências da nota inteira ({documentFindings.length})
           </h3>
           <p className="detail-panel__notice-hint">
-            Códigos, grupos ou totais da nota. Contam no status dos tributos que atingem.
+            {isNfse ? "Códigos, grupo, base ou total" : "Códigos, grupos ou totais"} da nota. Contam no
+            status dos tributos que atingem.
           </p>
           <FindingList findings={documentFindings} />
         </div>
@@ -73,6 +81,7 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
           <TaxCard
             key={summary.tax}
             summary={summary}
+            hasItems={!isNfse}
             findings={findings.filter((item) => belongsToCard(getFindingScope(item), summary.tax))}
             notices={notices.filter((item) => belongsToCard(getNoticeScope(item), summary.tax))}
             reportedDifferenceCents={
@@ -89,7 +98,7 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
       </div>
       {taxes.some(({ itemCount }) => itemCount > 0) && (
         <p className="tax-cards__footnote">
-          Os valores somam os itens da nota. O recálculo usa a base e a alíquota informadas na nota e
+          {isNfse ? "" : "Os valores somam os itens da nota. "}O recálculo usa a base e a alíquota informadas na nota e
           a redução de alíquota da tabela oficial.
         </p>
       )}

@@ -85,7 +85,7 @@ describe("impacto em reais do lote", () => {
     );
     expect(amounts(impact).at(-1)).toBe("Total R$ 0,00 | R$ 0,00");
     expect(impact.headline).toBe(
-      "Nenhuma divergência no valor do IBS e da CBS dos itens, no que foi possível conferir.",
+      "Nenhuma divergência no valor do IBS e da CBS dos itens ou serviços, no que foi possível conferir.",
     );
     expect(impact.caveats).toEqual(["2 notas não conferidas ficaram fora da soma."]);
   });

@@ -18,7 +18,7 @@ interface InvoiceTableProps {
 function summarizeInvoiceOccurrences(invoice: BatchInvoiceReport): string {
   if (invoice.error) {
     return isOtherDocumentError(invoice.error.code)
-      ? "Não é NF-e modelo 55"
+      ? "Não é NF-e nem NFS-e nacional"
       : `Erro ${invoice.error.code}`;
   }
   const parts: string[] = [];
@@ -136,6 +136,7 @@ export function InvoiceTable({ report }: InvoiceTableProps) {
                       <td role="cell" className="file-cell">
                         {invoice.displayPath}
                         <span className="file-cell__key">
+                          {invoice.documentType !== null && `${invoice.documentType} · `}
                           {invoice.accessKey !== null && (
                             <span className="sr-only">Chave de acesso: </span>
                           )}

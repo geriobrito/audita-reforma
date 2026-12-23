@@ -116,8 +116,8 @@ export function DropZone({ disabled, isCompact, onFilesSelected }: DropZoneProps
             "Conferir outro lote"
           ) : (
             <>
-              Arraste XMLs ou pastas de <span className="nowrap">NF-e</span> (modelo 55) para
-              conferir
+              Arraste XMLs ou pastas de <span className="nowrap">NF-e</span> (modelo 55) e{" "}
+              <span className="nowrap">NFS-e</span> nacional para conferir
             </>
           )}
         </h2>

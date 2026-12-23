@@ -44,8 +44,9 @@ export function BatchImpactPanel({ report }: { readonly report: BatchAuditReport
             <p className="impact__footnote">
               Líquida: o que foi destacado a mais compensa o que foi destacado a menos. Absoluta:
               soma tudo, sem compensar. O recálculo usa a base e a alíquota informadas na nota. Não
-              entram os totais da nota (<code>CR006</code>) nem a alíquota nominal (
-              <code>CR007</code>). Nota repetida entra uma vez só.
+              entram os totais da nota (<code>CR006</code> e <code>CR106</code>, exceto o total do IBS na
+              NFS-e), a alíquota nominal (<code>CR007</code> e <code>CR107</code>) nem a base da NFS-e (
+              <code>CR108</code>). Nota repetida entra uma vez só.
             </p>
           )}
         </div>

@@ -1,6 +1,6 @@
 import type { DataManifestEntry } from "@audita-reforma/dados";
 import type { CoreErrorCode } from "../errors.js";
-import type { AuditFinding, AuditNotice, TaxSummary } from "../types.js";
+import type { AuditFinding, AuditNotice, DocumentType, TaxSummary } from "../types.js";
 
 export type InvoiceAuditStatus = "ok" | "divergencias" | "nao_conferido" | "erro";
 
@@ -51,10 +51,14 @@ export interface BatchInvoiceReport {
   readonly filePath: string;
   readonly displayPath: string;
   readonly status: InvoiceAuditStatus;
+  /** null quando o arquivo não pôde ser lido. */
+  readonly documentType: DocumentType | null;
   readonly accessKey: string | null;
   readonly number: string | null;
   readonly series: string | null;
   readonly issuedAt: string | null;
+  /** Data de competência (AAAA-MM-DD), que só a NFS-e tem. */
+  readonly competenceDate: string | null;
   readonly issuerTaxId: string | null;
   readonly issuerTaxIdType: "CNPJ" | "CPF" | null;
   readonly issuerName: string | null;
@@ -69,9 +73,9 @@ export interface BatchInvoiceReport {
   readonly error: BatchInvoiceError | null;
   /** Resumo do IBS e da CBS; vazio quando o arquivo não pôde ser lido. */
   readonly taxes: readonly TaxSummary[];
-  /** Soma líquida (encontrado - esperado) das diferenças de IBS nos itens (CR005), em centavos. */
+  /** Soma líquida (encontrado - esperado) das diferenças no valor do IBS, em centavos (ver sumItemTaxDifferences). */
   readonly ibsDifferenceCents: bigint;
-  /** Soma líquida (encontrado - esperado) das diferenças de CBS nos itens (CR004/vCBS), em centavos. */
+  /** Soma líquida (encontrado - esperado) das diferenças no valor da CBS, em centavos (ver sumItemTaxDifferences). */
   readonly cbsDifferenceCents: bigint;
   /** Soma das diferenças de IBS em valor absoluto, sem compensação. */
   readonly ibsAbsoluteDifferenceCents: bigint;

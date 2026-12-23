@@ -1,4 +1,3 @@
-import { toCalendarDate } from "../calendar-date.js";
 import { XmlParseError } from "../errors.js";
 import { parseMoneyToCents, parseRateToScale4 } from "../money.js";
 import type {
@@ -28,6 +27,14 @@ import {
   readInvoiceNumber,
   readSeries,
 } from "./official-format.js";
+import {
+  extractIssuedDate,
+  findAllChildren,
+  findUniqueChild,
+  getOptionalText,
+  requireText,
+  requireUniqueChild,
+} from "./nodes.js";
 import { describeOtherDocument, describeOtherModel } from "./other-document.js";
 import { parseXmlStrict } from "./parser.js";
 import type { XmlElementNode } from "./parser.js";
@@ -73,72 +80,6 @@ function findUnrecognizedTags(
     .filter((child) => !known.includes(child.name))
     .map((child) => `${pathPrefix}${child.name}`);
   return [...new Set(unrecognized)];
-}
-
-function findAllChildren(parent: XmlElementNode, name: string): readonly XmlElementNode[] {
-  return parent.children.filter((child) => child.name === name);
-}
-
-/**
- * Retorna o único filho com o nome informado ou null se ausente.
- * Rejeita duplicatas com XmlParseError("XML_DUPLICATE_TAG").
- */
-function findUniqueChild(
-  parent: XmlElementNode,
-  name: string,
-  context: string,
-): XmlElementNode | null {
-  const matches = findAllChildren(parent, name);
-  if (matches.length > 1) {
-    throw new XmlParseError(
-      "XML_DUPLICATE_TAG",
-      `Tag <${name}> duplicada em ${context}.`,
-    );
-  }
-  return matches[0] ?? null;
-}
-
-function requireUniqueChild(
-  parent: XmlElementNode,
-  name: string,
-  context: string,
-): XmlElementNode {
-  const child = findUniqueChild(parent, name, context);
-  if (!child) {
-    throw new XmlParseError(
-      "XML_MISSING_REQUIRED_TAG",
-      `Tag obrigatória <${name}> ausente em ${context}.`,
-    );
-  }
-  return child;
-}
-
-function getOptionalText(parent: XmlElementNode, name: string, context: string): string | null {
-  const child = findUniqueChild(parent, name, context);
-  if (!child) {
-    return null;
-  }
-  const trimmed = child.text.trim();
-  return trimmed.length === 0 ? null : trimmed;
-}
-
-function requireText(parent: XmlElementNode, name: string, context: string): string {
-  const value = getOptionalText(parent, name, context);
-  if (value === null) {
-    throw new XmlParseError(
-      "XML_MISSING_REQUIRED_TAG",
-      `Valor obrigatório da tag <${name}> ausente em ${context}.`,
-    );
-  }
-  return value;
-}
-
-function extractIssuedDate(dhEmiRaw: string | null): string | null {
-  if (!dhEmiRaw) {
-    return null;
-  }
-  const match = /^(\d{4}-\d{2}-\d{2})(?:T|$)/.exec(dhEmiRaw);
-  return toCalendarDate(match?.[1] ?? null);
 }
 
 function extractReduction(parent: XmlElementNode, context: string): ParsedReduction | null {
@@ -500,8 +441,11 @@ function extractGovPurchase(ideNode: XmlElementNode): ParsedGovPurchase | null {
  * e extrai os dados estruturados necessários às regras de conferência de IBS e CBS.
  */
 export function parseNfeXml(xmlInput: string, options: ParseOptions = {}): ParsedNfe {
-  const root = parseXmlStrict(xmlInput, options);
+  return extractNfe(parseXmlStrict(xmlInput, options));
+}
 
+/** Extrai a NF-e de um XML já lido por parseXmlStrict. */
+export function extractNfe(root: XmlElementNode): ParsedNfe {
   let nfeNode: XmlElementNode;
   if (root.name === "nfeProc") {
     nfeNode = requireUniqueChild(root, "NFe", "nfeProc");

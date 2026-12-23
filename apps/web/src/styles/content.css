@@ -50,6 +50,16 @@
   align-items: start;
 }
 
+.rules-group + .rules-group {
+  margin-top: 2rem;
+}
+
+.rules-group__title {
+  margin: 0 0 0.9rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
 /* Número ímpar de regras: a última ocupa a linha inteira. */
 .rules-grid > :last-child:nth-child(odd) {
   grid-column: 1 / -1;

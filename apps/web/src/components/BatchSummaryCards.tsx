@@ -36,7 +36,8 @@ export function BatchSummaryCards({
             Resumo do lote
           </h2>
           <p className="section-subtitle">
-            Regras aplicadas: CR001 a CR007 (LC 214/2025 com redação da LC 227/2026 e NT 2025.002 v1.61).
+            Regras aplicadas: CR001 a CR007 na NF-e (NT 2025.002 v1.61) e CR101 a CR108 na NFS-e (Anexo I do
+            leiaute nacional), com a LC 214/2025 na redação da LC 227/2026.
           </p>
         </div>
         <div className="action-bar" role="group" aria-label="Ações do relatório">

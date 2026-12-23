@@ -28,6 +28,18 @@ function formatIssuerLine(invoice: BatchInvoiceReport): string {
   return invoice.issuerName ?? doc;
 }
 
+/** Item da NF-e em que está a ocorrência. A NFS-e não tem itens: vale para a nota toda. */
+function describePlace(
+  itemNumber: number | null,
+  documentType: BatchInvoiceReport["documentType"],
+  wholeDocument: string,
+): string {
+  if (itemNumber !== null) {
+    return `Item ${itemNumber}`;
+  }
+  return documentType === "NFS-e" ? "NFS-e" : wholeDocument;
+}
+
 function* generateInvoiceLines(
   invoice: BatchInvoiceReport,
   occurrenceLimit: number,
@@ -37,6 +49,9 @@ function* generateInvoiceLines(
   yield `  Chave de acesso : ${invoice.accessKey ?? "-"}`;
   yield `  Emitente        : ${formatIssuerLine(invoice)}`;
   yield `  Data de emissão : ${formatIssuedAtPtBr(invoice.issuedAt)}`;
+  if (invoice.documentType === "NFS-e") {
+    yield `  Competência     : ${formatIssuedAtPtBr(invoice.competenceDate)}`;
+  }
   if (invoice.duplicateOf !== null) {
     yield `  Nota repetida   : ${describeDuplicateInvoice(invoice.duplicateOf)}`;
   }
@@ -51,7 +66,7 @@ function* generateInvoiceLines(
   if (invoice.findings.length > 0) {
     yield `  Divergências (${invoice.findingsCount}):`;
     for (const finding of invoice.findings) {
-      const itemLabel = finding.itemNumber !== null ? `Item ${finding.itemNumber}` : "Total da NF-e";
+      const itemLabel = describePlace(finding.itemNumber, invoice.documentType, "Total da NF-e");
       const sevLabel = finding.severity === "error" ? "erro" : "alerta";
       yield `    - [${finding.ruleCode}] (${sevLabel}) ${itemLabel} | Campo: ${finding.field}`;
       yield `      Mensagem: ${finding.message}`;
@@ -70,7 +85,7 @@ function* generateInvoiceLines(
   if (invoice.notices.length > 0) {
     yield `  Avisos — não conferido (${invoice.noticesCount}):`;
     for (const notice of invoice.notices) {
-      const itemLabel = notice.itemNumber !== null ? `Item ${notice.itemNumber}` : "Documento";
+      const itemLabel = describePlace(notice.itemNumber, invoice.documentType, "Documento");
       yield `    - [${notice.code}] ${itemLabel} (${notice.group}): ${notice.message}`;
       yield `      O que fazer: ${notice.action}`;
     }
