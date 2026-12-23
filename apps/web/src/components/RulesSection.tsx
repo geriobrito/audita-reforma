@@ -9,6 +9,7 @@ import {
   formatLegalBasisSummary,
 } from "@audita-reforma/core";
 import type { LegalBasis, RuleCode } from "@audita-reforma/core";
+import { LegalText } from "./LegalText";
 
 interface RuleDocItem {
   readonly code: RuleCode;
@@ -126,7 +127,9 @@ export function RulesSection() {
                 </div>
                 <div>
                   <dt>Fundamentação legal</dt>
-                  <dd className="rule-card__basis">{formatLegalBasisSummary(rule.basis)}</dd>
+                  <dd className="rule-card__basis">
+                    <LegalText text={formatLegalBasisSummary(rule.basis)} />
+                  </dd>
                 </div>
               </dl>
             </details>

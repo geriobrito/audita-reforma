@@ -1,5 +1,6 @@
 import { formatBigIntCentsBrl, formatLegalBasisSummary } from "@audita-reforma/core";
 import type { AuditFinding, AuditNotice } from "@audita-reforma/core";
+import { LegalText } from "./LegalText";
 
 function ActionLine({ action }: { readonly action: string }) {
   return (
@@ -46,7 +47,8 @@ export function FindingList({ findings }: { readonly findings: readonly AuditFin
           <p className="finding-message">{finding.message}</p>
           <ActionLine action={finding.action} />
           <p className="finding-basis">
-            <strong>Fundamentação:</strong> {formatLegalBasisSummary(finding.legalBasis)}
+            <strong>Fundamentação:</strong>{" "}
+            <LegalText text={formatLegalBasisSummary(finding.legalBasis)} />
           </p>
         </li>
       ))}
@@ -63,7 +65,7 @@ export function NoticeList({ notices }: { readonly notices: readonly AuditNotice
             {notice.itemNumber !== null ? `Item ${notice.itemNumber}` : "Documento"} (
             <code>{notice.group}</code>):
           </strong>{" "}
-          {notice.message}
+          <LegalText text={notice.message} />
           <ActionLine action={notice.action} />
         </li>
       ))}
