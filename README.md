@@ -46,7 +46,7 @@ curl -I https://auditareforma.com.br/
 
 ## Como contribuir
 
-Contadores contribuem com casos reais anonimizados e revisão de regras; desenvolvedores, com código e testes. Veja as issues marcadas como `good first issue` e `help wanted`.
+Contadores contribuem com casos reais anonimizados e revisão de regras; desenvolvedores, com código e testes. Comece pelo [CONTRIBUTING](CONTRIBUTING.md), que traz o princípio de confiabilidade do projeto, e veja as issues marcadas como `good first issue` e `help wanted`.
 
 ## Aviso
 
