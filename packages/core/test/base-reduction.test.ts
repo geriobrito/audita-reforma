@@ -46,6 +46,8 @@ describe("redução da base de cálculo (gRedBC) não conferida (issue #60)", ()
         group: "gRedBC",
         message:
           "Item 1: redução da base de cálculo (gRedBC) não conferida. A NT 2025.002 só a admite na venda ou revenda de bens de capital usados, e o valor depende de dados da nota de aquisição (LC 214/2025, arts. 406 e 407). O imposto foi recalculado com a redução informada na nota (IBS: R$ 50,00; CBS: R$ 50,00).",
+        action:
+          "Confirme se é venda ou revenda de bem de capital usado e compare a redução com os dados da nota de aquisição.",
       },
     ]);
     expect(invoiceStatus(result)).toBe("nao_conferido");

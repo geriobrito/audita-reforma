@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { ACTION_GUIDANCE } from "@audita-reforma/core";
 import { runCli } from "../src/cli.js";
 import { escapeCsvCell, neutralizeCsvFormula } from "../src/formatters/csv.js";
 import { formatBigIntCentsBrl } from "../src/formatters/format-helpers.js";
@@ -113,6 +114,30 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout).toContain("Mensagem: Item 1: grupo IBSCBS ausente");
     expect(stdout).toContain("A rejeição 1115 ainda não está ativa em produção");
     expect(stdout).toContain("se o emitente não é contribuinte do ICMS");
+  });
+
+  it("traz o que fazer em cada achado e aviso, e a orientação geral uma única vez", () => {
+    const run = (...args: string[]) =>
+      invokeCliInMemory(["conferir", FIXTURES_DIR, ...args], { cwd: REPO_ROOT }).stdout;
+    const stdout = run();
+    const { invoices } = JSON.parse(run("--formato", "json")) as {
+      invoices: Record<"findings" | "notices", { action: string }[]>[];
+    };
+    const actions = invoices.flatMap(({ findings, notices }) =>
+      [...findings, ...notices].map(({ action }) => action),
+    );
+    expect(actions.length).toBeGreaterThan(50);
+    // Mesma ordem e mesmo texto do núcleo, um por ocorrência.
+    expect([...stdout.matchAll(/^ {6}O que fazer: (.*)$/gm)].map((line) => line[1])).toEqual(actions);
+    expect(stdout.split(ACTION_GUIDANCE)).toHaveLength(2);
+    expect(stdout.indexOf(ACTION_GUIDANCE)).toBeLessThan(stdout.indexOf("RESUMO FINAL"));
+  });
+
+  it("não mostra orientação quando a nota não tem achado nem aviso", () => {
+    const { stdout } = invokeCliInMemory(["conferir", path.join(FIXTURES_DIR, "nfe-valida.xml")], {
+      cwd: REPO_ROOT,
+    });
+    expect(stdout.toLowerCase()).not.toContain("o que fazer");
   });
 
   it("continua o lote quando há arquivo malformado, XXE, ZIP recusado ou arquivo acima do limite", () => {
@@ -231,7 +256,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     const csvWithoutBom = csvRaw.slice(1);
     const lines = csvWithoutBom.trim().split("\r\n");
     expect(lines[0]).toBe(
-      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de",
+      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de;o_que_fazer",
     );
     // Verifica neutralização de formula injection + aspas dobradas RFC 4180
     expect(csvWithoutBom).toContain(`"'=CMD|"" /C calc""!A0;EMPRESA"`);

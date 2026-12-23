@@ -1,8 +1,9 @@
-import { findCst } from "@audita-reforma/dados";
+import { findClassTrib, findCst } from "@audita-reforma/dados";
 import type { IsoDate } from "@audita-reforma/dados";
 import { formatIsoDateBr, toCalendarDate } from "../calendar-date.js";
 import { calculateDeferralCents, formatCentsBrl, formatRateScale4Percent } from "../money.js";
 import type { AuditFinding, AuditNotice, ParsedNfeItem, ParsedTaxSlice } from "../types.js";
+import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { TOLERANCE_CENTS, createSliceFinding, isCbsRecalculated } from "./tax-slice.js";
 import type { NtValidation, TaxSliceContext, TaxSliceName } from "./tax-slice.js";
 
@@ -79,6 +80,7 @@ export function evaluateDeferral(
               problem: `grupo gDif ${ofTax} informado, embora o CST ${cst.code} (${cst.description}) não admita diferimento.`,
               expected: "Grupo <gDif> não informado",
               found: "informado",
+              action: FINDING_ACTIONS.undueDeferral(ofTax, cst.code),
               reference: { officialTable: "cst" },
             }),
           ];
@@ -93,6 +95,7 @@ export function evaluateDeferral(
           problem: `grupo gDif ${ofTax} ausente, embora o CST ${cst.code} (${cst.description}) exija diferimento. Sem ele, o valor ${ofTax} não foi conferido.`,
           expected: "Grupo <gDif> preenchido",
           found: "ausente",
+          action: FINDING_ACTIONS.missingDeferral(ofTax, cst.code),
           reference: { officialTable: "cst" },
         }),
       ],
@@ -117,6 +120,7 @@ export function evaluateDeferral(
         problem: `valor do diferimento ${ofTax} (${found}) diverge do recalculado (${expected}): base de ${formatCentsBrl(baseCents)} × alíquota de ${formatRateScale4Percent(declaredRateScale4)} × diferimento de ${formatRateScale4Percent(deferral.deferralRateScale4)}, com tolerância de R$ 0,01.`,
         expected,
         found,
+        action: FINDING_ACTIONS.wrongDeferral(ofTax, expectedCents),
         cents: { expected: expectedCents, found: deferral.deferralCents },
       }),
     );
@@ -139,6 +143,7 @@ export function evaluateDeferral(
 export function buildDeferralRateNotice(item: ParsedNfeItem): AuditNotice | null {
   const details = item.ibsCbs?.details;
   const cst = findCst(item.ibsCbs?.cst ?? "");
+  const classTrib = findClassTrib(item.ibsCbs?.cClassTrib ?? "");
   if (!details || !cst?.flags.deferral) {
     return null;
   }
@@ -166,6 +171,9 @@ export function buildDeferralRateNotice(item: ParsedNfeItem): AuditNotice | null
     group: "pDif",
     ...(tax !== null ? { tax } : {}),
     message: `Item ${item.itemNumber}: percentual de diferimento (pDif)${ofTax} não conferido. A tabela oficial exige diferimento para o CST ${cst.code}, mas não traz o percentual. O valor do diferimento e o do imposto foram recalculados com ${declared}.`,
+    action: NOTICE_ACTIONS.deferralRate(
+      classTrib?.cst === cst.code ? classTrib.legalBasis.lc214Article : null,
+    ),
   };
 }
 
@@ -206,6 +214,7 @@ export function evaluateRefund(
           group: "gDevTrib",
           tax: context.name === "gCBS" ? "CBS" : "IBS",
           message: `Item ${itemNumber}: devolução de tributo (gDevTrib) ${ofTax} não conferida: ${reason}. O valor declarado foi aceito no cálculo do imposto.`,
+          action: NOTICE_ACTIONS.earlierRefund,
         },
       ],
       refundCents: refund.refundCents,
@@ -219,6 +228,7 @@ export function evaluateRefund(
         problem: `grupo gDevTrib ${ofTax} informado, embora proibido na NF-e desde ${since}.`,
         expected: "Grupo <gDevTrib> não informado",
         found: "informado",
+        action: FINDING_ACTIONS.prohibitedRefund(ofTax, since),
       }),
     ],
     notices: [],

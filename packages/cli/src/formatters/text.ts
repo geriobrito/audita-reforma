@@ -1,4 +1,9 @@
-import { createLegalBasisRegistry, describeBatchImpact, joinInParts } from "@audita-reforma/core";
+import {
+  ACTION_GUIDANCE,
+  createLegalBasisRegistry,
+  describeBatchImpact,
+  joinInParts,
+} from "@audita-reforma/core";
 import type { LegalBasisRegistry } from "@audita-reforma/core";
 import type { BatchAuditReport, BatchInvoiceReport } from "../types.js";
 import {
@@ -54,6 +59,7 @@ function* generateInvoiceLines(
             : "";
         yield `      Esperado: ${finding.expected ?? "-"} | Encontrado: ${finding.found ?? "-"}${diffPart}`;
       }
+      yield `      O que fazer: ${finding.action}`;
       yield `      Fundamentação: ${registry.register(finding.ruleCode, finding.legalBasis)}`;
     }
   }
@@ -63,6 +69,7 @@ function* generateInvoiceLines(
     for (const notice of invoice.notices) {
       const itemLabel = notice.itemNumber !== null ? `Item ${notice.itemNumber}` : "Documento";
       yield `    - [${notice.code}] ${itemLabel} (${notice.group}): ${notice.message}`;
+      yield `      O que fazer: ${notice.action}`;
     }
   }
 
@@ -112,6 +119,12 @@ function* generateTextLines(report: BatchAuditReport): Generator<string, void, u
   for (const invoice of report.invoices) {
     yield* generateInvoiceLines(invoice, report.occurrenceLimit, registry);
     yield "";
+  }
+
+  if (report.invoices.some(({ findings, notices }) => findings.length + notices.length > 0)) {
+    yield "=".repeat(72);
+    yield "O QUE FAZER";
+    yield `  ${ACTION_GUIDANCE}`;
   }
 
   const legalBases = registry.entries();

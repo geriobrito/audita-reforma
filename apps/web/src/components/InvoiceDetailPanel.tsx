@@ -1,4 +1,5 @@
 import {
+  ACTION_GUIDANCE,
   describeDuplicateInvoice,
   describeInvoiceOmission,
   getFindingScope,
@@ -95,6 +96,10 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
           </p>
           <NoticeList notices={documentNotices} />
         </div>
+      )}
+
+      {findings.length + notices.length > 0 && (
+        <p className="action-guidance">{ACTION_GUIDANCE}</p>
       )}
 
       {invoice.omittedOccurrences > 0 && (

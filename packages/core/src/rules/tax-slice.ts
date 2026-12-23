@@ -10,6 +10,7 @@ import type {
   ParsedNfeItem,
   ParsedTaxSlice,
 } from "../types.js";
+import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr004LegalBasis, buildCr005LegalBasis } from "./legal-basis.js";
 import type { RuleTableReference, TaxLegalReference } from "./legal-basis.js";
 import { findStatutoryRate } from "./legal-rates.js";
@@ -147,6 +148,8 @@ export function createTaxValueFinding(
   valueTag: string,
   valueLabel: string,
   cents: { readonly expected: number; readonly found: number },
+  /** Dados que entraram no recálculo além da base e da alíquota. */
+  inputs: { readonly hasBaseReduction: boolean; readonly hasDeferral: boolean },
 ): AuditFinding {
   const { itemNumber, name, legal } = context;
   const differenceCents = cents.found - cents.expected;
@@ -166,6 +169,10 @@ export function createTaxValueFinding(
     differenceCents,
     legalBasis:
       name === "gCBS" ? buildCr004LegalBasis(reference) : buildCr005LegalBasis(reference),
+    action: FINDING_ACTIONS.wrongTaxValue(`${valueLabel} (${valueTag})`, cents.expected, {
+      ...inputs,
+      hasGovReduction: legal.hasGovReduction,
+    }),
   };
 }
 
@@ -178,6 +185,7 @@ export function createSliceFinding(
     readonly problem: string;
     readonly expected: string;
     readonly found: string;
+    readonly action: string;
     readonly reference?: RuleTableReference;
     readonly legalScope?: SliceLegalScope;
     readonly cents?: { readonly expected: number; readonly found: number };
@@ -199,5 +207,6 @@ export function createSliceFinding(
         }
       : {}),
     legalBasis: buildSliceLegalBasis(context, detail.legalScope ?? "none", detail.reference ?? {}),
+    action: detail.action,
   };
 }

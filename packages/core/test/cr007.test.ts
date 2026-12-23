@@ -230,6 +230,7 @@ describe("CR007 — alíquota nominal", () => {
     const [notice] = rateNotices("2027-06-15", { ...RATES_2027, uf: "0.1000" }, { ide });
     expect(notice?.group).toBe("pIBSUF");
     expect(notice?.message).toContain("não se aplica a esta finalidade");
+    expect(notice?.action).toContain("nota de origem");
     expect(notice?.message).not.toContain("pode rejeitar");
   });
 
@@ -324,9 +325,9 @@ describe("CR007 — alíquota nominal", () => {
     expect(summarize(notices)).toEqual(expected);
     if (expected.length > 0) {
       expect(notices[0]?.message).toContain("39,7000%: Resolução do Senado Federal nº 61, de 2026");
-      expect(notices[0]?.message).toContain("art. 472, parágrafo único");
-      expect(notices[0]?.message).toContain("dispensa de licitação");
-      expect(notices[0]?.message).toContain("alíquota nacionalmente uniforme");
+      expect(notices[0]?.action).toContain("art. 472, parágrafo único");
+      expect(notices[0]?.action).toContain("dispensa de licitação");
+      expect(notices[0]?.action).toContain("alíquota nacionalmente uniforme");
     }
   });
 

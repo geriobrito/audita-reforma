@@ -110,10 +110,20 @@ O recálculo usa a base e a alíquota informadas na nota. Diferenças em `vDif`,
 
 ## Formato dos relatórios
 
+Cada achado e cada aviso traz uma linha "O que fazer": a correção, no achado, ou o que conferir, no aviso. O texto parte só dos dados da nota e não substitui a análise do contador. Exemplo:
+
+```text
+    - [CR004] (erro) Item 1 | Campo: IBSCBS.gIBSCBS.gCBS.vCBS
+      Mensagem: Item 1: valor da CBS (R$ 1,50) diverge do recalculado (R$ 0,90) em R$ 0,60, acima da tolerância de R$ 0,01.
+      Esperado: R$ 0,90 | Encontrado: R$ 1,50 | Diferença: +R$ 0,60
+      O que fazer: Confira a base e a alíquota do item. Se estiverem certas, corrija o valor da CBS (vCBS) para R$ 0,90.
+      Fundamentação: CR004-1
+```
+
 A fundamentação legal de cada achado aparece como código (ex.: `CR004-1`), e o texto completo vem uma única vez, no fim do relatório.
 
-- **CSV**: todo campo textual vem entre aspas. A coluna `tipo_registro` diz o que a linha traz: `divergencia`, `aviso`, `ok`, `erro`, `nota_repetida`, `detalhes_omitidos` ou `fundamentacao` (a legenda, no fim do arquivo). A coluna `repetida_de` traz o primeiro arquivo com a mesma chave: para somar na planilha sem duplicar, filtre as linhas em que ela está vazia.
-- **JSON** (`schemaVersion: 2`): cada achado traz `legalBasisId`, e o objeto `legalBases` traz o texto e a proveniência de cada código.
+- **CSV**: todo campo textual vem entre aspas. A coluna `tipo_registro` diz o que a linha traz: `divergencia`, `aviso`, `ok`, `erro`, `nota_repetida`, `detalhes_omitidos` ou `fundamentacao` (a legenda, no fim do arquivo). A coluna `repetida_de` traz o primeiro arquivo com a mesma chave: para somar na planilha sem duplicar, filtre as linhas em que ela está vazia. A última coluna, `o_que_fazer`, só vem preenchida em `divergencia` e `aviso`.
+- **JSON** (`schemaVersion: 2`): cada achado traz `legalBasisId`, e o objeto `legalBases` traz o texto e a proveniência de cada código. Achados e avisos trazem o que fazer em `action`.
 
 Com `--saida`, o relatório é gravado em um arquivo temporário (`.parcial`) na mesma pasta e só substitui o anterior quando termina.
 

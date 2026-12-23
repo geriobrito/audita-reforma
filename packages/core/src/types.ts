@@ -226,6 +226,8 @@ export interface AuditFinding {
   readonly foundCents?: number;
   readonly differenceCents?: number;
   readonly legalBasis: LegalBasis;
+  /** O que fazer para corrigir, em linguagem de contador. */
+  readonly action: string;
 }
 
 export type TaxName = "IBS" | "CBS";
@@ -261,6 +263,8 @@ export interface AuditNotice {
     | "pDif"
     | "gRedBC";
   readonly message: string;
+  /** O que conferir à mão; nunca manda corrigir. */
+  readonly action: string;
 }
 
 export interface AuditSummary {

@@ -7,6 +7,8 @@ import type {
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
 } from "../types.js";
+import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
+import type { CodeName } from "./actions.js";
 import { GOV_PURCHASE_VALIDATIONS, GROUP_RULES } from "./group-rules.js";
 import type { GroupRule } from "./group-rules.js";
 import { buildCr001LegalBasis } from "./legal-basis.js";
@@ -54,18 +56,21 @@ type NoticeGroup = "IBSCBS" | GroupRule["group"];
  */
 type Requirement =
   | { readonly kind: "waived" }
-  | { readonly kind: "uncertain"; readonly reason: string }
+  | { readonly kind: "uncertain"; readonly reason: string; readonly action: string }
   | { readonly kind: "required"; readonly issuedAt: IsoDate };
 
 const WAIVED: Requirement = { kind: "waived" };
 const NOTHING: Cr001Evaluation = { findings: [], notices: [] };
 
-function uncertain(reason: string): Requirement {
-  return { kind: "uncertain", reason };
+function uncertain(reason: string, action: string): Requirement {
+  return { kind: "uncertain", reason, action };
 }
 
-function describeUnusableTags(tags: readonly string[]): string {
-  return `não é possível saber se o grupo é exigido, porque há dado ausente ou inválido em: ${tags.join(", ")}`;
+function uncertainByTags(tags: readonly string[]): Requirement {
+  return uncertain(
+    `não é possível saber se o grupo é exigido, porque há dado ausente ou inválido em: ${tags.join(", ")}`,
+    NOTICE_ACTIONS.unusableTags(tags),
+  );
 }
 
 /** Exigibilidade do grupo IBSCBS. A primeira condição atendida decide. */
@@ -94,7 +99,7 @@ function resolveIbsCbsRequirement(
 
   const unusableTags = findUnusableTags(context);
   if (issuedAt === null || unusableTags.length > 0) {
-    return uncertain(describeUnusableTags(unusableTags));
+    return uncertainByTags(unusableTags);
   }
 
   // Ato Conjunto nº 4/2026 (obrigatória desde 03/08/2026) x cronograma da NT 2025.002
@@ -102,18 +107,21 @@ function resolveIbsCbsRequirement(
   if (issuedAt < NFE_MANDATORY_DATE) {
     return uncertain(
       "entre 01/01/2026 e 02/08/2026 as fontes oficiais divergem sobre a obrigação: o Ato Conjunto RFB/CGIBS nº 4/2026 a inicia em 03/08/2026, e a NT 2025.002 a considera vigente desde janeiro",
+      NOTICE_ACTIONS.divergentSources,
     );
   }
   // NT 2025.002 v1.61, regra UB12-10, exceção 1.
   if (issuePurpose === "2" || issuePurpose === "4") {
     return uncertain(
       "em nota complementar ou de devolução, a exigência depende da data de emissão da NF-e referenciada (NT 2025.002, regra UB12-10, exceção 1)",
+      NOTICE_ACTIONS.referencedIssueDate,
     );
   }
   // NT 2026.005 v1.01: retorno por recusa espelha o item da nota de fornecimento.
   if (creditNoteType === "03" || creditNoteType === "06" || debitNoteType === "09") {
     return uncertain(
       "em retorno por recusa, o grupo deve espelhar o item da NF-e de fornecimento referenciada (NT 2026.005)",
+      NOTICE_ACTIONS.mirrorSupplyInvoice,
     );
   }
   // NT 2025.002 v1.61, regra UB12-10, exceção 2; Ato Conjunto nº 4/2026, art. 1º, § 2º.
@@ -121,6 +129,7 @@ function resolveIbsCbsRequirement(
   if ((item.anpProductCode ?? null) !== null) {
     return uncertain(
       "o item tem código da ANP (cProdANP), e a exigência depende de o combustível estar na tabela oficial de tributação monofásica, que esta versão não consulta",
+      NOTICE_ACTIONS.fuelTable,
     );
   }
   // CFOP 3xxx são entradas do exterior; o grupo inclui casos que não são importação.
@@ -132,6 +141,7 @@ function resolveIbsCbsRequirement(
         isImportPostponed
           ? `sem um CFOP válido, não é possível saber se é importação, cuja obrigação, prevista para 01/01/2027, ${POSTPONED_OBLIGATION_REASON}`
           : "sem um CFOP válido, não é possível saber se é importação, cuja obrigação só começa em 01/01/2027",
+        NOTICE_ACTIONS.invalidCfop(isImportPostponed),
       );
     }
     if (cfop.startsWith("3")) {
@@ -139,6 +149,7 @@ function resolveIbsCbsRequirement(
         isImportPostponed
           ? `o CFOP ${cfop} indica entrada do exterior, e a obrigação na importação de bens materiais, prevista para 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 3º), ${POSTPONED_OBLIGATION_REASON}`
           : `o CFOP ${cfop} indica entrada do exterior, e na importação de bens materiais a obrigação só começa em 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 3º)`,
+        NOTICE_ACTIONS.foreignCfop(isImportPostponed),
       );
     }
   }
@@ -176,21 +187,26 @@ function resolveGIbsCbsRequirement(
   if (mirrorsAnotherInvoice(context)) {
     return uncertain(
       "a rejeição 1022 não se aplica a devolução, retorno por recusa ou perda em estoque (NT 2025.002, regra UB13-30, exceção 1); confira o item com a nota de origem",
+      NOTICE_ACTIONS.mirrorSourceInvoice,
     );
   }
   // NT 2025.002 v1.61, regra UB13-30, exceção 2.
   if (isSimplesWithoutRegime) {
     return uncertain(
       "a rejeição 1022 não se aplica ao Simples Nacional (CRT=1) sem tpRegimeIBSCBS (NT 2025.002, regra UB13-30, exceção 2); confira se o grupo do Simples (gTribSN) é devido",
+      NOTICE_ACTIONS.simplesRegime,
     );
   }
 
   const unusableTags = findUnusableTags(context);
   if (issuedAt === null || unusableTags.length > 0) {
-    return uncertain(describeUnusableTags(unusableTags));
+    return uncertainByTags(unusableTags);
   }
   if (issuedAt < LAW_EFFECTIVE_DATE) {
-    return uncertain("em 2025 o preenchimento dos campos de IBS/CBS era facultativo (NT 2025.002)");
+    return uncertain(
+      "em 2025 o preenchimento dos campos de IBS/CBS era facultativo (NT 2025.002)",
+      NOTICE_ACTIONS.optionalIn2025,
+    );
   }
 
   return { kind: "required", issuedAt };
@@ -203,25 +219,29 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
   if (mirrorsAnotherInvoice(context)) {
     return uncertain(
       "a rejeição 1116 não se aplica a devolução, retorno por recusa ou perda em estoque (NT 2025.002, regra UB13-40, exceção); confira o item com a nota de origem",
+      NOTICE_ACTIONS.mirrorSourceInvoice,
     );
   }
   const unusableTags = findUnusableTags(context);
   if (issuedAt === null || unusableTags.length > 0) {
-    return uncertain(describeUnusableTags(unusableTags));
+    return uncertainByTags(unusableTags);
   }
   if (issuedAt < MONOPHASIC_MANDATORY_DATE) {
     return uncertain(
       "a obrigação de informar a tributação monofásica de combustíveis só começa em 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 2º)",
+      NOTICE_ACTIONS.monophasicStart(false),
     );
   }
   if ((taxRegimeCode === "1" || taxRegimeCode === "2") && issuedAt < SIMPLES_MANDATORY_DATE) {
     return uncertain(
       "para o optante pelo Simples Nacional, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II)",
+      NOTICE_ACTIONS.monophasicStart(false),
     );
   }
   if (isInPostponedPeriod(issuedAt)) {
     return uncertain(
       `a obrigação de informar a tributação monofásica de combustíveis, prevista para 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 2º), ${POSTPONED_OBLIGATION_REASON}`,
+      NOTICE_ACTIONS.monophasicStart(true),
     );
   }
   // O MEI com data e finalidade válidas não chega aqui: o próprio IBSCBS é indevido.
@@ -237,13 +257,18 @@ function buildMissingIbsCbsMessage(itemNumber: number, issuedAt: IsoDate): strin
   return `Item ${itemNumber}: grupo IBSCBS ausente no XML da NF-e. Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1115 ainda não está ativa em produção (NT 2025.002 v1.61), por isso a SEFAZ pode autorizar a nota mesmo assim.${nonIcmsCaveat}`;
 }
 
-function toNotice(itemNumber: number, group: NoticeGroup, reason: string): AuditNotice {
+function toNotice(
+  itemNumber: number,
+  group: NoticeGroup,
+  { reason, action }: Extract<Requirement, { kind: "uncertain" }>,
+): AuditNotice {
   const label = group === "gIBSCBS" ? "subgrupo gIBSCBS" : `grupo ${group}`;
   return {
     code: "NOT_CHECKED",
     itemNumber,
     group,
     message: `Item ${itemNumber}: ${label} ausente, mas a exigência não foi conferida: ${reason}.`,
+    action,
   };
 }
 
@@ -257,7 +282,7 @@ function toEvaluation(
     case "waived":
       return NOTHING;
     case "uncertain":
-      return { findings: [], notices: [toNotice(itemNumber, group, requirement.reason)] };
+      return { findings: [], notices: [toNotice(itemNumber, group, requirement)] };
     case "required":
       return { findings: [buildFinding(requirement.issuedAt)], notices: [] };
   }
@@ -272,7 +297,10 @@ interface ItemCodes {
 /** Código que decide o grupo, com a tabela que o fundamenta. */
 interface GroupDecision {
   readonly isRequired: boolean;
+  /** Como o código aparece na mensagem, com o nome dele. */
   readonly code: string;
+  readonly source: CodeName;
+  readonly codeValue: string;
   readonly reference: RuleTableReference;
 }
 
@@ -291,6 +319,8 @@ function decideGroup(rule: GroupRule, codes: ItemCodes): GroupDecision | null {
     return {
       isRequired: rule.requires(cst),
       code: `o CST ${cst.code} (${cst.description})`,
+      source: "CST",
+      codeValue: cst.code,
       reference: { officialTable: "cst" },
     };
   }
@@ -300,6 +330,8 @@ function decideGroup(rule: GroupRule, codes: ItemCodes): GroupDecision | null {
     : {
         isRequired: rule.requires(classTrib),
         code: `o cClassTrib ${classTrib.code} (${classTrib.name})`,
+        source: "cClassTrib",
+        codeValue: classTrib.code,
         reference: {
           officialTable: "cClassTrib",
           specificArticle: classTrib.legalBasis.lc214Article,
@@ -319,6 +351,7 @@ function createGroupFinding(
     readonly problem: string;
     readonly consequence: string;
     readonly isMissing: boolean;
+    readonly action: string;
     readonly reference?: RuleTableReference;
   },
 ): AuditFinding {
@@ -332,6 +365,7 @@ function createGroupFinding(
     expected: detail.isMissing ? `Grupo ${tag} preenchido` : `Grupo ${tag} não informado`,
     found: detail.isMissing ? "ausente" : "informado",
     legalBasis: buildCr001LegalBasis(context.issuedAt ?? undefined, detail.reference),
+    action: detail.action,
   };
 }
 
@@ -369,6 +403,12 @@ function evaluateGroupRule(
 
   const field = `${rule.parent}.${rule.group}`;
   const { code, reference } = decision;
+  const actionDetail = {
+    group: rule.group,
+    purpose: rule.purpose,
+    source: decision.source,
+    code: decision.codeValue,
+  };
 
   if (isPresent) {
     const { issuedAt } = context;
@@ -385,6 +425,7 @@ function evaluateGroupRule(
             itemNumber,
             group: rule.group,
             message: `Item ${itemNumber}: grupo gEstornoCred informado, embora ${code} não o admita. Não foi apontado como erro porque a rejeição 1172 só passa a valer para nota de débito por perda em estoque em 22/03/2027 (NT 2025.002 v1.60).`,
+            action: NOTICE_ACTIONS.lossDebitNote,
           },
         ],
       };
@@ -396,6 +437,7 @@ function evaluateGroupRule(
           problem: `grupo ${rule.group} (${rule.purpose}) informado, embora ${code} não o admita.`,
           consequence: describeRejection(rule.notAllowed),
           isMissing: false,
+          action: FINDING_ACTIONS.undueGroup(actionDetail),
           reference,
         }),
       ],
@@ -411,6 +453,7 @@ function evaluateGroupRule(
         ? "Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1116 ainda não está ativa em produção (NT 2025.002 v1.61), por isso a SEFAZ pode autorizar a nota mesmo assim."
         : describeRejection(rule.missing),
     isMissing: true,
+    action: FINDING_ACTIONS.missingGroup(actionDetail),
     reference,
   });
   const requirement = resolveGroupRequirement(rule, ibsCbs, context);
@@ -438,6 +481,7 @@ function evaluateGovPurchaseGroup(
           "grupo gTribCompraGov informado, embora a nota não indique compra governamental (gCompraGov).",
         consequence: describeRejection(GOV_PURCHASE_VALIDATIONS.notAllowed),
         isMissing: false,
+        action: FINDING_ACTIONS.undueGovGroup,
       }),
     ];
   }
@@ -454,6 +498,7 @@ function evaluateGovPurchaseGroup(
           "grupo gTribCompraGov ausente, embora a nota indique compra governamental (gCompraGov).",
         consequence: describeRejection(GOV_PURCHASE_VALIDATIONS.missing),
         isMissing: true,
+        action: FINDING_ACTIONS.missingGovGroup,
         reference: { officialTable: "cst" },
       }),
     ];
@@ -489,6 +534,7 @@ export function evaluateCr001(
         expected: "Grupo <IBSCBS> preenchido",
         found: "ausente",
         legalBasis: buildCr001LegalBasis(issuedAt),
+        action: FINDING_ACTIONS.missingIbsCbs(issuedAt < NON_ICMS_MANDATORY_DATE),
       }),
     );
   }

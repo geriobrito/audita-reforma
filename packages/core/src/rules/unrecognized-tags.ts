@@ -1,4 +1,5 @@
 import type { AuditNotice } from "../types.js";
+import { NOTICE_ACTIONS } from "./actions.js";
 
 const MAX_LISTED_TAGS = 5;
 const MAX_TAG_LENGTH = 60;
@@ -31,6 +32,7 @@ export function buildUnrecognizedTagsNotices(
       itemNumber,
       group: "naoReconhecido",
       message: `${prefix}: o grupo ${parentGroup} tem tags que o esquema oficial da NF-e (PL_010i v1.03) não prevê: ${listed}${suffix}. O conteúdo delas não foi conferido.`,
+      action: NOTICE_ACTIONS.unrecognizedTags,
     },
   ];
 }

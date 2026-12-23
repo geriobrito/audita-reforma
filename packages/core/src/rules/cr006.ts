@@ -1,5 +1,6 @@
 import { formatCentsBrl, sumCentsSafe } from "../money.js";
 import type { AuditFinding, ParsedNfe } from "../types.js";
+import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr006LegalBasis } from "./legal-basis.js";
 import { describeRejection } from "./tax-slice.js";
 import type { NtValidation } from "./tax-slice.js";
@@ -33,6 +34,7 @@ function compareTotalField(
     foundCents,
     differenceCents: diffCents,
     legalBasis: buildCr006LegalBasis(),
+    action: FINDING_ACTIONS.wrongTotal(label, expectedCents, declaredCents === null),
   };
 }
 
@@ -60,6 +62,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
         expected: "Grupo <IBSCBSTot> informado",
         found: "ausente",
         legalBasis: buildCr006LegalBasis(),
+        action: FINDING_ACTIONS.missingTotals,
       },
     ];
   }

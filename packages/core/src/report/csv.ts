@@ -31,7 +31,14 @@ const OCCURRENCE_COLUMNS = [
   "mensagem",
 ] as const;
 const DUPLICATE_COLUMN = "repetida_de";
-const CSV_HEADERS = [...INVOICE_COLUMNS, ...OCCURRENCE_COLUMNS, DUPLICATE_COLUMN] as const;
+/** A última coluna: as posições das anteriores não mudam para quem importa o arquivo. */
+const ACTION_COLUMN = "o_que_fazer";
+const CSV_HEADERS = [
+  ...INVOICE_COLUMNS,
+  ...OCCURRENCE_COLUMNS,
+  DUPLICATE_COLUMN,
+  ACTION_COLUMN,
+] as const;
 
 type CsvColumn = (typeof CSV_HEADERS)[number];
 type CsvRecord = Partial<Record<CsvColumn, string>>;
@@ -74,8 +81,9 @@ function formatCsvCells(columns: readonly CsvColumn[], record: CsvRecord): strin
 /** Linhas de uma nota: as colunas dela se repetem em todas, então são escapadas uma só vez. */
 function createRowFormatter(invoice: CsvRecord): (occurrence: CsvRecord) => string {
   const prefix = formatCsvCells(INVOICE_COLUMNS, invoice);
-  const suffix = `${formatCsvCells([DUPLICATE_COLUMN], invoice).slice(0, -1)}\r\n`;
-  return (occurrence) => prefix + formatCsvCells(OCCURRENCE_COLUMNS, occurrence) + suffix;
+  const duplicate = formatCsvCells([DUPLICATE_COLUMN], invoice);
+  return (occurrence) =>
+    `${prefix}${formatCsvCells(OCCURRENCE_COLUMNS, occurrence)}${duplicate}${formatCsvCells([ACTION_COLUMN], occurrence).slice(0, -1)}\r\n`;
 }
 
 function buildInvoiceColumns(invoice: BatchInvoiceReport): CsvRecord {
@@ -108,6 +116,7 @@ function buildFindingColumns(finding: AuditFinding, legalBasisId: string): CsvRe
       differenceCents !== undefined ? formatSignedCentsForCsv(differenceCents) : "",
     fundamentacao: legalBasisId,
     mensagem: finding.message,
+    o_que_fazer: finding.action,
   };
 }
 
@@ -119,6 +128,7 @@ function buildNoticeColumns(notice: AuditNotice): CsvRecord {
     item: notice.itemNumber !== null ? String(notice.itemNumber) : "",
     campo: notice.group,
     mensagem: notice.message,
+    o_que_fazer: notice.action,
   };
 }
 
