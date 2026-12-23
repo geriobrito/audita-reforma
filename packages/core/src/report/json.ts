@@ -114,11 +114,12 @@ function buildJsonFinding(finding: AuditFinding, registry: LegalBasisRegistry): 
       : {}),
     legalBasisId: registry.register(finding.ruleCode, finding.legalBasis),
     message: finding.message,
+    action: finding.action,
   };
 }
 
-function buildJsonNotice({ code, itemNumber, group, message }: AuditNotice): object {
-  return { code, itemNumber, group, message };
+function buildJsonNotice({ code, itemNumber, group, message, action }: AuditNotice): object {
+  return { code, itemNumber, group, message, action };
 }
 
 /** Lista JSON com um elemento por linha. */

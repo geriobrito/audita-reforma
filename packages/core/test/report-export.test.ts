@@ -255,6 +255,35 @@ describe("CSV do relatório", () => {
     expect(rows[2]?.mensagem).toContain("LC 214/2025, art. 346");
   });
 
+  it("traz o que fazer na última coluna, só nas linhas de achado e de aviso", () => {
+    const wrong = auditNote({ cbsValue: "14.00", key: KEY });
+    const special = auditNfeXml(
+      buildNfe({ cst: "620", cClassTrib: "620001", inner: "<gIBSCBSMono/>" }),
+    );
+    const report = buildBatchReport([
+      toInvoice("a.xml", wrong),
+      toInvoice("b.xml", wrong),
+      toInvoice("c.xml", special),
+      toInvoice("d.xml", auditNote()),
+    ]);
+    const [header] = formatReportAsCsv(report).split("\r\n");
+    expect(header?.endsWith(";repetida_de;o_que_fazer")).toBe(true);
+    const rows = readCsv(report);
+    const actions = [...wrong.findings, ...wrong.findings, ...special.findings, ...special.notices];
+    expect(
+      rows
+        .filter(({ tipo_registro }) => ["divergencia", "aviso"].includes(tipo_registro!))
+        .map((row) => row.o_que_fazer),
+    ).toEqual(actions.map(({ action }) => action));
+    const others = rows.filter(
+      ({ tipo_registro }) => !["divergencia", "aviso"].includes(tipo_registro!),
+    );
+    expect(new Set(others.map((row) => row.tipo_registro))).toEqual(
+      new Set(["nota_repetida", "ok", "fundamentacao"]),
+    );
+    expect(others.every((row) => row.o_que_fazer === "")).toBe(true);
+  });
+
   it("sinaliza a nota repetida em todas as linhas dela", () => {
     const wrong = auditNote({ cbsValue: "14.00", key: KEY });
     const rows = readCsv(

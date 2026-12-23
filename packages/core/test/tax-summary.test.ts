@@ -173,7 +173,7 @@ describe("resumo por tributo no relatório do lote", () => {
     expect(limited?.taxes.map(({ status }) => status)).toEqual(["divergencia", "divergencia"]);
   });
 
-  it("não muda o formato do JSON", () => {
+  it("não aparece no JSON", () => {
     const invoice = createInvoiceReportFromAudit(
       "a.xml",
       "a.xml",
@@ -185,6 +185,12 @@ describe("resumo por tributo no relatório do lote", () => {
       }
     ).invoices;
     expect(parsed).not.toHaveProperty("taxes");
-    expect(Object.keys(parsed!.notices[0]!)).toEqual(["code", "itemNumber", "group", "message"]);
+    expect(Object.keys(parsed!.notices[0]!)).toEqual([
+      "code",
+      "itemNumber",
+      "group",
+      "message",
+      "action",
+    ]);
   });
 });
