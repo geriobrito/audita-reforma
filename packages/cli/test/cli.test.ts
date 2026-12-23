@@ -69,8 +69,25 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     // Sem dupla contagem: entram vIBSUF, vIBSMun e vIBS (CR005) e vCBS (CR004).
     // CR005: +0,30; CR004: +0,60; redução (IBS e CBS) divergente: -0,40 e -3,60; indevida: -0,60 e -5,40; ausente: +1,20 e +10,80
     // diferimento indevido: 0,00 e -9,00; devolução de tributo indevida: -0,20 e -1,80
-    expect(stdout).toContain("Diferença IBS (itens): líquida +R$ 0,66 | absoluta R$ 3,06");
-    expect(stdout).toContain("Diferença CBS (itens): líquida +R$ 29,22 | absoluta R$ 68,82");
+    // compra governamental com redução zerada: +0,36 e +37,62
+    expect(stdout).toContain(
+      [
+        "RESUMO FINAL",
+        "  Impacto das divergências",
+        "             Líquida  Absoluta",
+        "    IBS     +R$ 0,66   R$ 3,06",
+        "    CBS    +R$ 29,22  R$ 68,82",
+        "    Total  +R$ 29,88  R$ 71,88",
+        "  Na soma líquida, as notas destacaram R$ 29,88 a mais que o recalculado.",
+        "  É a diferença entre o destacado nas notas e o recalculado pelas regras, só nas 8 notas com divergência de valor. Não indica economia nem crédito.",
+        "  O impacto pode estar incompleto:",
+        "    - 20 notas não conferidas ficaram fora da soma.",
+        "    - 20 notas têm divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.",
+        "    - 2 notas com divergência também têm partes não conferidas.",
+        "",
+        "  Total de notas     : 56",
+      ].join("\n"),
+    );
     expect(stdout).toContain("Repetidas          : 0");
     // O texto de cada fundamentação aparece uma vez, no fim; o achado traz só o código.
     expect(stdout).toContain("      Fundamentação: CR004-1\n");
@@ -320,6 +337,38 @@ describe("@audita-reforma/cli — nota repetida e limite de ocorrências", () =>
     return dir;
   }
 
+  it.each<[string, string, string, readonly string[]]>([
+    [
+      "limpo",
+      "nfe-valida.xml",
+      "Nenhuma divergência de valor encontrada.",
+      [],
+    ],
+    [
+      "só com não conferida",
+      "nfe-cr007-compra-estado-2028.xml",
+      "Nenhuma divergência no valor do IBS e da CBS dos itens, no que foi possível conferir.",
+      ["1 nota não conferida ficou fora da soma."],
+    ],
+  ])("lote %s: impacto zero", (_label, fixture, headline, caveats) => {
+    const { stdout } = invokeCliInMemory(["conferir", path.join(FIXTURES_DIR, fixture)]);
+    expect(stdout).toMatch(/ {4}Total {2}R\$ 0,00 {3}R\$ 0,00\n/);
+    expect(stdout).toContain(`  ${headline}\n`);
+    expect(stdout.includes("O impacto pode estar incompleto:")).toBe(caveats.length > 0);
+    for (const caveat of caveats) {
+      expect(stdout).toContain(`    - ${caveat}\n`);
+    }
+  });
+
+  it("sem nenhum arquivo lido não mostra número; pasta vazia não mostra impacto", () => {
+    const dir = createTempDir("audita-impacto-");
+    expect(invokeCliInMemory(["conferir", dir], { cwd: dir }).stdout).not.toContain("Impacto");
+    fs.writeFileSync(path.join(dir, "ruim.xml"), "<NFe>", "utf8");
+    const { stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir });
+    expect(stdout).toContain("Impacto não calculado: nenhum arquivo do lote pôde ser lido.");
+    expect(stdout).not.toContain("Líquida");
+  });
+
   it("soma a nota repetida uma vez e a sinaliza no texto e no aviso de arquivo gravado", () => {
     const dir = createBatchDir();
     const text = invokeCliInMemory(["conferir", dir], { cwd: dir });
@@ -327,11 +376,13 @@ describe("@audita-reforma/cli — nota repetida e limite de ocorrências", () =>
     expect(text.stdout).toContain("Nota repetida   : Chave de acesso repetida: já consta em a.xml.");
     expect(text.stdout).toContain("Com divergências   : 2");
     expect(text.stdout).toContain("Repetidas          : 1");
-    expect(text.stdout).toContain("Diferença CBS (itens): líquida +R$ 0,60 | absoluta R$ 0,60");
+    expect(text.stdout).toMatch(/ {4}CBS {4}\+R\$ 0,60 {3}R\$ 0,60\n/);
+    expect(text.stdout).toContain("  Cada chave de acesso entra uma única vez nas diferenças.");
 
     const saved = invokeCliInMemory(["conferir", dir, "--saida", "r.json"], { cwd: dir });
     expect(saved.stdout).toContain("Repetidas: 1");
-    expect(saved.stdout).toContain("Diferença CBS (itens): líquida +R$ 0,60 | absoluta R$ 0,60");
+    expect(saved.stdout).toMatch(/^ {2}CBS {4}\+R\$ 0,60 {3}R\$ 0,60$/m);
+    expect(saved.stdout).toContain("\nNa soma líquida, as notas destacaram R$ 0,60 a mais que o recalculado.\n");
   });
 
   it("avisa os detalhes omitidos e mantém contadores, somas e código de saída", () => {
@@ -339,7 +390,7 @@ describe("@audita-reforma/cli — nota repetida e limite de ocorrências", () =>
     const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir, maxOccurrences: 0 });
     expect(exitCode).toBe(1);
     expect(stdout).toContain("Com divergências   : 2");
-    expect(stdout).toContain("Diferença CBS (itens): líquida +R$ 0,60");
+    expect(stdout).toContain("Na soma líquida, as notas destacaram R$ 0,60 a mais que o recalculado.");
     expect(stdout.match(/Detalhes omitidos: /g)).toHaveLength(2);
     expect(stdout).toMatch(/Atenção: \d+ ocorrências do lote sem detalhe/);
     expect(stdout).not.toContain("Mensagem:");

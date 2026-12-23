@@ -83,16 +83,30 @@ node packages/cli/dist/index.js conferir fixtures/nfe-valida.xml fixtures/nfe-cr
 - **`nao_conferido`**: XML válido sem divergências, mas com algo que esta versão não confere: grupos especiais fora do recálculo automático, grupo ausente cuja exigência não pôde ser confirmada, devolução de tributo (`gDevTrib`) anterior à proibição, tags fora do esquema oficial, data de emissão inválida ou alíquota nominal que diverge sem ser erro (nota de 2025, de 2027 em diante, de homologação ou dispensada pela NT; em nota de 2026, a divergência é erro da `CR007`). É também o caso das notas tributadas de janeiro e fevereiro de 2027, cujo calendário está em discussão no STF: o acordo homologado adia a cobrança para 01/03/2027, mas depende de referendo do plenário, e a alíquota do bimestre aguarda ato da Receita Federal e do CGIBS. O mesmo vale para as notas tributadas a partir de 2028, porque a alíquota da CBS ainda não foi publicada (avisos `NOT_CHECKED`, exibidos separadamente — nunca contados como divergência).
 - **`erro`**: falha individual ao ler, validar ou interpretar o arquivo (XML malformado, payload XXE/DTD bloqueado, arquivo acima do limite ou `.zip` recusado). Um arquivo ruim **não interrompe** o restante do lote.
 
-## Soma das diferenças de IBS e CBS
+## Impacto das divergências em reais
 
-O resumo final soma as diferenças (`encontrado − esperado`) no valor do imposto de cada item, em centavos inteiros (`BigInt`, sem ponto flutuante):
+O resumo final começa pelo impacto: a diferença entre o destacado nas notas e o recalculado pelas regras, com IBS, CBS e total. Não indica economia nem crédito. Exemplo:
+
+```text
+RESUMO FINAL
+  Impacto das divergências
+             Líquida  Absoluta
+    IBS     +R$ 0,66   R$ 3,06
+    CBS    +R$ 29,22  R$ 68,82
+    Total  +R$ 29,88  R$ 71,88
+  Na soma líquida, as notas destacaram R$ 29,88 a mais que o recalculado.
+```
+
+Logo abaixo, o resumo avisa quando o número pode estar incompleto: notas não conferidas, no todo ou em parte, arquivos com erro e divergências que não entram na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.
+
+A soma é das diferenças (`encontrado − esperado`) no valor do imposto de cada item, em centavos inteiros (`BigInt`, sem ponto flutuante):
 
 - **CBS**: `vCBS` (`CR004`).
 - **IBS**: `vIBSUF`, `vIBSMun` e `vIBS` (`CR005`). Não há dupla contagem: `vIBS` é conferido contra as parcelas declaradas na nota, então só entra na soma o erro próprio dele.
 - **Líquida e absoluta**: na líquida, diferenças a mais e a menos se compensam (+5,00 e −5,00 dão 0,00); a absoluta soma os valores sem sinal (10,00).
 - **Nota repetida**: se a mesma chave de acesso aparece em mais de um arquivo, só o primeiro entra na soma. Os demais continuam na lista e nos contadores, sinalizados como repetidos, com alerta se o resultado da conferência for diferente.
 
-Diferenças em `vDif`, nos totalizadores (`CR006`) e na alíquota nominal (`CR007`) não entram na soma.
+O recálculo usa a base e a alíquota informadas na nota. Diferenças em `vDif`, nos totalizadores (`CR006`) e na alíquota nominal (`CR007`) não entram na soma.
 
 ## Formato dos relatórios
 
