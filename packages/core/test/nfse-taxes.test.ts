@@ -78,6 +78,14 @@ describe("CR104 — CBS da NFS-e", () => {
     ]);
   });
 
+  it("falta da redução com alíquota cheia: aponta a redução e o valor, uma vez cada", () => {
+    const { uf, mun, ...codes } = REDUCED_60;
+    expect(summarize(audit({ ...codes, uf: uf!, mun: mun!, cbs: { value: "7.72" } }))).toEqual([
+      "CR104 IBSCBS.valores.fed.pRedAliqCBS",
+      "CR104 IBSCBS.totCIBS.gCBS.vCBS",
+    ]);
+  });
+
   it("aponta alíquota efetiva errada sem repetir o erro do valor", () => {
     const { findings } = audit({ cbs: { effective: "0.80" } });
     expect(findings).toHaveLength(1);

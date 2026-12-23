@@ -62,31 +62,33 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stderr).toBe("");
     expect(exitCode).toBe(1);
     expect(stdout).toContain("00.000.000/0001-91 — EMPRESA SINTETICA MODELO LTDA");
-    expect(stdout).toContain("Total de notas     : 57");
-    expect(stdout).toContain("OK                 : 7");
-    expect(stdout).toContain("Com divergências   : 28");
-    expect(stdout).toContain("Não conferidas     : 22");
+    expect(stdout).toContain("Total de notas     : 87");
+    expect(stdout).toContain("OK                 : 11");
+    expect(stdout).toContain("Com divergências   : 36");
+    expect(stdout).toContain("Não conferidas     : 40");
     expect(stdout).toContain("Erros              : 0");
     // Sem dupla contagem: entram vIBSUF, vIBSMun e vIBS (CR005) e vCBS (CR004).
     // CR005: +0,30; CR004: +0,60; redução (IBS e CBS) divergente: -0,40 e -3,60; indevida: -0,60 e -5,40; ausente: +1,20 e +10,80
     // diferimento indevido: 0,00 e -9,00; devolução de tributo indevida: -0,20 e -1,80
     // compra governamental com redução zerada: +0,36 e +37,62
+    // NFS-e: +1,00 de IBS (CR105) e +1,00 de CBS (CR104)
     expect(stdout).toContain(
       [
         "RESUMO FINAL",
         "  Impacto das divergências",
         "             Líquida  Absoluta",
-        "    IBS     +R$ 0,66   R$ 3,06",
-        "    CBS    +R$ 29,22  R$ 68,82",
-        "    Total  +R$ 29,88  R$ 71,88",
-        "  Na soma líquida, as notas destacaram R$ 29,88 a mais que o recalculado.",
-        "  É a diferença entre o destacado nas notas e o recalculado pelas regras, só nas 8 notas com divergência de valor. Não indica economia nem crédito.",
+        "    IBS     +R$ 1,66   R$ 4,06",
+        "    CBS    +R$ 30,22  R$ 69,82",
+        "    Total  +R$ 31,88  R$ 73,88",
+        "  Na soma líquida, as notas destacaram R$ 31,88 a mais que o recalculado.",
+        "  É a diferença entre o destacado nas notas e o recalculado pelas regras, só nas 10 notas com divergência de valor. Não indica economia nem crédito.",
         "  O impacto pode estar incompleto:",
-        "    - 22 notas não conferidas ficaram fora da soma.",
-        "    - 20 notas têm divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.",
+        "    - 40 notas não conferidas ficaram fora da soma.",
+        "    - 25 notas têm divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.",
+        "    - 1 NFS-e tem base de cálculo divergente, que não entra na soma: o impacto dela pode ser maior.",
         "    - 2 notas com divergência também têm partes não conferidas.",
         "",
-        "  Total de notas     : 57",
+        "  Total de notas     : 87",
       ].join("\n"),
     );
     expect(stdout).toContain("Repetidas          : 0");
@@ -100,6 +102,9 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout).toContain("[CR005]");
     expect(stdout).toContain("[CR006]");
     expect(stdout).toContain("[CR007]");
+    for (let rule = 101; rule <= 108; rule += 1) {
+      expect(stdout).toContain(`[CR${rule}]`);
+    }
   });
 
   it("mostra no terminal a mensagem do achado, com a ressalva do não contribuinte do ICMS", () => {
@@ -133,6 +138,23 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout.indexOf(ACTION_GUIDANCE)).toBeLessThan(stdout.indexOf("RESUMO FINAL"));
   });
 
+  it("NFS-e nacional: mostra a competência e não fala em item nem em total da NF-e", () => {
+    const run = (name: string) =>
+      invokeCliInMemory(["conferir", path.join(FIXTURES_DIR, `${name}.xml`)], { cwd: REPO_ROOT });
+    const wrong = run("nfse-cr101-sem-destaque");
+    expect(wrong.exitCode).toBe(1);
+    expect(wrong.stdout).toContain("  Competência     : 05/10/2026\n");
+    expect(wrong.stdout).toContain("[CR101] (erro) NFS-e | Campo: IBSCBS\n");
+    expect(wrong.stdout).not.toContain("Total da NF-e");
+
+    const notChecked = run("nfse-simples-nacional");
+    expect(notChecked.exitCode).toBe(0);
+    expect(notChecked.stdout).toContain("[NÃO CONFERIDO]");
+    expect(notChecked.stdout).toContain("[NOT_CHECKED] NFS-e (opSimpNac): NFS-e não conferida:");
+
+    expect(run("nfse-valida-1.02").stdout).toContain("[OK]");
+  });
+
   it("arquivo que não é NF-e: diz o que é, sem código no texto e com o código no CSV e no JSON", () => {
     const dir = createTempDir("audita-modelo-");
     const nfce = fs
@@ -142,7 +164,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     fs.writeFileSync(path.join(dir, "a-nfce.xml"), nfce, "utf8");
     fs.writeFileSync(path.join(dir, "b-cte.xml"), cte, "utf8");
     fs.writeFileSync(path.join(dir, "c-ruim.xml"), "<NFe>", "utf8");
-    const scope = "O Audita Reforma confere só NF-e, modelo 55, e não conferiu este arquivo.";
+    const scope = "O Audita Reforma confere só NF-e, modelo 55, e NFS-e do padrão nacional, e não conferiu este arquivo.";
 
     const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir });
     expect(exitCode).toBe(1);
@@ -316,11 +338,11 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
       invoices: Array<{ document: { issuer: { taxIdFormatted: string; name: string } | null } }>;
     };
     expect(parsed.schemaVersion).toBe(2);
-    expect(parsed.summary.totalInvoices).toBe(57);
-    expect(parsed.summary.totalIbsDifferenceCents).toBe(66);
-    expect(parsed.summary.totalCbsDifferenceCents).toBe(2922);
-    expect(parsed.summary.totalIbsDifferenceFormatted).toBe("+R$ 0,66");
-    expect(parsed.summary.totalCbsDifferenceFormatted).toBe("+R$ 29,22");
+    expect(parsed.summary.totalInvoices).toBe(87);
+    expect(parsed.summary.totalIbsDifferenceCents).toBe(166);
+    expect(parsed.summary.totalCbsDifferenceCents).toBe(3022);
+    expect(parsed.summary.totalIbsDifferenceFormatted).toBe("+R$ 1,66");
+    expect(parsed.summary.totalCbsDifferenceFormatted).toBe("+R$ 30,22");
     expect(parsed.invoices[0]?.document.issuer).toMatchObject({
       taxIdFormatted: "00.000.000/0001-91",
       name: "EMPRESA SINTETICA MODELO LTDA",

@@ -227,12 +227,15 @@ function evaluateReduction(
     }
   }
 
-  // Compara com a redução informada, para não repetir o erro de percentual.
+  // Compara com a redução informada, para não repetir o erro de percentual. Pelo mesmo motivo, sem
+  // redução informada, a alíquota cheia também é coerente.
   const expectedScale4 = calculateEffectiveRateScale4(
     slice.nominalRateScale4,
     declaredScale4 ?? officialScale4 ?? 0,
   );
-  if (Math.abs(slice.effectiveRateScale4 - expectedScale4) > RATE_ROUNDING_SCALE4) {
+  const isFullRate =
+    declaredScale4 === null && slice.effectiveRateScale4 === slice.nominalRateScale4;
+  if (!isFullRate && Math.abs(slice.effectiveRateScale4 - expectedScale4) > RATE_ROUNDING_SCALE4) {
     const expected = formatRateScale4Percent(expectedScale4);
     const found = formatRateScale4Percent(slice.effectiveRateScale4);
     findings.push(

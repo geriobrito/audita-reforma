@@ -35,7 +35,7 @@ describe("valor bruto do XML no relatório", () => {
       auditNfeXml(valid.replace("<mod>55</mod>", `<mod>${model}</mod>`));
     expect(audit("65")).toThrow("Este arquivo é uma NFC-e (nota fiscal de consumidor), modelo 65.");
     expect(audit(HUGE)).toThrow(
-      /^O modelo informado neste arquivo está fora do formato oficial\. O Audita Reforma confere só NF-e, modelo 55, e não conferiu este arquivo\.$/,
+      /^O modelo informado neste arquivo está fora do formato oficial\. O Audita Reforma confere só NF-e, modelo 55, e NFS-e do padrão nacional, e não conferiu este arquivo\.$/,
     );
   });
 

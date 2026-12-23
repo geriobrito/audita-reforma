@@ -79,7 +79,8 @@ describe("@audita-reforma/web — status geral no topo do detalhe", () => {
 });
 
 describe("@audita-reforma/web — arquivo que não é NF-e modelo 55", () => {
-  const SCOPE = "O Audita Reforma confere só NF-e, modelo 55, e não conferiu este arquivo.";
+  const SCOPE =
+    "O Audita Reforma confere só NF-e, modelo 55, e NFS-e do padrão nacional, e não conferiu este arquivo.";
 
   it.each([
     [
@@ -92,8 +93,12 @@ describe("@audita-reforma/web — arquivo que não é NF-e modelo 55", () => {
       "<cteProc><CTe><infCte><ide><mod>57</mod></ide></infCte></CTe></cteProc>",
       "Este arquivo é um CT-e (conhecimento de transporte), modelo 57.",
     ],
-    ["NFS-e", "<NFSe><infNFSe/></NFSe>", "Este arquivo é de NFS-e (nota fiscal de serviço)."],
-    ["outro XML", "<relatorio/>", "Este arquivo é um XML, mas não é uma NF-e."],
+    [
+      "NFS-e de prefeitura",
+      "<CompNfse><Nfse/></CompNfse>",
+      "Este arquivo é de NFS-e (nota fiscal de serviço), mas não está no leiaute nacional, como o formato próprio de uma prefeitura ou o da NFS-e Via.",
+    ],
+    ["outro XML", "<relatorio/>", "Este arquivo é um XML, mas não é uma NF-e nem uma NFS-e."],
   ])("%s: diz o que é, sem mostrar código", async (_label, xml, description) => {
     const report = await auditOne(xml);
     expect(report.summary.errorCount).toBe(1);

@@ -52,7 +52,7 @@ export function formatUsageHelp(): string {
     "  audita-reforma conferir <pasta-ou-arquivos...> [--formato texto|csv|json] [--saida <arquivo>]",
     "",
     "Comandos:",
-    "  conferir       Confere um ou mais XMLs de NF-e (modelo 55) ou pastas recursivamente",
+    "  conferir       Confere um ou mais XMLs de NF-e (modelo 55) e NFS-e nacional, ou pastas recursivamente",
     "",
     "Opções:",
     "  --formato      Formato da saída: texto (padrão), csv ou json",

@@ -1,7 +1,7 @@
 {
   "name": "@audita-reforma/cli",
   "version": "0.3.0",
-  "description": "CLI local de conferência em lote de XMLs de NF-e (modelo 55) para IBS e CBS da Reforma Tributária",
+  "description": "CLI local de conferência em lote de XMLs de NF-e (modelo 55) e NFS-e nacional para IBS e CBS da Reforma Tributária",
   "type": "module",
   "license": "MIT",
   "homepage": "https://auditareforma.com.br/",

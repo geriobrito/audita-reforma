@@ -2,11 +2,12 @@ import type { CoreErrorCode } from "../errors.js";
 import type { XmlElementNode } from "./parser.js";
 
 /**
- * Diz ao contador o que é um arquivo que não é NF-e modelo 55. O texto só usa os nomes desta lista
+ * Diz ao contador o que é um arquivo que não é NF-e modelo 55 nem NFS-e nacional. O texto só usa os nomes desta lista
  * e o número do modelo com dois dígitos: nada mais do XML é repetido.
  */
 
-const SCOPE = "O Audita Reforma confere só NF-e, modelo 55, e não conferiu este arquivo.";
+const SCOPE =
+  "O Audita Reforma confere só NF-e, modelo 55, e NFS-e do padrão nacional, e não conferiu este arquivo.";
 
 /** Modelos e nomes conforme o Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º. */
 const MODEL_NAMES: ReadonlyMap<string, string> = new Map([
@@ -44,8 +45,17 @@ const ROOT_DESCRIPTIONS: readonly { readonly root: RegExp; readonly description:
     root: /^enviNFe$/,
     description: "Este arquivo é um lote de envio. Selecione o XML de cada nota.",
   },
-  // Padrão nacional (NFSe e DPS) e os das prefeituras, que levam "Nfse" no nome da raiz.
-  { root: /nfse|^DPS$/i, description: "Este arquivo é de NFS-e (nota fiscal de serviço)." },
+  {
+    root: /^DPS$/,
+    description:
+      "Este arquivo é uma DPS (declaração que dá origem à NFS-e), e não a nota. Selecione o XML da NFS-e gerada.",
+  },
+  // Os formatos das prefeituras e o da NFS-e Via levam "Nfse" no nome da raiz.
+  {
+    root: /nfse/i,
+    description:
+      "Este arquivo é de NFS-e (nota fiscal de serviço), mas não está no leiaute nacional, como o formato próprio de uma prefeitura ou o da NFS-e Via.",
+  },
 ];
 
 /** Nos documentos fiscais, ide fica no máximo três níveis abaixo da raiz (cteProc/CTe/infCte/ide). */
@@ -75,8 +85,11 @@ export function describeOtherModel(model: string): string {
     : `Este arquivo é um documento fiscal de modelo ${model}, e não uma NF-e. ${SCOPE}`;
 }
 
-/** Mensagem para XML cuja raiz não é a de uma NF-e. */
+/** Mensagem para XML cuja raiz não é a de uma NF-e, na leitura que só aceita NF-e ou na geral. */
 export function describeOtherDocument(root: XmlElementNode): string {
+  if (root.name === "NFSe" && root.children.some(({ name }) => name === "infNFSe")) {
+    return "Este arquivo é uma NFS-e do padrão nacional, e não uma NF-e.";
+  }
   const known = ROOT_DESCRIPTIONS.find((item) => item.root.test(root.name));
   if (known) {
     return `${known.description} ${SCOPE}`;
@@ -84,7 +97,7 @@ export function describeOtherDocument(root: XmlElementNode): string {
   const model = findModel(root);
   return model !== null && /^[0-9]{2}$/.test(model) && model !== "55"
     ? describeOtherModel(model)
-    : `Este arquivo é um XML, mas não é uma NF-e. ${SCOPE}`;
+    : `Este arquivo é um XML, mas não é uma NF-e nem uma NFS-e. ${SCOPE}`;
 }
 
 const OTHER_DOCUMENT_CODES: ReadonlySet<string> = new Set<CoreErrorCode>([
