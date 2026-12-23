@@ -1,8 +1,5 @@
 import type { AuditFinding, AuditNotice } from "../types.js";
-import {
-  formatBigIntCentsBrl,
-  formatTaxId,
-} from "./format-helpers.js";
+import { formatBigIntCentsBrl, formatTaxId } from "./format-helpers.js";
 import { createLegalBasisRegistry, joinInParts } from "./parts.js";
 import type { LegalBasisRegistry } from "./parts.js";
 import type { BatchAuditReport, BatchInvoiceReport } from "./types.js";
@@ -67,10 +64,12 @@ function buildJsonInvoice(invoice: BatchInvoiceReport): object {
     file: invoice.displayPath,
     status: invoice.status,
     document: {
+      type: invoice.documentType,
       accessKey: invoice.accessKey,
       number: invoice.number,
       series: invoice.series,
       issuedAt: invoice.issuedAt,
+      competenceDate: invoice.competenceDate,
       issuer:
         invoice.issuerTaxId !== null || invoice.issuerName !== null
           ? {

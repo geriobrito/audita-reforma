@@ -31,13 +31,15 @@ const OCCURRENCE_COLUMNS = [
   "mensagem",
 ] as const;
 const DUPLICATE_COLUMN = "repetida_de";
-/** A última coluna: as posições das anteriores não mudam para quem importa o arquivo. */
 const ACTION_COLUMN = "o_que_fazer";
+/** Sempre no fim: as posições das anteriores não mudam para quem importa o arquivo. */
+const DOCUMENT_COLUMNS = ["tipo_documento", "data_competencia"] as const;
 const CSV_HEADERS = [
   ...INVOICE_COLUMNS,
   ...OCCURRENCE_COLUMNS,
   DUPLICATE_COLUMN,
   ACTION_COLUMN,
+  ...DOCUMENT_COLUMNS,
 ] as const;
 
 type CsvColumn = (typeof CSV_HEADERS)[number];
@@ -82,8 +84,9 @@ function formatCsvCells(columns: readonly CsvColumn[], record: CsvRecord): strin
 function createRowFormatter(invoice: CsvRecord): (occurrence: CsvRecord) => string {
   const prefix = formatCsvCells(INVOICE_COLUMNS, invoice);
   const duplicate = formatCsvCells([DUPLICATE_COLUMN], invoice);
+  const suffix = formatCsvCells(DOCUMENT_COLUMNS, invoice).slice(0, -1);
   return (occurrence) =>
-    `${prefix}${formatCsvCells(OCCURRENCE_COLUMNS, occurrence)}${duplicate}${formatCsvCells([ACTION_COLUMN], occurrence).slice(0, -1)}\r\n`;
+    `${prefix}${formatCsvCells(OCCURRENCE_COLUMNS, occurrence)}${duplicate}${formatCsvCells([ACTION_COLUMN], occurrence)}${suffix}\r\n`;
 }
 
 function buildInvoiceColumns(invoice: BatchInvoiceReport): CsvRecord {
@@ -91,13 +94,13 @@ function buildInvoiceColumns(invoice: BatchInvoiceReport): CsvRecord {
     arquivo: invoice.displayPath,
     chave_acesso: invoice.accessKey ?? "",
     emitente_documento:
-      invoice.issuerTaxId !== null
-        ? formatTaxId(invoice.issuerTaxId, invoice.issuerTaxIdType)
-        : "",
+      invoice.issuerTaxId !== null ? formatTaxId(invoice.issuerTaxId, invoice.issuerTaxIdType) : "",
     emitente_nome: invoice.issuerName ?? "",
     data_emissao: invoice.issuedAt ?? "",
     resultado: invoice.status,
     repetida_de: invoice.duplicateOf?.file ?? "",
+    tipo_documento: invoice.documentType ?? "",
+    data_competencia: invoice.competenceDate ?? "",
   };
 }
 

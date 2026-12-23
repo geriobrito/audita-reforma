@@ -287,7 +287,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     const csvWithoutBom = csvRaw.slice(1);
     const lines = csvWithoutBom.trim().split("\r\n");
     expect(lines[0]).toBe(
-      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de;o_que_fazer",
+      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de;o_que_fazer;tipo_documento;data_competencia",
     );
     // Verifica neutralização de formula injection + aspas dobradas RFC 4180
     expect(csvWithoutBom).toContain(`"'=CMD|"" /C calc""!A0;EMPRESA"`);
@@ -403,7 +403,7 @@ describe("@audita-reforma/cli — nota repetida e limite de ocorrências", () =>
     [
       "só com não conferida",
       "nfe-cr007-compra-estado-2028.xml",
-      "Nenhuma divergência no valor do IBS e da CBS dos itens, no que foi possível conferir.",
+      "Nenhuma divergência no valor do IBS e da CBS dos itens ou serviços, no que foi possível conferir.",
       ["1 nota não conferida ficou fora da soma."],
     ],
   ])("lote %s: impacto zero", (_label, fixture, headline, caveats) => {

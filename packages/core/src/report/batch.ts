@@ -10,11 +10,17 @@ import type {
   InvoiceAuditStatus,
 } from "./types.js";
 
-const CBS_VALUE_FIELD = "IBSCBS.gIBSCBS.gCBS.vCBS";
+const CBS_VALUE_FIELDS: ReadonlySet<string> = new Set([
+  "IBSCBS.gIBSCBS.gCBS.vCBS",
+  "IBSCBS.totCIBS.gCBS.vCBS",
+]);
 const IBS_VALUE_FIELDS: ReadonlySet<string> = new Set([
   "IBSCBS.gIBSCBS.gIBSUF.vIBSUF",
   "IBSCBS.gIBSCBS.gIBSMun.vIBSMun",
   "IBSCBS.gIBSCBS.vIBS",
+  "IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF",
+  "IBSCBS.totCIBS.gIBS.gIBSMunTot.vIBSMun",
+  "IBSCBS.totCIBS.gIBS.vIBSTot",
 ]);
 
 export interface ItemTaxDifferences {
@@ -31,11 +37,13 @@ function absolute(value: bigint): bigint {
 }
 
 /**
- * Soma as diferenças monetárias por item sem dupla contagem:
- * - CBS: CR004 em vCBS;
- * - IBS: CR005 em vIBSUF, vIBSMun e vIBS. Não se sobrepõem, porque vIBS é conferido contra as
- *   parcelas declaradas: a soma dos três equivale à diferença entre vIBS e o valor recalculado.
- * Ignora vDif, que já se reflete no imposto, e CR006, para não misturar totalização com apuração.
+ * Soma as diferenças monetárias, por item na NF-e e por nota na NFS-e, sem dupla contagem:
+ * - CBS: vCBS (CR004 e CR104);
+ * - IBS: vIBSUF, vIBSMun e o total deles, vIBS na NF-e (CR005) e vIBSTot na NFS-e (CR105 e CR106).
+ *   Não se sobrepõem, porque o total é conferido contra as parcelas declaradas: a soma dos três
+ *   equivale à diferença entre o total e o valor recalculado.
+ * Ignora vDif, que já se reflete no imposto, CR006, para não misturar totalização com apuração, e
+ * CR108, porque o imposto da NFS-e é recalculado sobre a base informada.
  */
 export function sumItemTaxDifferences(findings: readonly AuditFinding[]): ItemTaxDifferences {
   let ibsDifferenceCents = 0n;
@@ -48,10 +56,10 @@ export function sumItemTaxDifferences(findings: readonly AuditFinding[]): ItemTa
       continue;
     }
     const difference = BigInt(finding.differenceCents);
-    if (finding.ruleCode === "CR004" && finding.field === CBS_VALUE_FIELD) {
+    if (CBS_VALUE_FIELDS.has(finding.field)) {
       cbsDifferenceCents += difference;
       cbsAbsoluteDifferenceCents += absolute(difference);
-    } else if (finding.ruleCode === "CR005" && IBS_VALUE_FIELDS.has(finding.field)) {
+    } else if (IBS_VALUE_FIELDS.has(finding.field)) {
       ibsDifferenceCents += difference;
       ibsAbsoluteDifferenceCents += absolute(difference);
     }
@@ -65,7 +73,10 @@ export function sumItemTaxDifferences(findings: readonly AuditFinding[]): ItemTa
   };
 }
 
-export function classifyInvoiceStatus(errorCount: number, noticesCount: number): InvoiceAuditStatus {
+export function classifyInvoiceStatus(
+  errorCount: number,
+  noticesCount: number,
+): InvoiceAuditStatus {
   if (errorCount > 0) {
     return "divergencias";
   }
@@ -87,10 +98,12 @@ export function createInvoiceReportFromAudit(
     filePath,
     displayPath,
     status,
+    documentType: result.document.documentType ?? "NF-e",
     accessKey: result.document.accessKey,
     number: result.document.number,
     series: result.document.series,
     issuedAt: result.document.issuedAt,
+    competenceDate: result.document.competenceDate ?? null,
     issuerTaxId: issuer?.taxId ?? null,
     issuerTaxIdType: issuer?.taxIdType ?? null,
     issuerName: issuer?.name ?? null,
@@ -116,10 +129,12 @@ export function createErrorInvoiceReport(
     filePath,
     displayPath,
     status: "erro",
+    documentType: null,
     accessKey: null,
     number: null,
     series: null,
     issuedAt: null,
+    competenceDate: null,
     issuerTaxId: null,
     issuerTaxIdType: null,
     issuerName: null,

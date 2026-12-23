@@ -24,6 +24,11 @@ function hasValueDifference(invoice: BatchInvoiceReport): boolean {
   return invoice.ibsAbsoluteDifferenceCents > 0n || invoice.cbsAbsoluteDifferenceCents > 0n;
 }
 
+/** Base da NFS-e divergente (CR108): o imposto foi recalculado sobre a base informada. */
+function hasBaseDivergence(invoice: BatchInvoiceReport): boolean {
+  return invoice.findings.some(({ ruleCode }) => ruleCode === "CR108");
+}
+
 function buildRow(
   label: BatchImpactRow["label"],
   netCents: bigint,
@@ -46,7 +51,7 @@ function buildHeadline(netCents: bigint, absoluteCents: bigint, isComplete: bool
   }
   return isComplete
     ? "Nenhuma divergência de valor encontrada."
-    : "Nenhuma divergência no valor do IBS e da CBS dos itens, no que foi possível conferir.";
+    : "Nenhuma divergência no valor do IBS e da CBS dos itens ou serviços, no que foi possível conferir.";
 }
 
 function buildExplanation(valueDivergentCount: number): string {
@@ -62,7 +67,10 @@ function buildExplanation(valueDivergentCount: number): string {
 function buildCaveats(report: BatchAuditReport): readonly string[] {
   const { notCheckedCount, errorCount } = report.summary;
   const divergent = report.invoices.filter((invoice) => invoice.status === "divergencias");
-  const outsideSumCount = divergent.filter((invoice) => !hasValueDifference(invoice)).length;
+  const wrongBaseCount = divergent.filter(hasBaseDivergence).length;
+  const outsideSumCount = divergent.filter(
+    (invoice) => !hasValueDifference(invoice) && !hasBaseDivergence(invoice),
+  ).length;
   const partialCount = divergent.filter((invoice) => invoice.noticesCount > 0).length;
   const count = (value: number, singular: string, plural: string): readonly string[] =>
     value === 0 ? [] : [`${formatCount(value, singular, plural)}.`];
@@ -78,6 +86,11 @@ function buildCaveats(report: BatchAuditReport): readonly string[] {
       "notas têm divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada",
     ),
     ...count(
+      wrongBaseCount,
+      "NFS-e tem base de cálculo divergente, que não entra na soma: o impacto dela pode ser maior",
+      "NFS-e têm base de cálculo divergente, que não entra na soma: o impacto delas pode ser maior",
+    ),
+    ...count(
       partialCount,
       "nota com divergência também tem partes não conferidas",
       "notas com divergência também têm partes não conferidas",
@@ -91,7 +104,7 @@ function buildCaveats(report: BatchAuditReport): readonly string[] {
 }
 
 /**
- * Resume o impacto em reais das divergências de valor (CR004 e CR005) e diz o que ficou fora da
+ * Resume o impacto em reais das divergências de valor e diz o que ficou fora da
  * soma. Usa as somas do resumo, em que a nota repetida entra uma vez só. Lote vazio devolve null.
  */
 export function describeBatchImpact(report: BatchAuditReport): BatchImpact | null {
