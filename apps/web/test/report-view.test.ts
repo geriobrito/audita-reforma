@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { BatchAuditReport } from "@audita-reforma/core";
+import { getFindingScope, getNoticeScope } from "@audita-reforma/core";
+import type { BatchAuditReport, TaxName } from "@audita-reforma/core";
 import { BatchSummaryCards } from "../src/components/BatchSummaryCards";
 import { InvoiceDetailPanel } from "../src/components/InvoiceDetailPanel";
 import { InvoiceTable } from "../src/components/InvoiceTable";
@@ -166,6 +167,147 @@ describe("@audita-reforma/web — somas, nota repetida e detalhes omitidos", () 
       }),
     );
     expect(detail).toContain("desta nota sem detalhe");
-    expect(detail).not.toContain("Nenhuma divergência encontrada");
+    expect(detail).toContain('aria-label="CBS: Com divergência"');
+    expect(detail).not.toContain("Nenhuma divergência na CBS");
+  });
+});
+
+describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () => {
+  const DOCUMENT_FINDINGS = "Divergências da nota inteira";
+  const DOCUMENT_NOTICES = "Avisos da nota inteira";
+
+  async function renderDetails(...names: readonly string[]): Promise<readonly string[]> {
+    const report = await auditFixtures(...names);
+    return report.invoices.map((invoice) =>
+      renderToStaticMarkup(
+        createElement(InvoiceDetailPanel, { invoice, occurrenceLimit: report.occurrenceLimit }),
+      ),
+    );
+  }
+
+  /** Conteúdo do cartão de um tributo. */
+  function card(html: string, tax: TaxName): string {
+    return new RegExp(`<section class="tax-card" aria-label="${tax}: .*?</section>`).exec(html)?.[0] ?? "";
+  }
+
+  const statusOf = (html: string, tax: TaxName) =>
+    /aria-label="(?:IBS|CBS): ([^"]*)"/.exec(card(html, tax))?.[1];
+
+  function valueRow(html: string, label: string): readonly string[] {
+    const start = html.indexOf(`<dt>${label}</dt>`);
+    return start < 0
+      ? []
+      : [...html.slice(start, html.indexOf("</div>", start)).matchAll(/<dd>([^<]*)<\/dd>/g)].map(
+          (cell) => cell[1] ?? "",
+        );
+  }
+
+  it("nota conforme: dois cartões enxutos, sem seções de divergência ou aviso", async () => {
+    const [html = ""] = await renderDetails("nfe-valida");
+    expect(statusOf(html, "IBS")).toBe("Conforme");
+    expect(statusOf(html, "CBS")).toBe("Conforme");
+    expect(valueRow(card(html, "IBS"), "Alíquota")).toEqual(["UF 0,1000%", "Município 0,0000%"]);
+    expect(valueRow(card(html, "CBS"), "Alíquota")).toEqual(["0,9000%"]);
+    for (const tax of ["IBS", "CBS"] as const) {
+      expect(valueRow(card(html, tax), "Valor recalculado")).toEqual(
+        valueRow(card(html, tax), "Valor destacado"),
+      );
+    }
+    expect(html).toContain("Nenhuma divergência no IBS.");
+    expect(html).toContain("Nenhuma divergência na CBS.");
+    expect(html).not.toContain("<h4");
+    expect(html).not.toContain(DOCUMENT_FINDINGS);
+    expect(html).not.toContain(DOCUMENT_NOTICES);
+  });
+
+  it("divergência num tributo só fica no cartão dele", async () => {
+    const [onlyCbs = "", onlyIbs = ""] = await renderDetails(
+      "nfe-cr004-cbs-divergente",
+      "nfe-cr005-ibs-divergente",
+    );
+    expect([statusOf(onlyCbs, "IBS"), statusOf(onlyCbs, "CBS")]).toEqual([
+      "Conforme",
+      "Com divergência",
+    ]);
+    expect(card(onlyCbs, "CBS")).toContain("Divergências (1)");
+    expect(card(onlyCbs, "CBS")).toContain("Fundamentação:");
+    expect(card(onlyCbs, "CBS")).toContain("Parte da diferença está dentro da tolerância");
+    expect(card(onlyCbs, "IBS")).not.toContain("finding");
+    expect([statusOf(onlyIbs, "IBS"), statusOf(onlyIbs, "CBS")]).toEqual([
+      "Com divergência",
+      "Conforme",
+    ]);
+    expect(card(onlyIbs, "CBS")).not.toContain("finding");
+  });
+
+  it("divergência nos dois tributos aparece nos dois cartões", async () => {
+    const [html = ""] = await renderDetails("nfe-reducao-divergente");
+    for (const tax of ["IBS", "CBS"] as const) {
+      expect(statusOf(html, tax)).toBe("Com divergência");
+      expect(card(html, tax)).toContain("Divergências (");
+      expect(valueRow(card(html, tax), "Alíquota efetiva (com redução)")).not.toEqual([]);
+    }
+  });
+
+  it("parte não conferida: status em amarelo e motivo na nota inteira", async () => {
+    const [html = ""] = await renderDetails("nfe-calendario-tributada-janeiro-2027");
+    for (const tax of ["IBS", "CBS"] as const) {
+      expect(statusOf(html, tax)).toBe("Não conferido em parte");
+      expect(card(html, tax)).toContain("status-badge--nao_conferido");
+      expect(card(html, tax)).toContain("veja abaixo.");
+      expect(card(html, tax)).not.toContain("Nenhuma divergência");
+    }
+    expect(html.indexOf(DOCUMENT_NOTICES)).toBeGreaterThan(html.lastIndexOf("</section>"));
+  });
+
+  it("grupo ausente, total e código inválido ficam na nota inteira, antes dos cartões", async () => {
+    const details = await renderDetails(
+      "nfe-cr001-sem-ibscbs",
+      "nfe-cr006-total-divergente",
+      "nfe-cr002-cst-invalido",
+    );
+    for (const html of details) {
+      const position = html.indexOf(DOCUMENT_FINDINGS);
+      expect(position).toBeGreaterThan(-1);
+      expect(position).toBeLessThan(html.indexOf('class="tax-card"'));
+      expect(card(html, "IBS")).toContain("nota inteira que atinge o IBS: veja acima.");
+      expect(card(html, "CBS")).toContain("nota inteira que atinge a CBS: veja acima.");
+    }
+    expect(card(details[0]!, "IBS")).toContain("A nota não traz IBS no grupo");
+  });
+
+  it("diferimento: mostra o valor diferido e o que não foi recalculado", async () => {
+    const [missing = "", valid = ""] = await renderDetails(
+      "nfe-diferimento-ausente",
+      "nfe-diferimento-valida",
+    );
+    expect(valueRow(card(valid, "CBS"), "Valor diferido")).toEqual(["R$ 3,60"]);
+    expect(valueRow(card(missing, "CBS"), "Valor recalculado")[0]).toMatch(/^Não recalculado/);
+    expect(statusOf(missing, "CBS")).toBe("Com divergência, não conferido em parte");
+  });
+
+  it("em todas as fixtures, cada achado e aviso aparece uma vez e nunca sob cartão verde", async () => {
+    const names = fs
+      .readdirSync(FIXTURES_DIR)
+      .filter((name) => name.endsWith(".xml"))
+      .map((name) => name.replace(/\.xml$/, ""));
+    const report = await auditFixtures(...names);
+    for (const invoice of report.invoices) {
+      const html = renderToStaticMarkup(
+        createElement(InvoiceDetailPanel, { invoice, occurrenceLimit: report.occurrenceLimit }),
+      );
+      const count = (pattern: RegExp) => (html.match(pattern) ?? []).length;
+      expect(count(/<li class="finding"/g), invoice.displayPath).toBe(invoice.findings.length);
+      expect(count(/<li><strong>/g), invoice.displayPath).toBe(invoice.notices.length);
+
+      const scopes = [
+        ...invoice.findings.map(getFindingScope),
+        ...invoice.notices.map(getNoticeScope),
+      ];
+      for (const tax of ["IBS", "CBS"] as const) {
+        const isReached = scopes.some((scope) => scope.tax === null || scope.tax === tax);
+        expect(card(html, tax).includes("status-badge--ok"), invoice.displayPath).toBe(!isReached);
+      }
+    }
   });
 });

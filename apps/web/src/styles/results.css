@@ -509,7 +509,6 @@
   color: var(--err-fg);
 }
 
-.detail-panel__ok-text,
 .detail-panel__error-line,
 .detail-panel__notice-hint {
   margin: 0;
@@ -622,6 +621,95 @@
 
 .detail-block--notices code {
   background-color: rgba(255, 255, 255, 0.75);
+}
+
+/* Um cartão por tributo no detalhe da nota */
+.tax-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.tax-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.2rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+}
+
+.tax-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.tax-card__title {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--navy);
+}
+
+.tax-card__status {
+  white-space: normal;
+}
+
+.tax-card__values {
+  margin: 0;
+}
+
+.tax-card__values > div {
+  display: grid;
+  grid-template-columns: fit-content(60%) minmax(0, 1fr);
+  gap: 0 1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.tax-card__values dt {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.tax-card__values dd {
+  grid-column: 2;
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.tax-card__note,
+.tax-cards__footnote {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.tax-cards__footnote {
+  color: var(--text-secondary);
+}
+
+.tax-card__subtitle {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  color: var(--navy);
+}
+
+.tax-card__subtitle.detail-panel__title--notice {
+  margin: 0;
+  color: var(--warn-fg);
+}
+
+@media (min-width: 761px) {
+  .tax-card .finding__values {
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  }
 }
 
 @media (min-width: 1140px) {
@@ -764,6 +852,14 @@
 
   .detail-panel {
     padding: 1.1rem;
+  }
+
+  .tax-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tax-card {
+    padding: 1.1rem 1rem;
   }
 
   .finding__values {
