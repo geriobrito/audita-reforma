@@ -12,7 +12,7 @@ Use o canal privado oficial do GitHub:
 
 ## Aviso importante sobre dados fiscais e XML
 
-> **Nunca anexe XML real de cliente**, chaves privadas ou certificados digitais (`.pfx`, `.p12`, `.pem`, `.key`, etc.) em issues públicas, pull requests ou relatos de segurança. Utilize sempre exemplos sintéticos e anonimizados.
+> **Nunca anexe XML real de cliente**, chaves privadas ou certificados digitais (`.pfx`, `.p12`, `.pem`, `.key`, etc.) em issues públicas, pull requests ou relatos de segurança. Utilize sempre exemplos sintéticos.
 
 ## Versões suportadas
 
