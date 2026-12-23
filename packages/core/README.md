@@ -128,6 +128,8 @@ O relatório em lote detalha até 200.000 ocorrências (`DEFAULT_BATCH_LIMITS.ma
 
 `describeBatchImpact(report)` resume o impacto em reais do lote: linhas de IBS, CBS e total (líquida e absoluta, já formatadas), a frase que explica o número e o que ficou fora da soma (`caveats`). O site e a CLI usam os mesmos textos. A soma cobre só o valor do IBS e da CBS dos itens (`CR004` e `CR005`), recalculado com a base e a alíquota informadas na nota.
 
+Cada achado e cada aviso traz em `action` o que fazer. No achado, é a correção, e o código, o percentual ou o valor indicado vem da tabela oficial, da lei ou do recálculo. No aviso, é só o que conferir. Quando a resposta depende de algo fora da nota, o texto pede a confirmação. Mostre `ACTION_GUIDANCE` junto das ações: ela diz que o texto parte só dos dados da nota e não substitui a análise do contador.
+
 `auditNfeXml(xml).taxes` traz um resumo do IBS e outro da CBS, com a base, as alíquotas, o valor destacado e o recalculado, somados dos itens. O campo `status` de cada um diz:
 
 | `status` | Quando |

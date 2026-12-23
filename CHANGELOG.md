@@ -12,6 +12,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 - **Impacto em reais no resumo do lote:** o topo mostra quanto o IBS e a CBS destacados diferem do recalculado, com o total. Se houver nota não conferida ou divergência que não entra na soma, o resumo avisa que o número pode estar incompleto.
 - **Detalhe da nota por tributo:** cada nota mostra um cartão para o IBS e outro para a CBS, com status, base, alíquota, valor destacado e recalculado. Se parte do tributo não foi conferida, o status diz isso.
+- **O que fazer em cada caso:** cada divergência traz uma orientação prática de correção, e cada aviso diz o que conferir. Quando a resposta depende de algo fora da nota, o texto pede a confirmação.
 - **Alíquota errada em nota de 2026 agora é erro:** antes era só aviso. Valem 0,1% de IBS e 0,9% de CBS. Notas de homologação e as que a Nota Técnica dispensa continuam com aviso.
 - **Nota com diferimento agora sai como "Não conferida":** as tabelas oficiais e a Nota Técnica não trazem o percentual de diferimento. O valor é recalculado com o percentual da nota, e o aviso pede a conferência dele.
 - **Redução da base de cálculo agora gera aviso:** a nota sai como "Não conferida", porque o valor da redução depende da nota de aquisição do bem. O imposto é recalculado com a redução informada na nota.
@@ -28,6 +29,8 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 - **Regra nova `CR007`**: `RuleCode` ganha `"CR007"`, e nota de 2026 com alíquota nominal divergente passa de `nao_conferido` a `divergencias`. Na CLI, o código de saída desse lote passa de `0` a `1`. O achado não traz valor em reais nem entra nas somas de diferença.
 - **Aviso novo `pDif`**: `AuditNotice.group` ganha `"pDif"`, e nota com diferimento e contas corretas passa de `ok` a `nao_conferido`. O código de saída da CLI não muda. Trate o valor novo em `switch` exaustivo.
 - **Aviso novo `gRedBC`**: `AuditNotice.group` ganha `"gRedBC"`, e nota com redução da base e contas corretas passa de `ok` a `nao_conferido`. O código de saída da CLI não muda. Trate o valor novo em `switch` exaustivo.
+- **`AuditFinding` e `AuditNotice`** ganham o campo obrigatório `action`. Só muda algo para quem monta esses objetos no próprio código. Três orientações que estavam em `message` passam para ele: nota de ajuste ou de MEI com `IBSCBS`, alíquota de compra governamental e alíquota em nota que a NT dispensa da regra.
+- **Relatório CSV**: ganha a coluna `o_que_fazer`, a última. As posições das outras não mudam.
 - **`ParsedIbsCbsDetails`** ganha o campo obrigatório `hasBaseReduction`, que distingue `gRedBC` vazio de ausente. Só muda algo para quem monta esse objeto no próprio código.
 - **`@audita-reforma/cli`, formato texto**: as linhas `Diferença IBS (itens)` e `Diferença CBS (itens)` dão lugar ao bloco `Impacto das divergências`, no começo do resumo. CSV, JSON e códigos de saída não mudam.
 - **`AuditResult` e `BatchInvoiceReport`** ganham o campo obrigatório `taxes`. Só muda algo para quem monta esses objetos no próprio código, por exemplo em testes. CSV, JSON e CLI não mudam.
@@ -35,6 +38,7 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 
 ### Adicionado
 
+- **O que fazer** em cada achado e aviso: o núcleo gera o texto em `action`, e site, CLI, CSV (`o_que_fazer`) e JSON (`action`, com `schemaVersion` ainda 2) usam o mesmo. `ACTION_GUIDANCE` traz a orientação geral, mostrada uma vez por nota no site e uma vez no relatório de texto.
 - **Impacto das divergências** (`describeBatchImpact` em `@audita-reforma/core`): IBS, CBS e total, líquido e absoluto, com as frases que o site e a CLI mostram no topo do resumo.
 - **Resumo por tributo** em `@audita-reforma/core`: `taxes` traz, para o IBS e para a CBS, a situação e os valores somados dos itens. `AuditNotice` ganha `tax`, opcional, quando o aviso é de um tributo só. `getFindingScope()` e `getNoticeScope()` dizem que tributo cada achado ou aviso atinge.
 - **Tabela oficial de alíquotas da CBS (IT 2026.002 v1.00)** em `@audita-reforma/dados`, com proveniência e hashes: `CBS_RATE_ENTRIES` e `findCbsRate()`. Ela traz 0,9% para 2026 e "aguarda legislação" para 2027, que entra sem número.
