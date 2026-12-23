@@ -3,8 +3,10 @@ import {
   formatIssuedAtPtBr,
   formatStatusLabel,
   formatTaxId,
+  isOtherDocumentError,
 } from "@audita-reforma/core";
-import type { BatchAuditReport, BatchInvoiceReport, InvoiceAuditStatus } from "@audita-reforma/core";
+import type { BatchAuditReport, BatchInvoiceReport } from "@audita-reforma/core";
+import { STATUS_SYMBOL } from "../invoice-status";
 import { filterInvoicesByStatus } from "../web-batch";
 import type { StatusFilter } from "../web-batch";
 import { InvoiceDetailPanel } from "./InvoiceDetailPanel";
@@ -13,16 +15,11 @@ interface InvoiceTableProps {
   readonly report: BatchAuditReport;
 }
 
-const STATUS_SYMBOL: Record<InvoiceAuditStatus, string> = {
-  ok: "✓",
-  divergencias: "!",
-  nao_conferido: "i",
-  erro: "×",
-};
-
 function summarizeInvoiceOccurrences(invoice: BatchInvoiceReport): string {
   if (invoice.error) {
-    return `Erro ${invoice.error.code}`;
+    return isOtherDocumentError(invoice.error.code)
+      ? "Não é NF-e modelo 55"
+      : `Erro ${invoice.error.code}`;
   }
   const parts: string[] = [];
   if (invoice.findingsCount > 0) {

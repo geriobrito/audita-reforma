@@ -4,9 +4,11 @@ import {
   describeInvoiceOmission,
   getFindingScope,
   getNoticeScope,
+  isOtherDocumentError,
 } from "@audita-reforma/core";
 import type { BatchInvoiceReport, OccurrenceScope, TaxName } from "@audita-reforma/core";
 import { FindingList, NoticeList } from "./FindingList";
+import { InvoiceStatusHeader } from "./InvoiceStatusHeader";
 import { TaxCard } from "./TaxCard";
 
 interface InvoiceDetailPanelProps {
@@ -24,6 +26,13 @@ function reaches({ tax }: OccurrenceScope, target: TaxName): boolean {
 }
 
 export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPanelProps) {
+  if (invoice.error && isOtherDocumentError(invoice.error.code)) {
+    return (
+      <div className="detail-panel">
+        <InvoiceStatusHeader invoice={invoice} />
+      </div>
+    );
+  }
   if (invoice.error) {
     return (
       <div className="detail-panel detail-panel--error">
@@ -41,6 +50,8 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
 
   return (
     <div className="detail-panel">
+      <InvoiceStatusHeader invoice={invoice} />
+
       {invoice.duplicateOf !== null && (
         <p className="omission-note">{describeDuplicateInvoice(invoice.duplicateOf)}</p>
       )}

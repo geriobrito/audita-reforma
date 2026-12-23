@@ -495,6 +495,76 @@
   }
 }
 
+/* Situação geral da nota, no topo do detalhe */
+.invoice-status {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: var(--radius-md);
+}
+
+.invoice-status__symbol {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--on-navy);
+}
+
+.invoice-status__title {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.invoice-status__text {
+  margin: 0.15rem 0 0;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.invoice-status--ok {
+  color: var(--ok-fg);
+  background-color: var(--ok-bg);
+}
+
+.invoice-status--ok .invoice-status__symbol {
+  background-color: var(--ok-solid);
+}
+
+.invoice-status--divergencias {
+  color: var(--div-fg);
+  background-color: var(--div-bg);
+}
+
+.invoice-status--divergencias .invoice-status__symbol {
+  background-color: var(--div-solid);
+}
+
+.invoice-status--nao_conferido {
+  color: var(--warn-fg);
+  background-color: var(--warn-bg);
+}
+
+.invoice-status--nao_conferido .invoice-status__symbol {
+  background-color: var(--warn-solid);
+}
+
+.invoice-status--erro {
+  color: var(--err-fg);
+  background-color: var(--err-bg);
+}
+
+.invoice-status--erro .invoice-status__symbol {
+  background-color: var(--err-solid);
+}
+
 .detail-panel__title {
   margin: 0 0 0.6rem;
   font-size: 1.1rem;
@@ -910,7 +980,8 @@
   .metric-box,
   .impact__panel,
   .filter-pill,
-  .detail-panel {
+  .detail-panel,
+  .invoice-status {
     border: 1px solid CanvasText;
   }
 
