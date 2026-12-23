@@ -240,7 +240,6 @@ function extractDeclaration(ibsCbs: XmlElementNode | null): ParsedNfseDeclaratio
     cClassTrib: readMovedText("cClassTrib", places),
     hasDeferral: findPath(group, ["gDif"], groupContext) !== null,
     hasRegularTaxation: findPath(group, ["gTribRegular"], groupContext) !== null,
-    hasPresumedCredit: readText(group, "cCredPres", groupContext) !== null,
     hasFreeTradeZoneFlag: readText(ibsCbs, "indZFMALC", DECLARED) !== null,
   };
 }
@@ -309,7 +308,14 @@ function extractContent(
   calculated: XmlElementNode | null,
 ): ParsedNfseContent {
   const valores = findPath(calculated, ["valores"], CALCULATED);
-  const totals = findPath(calculated, ["totCIBS"], CALCULATED);
+  // totCIBS e vTotNF são obrigatórios nos dois leiautes sempre que há grupo calculado.
+  const totals =
+    calculated === null ? null : requireUniqueChild(calculated, "totCIBS", CALCULATED);
+  const totalsContext = `${CALCULATED}/totCIBS`;
+  const gIbs = findPath(totals, ["gIBS"], totalsContext);
+  const gCbs = findPath(totals, ["gCBS"], totalsContext);
+  const taxes = extractTaxes(valores, totals);
+  const declaredGroup = findPath(declared, ["valores", "trib", "gIBSCBS"], DECLARED);
   const unrecognizedTags = [
     ...collectUnrecognizedTags(calculated, CALCULATED),
     ...collectUnrecognizedTags(declared, DECLARED),
@@ -317,8 +323,14 @@ function extractContent(
   return {
     declaration: extractDeclaration(declared),
     hasCalculatedGroup: calculated !== null,
-    taxes: extractTaxes(valores, totals),
-    totalCents: readCents(totals, "vTotNF", `${CALCULATED}/totCIBS`),
+    taxes,
+    hasIncompleteTaxes:
+      taxes === null && [valores, gIbs, gCbs].some((group) => group !== null),
+    hasPresumedCredit:
+      readText(declaredGroup, "cCredPres", `${DECLARED}/valores/trib/gIBSCBS`) !== null ||
+      findPath(gIbs, ["gIBSCredPres"], `${totalsContext}/gIBS`) !== null ||
+      findPath(gCbs, ["gCBSCredPres"], `${totalsContext}/gCBS`) !== null,
+    totalCents: totals === null ? null : requireCents(totals, "vTotNF", totalsContext),
     amounts: extractAmounts(infNfse, infDps, declared, valores),
     unrecognizedTags: [...new Set(unrecognizedTags)],
   };

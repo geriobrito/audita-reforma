@@ -25,7 +25,17 @@ export const OFFICIAL_SOURCE_HOSTS: readonly string[] = [
   "www.planalto.gov.br",
   "www.nfe.fazenda.gov.br",
   "legis.senado.leg.br",
+  "www.gov.br",
 ];
+
+/** Portal da NFS-e: só páginas. Os arquivos mudam de nome a cada versão e não viram link. */
+const NFSE_PORTAL = "https://www.gov.br/nfse/pt-br";
+const NFSE_DOCUMENTATION_URL = `${NFSE_PORTAL}/biblioteca/documentacao-tecnica/documentacao-atual`;
+/** Comunicados do Comitê Gestor da NFS-e, pela data. Os endereços são os do portal, sem correção. */
+const NFSE_NOTICES: Readonly<Record<string, string>> = {
+  "07/08/2026": `${NFSE_PORTAL}/noticias/cgnfs-e-orienta-sobre-os-prazos-para%20destaque-de-ibs-cbs-nas-notas-fiscais-de-servico`,
+  "29/10/2026": `${NFSE_PORTAL}/noticias/nfs-e-nacional-confira-oas-rientacoes-sobre-leiaute-em-producao-regras-de-preenchimento-de-ibs-cbs-e-status-da-nota-tecnica-009`,
+};
 
 const LC_214_URL = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm";
 const LC_214_LAST_ARTICLE = 544;
@@ -72,6 +82,8 @@ const CITATION = new RegExp(
     String.raw`NT (?<note>\d{4}\.\d{3})(?: v(?<noteVersion>\d+\.\d+))?(?![\dA-Za-z]|\.\d| v\d)`,
     String.raw`(?<report>IT \d{4}\.\d{3} v\d+\.\d+)(?![\dA-Za-z]|\.\d)`,
     String.raw`Ato Conjunto (?:RFB/CGIBS )?nº (?<act>\d+)/2026`,
+    String.raw`(?<nfseAnnex>Anexo I da NFS-e)`,
+    String.raw`Comunicado do CGNFS-e de (?<nfseNotice>\d{2}/\d{2}/\d{4})`,
     String.raw`(?<resolution>Resolução do Senado Federal nº 61, de 2026)`,
   ].join("|"),
   "g",
@@ -124,7 +136,7 @@ function findTableUrl(documentVersion: string): string | null {
 
 function resolveCitation(match: RegExpExecArray): LegalCitationPart[] {
   const text = match[0];
-  const { open, word, articles, note, noteVersion, report, act } = match.groups ?? {};
+  const { open, word, articles, note, noteVersion, report, act, nfseAnnex, nfseNotice } = match.groups ?? {};
   if (articles !== undefined) {
     return splitArticles(open ?? "", word ?? "", articles);
   }
@@ -136,6 +148,12 @@ function resolveCitation(match: RegExpExecArray): LegalCitationPart[] {
   }
   if (act !== undefined) {
     return [createPart(text, JOINT_ACTS[act] ?? null, "pdf")];
+  }
+  if (nfseAnnex !== undefined) {
+    return [createPart(text, NFSE_DOCUMENTATION_URL, "page")];
+  }
+  if (nfseNotice !== undefined) {
+    return [createPart(text, NFSE_NOTICES[nfseNotice] ?? null, "page")];
   }
   return [createPart(text, SENATE_RESOLUTION_61_URL, "page")];
 }

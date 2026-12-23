@@ -15,13 +15,17 @@ import { CORE_VERSION } from "../core-version.js";
 import { summarizeTaxes } from "../tax-summary.js";
 import { listUnrecognizedTags } from "../unrecognized-tags.js";
 import { NFSE_NOTICE_ACTIONS } from "./actions.js";
+import { evaluateCr101 } from "./cr101.js";
+import type { NfseEvaluation } from "./cr101.js";
 import { findOutOfScopeNotices } from "./scope.js";
 
 function toTaxSlice(slice: ParsedNfseTaxSlice): ParsedTaxSlice {
   return {
     nominalRateScale4: slice.nominalRateScale4,
     deferral:
-      slice.deferralCents > 0 ? { deferralRateScale4: 0, deferralCents: slice.deferralCents } : null,
+      slice.deferralCents > 0
+        ? { deferralRateScale4: 0, deferralCents: slice.deferralCents }
+        : null,
     refund: null,
     reduction: {
       reductionRateScale4: slice.reductionRateScale4 ?? 0,
@@ -67,13 +71,21 @@ function buildUnrecognizedTagsNotice(tags: readonly string[]): readonly AuditNot
  * desse escopo, a nota sai só com avisos NOT_CHECKED.
  */
 export function auditParsedNfse(nfse: ParsedNfse): AuditResult {
-  const { content } = nfse;
+  const { content, layout } = nfse;
   const findings: AuditFinding[] = [];
   const notices: AuditNotice[] = [...findOutOfScopeNotices(nfse)];
-  const isInScope = notices.length === 0 && content !== null;
-  const recalculated: { IBS: number | null; CBS: number | null } = { IBS: null, CBS: null };
+  const isInScope = notices.length === 0 && content !== null && layout !== null;
+  const recalculated: { IBS: number | null; CBS: number | null } = {
+    IBS: null,
+    CBS: null,
+  };
 
+  const add = (evaluation: NfseEvaluation): void => {
+    findings.push(...evaluation.findings);
+    notices.push(...evaluation.notices);
+  };
   if (isInScope) {
+    add(evaluateCr101(nfse, content, layout));
     notices.push(...buildUnrecognizedTagsNotice(content.unrecognizedTags));
   }
 
@@ -96,9 +108,7 @@ export function auditParsedNfse(nfse: ParsedNfse): AuditResult {
     notices,
     taxes: summarizeTaxes(
       taxes === null ? [] : [toSummaryDetails(taxes)],
-      taxes === null
-        ? { IBS: [], CBS: [] }
-        : { IBS: [recalculated.IBS], CBS: [recalculated.CBS] },
+      taxes === null ? { IBS: [], CBS: [] } : { IBS: [recalculated.IBS], CBS: [recalculated.CBS] },
       findings,
       notices,
     ),

@@ -221,7 +221,6 @@ export interface ParsedNfseDeclaration {
   readonly cClassTrib: string | null;
   readonly hasDeferral: boolean;
   readonly hasRegularTaxation: boolean;
-  readonly hasPresumedCredit: boolean;
   /** Campo indZFMALC, da NT 007, que os esquemas em produção não têm. */
   readonly hasFreeTradeZoneFlag: boolean;
 }
@@ -254,7 +253,11 @@ export interface ParsedNfseContent {
   readonly hasCalculatedGroup: boolean;
   /** null quando o grupo calculado não traz base, alíquotas e valores. */
   readonly taxes: ParsedNfseTaxes | null;
-  /** Total da nota (vTotNF). */
+  /** Só parte da base, das alíquotas e dos valores foi informada. */
+  readonly hasIncompleteTaxes: boolean;
+  /** Crédito presumido declarado pelo emitente ou calculado pelo sistema. */
+  readonly hasPresumedCredit: boolean;
+  /** Total da nota (vTotNF); null quando não há grupo calculado. */
   readonly totalCents: number | null;
   readonly amounts: ParsedNfseAmounts;
   /** Tags fora do esquema oficial, com o caminho a partir de infNFSe ou de infDPS. */
@@ -284,7 +287,23 @@ export interface ParsedNfse {
   readonly content: ParsedNfseContent | null;
 }
 
-export type RuleCode = "CR001" | "CR002" | "CR003" | "CR004" | "CR005" | "CR006" | "CR007";
+/** CR001 a CR007 conferem a NF-e; CR101 a CR108, a NFS-e nacional. */
+export type RuleCode =
+  | "CR001"
+  | "CR002"
+  | "CR003"
+  | "CR004"
+  | "CR005"
+  | "CR006"
+  | "CR007"
+  | "CR101"
+  | "CR102"
+  | "CR103"
+  | "CR104"
+  | "CR105"
+  | "CR106"
+  | "CR107"
+  | "CR108";
 
 export type FindingSeverity = "error" | "warning";
 

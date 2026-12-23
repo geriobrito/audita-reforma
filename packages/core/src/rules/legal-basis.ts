@@ -13,7 +13,7 @@ export const NFE_SCHEMA_PROVENANCE: SchemaProvenance = {
   sha256: "dcc86a2234395c6bb8ef8d45ca78adadc41bc384893c96dbf6100bafa134ce61",
 };
 
-const LC_CONSOLIDATED =
+export const LC_CONSOLIDATED =
   "LC 214/2025 (com redação consolidada pela LC 227/2026, de 13/01/2026, art. 174)";
 
 function getOfficialTableProvenance(

@@ -48,7 +48,6 @@ describe("leitura da NFS-e nacional", () => {
       cClassTrib: "200028",
       hasDeferral: false,
       hasRegularTaxation: false,
-      hasPresumedCredit: false,
       hasFreeTradeZoneFlag: false,
     });
     expect(nfse.content?.taxes).toEqual({
@@ -81,7 +80,12 @@ describe("leitura da NFS-e nacional", () => {
       unconditionalDiscountCents: 0,
       issCents: 5_000,
       issTaxationType: "1",
-      pisCofins: { cst: "01", pisCents: 1_650, cofinsCents: 7_600, retentionType: "0" },
+      pisCofins: {
+        cst: "01",
+        pisCents: 1_650,
+        cofinsCents: 7_600,
+        retentionType: "0",
+      },
       hasBaseAdjustment: false,
       netCents: 100_000,
     });
@@ -90,18 +94,46 @@ describe("leitura da NFS-e nacional", () => {
   });
 
   it.each<[string, NfseOptions]>([
-    ["dedução do leiaute 1.01", { layout: "1.01", extra: { adjustment: "<vDedRed><vDR>1.00</vDR></vDedRed>" } }],
-    ["ajuste do leiaute 1.02", { extra: { adjustment: "<vAjusteBC><vAjusteBCISSQN>1.00</vAjusteBCISSQN></vAjusteBC>" } }],
+    [
+      "dedução do leiaute 1.01",
+      {
+        layout: "1.01",
+        extra: { adjustment: "<vDedRed><vDR>1.00</vDR></vDedRed>" },
+      },
+    ],
+    [
+      "ajuste do leiaute 1.02",
+      {
+        extra: {
+          adjustment: "<vAjusteBC><vAjusteBCISSQN>1.00</vAjusteBCISSQN></vAjusteBC>",
+        },
+      },
+    ],
     ["reembolso declarado", { layout: "1.01", extra: { declaredValues: "<gReeRepRes/>" } }],
-    ["reembolso calculado", { layout: "1.01", extra: { calculatedValues: "<vCalcReeRepRes>1.00</vCalcReeRepRes>" } }],
-    ["ajuste calculado", { extra: { calculatedValues: "<vCalcAjusteBCIBSCBS>1.00</vCalcAjusteBCIBSCBS>" } }],
+    [
+      "reembolso calculado",
+      {
+        layout: "1.01",
+        extra: { calculatedValues: "<vCalcReeRepRes>1.00</vCalcReeRepRes>" },
+      },
+    ],
+    [
+      "ajuste calculado",
+      {
+        extra: {
+          calculatedValues: "<vCalcAjusteBCIBSCBS>1.00</vCalcAjusteBCIBSCBS>",
+        },
+      },
+    ],
   ])("reconhece ajuste da base: %s", (_label, options) => {
     expect(parseNfseXml(buildNfse(options)).content?.amounts.hasBaseAdjustment).toBe(true);
   });
 
   it("não trata ajuste calculado zerado como ajuste", () => {
     const xml = buildNfse({
-      extra: { calculatedValues: "<vCalcAjusteBCIBSCBS>0.00</vCalcAjusteBCIBSCBS>" },
+      extra: {
+        calculatedValues: "<vCalcAjusteBCIBSCBS>0.00</vCalcAjusteBCIBSCBS>",
+      },
     });
     expect(parseNfseXml(xml).content?.amounts.hasBaseAdjustment).toBe(false);
   });
@@ -110,6 +142,22 @@ describe("leitura da NFS-e nacional", () => {
     const content = parseNfseXml(buildNfse({ withTaxes: false })).content;
     expect(content?.hasCalculatedGroup).toBe(true);
     expect(content?.taxes).toBeNull();
+    expect(content?.hasIncompleteTaxes).toBe(false);
+  });
+
+  it("distingue valores incompletos de valores ausentes", () => {
+    const xml = buildNfse().replace(/<gCBS>.*?<\/gCBS>/, "");
+    expect(parseNfseXml(xml).content).toMatchObject({
+      taxes: null,
+      hasIncompleteTaxes: true,
+    });
+  });
+
+  it.each<[string, NfseOptions]>([
+    ["declarado", { extra: { declaredGroup: "<cCredPres>01</cCredPres>" } }],
+    ["ausente", {}],
+  ])("lê o crédito presumido %s", (label, options) => {
+    expect(parseNfseXml(buildNfse(options)).content?.hasPresumedCredit).toBe(label === "declarado");
   });
 
   it.each(["1.00", "1.03", "2.00", null])("não lê os tributos na versão %s", (version) => {
@@ -121,7 +169,10 @@ describe("leitura da NFS-e nacional", () => {
 
   it("lista as tags fora do esquema, com o caminho", () => {
     const xml = buildNfse({
-      extra: { declared: "<indZFMALC>1</indZFMALC>", totals: "<gNovo><x/></gNovo>" },
+      extra: {
+        declared: "<indZFMALC>1</indZFMALC>",
+        totals: "<gNovo><x/></gNovo>",
+      },
     });
     const content = parseNfseXml(xml).content;
     expect(content?.unrecognizedTags).toEqual([
@@ -140,7 +191,10 @@ describe("NFS-e como entrada hostil", () => {
 
   it.each([
     ["grupo calculado", (xml: string) => xml.replace("<totCIBS>", "<totCIBS/><totCIBS>")],
-    ["competência", (xml: string) => xml.replace("<dCompet>", "<dCompet>2026-01-01</dCompet><dCompet>")],
+    [
+      "competência",
+      (xml: string) => xml.replace("<dCompet>", "<dCompet>2026-01-01</dCompet><dCompet>"),
+    ],
     [
       "CST nos dois lugares dos leiautes",
       (xml: string) =>
