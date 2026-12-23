@@ -42,6 +42,72 @@ jobs:
           NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
         run: node packages/dados/scripts/check-updates.mjs --check-only
 
+  check-listing:
+    name: Procurar versões novas na listagem do Portal
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      new_versions: ${{ steps.listing.outputs.new_versions }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Comparar o catálogo com a listagem de arquivos vigentes
+        id: listing
+        env:
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
+        run: node packages/dados/scripts/check-listing.mjs
+
+  report-new-version:
+    name: Avisar versão nova em issue única
+    needs: check-listing
+    if: needs.check-listing.outputs.new_versions == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Gerar o texto do aviso
+        env:
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
+        run: node packages/dados/scripts/check-listing.mjs --report-file "$RUNNER_TEMP/new-version-issue.md"
+
+      - name: Abrir ou atualizar issue única de versão nova
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$RUNNER_TEMP/new-version-issue.md" ]; then
+            echo "A listagem voltou a coincidir com o catálogo; nada a avisar."
+            exit 0
+          fi
+          ISSUE_TITLE="[bot] Versão nova de tabela oficial IBS/CBS no Portal da NF-e"
+          EXISTING_ISSUE="$(gh issue list --state open --limit 50 --json number,title | jq -r --arg t "$ISSUE_TITLE" '.[] | select(.title == $t) | .number' | head -n 1 || true)"
+          if [ -n "$EXISTING_ISSUE" ]; then
+            gh issue edit "$EXISTING_ISSUE" --body-file "$RUNNER_TEMP/new-version-issue.md"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/new-version-issue.md"
+          fi
+
   propose-update:
     name: Importar, validar e propor PR
     needs: check
@@ -121,8 +187,8 @@ jobs:
 
   report-failure:
     name: Registrar alerta de falha
-    needs: [check, propose-update]
-    if: always() && (needs.check.result == 'failure' || needs.propose-update.result == 'failure')
+    needs: [check, propose-update, check-listing, report-new-version]
+    if: always() && contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -135,6 +201,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           CHECK_RESULT: ${{ needs.check.result }}
           PROPOSE_RESULT: ${{ needs.propose-update.result }}
+          LISTING_RESULT: ${{ needs.check-listing.result }}
+          NEW_VERSION_RESULT: ${{ needs.report-new-version.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
@@ -150,12 +218,15 @@ jobs:
           - **Gatilho:** \`${EVENT_NAME}\`
           - **Job \`check\`:** \`${CHECK_RESULT}\`
           - **Job \`propose-update\`:** \`${PROPOSE_RESULT}\`
+          - **Job \`check-listing\`:** \`${LISTING_RESULT}\`
+          - **Job \`report-new-version\`:** \`${NEW_VERSION_RESULT}\`
           - **Logs completos:** ${RUN_URL}
 
           ### O que verificar
-          1. Se o Portal Nacional da NF-e está temporariamente indisponível ou mudou a URL das planilhas do Informe Técnico 2025.002.
+          1. Se o Portal Nacional da NF-e está temporariamente indisponível ou mudou a URL das planilhas dos Informes Técnicos 2025.002 e 2026.002.
           2. Se houve mudança de layout/abas nas planilhas oficiais exigindo ajuste em \`packages/dados/scripts/parsers.mjs\` ou \`sources.mjs\`.
-          3. Após resolver, feche esta issue (enquanto permanecer aberta, novas falhas apenas atualizam esta mesma issue, sem duplicação).
+          3. Se a página Documentos > Diversos do Portal mudou de formato (\`packages/dados/scripts/listing.mjs\`).
+          4. Após resolver, feche esta issue (enquanto permanecer aberta, novas falhas apenas atualizam esta mesma issue, sem duplicação).
           EOF
 
           EXISTING_ISSUE="$(gh issue list --state open --limit 50 --json number,title | jq -r --arg t "$ISSUE_TITLE" '.[] | select(.title == $t) | .number' | head -n 1 || true)"

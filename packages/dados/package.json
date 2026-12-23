@@ -52,6 +52,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "import": "node scripts/import-official-tables.mjs",
     "verify": "node scripts/import-official-tables.mjs --verify",
-    "check:updates": "node scripts/check-updates.mjs --check-only"
+    "check:updates": "node scripts/check-updates.mjs --check-only && node scripts/check-listing.mjs"
   }
 }

@@ -107,7 +107,7 @@ def canonical_sha256(records):
 
 Os scripts em `packages/dados/scripts/` não usam nenhuma dependência npm externa (implementam leitura OOXML/ZIP em Node.js puro com limites contra *zip bomb*, *zip slip* e XXE).
 
-- **Verificar se houve mudança nas URLs oficiais** (somente leitura):
+- **Verificar se houve mudança nas URLs oficiais ou versão nova na listagem do Portal** (somente leitura):
   ```bash
   npm run check:dados
   ```
@@ -134,4 +134,5 @@ O workflow `.github/workflows/atualiza-tabelas.yml` roda toda segunda-feira às 
 - **Com mudança**: o job `propose-update` executa o importador oficial, valida `build`, `typecheck`, `lint` e `test`, atualiza a branch `bot/atualiza-tabelas` com `--force-with-lease` e abre (ou atualiza) um único PR contendo hashes antigo/novo e resumo legível de códigos incluídos, removidos e alterados. Nada entra na `main` automaticamente.
 - **Checks no PR do robô**: como o PR é aberto com o `GITHUB_TOKEN` padrão (sem PAT nem segredo adicional), o GitHub não dispara CI e CodeQL automaticamente por proteção anti-recursão. O mantenedor deve **fechar e reabrir o PR** para acionar os checks obrigatórios do ruleset antes de revisar e mergear.
 - **Em caso de falha** (fonte indisponível, erro de hash/parse ou falha nos testes): nenhum PR parcial é aberto e o job `report-failure` abre ou atualiza uma única issue de alerta (`[bot] Falha ao verificar tabelas oficiais IBS/CBS`) com o link dos logs, sem spam.
-- **Limite honesto**: o robô monitora apenas mudanças nos arquivos hospedados nas URLs já conhecidas em `packages/dados/scripts/sources.mjs`. Quando o Portal Nacional da NF-e publicar uma **nova versão do Informe Técnico em uma URL nova**, continua sendo necessária conferência humana e atualização manual do catálogo `packages/dados/scripts/sources.mjs` (seguida de `npm run sync:dados`).
+- **Versão nova em endereço novo**: o Portal publica cada versão em outro endereço e passa a anterior para "Vigência expirada". O job `check-listing` lê a página Documentos > Diversos e, quando um arquivo do catálogo sai de "Vigentes" ou surge uma tabela de alíquotas de IBS/CBS desconhecida, o job `report-new-version` abre ou atualiza uma única issue (`[bot] Versão nova de tabela oficial IBS/CBS no Portal da NF-e`) com os endereços.
+- **Limite**: o robô só avisa da versão nova. A conferência e a atualização de `packages/dados/scripts/sources.mjs` (seguida de `npm run sync:dados`) continuam humanas.

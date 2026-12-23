@@ -56,3 +56,7 @@ export const OFFICIAL_WORKBOOKS = [
 ];
 
 export const ALLOWED_SOURCE_ORIGIN = "https://www.nfe.fazenda.gov.br/";
+
+/** Página Documentos > Diversos, em que o Portal lista as tabelas vigentes e as expiradas. */
+export const OFFICIAL_LISTING_URL =
+  "https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=/NJarYc9nus=";
