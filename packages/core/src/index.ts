@@ -27,6 +27,7 @@ export {
   evaluateCr004,
   evaluateCr005,
   evaluateCr006,
+  evaluateCr007,
 } from "./rules/index.js";
 export {
   NFE_SCHEMA_PROVENANCE,
@@ -36,6 +37,7 @@ export {
   buildCr004LegalBasis,
   buildCr005LegalBasis,
   buildCr006LegalBasis,
+  buildCr007LegalBasis,
 } from "./rules/legal-basis.js";
 export { parseNfeXml } from "./xml/nfe-extractor.js";
 export { DEFAULT_PARSE_LIMITS, parseXmlStrict } from "./xml/parser.js";

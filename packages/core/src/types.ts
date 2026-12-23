@@ -167,6 +167,8 @@ export interface ParsedNfeDocumentMeta {
   readonly series: string | null;
   /** Data de emissão YYYY-MM-DD extraída de dhEmi (ou null se ausente, ilegível ou inexistente). */
   readonly issuedAt: IsoDate | null;
+  /** Ambiente de emissão (<ide>/<tpAmb>), como informado no XML: 1 é produção e 2, homologação. */
+  readonly environmentType?: string | null;
   /** Finalidade de emissão (<ide>/<finNFe>), como informada no XML. */
   readonly issuePurpose?: string | null;
   /** Tipo de nota de débito (<ide>/<tpNFDebito>), como informado no XML. */
@@ -184,7 +186,7 @@ export interface ParsedNfe {
   readonly totals: ParsedIbsCbsTotals | null;
 }
 
-export type RuleCode = "CR001" | "CR002" | "CR003" | "CR004" | "CR005" | "CR006";
+export type RuleCode = "CR001" | "CR002" | "CR003" | "CR004" | "CR005" | "CR006" | "CR007";
 
 export type FindingSeverity = "error" | "warning";
 

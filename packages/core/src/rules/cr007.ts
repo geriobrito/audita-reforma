@@ -1,18 +1,19 @@
 import { findCbsReference } from "@audita-reforma/dados";
 import type { IsoDate } from "@audita-reforma/dados";
+import { toCalendarDate } from "../calendar-date.js";
 import { bpsToScale4, formatRateScale4Percent } from "../money.js";
 import type {
+  AuditFinding,
   AuditNotice,
   ParsedIbsCbsDetails,
   ParsedNfe,
   ParsedNfeDocumentMeta,
-  ParsedNfeItem,
 } from "../types.js";
-import { findLegalActTitle } from "./legal-basis.js";
+import { buildCr007LegalBasis, findLegalActTitle } from "./legal-basis.js";
 import { findStatutoryRate } from "./legal-rates.js";
 import { POSTPONED_RATES_MESSAGE, isInPostponedPeriod } from "./postponement.js";
-import { buildTaxSliceContext, getTaxSlice } from "./tax-slice.js";
-import type { NtValidation, TaxSliceName } from "./tax-slice.js";
+import { buildTaxSliceContext, describeRejection, getTaxSlice } from "./tax-slice.js";
+import type { NtValidation, TaxSliceContext, TaxSliceName } from "./tax-slice.js";
 
 type RateTag = "pIBSUF" | "pIBSMun" | "pCBS";
 
@@ -20,6 +21,10 @@ type RateTag = "pIBSUF" | "pIBSMun" | "pCBS";
 interface LegalRate {
   readonly rateScale4: number;
   readonly source: string;
+  /** Artigo da LC 214/2025 que fixa a alíquota; null quando a NT exige zero. */
+  readonly article: string | null;
+  /** A divergência é erro, e não aviso, quando nada na nota dispensa a conferência. */
+  readonly isConfirmed: boolean;
 }
 
 interface SliceRates {
@@ -53,12 +58,15 @@ function getValidation(rates: SliceRates, year: string): NtValidation {
   return rates.tag === "pCBS" && year >= "2027" ? CBS_VALIDATION_FROM_2027 : rates.validation;
 }
 
-const ZERO_FOR_REGULAR_TAXATION: LegalRate = {
+const ZERO_FOR_REGULAR_TAXATION: Omit<LegalRate, "isConfirmed"> = {
   rateScale4: 0,
+  article: null,
   source: "o cClassTrib exige tributação regular, e a alíquota do item deve ser zero",
 };
 const ZERO_FOR_INCENTIVIZED_AREA: LegalRate = {
   rateScale4: 0,
+  article: null,
+  isConfirmed: false,
   source: "com o grupo gALCZFMCBS, a alíquota do item deve ser zero",
 };
 
@@ -70,13 +78,13 @@ function findLegalRate(
   isRegularTaxation: boolean,
   issuedAt: IsoDate,
 ): LegalRate | null {
+  const year = issuedAt.slice(0, 4);
   if (isRegularTaxation) {
-    return ZERO_FOR_REGULAR_TAXATION;
+    return { ...ZERO_FOR_REGULAR_TAXATION, isConfirmed: year === "2026" };
   }
   if (isInPostponedPeriod(issuedAt)) {
     return null;
   }
-  const year = issuedAt.slice(0, 4);
   if (rates.tag === "pCBS" && details.hasCbsAlcZfm && year >= "2027") {
     return ZERO_FOR_INCENTIVIZED_AREA;
   }
@@ -91,6 +99,8 @@ function findLegalRate(
     : {
         rateScale4: statutory.rateScale4,
         source: `LC 214/2025, ${statutory.article}${statutory.act ? `, com a ${statutory.act}` : ""}`,
+        article: statutory.article,
+        isConfirmed: statutory.isConfirmed,
       };
 }
 
@@ -123,24 +133,72 @@ function isExemptFromRateValidation(
   );
 }
 
-function buildRateNotice(
-  item: ParsedNfeItem,
-  rates: SliceRates,
-  ofTax: string,
-  declaredScale4: number,
-  legal: LegalRate,
-  document: ParsedNfeDocumentMeta,
-  year: string,
-): AuditNotice {
+/** Alíquota do item diferente da que a lei, a tabela oficial ou a NT determinam. */
+interface RateMismatch {
+  readonly context: TaxSliceContext;
+  readonly rates: SliceRates;
+  readonly declaredScale4: number;
+  readonly legal: LegalRate;
+  readonly document: ParsedNfeDocumentMeta;
+  readonly year: string;
+}
+
+/**
+ * É erro só quando a alíquota está confirmada e nada dispensa a conferência. Em homologação, a NT
+ * aceita em 2026 também as alíquotas de 2027. Código da tabela oficial "Sem alíquota" que não é de
+ * tributação regular não tem alíquota inequívoca.
+ */
+function isRateError({ context, rates, legal, document, year }: RateMismatch): boolean {
+  const isRateTypeKnown =
+    context.classTrib?.rateType === "Padrão" || context.classTrib?.flags.regularTaxation === true;
+  return (
+    legal.isConfirmed &&
+    isRateTypeKnown &&
+    document.environmentType !== "2" &&
+    !isExemptFromRateValidation(rates.tag, document, year)
+  );
+}
+
+function describeMismatch({ context, declaredScale4, legal }: RateMismatch): string {
+  return `Item ${context.itemNumber}: alíquota nominal ${context.ofTax} (${formatRateScale4Percent(declaredScale4)}) diferente da prevista (${formatRateScale4Percent(legal.rateScale4)}: ${legal.source}).`;
+}
+
+const DECLARED_RATE_USED = "O valor do imposto foi calculado com a alíquota informada na nota.";
+
+function buildRateFinding(mismatch: RateMismatch): AuditFinding {
+  const { context, rates, declaredScale4, legal, year } = mismatch;
+  const validation = getValidation(rates, year);
+  return {
+    ruleCode: "CR007",
+    severity: "error",
+    itemNumber: context.itemNumber,
+    field: `IBSCBS.gIBSCBS.${rates.name}.${rates.tag}`,
+    message: `${describeMismatch(mismatch)} ${describeRejection(validation)} ${DECLARED_RATE_USED}`,
+    expected: formatRateScale4Percent(legal.rateScale4),
+    found: formatRateScale4Percent(declaredScale4),
+    legalBasis: buildCr007LegalBasis({
+      tax: rates.tag === "pCBS" ? "CBS" : "IBS",
+      article: legal.article,
+      rule: validation.rule,
+    }),
+  };
+}
+
+function buildRateNotice(mismatch: RateMismatch): AuditNotice {
+  const { context, rates, document, year } = mismatch;
   const { rejection, rule } = getValidation(rates, year);
-  const consequence = isExemptFromRateValidation(rates.tag, document, year)
-    ? `A regra ${rule} da NT 2025.002 não se aplica a esta finalidade ou regime: confira a alíquota com a nota de origem ou com o regime do emitente.`
-    : `Confira: a SEFAZ pode rejeitar a nota (rejeição ${rejection}, NT 2025.002 v1.61, regra ${rule}).`;
+  let consequence = `Confira: a SEFAZ pode rejeitar a nota (rejeição ${rejection}, NT 2025.002 v1.61, regra ${rule}).`;
+  if (isExemptFromRateValidation(rates.tag, document, year)) {
+    consequence = `A regra ${rule} da NT 2025.002 não se aplica a esta finalidade ou regime: confira a alíquota com a nota de origem ou com o regime do emitente.`;
+  } else if (document.environmentType === "2") {
+    consequence =
+      "A nota é de homologação (tpAmb = 2), ambiente que em 2026 aceita também as alíquotas de 2027.";
+  }
   return {
     code: "NOT_CHECKED",
-    itemNumber: item.itemNumber,
+    itemNumber: context.itemNumber,
     group: rates.tag,
-    message: `Item ${item.itemNumber}: alíquota nominal ${ofTax} (${formatRateScale4Percent(declaredScale4)}) diferente da prevista (${formatRateScale4Percent(legal.rateScale4)}: ${legal.source}). ${consequence} O valor do imposto foi calculado com a alíquota informada na nota.`,
+    message: `${describeMismatch(mismatch)} ${consequence} ${DECLARED_RATE_USED}`,
   };
 }
 
@@ -173,19 +231,23 @@ function evaluateGovPurchaseReduction(nfe: ParsedNfe, issuedAt: IsoDate): readon
   ];
 }
 
+export interface Cr007Evaluation {
+  readonly findings: readonly AuditFinding[];
+  readonly notices: readonly AuditNotice[];
+}
+
 /**
- * Compara as alíquotas nominais com as que a lei fixa em número. É aviso, e não erro, enquanto a
- * tabela oficial de alíquotas (IT 2026.002) não estiver em packages/dados. O que não tem valor a comparar gera
- * um único aviso por nota.
+ * CR007 — Compara as alíquotas nominais (pIBSUF, pIBSMun e pCBS) com a lei e com a tabela oficial
+ * de alíquotas da CBS (IT 2026.002). A divergência é erro nas notas de 2026 e aviso nas demais. O
+ * que não tem valor oficial a comparar gera um único aviso por nota.
  */
-export function evaluateNominalRates(
-  nfe: ParsedNfe,
-  issuedAt: IsoDate | null,
-): readonly AuditNotice[] {
+export function evaluateCr007(nfe: ParsedNfe): Cr007Evaluation {
+  const issuedAt = toCalendarDate(nfe.document.issuedAt);
   // Sem data válida não há ano de referência; o aviso de dhEmi já cobre a nota.
   if (issuedAt === null) {
-    return [];
+    return { findings: [], notices: [] };
   }
+  const findings: AuditFinding[] = [];
   const year = issuedAt.slice(0, 4);
   const notices: AuditNotice[] = [...evaluateGovPurchaseReduction(nfe, issuedAt)];
   const unknownTags = new Set<RateTag>();
@@ -196,11 +258,8 @@ export function evaluateNominalRates(
       continue;
     }
     for (const rates of SLICE_RATES) {
-      const { cst, classTrib, ofTax } = buildTaxSliceContext(
-        item,
-        rates.name,
-        nfe.document,
-      );
+      const context = buildTaxSliceContext(item, rates.name, nfe.document);
+      const { cst, classTrib } = context;
       // Código inválido (CR002, CR003) ou que não admite gIBSCBS (CR001) já é erro no item.
       if (cst === null || classTrib === null || !cst.flags.requiresTaxation) {
         continue;
@@ -223,7 +282,12 @@ export function evaluateNominalRates(
         declaredScale4 === 0 &&
         (details.hasCbsAlcZfm || details.hasCbsTransition408);
       if (declaredScale4 !== legal.rateScale4 && !isAllowedZero) {
-        notices.push(buildRateNotice(item, rates, ofTax, declaredScale4, legal, nfe.document, year));
+        const mismatch = { context, rates, declaredScale4, legal, document: nfe.document, year };
+        if (isRateError(mismatch)) {
+          findings.push(buildRateFinding(mismatch));
+        } else {
+          notices.push(buildRateNotice(mismatch));
+        }
       }
     }
   }
@@ -250,8 +314,8 @@ export function evaluateNominalRates(
       code: "NOT_CHECKED",
       itemNumber: null,
       group: isCbsUnknown ? "pCBS" : "pIBSUF",
-      message: `Alíquota nominal ${taxes} não conferida: esta versão ainda não tem a tabela oficial de alíquotas para esta nota, emitida em ${year}. Os valores foram calculados com as alíquotas informadas na nota.${govPurchaseNote}`,
+      message: `Alíquota nominal ${taxes} não conferida: ainda não há alíquota oficial publicada para comparar com esta nota, emitida em ${year}. Os valores foram calculados com as alíquotas informadas na nota.${govPurchaseNote}`,
     });
   }
-  return notices;
+  return { findings, notices };
 }

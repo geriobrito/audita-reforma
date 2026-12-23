@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { auditNfeXml } from "../src/index.js";
-import type { AuditNotice } from "../src/index.js";
+import { auditNfeXml, sumItemTaxDifferences } from "../src/index.js";
+import type { AuditFinding, AuditNotice } from "../src/index.js";
 import { buildGIbsCbs, buildNfe } from "./nfe-builder.js";
 import type { NfeOptions } from "./nfe-builder.js";
 
@@ -15,11 +15,9 @@ const RATES_2026: Rates = { uf: "0.1000", mun: "0.0000", cbs: "0.9000" };
 /** CBS: 10,5% da Resolução do Senado Federal nº 61/2026 menos 0,1 ponto (LC 214/2025, art. 347). */
 const RATES_2027: Rates = { uf: "0.0500", mun: "0.0500", cbs: "10.4000" };
 
-function rateNotices(
-  issuedAt: string,
-  rates: Rates,
-  overrides: Partial<NfeOptions> & { readonly cbsExtra?: string } = {},
-): readonly AuditNotice[] {
+type Overrides = Partial<NfeOptions> & { readonly cbsExtra?: string };
+
+function auditRates(issuedAt: string, rates: Rates, overrides: Overrides = {}) {
   const inner = buildGIbsCbs({
     ibsUfRate: rates.uf,
     ibsMunRate: rates.mun,
@@ -32,7 +30,25 @@ function rateNotices(
     inner,
     ...overrides,
   });
-  return auditNfeXml(xml).notices.filter((notice) => RATE_TAGS.includes(notice.group));
+  return auditNfeXml(xml);
+}
+
+function rateNotices(...args: Parameters<typeof auditRates>): readonly AuditNotice[] {
+  return auditRates(...args).notices.filter((notice) => RATE_TAGS.includes(notice.group));
+}
+
+function rateErrors(...args: Parameters<typeof auditRates>): readonly AuditFinding[] {
+  return auditRates(...args).findings.filter((finding) => finding.ruleCode === "CR007");
+}
+
+/** Erros ("erro 1 pCBS") e avisos ("1 pCBS" ou "nota pCBS") de alíquota nominal da nota. */
+function outcome(...args: Parameters<typeof auditRates>): readonly string[] {
+  return [
+    ...rateErrors(...args).map(
+      (finding) => `erro ${finding.itemNumber} ${finding.field.split(".").at(-1)}`,
+    ),
+    ...summarize(rateNotices(...args)),
+  ];
 }
 
 function summarize(notices: readonly AuditNotice[]): readonly string[] {
@@ -43,13 +59,15 @@ const CBS_UNKNOWN = "nota pCBS";
 const GOV =
   "<finNFe>1</finNFe><gCompraGov><tpEnteGov>2</tpEnteGov><pRedutor>0.0000</pRedutor><tpOperGov>1</tpOperGov></gCompraGov>";
 
-describe("alíquota nominal", () => {
+describe("CR007 — alíquota nominal", () => {
   it.each<[string, string, Rates, readonly string[]]>([
     ["2026 com alíquotas legais", "2026-12-31", RATES_2026, []],
     ["2025 com as alíquotas de 2026 (NT)", "2025-12-31", RATES_2026, []],
-    ["2026 com CBS de 0,01%", "2026-06-15", { ...RATES_2026, cbs: "0.0100" }, ["1 pCBS"]],
-    ["2026 com CBS zero", "2026-06-15", { ...RATES_2026, cbs: "0.0000" }, ["1 pCBS"]],
-    ["2026 com IBS municipal", "2026-06-15", { ...RATES_2026, mun: "0.0500" }, ["1 pIBSMun"]],
+    ["2025 com CBS de 0,01%: aviso", "2025-12-31", { ...RATES_2026, cbs: "0.0100" }, ["1 pCBS"]],
+    ["2026 com CBS de 0,01%", "2026-01-01", { ...RATES_2026, cbs: "0.0100" }, ["erro 1 pCBS"]],
+    ["2026 com CBS zero", "2026-12-31", { ...RATES_2026, cbs: "0.0000" }, ["erro 1 pCBS"]],
+    ["2026 com IBS da UF de 2027", "2026-06-15", { ...RATES_2026, uf: "0.0500" }, ["erro 1 pIBSUF"]],
+    ["2026 com IBS municipal", "2026-06-15", { ...RATES_2026, mun: "0.0500" }, ["erro 1 pIBSMun"]],
     ["março de 2027 com alíquotas legais", "2027-03-01", RATES_2027, []],
     ["dezembro de 2027 com alíquotas legais", "2027-12-31", RATES_2027, []],
     ["2027 com a CBS de referência", "2027-06-15", { ...RATES_2027, cbs: "10.5000" }, ["1 pCBS"]],
@@ -59,15 +77,91 @@ describe("alíquota nominal", () => {
     ["bimestre adiado com IBS de 2027", "2027-02-28", RATES_2027, [CBS_UNKNOWN]],
     ["2029, sem alíquota em lei", "2029-01-01", RATES_2027, [CBS_UNKNOWN]],
   ])("%s", (_label, issuedAt, rates, expected) => {
-    expect(summarize(rateNotices(issuedAt, rates))).toEqual(expected);
+    expect(outcome(issuedAt, rates)).toEqual(expected);
   });
 
-  it("é aviso, com a alíquota informada, a prevista e a fonte legal", () => {
-    const [notice] = rateNotices("2026-06-15", { ...RATES_2026, cbs: "0.0100" });
-    expect(notice?.code).toBe("NOT_CHECKED");
-    expect(notice?.message).toContain("0,0100%");
-    expect(notice?.message).toContain("0,9000%: LC 214/2025, art. 346");
-    expect(notice?.message).toContain("1037");
+  it("em 2026 é erro, com a alíquota informada, a prevista, a lei e a tabela oficial", () => {
+    const [finding, ...others] = rateErrors("2026-06-15", { ...RATES_2026, cbs: "0.0100" });
+    expect(others).toEqual([]);
+    expect(finding).toMatchObject({
+      severity: "error",
+      field: "IBSCBS.gIBSCBS.gCBS.pCBS",
+      expected: "0,9000%",
+      found: "0,0100%",
+    });
+    expect(finding?.message).toContain("(0,0100%) diferente da prevista (0,9000%: LC 214/2025, art. 346)");
+    expect(finding?.message).toContain("rejeição 1037 (NT 2025.002 v1.61, regra UB56-10)");
+    expect(finding?.differenceCents).toBeUndefined();
+    expect(finding?.legalBasis.articles[0]).toContain("art. 346");
+    expect(finding?.legalBasis.officialTable).toMatchObject({
+      sourceId: "nfe-it-2026-002-v1.00-pcbs",
+      documentVersion: "IT 2026.002 v1.00",
+    });
+  });
+
+  it("no IBS, cita a lei e não a tabela, que só traz a CBS", () => {
+    const [finding] = rateErrors("2026-06-15", { ...RATES_2026, uf: "0.0500" });
+    expect(finding?.legalBasis.articles[0]).toContain("art. 343");
+    expect(finding?.legalBasis.technicalNote).toContain("UB18-10");
+    expect(finding?.legalBasis.officialTable).toBeUndefined();
+  });
+
+  it("de 2027 em diante é aviso, porque a tabela oficial ainda não traz a alíquota", () => {
+    const wrong = { uf: "0.1000", mun: "0.0000", cbs: "10.5000" };
+    expect(rateErrors("2027-06-15", wrong)).toEqual([]);
+    expect(rateNotices("2027-06-15", wrong)).toHaveLength(3);
+    expect(rateErrors("2028-06-15", wrong)).toEqual([]);
+  });
+
+  it("nota de homologação recebe aviso, porque a SEFAZ aceita as alíquotas de 2027", () => {
+    const at = (tpAmb: string) => ({ ide: `<tpAmb>${tpAmb}</tpAmb><finNFe>1</finNFe>` });
+    expect(outcome("2026-12-15", RATES_2027, at("1"))).toEqual([
+      "erro 1 pIBSUF",
+      "erro 1 pIBSMun",
+      "erro 1 pCBS",
+    ]);
+    expect(outcome("2026-12-15", RATES_2027, at("2"))).toEqual(["1 pIBSUF", "1 pIBSMun", "1 pCBS"]);
+    expect(rateNotices("2026-12-15", RATES_2027, at("2"))[0]?.message).toContain("homologação");
+  });
+
+  it.each([
+    ["Simples com excesso de sublimite, sem regime informado", "<CRT>2</CRT>", "1 pCBS"],
+    [
+      "Simples com excesso de sublimite, no regime regular",
+      "<CRT>2</CRT><tpRegimeIBSCBS>1</tpRegimeIBSCBS>",
+      "erro 1 pCBS",
+    ],
+    ["regime normal", "<CRT>3</CRT>", "erro 1 pCBS"],
+  ])("CBS de 2026 por regime do emitente: %s", (_label, emit, expected) => {
+    expect(outcome("2026-06-15", { ...RATES_2026, cbs: "0.0100" }, { emit })).toEqual([expected]);
+  });
+
+  it.each([
+    ["devolução", "<finNFe>4</finNFe>"],
+    ["complementar", "<finNFe>2</finNFe>"],
+    ["crédito 03", "<finNFe>5</finNFe><tpNFCredito>03</tpNFCredito>"],
+    ["débito 04", "<finNFe>6</finNFe><tpNFDebito>04</tpNFDebito>"],
+  ])("%s em 2026: a NT dispensa o IBS, mas não a CBS", (_label, ide) => {
+    const wrong = { uf: "0.0500", mun: "0.0500", cbs: "0.0100" };
+    expect(outcome("2026-06-15", wrong, { ide })).toEqual([
+      "erro 1 pCBS",
+      "1 pIBSUF",
+      "1 pIBSMun",
+    ]);
+  });
+
+  it("código que a tabela oficial traz como \"Sem alíquota\" recebe aviso, não erro", () => {
+    const energy = { cst: "510", cClassTrib: "510001" };
+    expect(outcome("2026-06-15", { ...RATES_2026, cbs: "0.0000" }, energy)).toEqual(["1 pCBS"]);
+  });
+
+  it("não soma a divergência de alíquota nas diferenças de imposto do lote", () => {
+    const result = auditRates("2026-06-15", { ...RATES_2026, cbs: "0.0100" }, {});
+    const rateOnly = result.findings.filter((finding) => finding.ruleCode === "CR007");
+    expect(sumItemTaxDifferences(rateOnly)).toMatchObject({
+      cbsDifferenceCents: 0n,
+      cbsAbsoluteDifferenceCents: 0n,
+    });
   });
 
   it("cita a lei e a resolução na CBS de 2027", () => {
@@ -101,10 +195,12 @@ describe("alíquota nominal", () => {
     const zero = { uf: "0.0000", mun: "0.0000", cbs: "0.0000" };
     expect(rateNotices("2026-06-15", zero, regular)).toEqual([]);
     expect(rateNotices("2027-06-15", zero, regular)).toEqual([]);
-    expect(summarize(rateNotices("2026-06-15", RATES_2026, regular))).toEqual([
-      "1 pIBSUF",
-      "1 pCBS",
-    ]);
+    expect(outcome("2026-06-15", zero, regular)).toEqual([]);
+    expect(outcome("2026-06-15", RATES_2026, regular)).toEqual(["erro 1 pIBSUF", "erro 1 pCBS"]);
+    expect(rateErrors("2026-06-15", RATES_2026, regular)[0]?.message).toContain(
+      "0,0000%: o cClassTrib exige tributação regular",
+    );
+    expect(outcome("2027-06-15", RATES_2027, regular)).toEqual(["1 pIBSUF", "1 pIBSMun", "1 pCBS"]);
   });
 
   it.each([
@@ -136,24 +232,16 @@ describe("alíquota nominal", () => {
   });
 
   it("cita a regra da CBS de cada período", () => {
-    const [in2026] = rateNotices("2026-06-15", { ...RATES_2026, cbs: "0.0100" });
+    const [in2026] = rateErrors("2026-06-15", { ...RATES_2026, cbs: "0.0100" });
     expect(in2026?.message).toContain("regra UB56-10");
     const [in2027] = rateNotices("2027-06-15", { ...RATES_2027, cbs: "10.5000" });
     expect(in2027?.message).toContain("rejeição 1037, NT 2025.002 v1.61, regra UB56-20");
   });
 
-  it("em 2026, a devolução não dispensa a CBS (UB56-10), só o IBS", () => {
-    const ide = "<finNFe>4</finNFe>";
-    const [cbs] = rateNotices("2026-06-15", { ...RATES_2026, cbs: "0.0100" }, { ide });
-    expect(cbs?.message).toContain("rejeição 1037");
-    const [ibs] = rateNotices("2026-06-15", { ...RATES_2026, uf: "0.0500" }, { ide });
-    expect(ibs?.message).toContain("não se aplica a esta finalidade");
-  });
-
   it("aceita CBS zero em área incentivada e na transição do art. 408", () => {
     const zeroCbs = { ...RATES_2026, cbs: "0.0000" };
     for (const cbsExtra of ["<gALCZFMCBS/>", "<indTransicao408>1</indTransicao408>"]) {
-      expect(rateNotices("2026-06-15", zeroCbs, { cbsExtra })).toEqual([]);
+      expect(outcome("2026-06-15", zeroCbs, { cbsExtra })).toEqual([]);
     }
     expect(
       rateNotices("2027-06-15", { ...RATES_2027, cbs: "0.0000" }, { cbsExtra: "<gALCZFMCBS/>" }),
@@ -192,8 +280,8 @@ describe("alíquota nominal", () => {
 
   it("não repete aviso quando o código do item já é erro ou não há data válida", () => {
     const wrong = { ...RATES_2026, cbs: "0.0100" };
-    expect(rateNotices("2026-06-15", wrong, { cst: "999" })).toEqual([]);
-    expect(rateNotices("2026-06-15", wrong, { cst: "410", cClassTrib: "410001" })).toEqual([]);
-    expect(rateNotices("2026-06-15", wrong, { issuedAt: "15/06/2026" })).toEqual([]);
+    expect(outcome("2026-06-15", wrong, { cst: "999" })).toEqual([]);
+    expect(outcome("2026-06-15", wrong, { cst: "410", cClassTrib: "410001" })).toEqual([]);
+    expect(outcome("2026-06-15", wrong, { issuedAt: "15/06/2026" })).toEqual([]);
   });
 });

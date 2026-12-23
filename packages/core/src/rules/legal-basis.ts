@@ -291,6 +291,32 @@ export function buildCr005LegalBasis(reference?: TaxLegalReference): LegalBasis 
   return applyTableReference(basis, reference ?? {});
 }
 
+/** O que fundamenta um achado da CR007. */
+export interface NominalRateReference {
+  readonly tax: "IBS" | "CBS";
+  /** Artigo que fixa a alíquota, ou null quando a NT exige alíquota zero no item. */
+  readonly article: string | null;
+  /** Regra da NT que confere a alíquota. */
+  readonly rule: string;
+}
+
+/** Fundamentação da CR007, com o mesmo critério da CR004: sem referência, tudo o que pode citar. */
+export function buildCr007LegalBasis(reference?: NominalRateReference): LegalBasis {
+  const rateArticles = reference
+    ? reference.article === null
+      ? []
+      : [NOMINAL_RATE_ARTICLES[reference.article] ?? `LC 214/2025, ${reference.article}`]
+    : Object.values(NOMINAL_RATE_ARTICLES);
+  const basis: LegalBasis = {
+    legislation: LC_CONSOLIDATED,
+    articles: [...rateArticles, TAX_ARTICLES.declaration],
+    technicalNote: `NT 2025.002 v1.61, ${reference ? `regra ${reference.rule}` : "regras UB18-10, UB37-10, UB56-10 e UB56-20"}`,
+    schemaProvenance: NFE_SCHEMA_PROVENANCE,
+  };
+  const usesRateTable = !reference || (reference.tax === "CBS" && reference.article !== null);
+  return applyTableReference(basis, usesRateTable ? { officialTable: "pCBS" } : {});
+}
+
 export function buildCr006LegalBasis(): LegalBasis {
   return {
     legislation: LC_CONSOLIDATED,

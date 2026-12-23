@@ -1,4 +1,4 @@
-import { findCbsReference, isValidAtDate } from "@audita-reforma/dados";
+import { findCbsRate, findCbsReference, isValidAtDate } from "@audita-reforma/dados";
 import type { IsoDate, ValidityPeriod } from "@audita-reforma/dados";
 import { bpsToScale4 } from "../money.js";
 import { findLegalActTitle } from "./legal-basis.js";
@@ -11,15 +11,22 @@ export interface StatutoryRate {
   readonly article: string;
   /** Ato que fixa o número usado no cálculo, quando ele não está na própria lei. */
   readonly act?: string;
+  /**
+   * true quando a divergência é erro: alíquota em número na lei para 2026 (IBS) ou na tabela
+   * oficial de alíquotas (CBS). A de 2027 em diante segue como aviso até a tabela confirmá-la.
+   */
+  readonly isConfirmed: boolean;
 }
 
 /** Alíquota com a vigência em intervalo fechado [start, end], pela data de emissão. */
-interface DatedRate extends StatutoryRate {
+interface DatedRate extends Omit<StatutoryRate, "isConfirmed"> {
   readonly validity: ValidityPeriod;
 }
 
 /** Arts. 343 e 346 (fatos geradores de 2026). A NT 2025.002 aplica a 2025 as mesmas alíquotas. */
 const TEST_PERIOD: ValidityPeriod = { start: "2025-01-01", end: "2026-12-31" };
+/** Fatos geradores do art. 343. As notas de 2025 seguem só a NT. */
+const CONFIRMED_IBS_PERIOD: ValidityPeriod = { start: "2026-01-01", end: "2026-12-31" };
 /** Arts. 344 e 347 (fatos geradores de 2027 e 2028). */
 const TRANSITION_PERIOD: ValidityPeriod = { start: "2027-01-01", end: "2028-12-31" };
 
@@ -43,7 +50,7 @@ const STATUTORY_RATES: Record<TaxSliceName, readonly DatedRate[]> = {
   gCBS: [{ rateScale4: 9_000, article: "art. 346", validity: TEST_PERIOD }],
 };
 
-function findCbsTransitionRate(issuedAt: IsoDate): StatutoryRate | null {
+function findCbsTransitionRate(issuedAt: IsoDate): Omit<StatutoryRate, "isConfirmed"> | null {
   const reference = isValidAtDate(TRANSITION_PERIOD, issuedAt)
     ? findCbsReference(issuedAt)
     : undefined;
@@ -62,5 +69,15 @@ export function findStatutoryRate(name: TaxSliceName, issuedAt: IsoDate): Statut
     return null;
   }
   const fixedRate = STATUTORY_RATES[name].find((rate) => isValidAtDate(rate.validity, issuedAt));
-  return fixedRate ?? (name === "gCBS" ? findCbsTransitionRate(issuedAt) : null);
+  const rate = fixedRate ?? (name === "gCBS" ? findCbsTransitionRate(issuedAt) : null);
+  if (rate === null) {
+    return null;
+  }
+  if (name !== "gCBS") {
+    return { ...rate, isConfirmed: isValidAtDate(CONFIRMED_IBS_PERIOD, issuedAt) };
+  }
+  const officialBps = findCbsRate(issuedAt)?.rateBps ?? null;
+  return officialBps === null
+    ? { ...rate, isConfirmed: false }
+    : { ...rate, rateScale4: bpsToScale4(officialBps), isConfirmed: true };
 }
