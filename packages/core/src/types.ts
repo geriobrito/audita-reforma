@@ -241,7 +241,8 @@ export interface AuditNotice {
    * naoReconhecido indica tags fora do esquema oficial, listadas na mensagem; dhEmi indica data
    * de emissão ausente ou inválida; pIBSUF, pIBSMun e pCBS indicam alíquota nominal diferente
    * da legal ou sem valor oficial a comparar; pRedutor indica redutor de compra governamental
-   * diferente do fixado pelo Senado Federal.
+   * diferente do fixado pelo Senado Federal; pDif indica percentual de diferimento, que não tem
+   * valor oficial a comparar.
    */
   readonly group:
     | SpecialIbsCbsGroup
@@ -254,7 +255,8 @@ export interface AuditNotice {
     | "pIBSUF"
     | "pIBSMun"
     | "pCBS"
-    | "pRedutor";
+    | "pRedutor"
+    | "pDif";
   readonly message: string;
 }
 

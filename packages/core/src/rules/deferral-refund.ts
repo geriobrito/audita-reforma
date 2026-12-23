@@ -1,8 +1,9 @@
+import { findCst } from "@audita-reforma/dados";
 import type { IsoDate } from "@audita-reforma/dados";
 import { formatIsoDateBr, toCalendarDate } from "../calendar-date.js";
 import { calculateDeferralCents, formatCentsBrl, formatRateScale4Percent } from "../money.js";
-import type { AuditFinding, AuditNotice, ParsedTaxSlice } from "../types.js";
-import { TOLERANCE_CENTS, createSliceFinding } from "./tax-slice.js";
+import type { AuditFinding, AuditNotice, ParsedNfeItem, ParsedTaxSlice } from "../types.js";
+import { TOLERANCE_CENTS, createSliceFinding, isCbsRecalculated } from "./tax-slice.js";
 import type { NtValidation, TaxSliceContext, TaxSliceName } from "./tax-slice.js";
 
 interface DeferralValidations {
@@ -52,7 +53,7 @@ export interface DeferralEvaluation {
 
 /**
  * Confere gDif (presença conforme o CST e vDif) e determina o diferimento a descontar.
- * pDif não consta das tabelas oficiais: o percentual declarado é aceito, só o valor é conferido.
+ * O cálculo usa o pDif da nota, que buildDeferralRateNotice avisa não ter sido conferido.
  */
 export function evaluateDeferral(
   context: TaxSliceContext,
@@ -128,6 +129,44 @@ export function evaluateDeferral(
   );
   const withinTolerance = Math.abs(deferral.deferralCents - officialCents) <= TOLERANCE_CENTS;
   return { findings, deferralCents: withinTolerance ? deferral.deferralCents : officialCents };
+}
+
+/**
+ * Avisa que o pDif do item não foi conferido. A tabela de CST diz quando há diferimento, mas nem ela
+ * nem a NT trazem o percentual. Ele não é presumido em 100%: o art. 138, § 3º, da LC 214/2025
+ * limita o diferimento a uma parcela dos insumos.
+ */
+export function buildDeferralRateNotice(item: ParsedNfeItem): AuditNotice | null {
+  const details = item.ibsCbs?.details;
+  const cst = findCst(item.ibsCbs?.cst ?? "");
+  if (!details || !cst?.flags.deferral) {
+    return null;
+  }
+
+  const getRates = (slices: readonly ParsedTaxSlice[]) =>
+    slices.flatMap(({ deferral }) => (deferral !== null ? [deferral.deferralRateScale4] : []));
+  const ibsRates = getRates([details.ibsUf, details.ibsMun]);
+  const cbsRates = getRates(isCbsRecalculated(details) ? [details.cbs] : []);
+  if (ibsRates.length === 0 && cbsRates.length === 0) {
+    return null;
+  }
+
+  const tax = cbsRates.length === 0 ? "IBS" : ibsRates.length === 0 ? "CBS" : null;
+  const ofTax = tax === null ? "" : tax === "IBS" ? " do IBS" : " da CBS";
+  const rates = [...new Set([...ibsRates, ...cbsRates])]
+    .sort((a, b) => a - b)
+    .map(formatRateScale4Percent);
+  const declared =
+    rates.length === 1
+      ? `o percentual informado na nota (${rates[0]})`
+      : `os percentuais informados na nota (${rates.slice(0, -1).join(", ")} e ${rates.at(-1)})`;
+  return {
+    code: "NOT_CHECKED",
+    itemNumber: item.itemNumber,
+    group: "pDif",
+    ...(tax !== null ? { tax } : {}),
+    message: `Item ${item.itemNumber}: percentual de diferimento (pDif)${ofTax} não conferido. A tabela oficial exige diferimento para o CST ${cst.code}, mas não traz o percentual. O valor do diferimento e o do imposto foram recalculados com ${declared}.`,
+  };
 }
 
 export interface RefundEvaluation {

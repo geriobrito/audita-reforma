@@ -62,9 +62,9 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(exitCode).toBe(1);
     expect(stdout).toContain("00.000.000/0001-91 — EMPRESA SINTETICA MODELO LTDA");
     expect(stdout).toContain("Total de notas     : 56");
-    expect(stdout).toContain("OK                 : 8");
+    expect(stdout).toContain("OK                 : 7");
     expect(stdout).toContain("Com divergências   : 28");
-    expect(stdout).toContain("Não conferidas     : 20");
+    expect(stdout).toContain("Não conferidas     : 21");
     expect(stdout).toContain("Erros              : 0");
     // Sem dupla contagem: entram vIBSUF, vIBSMun e vIBS (CR005) e vCBS (CR004).
     // CR005: +0,30; CR004: +0,60; redução (IBS e CBS) divergente: -0,40 e -3,60; indevida: -0,60 e -5,40; ausente: +1,20 e +10,80
@@ -81,7 +81,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
         "  Na soma líquida, as notas destacaram R$ 29,88 a mais que o recalculado.",
         "  É a diferença entre o destacado nas notas e o recalculado pelas regras, só nas 8 notas com divergência de valor. Não indica economia nem crédito.",
         "  O impacto pode estar incompleto:",
-        "    - 20 notas não conferidas ficaram fora da soma.",
+        "    - 21 notas não conferidas ficaram fora da soma.",
         "    - 20 notas têm divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.",
         "    - 2 notas com divergência também têm partes não conferidas.",
         "",

@@ -7,7 +7,12 @@ import type {
 } from "../types.js";
 import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
-import { TOLERANCE_CENTS, buildTaxSliceContext, createTaxValueFinding } from "./tax-slice.js";
+import {
+  TOLERANCE_CENTS,
+  buildTaxSliceContext,
+  createTaxValueFinding,
+  isCbsRecalculated,
+} from "./tax-slice.js";
 
 export interface Cr004Evaluation {
   readonly findings: readonly AuditFinding[];
@@ -31,7 +36,7 @@ export function evaluateCr004(
   }
 
   // Não gera achado falso em regimes especiais de CBS ainda fora do escopo do núcleo
-  if (details.hasCbsAlcZfm || details.hasCbsTransition408) {
+  if (!isCbsRecalculated(details)) {
     return { findings: [], notices: [], recalculatedCents: null };
   }
 

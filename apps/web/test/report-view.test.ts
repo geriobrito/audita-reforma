@@ -282,6 +282,10 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
       "nfe-diferimento-valida",
     );
     expect(valueRow(card(valid, "CBS"), "Valor diferido")).toEqual(["R$ 3,60"]);
+    // O percentual não tem fonte oficial: nenhum cartão verde, e o motivo na nota inteira.
+    expect(statusOf(valid, "IBS")).toBe("Não conferido em parte");
+    expect(statusOf(valid, "CBS")).toBe("Não conferido em parte");
+    expect(valid).toContain("percentual informado na nota (100,0000%)");
     expect(valueRow(card(missing, "CBS"), "Valor recalculado")[0]).toMatch(/^Não recalculado/);
     expect(statusOf(missing, "CBS")).toBe("Com divergência, não conferido em parte");
   });

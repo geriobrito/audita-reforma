@@ -65,7 +65,7 @@ describe("impacto em reais do lote", () => {
   });
 
   it("lote limpo: zero, sem ressalva", () => {
-    const impact = impactOf(toInvoice("nfe-valida"), toInvoice("nfe-diferimento-valida"));
+    const impact = impactOf(toInvoice("nfe-valida"), toInvoice("nfe-nao-tributada-valida"));
     expect(amounts(impact)).toEqual([
       "IBS R$ 0,00 | R$ 0,00",
       "CBS R$ 0,00 | R$ 0,00",
