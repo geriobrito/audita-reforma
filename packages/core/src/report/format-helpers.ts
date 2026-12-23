@@ -80,7 +80,7 @@ export function formatLegalBasisSummary(basis: LegalBasis): string {
   return `${articlesSummary} | ${basis.technicalNote}${tableSuffix}`;
 }
 
-function formatCount(count: number, singular: string, plural: string): string {
+export function formatCount(count: number, singular: string, plural: string): string {
   const digits = String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return `${digits} ${count === 1 ? singular : plural}`;
 }

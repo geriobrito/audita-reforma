@@ -1,6 +1,6 @@
-import { createLegalBasisRegistry, joinInParts } from "@audita-reforma/core";
+import { createLegalBasisRegistry, describeBatchImpact, joinInParts } from "@audita-reforma/core";
 import type { LegalBasisRegistry } from "@audita-reforma/core";
-import type { BatchAuditReport, BatchInvoiceReport, BatchSummary } from "../types.js";
+import type { BatchAuditReport, BatchInvoiceReport } from "../types.js";
 import {
   describeBatchOmission,
   describeDuplicateInvoice,
@@ -71,16 +71,29 @@ function* generateInvoiceLines(
   }
 }
 
-function formatNetCents(cents: bigint): string {
-  return formatBigIntCentsBrl(cents, { showPositiveSign: true });
-}
-
-/** Diferença líquida e absoluta lado a lado: a líquida sozinha esconde erros que se compensam. */
-function formatDifferences(summary: BatchSummary): { readonly ibs: string; readonly cbs: string } {
-  return {
-    ibs: `líquida ${formatNetCents(summary.totalIbsDifferenceCents)} | absoluta ${formatBigIntCentsBrl(summary.totalIbsAbsoluteDifferenceCents)}`,
-    cbs: `líquida ${formatNetCents(summary.totalCbsDifferenceCents)} | absoluta ${formatBigIntCentsBrl(summary.totalCbsAbsoluteDifferenceCents)}`,
-  };
+/** Impacto em reais do lote; a líquida sozinha esconderia erros que se compensam. */
+function formatImpactLines(report: BatchAuditReport): readonly string[] {
+  const impact = describeBatchImpact(report);
+  if (impact === null) {
+    return [];
+  }
+  const { rows, headline, explanation, caveats } = impact;
+  const netWidth = Math.max("Líquida".length, ...rows.map(({ net }) => net.length));
+  const absoluteWidth = Math.max("Absoluta".length, ...rows.map(({ absolute }) => absolute.length));
+  const formatRow = (label: string, net: string, absolute: string) =>
+    `  ${label.padEnd(5)}  ${net.padStart(netWidth)}  ${absolute.padStart(absoluteWidth)}`;
+  return [
+    "Impacto das divergências",
+    ...(rows.length > 0 ? [formatRow("", "Líquida", "Absoluta")] : []),
+    ...rows.map(({ label, net, absolute }) => formatRow(label, net, absolute)),
+    headline,
+    ...(explanation !== null ? [explanation] : []),
+    ...(caveats.length > 0 ? ["O impacto pode estar incompleto:"] : []),
+    ...caveats.map((caveat) => `  - ${caveat}`),
+    ...(report.summary.duplicateCount > 0
+      ? ["Cada chave de acesso entra uma única vez nas diferenças."]
+      : []),
+  ];
 }
 
 function* generateTextLines(report: BatchAuditReport): Generator<string, void, undefined> {
@@ -111,20 +124,21 @@ function* generateTextLines(report: BatchAuditReport): Generator<string, void, u
   }
 
   const s = report.summary;
-  const differences = formatDifferences(s);
+  const impactLines = formatImpactLines(report);
   yield "=".repeat(72);
   yield "RESUMO FINAL";
+  for (const line of impactLines) {
+    yield `  ${line}`;
+  }
+  if (impactLines.length > 0) {
+    yield "";
+  }
   yield `  Total de notas     : ${s.totalInvoices}`;
   yield `  OK                 : ${s.okCount}`;
   yield `  Com divergências   : ${s.divergentCount}`;
   yield `  Não conferidas     : ${s.notCheckedCount}`;
   yield `  Erros              : ${s.errorCount}`;
   yield `  Repetidas          : ${s.duplicateCount}`;
-  yield `  Diferença IBS (itens): ${differences.ibs}`;
-  yield `  Diferença CBS (itens): ${differences.cbs}`;
-  if (s.duplicateCount > 0) {
-    yield "  Cada chave de acesso entra uma única vez nas diferenças.";
-  }
   if (s.omittedOccurrences > 0) {
     yield `  Atenção: ${describeBatchOmission(s.omittedOccurrences, report.occurrenceLimit)}`;
   }
@@ -143,12 +157,10 @@ export function generateReportText(report: BatchAuditReport): Generator<string, 
 
 export function formatSavedFileNotice(outputPath: string, report: BatchAuditReport): string {
   const s = report.summary;
-  const differences = formatDifferences(s);
   const lines = [
     `Relatório gravado em: ${outputPath}`,
+    ...formatImpactLines(report),
     `Resumo: ${s.totalInvoices} nota(s) | OK: ${s.okCount} | Divergências: ${s.divergentCount} | Não conferidas: ${s.notCheckedCount} | Erros: ${s.errorCount} | Repetidas: ${s.duplicateCount}`,
-    `Diferença IBS (itens): ${differences.ibs}`,
-    `Diferença CBS (itens): ${differences.cbs}`,
   ];
   if (s.omittedOccurrences > 0) {
     lines.push(`Atenção: ${describeBatchOmission(s.omittedOccurrences, report.occurrenceLimit)}`);

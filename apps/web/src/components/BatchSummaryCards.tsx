@@ -1,5 +1,6 @@
-import { describeBatchOmission, formatBigIntCentsBrl } from "@audita-reforma/core";
+import { describeBatchOmission } from "@audita-reforma/core";
 import type { BatchAuditReport } from "@audita-reforma/core";
+import { BatchImpactPanel } from "./BatchImpactPanel";
 
 interface BatchSummaryCardsProps {
   readonly report: BatchAuditReport;
@@ -26,26 +27,6 @@ export function BatchSummaryCards({
     count,
     start: statuses.slice(0, index).reduce((sum, status) => sum + status.count, 0),
   }));
-  const differences = [
-    {
-      label: "Diferença líquida do IBS",
-      value: formatBigIntCentsBrl(summary.totalIbsDifferenceCents, { showPositiveSign: true }),
-    },
-    {
-      label: "Diferença absoluta do IBS",
-      value: formatBigIntCentsBrl(summary.totalIbsAbsoluteDifferenceCents),
-      isAbsolute: true,
-    },
-    {
-      label: "Diferença líquida da CBS",
-      value: formatBigIntCentsBrl(summary.totalCbsDifferenceCents, { showPositiveSign: true }),
-    },
-    {
-      label: "Diferença absoluta da CBS",
-      value: formatBigIntCentsBrl(summary.totalCbsAbsoluteDifferenceCents),
-      isAbsolute: true,
-    },
-  ];
 
   return (
     <section className="card" aria-labelledby="summary-heading">
@@ -80,6 +61,8 @@ export function BatchSummaryCards({
           </button>
         </div>
       </div>
+
+      <BatchImpactPanel report={report} />
 
       <div className="batch-overview">
         <div className="batch-total">
@@ -134,24 +117,6 @@ export function BatchSummaryCards({
           {describeBatchOmission(summary.omittedOccurrences, report.occurrenceLimit)}
         </p>
       )}
-
-      <div className="tax-diff-bar">
-        {differences.map(({ label, value, isAbsolute }) => (
-          <div
-            key={label}
-            className={`tax-diff-item${isAbsolute ? " tax-diff-item--absolute" : ""}`}
-          >
-            <span className="tax-diff-item__label">{label}</span>
-            <strong className="tax-diff-item__value">{value}</strong>
-          </div>
-        ))}
-      </div>
-      <p className="tax-diff-footnote">
-        Diferença = valor da nota − valor recalculado, somando os itens (<code>CR004</code> e{" "}
-        <code>CR005</code>), sem os totalizadores (<code>CR006</code>) nem a alíquota nominal (
-        <code>CR007</code>). Na líquida, diferenças a mais e a menos se compensam; na absoluta, não.
-        Nota com chave de acesso repetida entra uma única vez.
-      </p>
     </section>
   );
 }

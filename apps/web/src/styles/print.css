@@ -63,7 +63,7 @@
   .card,
   .batch-total,
   .metric-box.metric-box,
-  .tax-diff-bar,
+  .impact__panel,
   .detail-panel,
   .detail-block--notices,
   .finding__values,
@@ -78,7 +78,7 @@
 
   .batch-total,
   .metric-box,
-  .tax-diff-bar,
+  .impact__panel,
   .detail-block--notices,
   .finding__values,
   .omission-note,
@@ -91,7 +91,7 @@
   .batch-total *,
   .metric-box,
   .metric-box *,
-  .tax-diff-item *,
+  .impact__panel *,
   .detail-panel *,
   .omission-note,
   .status-badge {
@@ -108,7 +108,7 @@
     font-size: 18pt;
   }
 
-  .tax-diff-item__value {
+  .impact__table .impact__total td {
     font-size: 13pt;
   }
 
@@ -145,7 +145,7 @@
   .results-row,
   .metric-box,
   .batch-total,
-  .tax-diff-item,
+  .impact__panel,
   .finding {
     break-inside: avoid;
   }
