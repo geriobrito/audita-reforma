@@ -2,13 +2,32 @@ import { X509Certificate } from "node:crypto";
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  BlockedDownloadError,
   PINNED_CA_BUNDLE_PATH,
   assertOfficialUrl,
   downloadOfficialFile,
+  downloadWithCurl,
+  downloadWithFetch,
 } from "../scripts/download.mjs";
 
 const OFFICIAL_TEST_URL =
   "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=Lt6DZCZap0g=";
+
+const FOREIGN_URL = "https://exemplo.invalid/tabela.xlsx";
+
+const redirectTo = (location: string) => new Response(null, { status: 302, headers: { location } });
+
+/** Simula o curl: grava o corpo no arquivo de -o e devolve o que --write-out imprime. */
+function fakeCurl(responses: readonly { readonly out: string; readonly body?: string }[]) {
+  const urls: string[] = [];
+  const execFn = (_command: string, args: readonly string[]) => {
+    const response = responses[urls.length];
+    urls.push(args.at(-1) ?? "");
+    fs.writeFileSync(args[args.indexOf("-o") + 1] ?? "", response?.body ?? "");
+    return Buffer.from(response?.out ?? "");
+  };
+  return { urls, execFn: execFn as never };
+}
 
 describe("packages/dados/scripts/download.mjs", () => {
   it("mantém os certificados raiz ISRG pinados com fingerprints SHA-256 oficiais conferidos", () => {
@@ -30,6 +49,100 @@ describe("packages/dados/scripts/download.mjs", () => {
     expect(() => assertOfficialUrl("http://www.nfe.fazenda.gov.br/portal/x")).toThrow(
       /origem oficial/i,
     );
+    for (const url of [
+      "https://www.nfe.fazenda.gov.br.exemplo.invalid/portal/x",
+      "https://www.nfe.fazenda.gov.br@exemplo.invalid/portal/x",
+      "https://www.nfe.fazenda.gov.br:8443/portal/x",
+      "portal/x",
+    ]) {
+      expect(() => assertOfficialUrl(url)).toThrow(BlockedDownloadError);
+    }
+  });
+
+  it.each([FOREIGN_URL, "//exemplo.invalid/x", "http://www.nfe.fazenda.gov.br/portal/x"])(
+    "recusa redirecionamento para %s, sem nova tentativa nem curl",
+    async (location) => {
+      const requested: string[] = [];
+      await expect(
+        downloadOfficialFile(OFFICIAL_TEST_URL, {
+          fetchFn: async (url: string, init: RequestInit) => {
+            expect(init.redirect).toBe("manual");
+            requested.push(url);
+            return redirectTo(location);
+          },
+          curlFn: () => {
+            throw new Error("não deveria chamar curl");
+          },
+          sleepFn: async () => {},
+        } as never),
+      ).rejects.toThrow(BlockedDownloadError);
+      expect(requested).toEqual([OFFICIAL_TEST_URL]);
+
+      const { urls, execFn } = fakeCurl([{ out: `302 ${location}` }]);
+      expect(() => downloadWithCurl(OFFICIAL_TEST_URL, { execFn })).toThrow(BlockedDownloadError);
+      expect(urls).toEqual([OFFICIAL_TEST_URL]);
+    },
+  );
+
+  it("segue redirecionamento dentro do domínio oficial, com limite de saltos", async () => {
+    const next = "https://www.nfe.fazenda.gov.br/portal/outro.aspx";
+    const requested: string[] = [];
+    const content = await downloadWithFetch(OFFICIAL_TEST_URL, {
+      fetchFn: (async (url: string) => {
+        requested.push(url);
+        return requested.length === 1 ? redirectTo("/portal/outro.aspx") : new Response("ok");
+      }) as never,
+    });
+    expect(content.toString("utf8")).toBe("ok");
+    expect(requested).toEqual([OFFICIAL_TEST_URL, next]);
+
+    const curl = fakeCurl([{ out: `302 ${next}`, body: "movido" }, { out: "200 ", body: "ok" }]);
+    const viaCurl = downloadWithCurl(OFFICIAL_TEST_URL, { execFn: curl.execFn });
+    expect(viaCurl.toString("utf8")).toBe("ok");
+    expect(curl.urls).toEqual([OFFICIAL_TEST_URL, next]);
+
+    await expect(
+      downloadWithFetch(OFFICIAL_TEST_URL, { fetchFn: (async () => redirectTo(next)) as never }),
+    ).rejects.toThrow(/redirecionamentos/);
+    const loop = fakeCurl(Array.from({ length: 9 }, () => ({ out: `302 ${next}` })));
+    expect(() => downloadWithCurl(OFFICIAL_TEST_URL, { execFn: loop.execFn })).toThrow(
+      /redirecionamentos/,
+    );
+  });
+
+  it("interrompe a leitura quando o corpo sem tamanho declarado passa do limite", async () => {
+    let sentChunks = 0;
+    let isCancelled = false;
+    const body = new ReadableStream({
+      pull(controller) {
+        sentChunks += 1;
+        controller.enqueue(new Uint8Array(512));
+      },
+      cancel() {
+        isCancelled = true;
+      },
+    });
+    await expect(
+      downloadWithFetch(OFFICIAL_TEST_URL, {
+        fetchFn: (async () => new Response(body)) as never,
+        maxBytes: 1024,
+      }),
+    ).rejects.toThrow(/excede o limite/i);
+    expect(isCancelled).toBe(true);
+    expect(sentChunks).toBeLessThan(6);
+  });
+
+  it("passa o limite ao curl e trata a interrupção por tamanho como recusa", () => {
+    let args: readonly string[] = [];
+    const execFn = ((_command: string, received: readonly string[]) => {
+      args = received;
+      throw Object.assign(new Error("curl: (63)"), { status: 63 });
+    }) as never;
+    expect(() => downloadWithCurl(OFFICIAL_TEST_URL, { execFn, maxBytes: 1024 })).toThrow(
+      BlockedDownloadError,
+    );
+    expect(args[args.indexOf("--max-filesize") + 1]).toBe("1024");
+    expect(args.join(" ")).not.toMatch(/(?:^| )(?:-\w*L\w*|--location)(?: |$)/);
   });
 
   it("aciona fallback real para curl quando fetch falha por timeout de conexão", async () => {

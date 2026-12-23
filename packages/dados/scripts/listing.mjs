@@ -1,8 +1,14 @@
-import { ALLOWED_SOURCE_ORIGIN } from "./sources.mjs";
+import { BlockedDownloadError, isOfficialUrl } from "./download.mjs";
+import { sha256Buffer } from "./parsers.mjs";
+import { ALLOWED_SOURCE_ORIGIN, OFFICIAL_LISTING_URL } from "./sources.mjs";
 
 const SECTION_MARKER = 'class="tituloSessao">';
 const CURRENT_SECTION_TITLE = "Vigentes";
 const MAX_TITLE_LENGTH = 160;
+const MAX_URL_LENGTH = 300;
+/** Teto de arquivos novos baixados por execução, para o relatório caber no tempo do job. */
+const MAX_INSPECTED_FILES = 10;
+const IBS_CBS_TITLE = /\b(?:IBS|CBS)\b/;
 
 const NAMED_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " " };
 
@@ -25,34 +31,57 @@ function toPlainTitle(html) {
     .slice(0, MAX_TITLE_LENGTH);
 }
 
-/** Identificador do arquivo no endereço do Portal. A página às vezes traz espaço no lugar de "+". */
-export function parseContentId(url) {
-  const match = /exibirArquivo\.aspx\?conteudo=([^&"]+)/i.exec(decodeEntities(url));
-  if (!match) {
+/** Endereço completo de um link da listagem, ou null quando não é um endereço da web. */
+function resolveLink(href) {
+  const decoded = decodeEntities(href).trim();
+  if (!URL.canParse(decoded, OFFICIAL_LISTING_URL)) {
     return null;
   }
-  const id = match[1].replace(/%2b/gi, "+").replace(/%2f/gi, "/").replace(/%3d/gi, "=");
-  const normalized = id.trim().replace(/ /g, "+");
-  return /^[A-Za-z0-9+/]+=*$/.test(normalized) ? normalized : null;
+  const url = new URL(decoded, OFFICIAL_LISTING_URL);
+  return ["https:", "http:"].includes(url.protocol) ? url : null;
 }
 
-/** Arquivos da seção "Vigentes" da página Documentos > Diversos do Portal da NF-e. */
-export function parseCurrentFiles(html) {
+/**
+ * Identificador do arquivo no endereço do Portal, ou null para link de outro domínio. A página às
+ * vezes traz espaço no lugar de "+", e a leitura da consulta devolve os dois como espaço.
+ */
+export function parseContentId(href) {
+  const url = resolveLink(href);
+  if (url === null || !isOfficialUrl(url.href) || !/\/exibirArquivo\.aspx$/i.test(url.pathname)) {
+    return null;
+  }
+  const id = (url.searchParams.get("conteudo") ?? "").trim().replace(/ /g, "+");
+  return /^[A-Za-z0-9+/]+=*$/.test(id) ? id : null;
+}
+
+/** Links da seção "Vigentes" da página Documentos > Diversos do Portal da NF-e. */
+function parseCurrentLinks(html) {
   const sections = html.split(SECTION_MARKER).slice(1);
   const current = sections.find((section) => section.trimStart().startsWith(CURRENT_SECTION_TITLE));
   if (current === undefined) {
     throw new Error(`Seção "${CURRENT_SECTION_TITLE}" não encontrada na listagem do Portal.`);
   }
 
-  const files = [];
+  const links = [];
   for (const chunk of current.split(/<a\s/i).slice(1)) {
     const tagEnd = chunk.indexOf(">");
-    const linkEnd = chunk.indexOf("</a>");
-    const id = parseContentId(chunk.slice(0, Math.max(tagEnd, 0)));
-    if (id !== null && linkEnd > tagEnd) {
-      files.push({ id, title: toPlainTitle(chunk.slice(tagEnd + 1, linkEnd)) });
+    const linkEnd = chunk.search(/<\/a>/i);
+    const href = /(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(chunk.slice(0, Math.max(tagEnd, 0)));
+    if (href !== null && linkEnd > tagEnd) {
+      links.push({
+        href: href[1] ?? href[2] ?? "",
+        title: toPlainTitle(chunk.slice(tagEnd + 1, linkEnd)),
+      });
     }
   }
+  return links;
+}
+
+/** Arquivos do domínio oficial na seção "Vigentes". */
+export function parseCurrentFiles(html) {
+  const files = parseCurrentLinks(html)
+    .map(({ href, title }) => ({ id: parseContentId(href), title }))
+    .filter((file) => file.id !== null);
   if (files.length === 0) {
     throw new Error("Nenhum arquivo vigente encontrado na listagem do Portal.");
   }
@@ -60,27 +89,92 @@ export function parseCurrentFiles(html) {
 }
 
 /**
+ * Links de "Vigentes" que citam IBS ou CBS no título e saem do domínio oficial. Servem só para
+ * aviso: o robô nunca os abre.
+ */
+export function parseExternalLinks(html) {
+  return parseCurrentLinks(html)
+    .map(({ href, title }) => ({ url: resolveLink(href)?.href ?? null, title }))
+    .filter(
+      ({ url, title }) => url !== null && !isOfficialUrl(url) && IBS_CBS_TITLE.test(title),
+    );
+}
+
+/**
  * Compara o catálogo com a listagem. O Portal publica cada versão em um endereço novo e move a
  * anterior para "Vigência expirada": arquivo do catálogo fora de "Vigentes" foi substituído.
  */
-export function compareCatalogWithListing(workbooks, currentFiles) {
+export function compareCatalogWithListing(workbooks, currentFiles, externalLinks = []) {
   const currentIds = new Set(currentFiles.map((file) => file.id));
   const catalogIds = new Set(workbooks.map((workbook) => parseContentId(workbook.sourceUrl)));
   const outdated = workbooks.filter((workbook) => !currentIds.has(parseContentId(workbook.sourceUrl)));
   const uncatalogued = currentFiles.filter(
-    (file) => !catalogIds.has(file.id) && /\b(?:IBS|CBS)\b/.test(file.title),
+    (file) => !catalogIds.has(file.id) && IBS_CBS_TITLE.test(file.title),
   );
   const newRateTables = uncatalogued.filter((file) => /al[ií]quota/i.test(file.title));
   return {
     outdated,
     uncatalogued,
-    hasNews: outdated.length > 0 || newRateTables.length > 0,
+    externalLinks,
+    hasNews: outdated.length > 0 || newRateTables.length > 0 || externalLinks.length > 0,
   };
 }
 
-export function formatListingReport({ outdated, uncatalogued }, listingUrl) {
+function buildOfficialFileUrl(id) {
+  return `${ALLOWED_SOURCE_ORIGIN}portal/exibirArquivo.aspx?conteudo=${id}`;
+}
+
+/**
+ * Baixa os arquivos novos do domínio oficial só para informar tamanho e SHA-256: nada é aberto nem
+ * gravado. Falha em um arquivo entra no relatório e não impede o aviso.
+ */
+export async function inspectNewFiles(files, downloadFn) {
+  const inspected = [];
+  for (const [index, file] of files.entries()) {
+    if (index >= MAX_INSPECTED_FILES) {
+      inspected.push({ ...file, inspection: "não baixado: passou do limite de arquivos por execução" });
+      continue;
+    }
+    try {
+      const content = await downloadFn(buildOfficialFileUrl(file.id));
+      inspected.push({
+        ...file,
+        inspection: `${content.length} bytes, SHA-256 \`${sha256Buffer(content)}\``,
+      });
+    } catch (error) {
+      const isBlocked = error instanceof BlockedDownloadError;
+      inspected.push({
+        ...file,
+        inspection: isBlocked
+          ? "**download recusado:** o arquivo passa do limite de tamanho ou leva a outro domínio"
+          : "não foi possível baixar nesta execução",
+      });
+    }
+  }
+  return inspected;
+}
+
+/** Aviso de links externos, para a issue e para o PR do robô; vazio quando não há nenhum. */
+export function formatExternalLinks(externalLinks) {
+  if (externalLinks.length === 0) {
+    return [];
+  }
+  return [
+    "### Links de IBS/CBS fora do domínio oficial",
+    "",
+    `A listagem do Portal aponta para fora de ${ALLOWED_SOURCE_ORIGIN}. **O robô não abriu nem baixou estes endereços:** confira antes de acessar.`,
+    "",
+    // Em código, o endereço não vira link nem menção; a crase é a única forma de sair dele.
+    ...externalLinks.map(
+      ({ url, title }) => `- ${title}: \`${url.replace(/[`\s]/g, "").slice(0, MAX_URL_LENGTH)}\``,
+    ),
+    "",
+  ];
+}
+
+export function formatListingReport({ outdated, uncatalogued, externalLinks }, listingUrl) {
   const lines = [
-    "O Portal Nacional da NF-e publicou tabela de IBS/CBS que ainda não está no catálogo. **Nenhum dado foi alterado.**",
+    "A listagem do Portal Nacional da NF-e traz tabela de IBS/CBS que ainda não está no catálogo. **Nenhum dado foi alterado.**",
     "",
     "### Arquivos do catálogo que saíram de \"Vigentes\"",
     "",
@@ -98,14 +192,15 @@ export function formatListingReport({ outdated, uncatalogued }, listingUrl) {
     ...(uncatalogued.length > 0
       ? uncatalogued.map(
           (file) =>
-            `- ${file.title}: ${ALLOWED_SOURCE_ORIGIN}portal/exibirArquivo.aspx?conteudo=${file.id}`,
+            `- ${file.title}: ${buildOfficialFileUrl(file.id)}${file.inspection ? ` (${file.inspection})` : ""}`,
         )
       : ["- Nenhum."]),
     "",
+    ...formatExternalLinks(externalLinks),
     "### O que fazer",
     "",
     `1. Abra a listagem oficial: ${listingUrl}`,
-    "2. Confira a versão nova e atualize `packages/dados/scripts/sources.mjs` (endereço, versão, data, nome do arquivo e aba).",
+    "2. Baixe a versão nova, compare o SHA-256 com o informado acima e atualize `packages/dados/scripts/sources.mjs` (endereço, versão, data, nome do arquivo e aba).",
     "3. Rode `npm run sync:dados` e abra um pull request.",
     "4. Depois do merge, feche esta issue. Enquanto estiver aberta, o robô só atualiza o texto dela.",
     "",
