@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { getFindingScope, getNoticeScope } from "@audita-reforma/core";
+import { ACTION_GUIDANCE, getFindingScope, getNoticeScope } from "@audita-reforma/core";
 import type { BatchAuditReport, TaxName } from "@audita-reforma/core";
 import { BatchSummaryCards } from "../src/components/BatchSummaryCards";
 import { InvoiceDetailPanel } from "../src/components/InvoiceDetailPanel";
@@ -51,6 +51,11 @@ function auditFixtures(...names: readonly string[]): Promise<BatchAuditReport> {
     return { name: `${name}.xml`, size: content.length, text: () => Promise.resolve(content) };
   });
   return auditWebFiles(files, { yieldEvery: 0 });
+}
+
+/** Mesmo escape do React para texto. */
+function escapeHtml(text: string): string {
+  return renderToStaticMarkup(createElement("i", null, text)).slice(3, -4);
 }
 
 describe("@audita-reforma/web — impacto em reais", () => {
@@ -220,6 +225,13 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(html).not.toContain(DOCUMENT_NOTICES);
   });
 
+  it("o que fazer vem antes da fundamentação", async () => {
+    const [html = ""] = await renderDetails("nfe-cr004-cbs-divergente");
+    const position = html.indexOf("O que fazer:");
+    expect(position).toBeGreaterThan(html.indexOf('class="finding-message"'));
+    expect(position).toBeLessThan(html.indexOf("Fundamentação:"));
+  });
+
   it("divergência num tributo só fica no cartão dele", async () => {
     const [onlyCbs = "", onlyIbs = ""] = await renderDetails(
       "nfe-cr004-cbs-divergente",
@@ -314,6 +326,14 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
       const count = (pattern: RegExp) => (html.match(pattern) ?? []).length;
       expect(count(/<li class="finding"/g), invoice.displayPath).toBe(invoice.findings.length);
       expect(count(/<li><strong>/g), invoice.displayPath).toBe(invoice.notices.length);
+
+      // O texto é o do núcleo, uma vez por ocorrência, e a orientação geral aparece uma vez por nota.
+      const shown = [...html.matchAll(/<p class="action-line"><strong>O que fazer:<\/strong> (.*?)<\/p>/g)];
+      const actions = [...invoice.findings, ...invoice.notices].map(({ action }) => escapeHtml(action));
+      expect(shown.map((match) => match[1]).sort(), invoice.displayPath).toEqual(actions.sort());
+      expect(html.split(escapeHtml(ACTION_GUIDANCE)), invoice.displayPath).toHaveLength(
+        actions.length > 0 ? 2 : 1,
+      );
 
       const scopes = [
         ...invoice.findings.map(getFindingScope),

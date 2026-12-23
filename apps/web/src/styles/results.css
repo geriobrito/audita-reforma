@@ -598,6 +598,27 @@
   font-size: 0.95rem;
 }
 
+.action-line {
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.action-line strong {
+  color: var(--navy);
+}
+
+.notice-list .action-line {
+  margin-top: 0.3rem;
+  font-size: inherit;
+}
+
+.action-guidance {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
 .finding-basis {
   margin: 0.6rem 0 0;
   font-size: 0.85rem;
