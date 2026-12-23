@@ -80,7 +80,7 @@ function getRulesCatalog(): readonly RuleDocItem[] {
       checks:
         "Compara pIBSUF, pIBSMun e pCBS com as alíquotas da lei e, na CBS, com a tabela oficial do Informe Técnico 2026.002. Em 2026: 0,1% para a UF, 0% para o Município e 0,9% de CBS. De 01/03 a 31/12/2027: 0,05% para a UF, 0,05% para o Município e 10,4% de CBS. Em 2028, só o IBS. Em compra governamental de 2027 e 2028, o IBS vai todo para o ente comprador e, na compra da União, é somado à CBS. Nos códigos de tributação regular, a alíquota do item deve ser zero.",
       triggersWhen:
-        "Uma dessas alíquotas é diferente em nota de 2026. Gera aviso, e não erro, em nota de outro ano, de homologação, com código que a tabela oficial traz como “Sem alíquota” ou em finalidade e regime que a NT 2025.002 dispensa dessa conferência. A CBS de 2027 passa a erro quando a tabela oficial trouxer o número, que hoje consta como “aguarda legislação”. Sem alíquota oficial para comparar, como a CBS a partir de 2028, a nota recebe um único aviso.",
+        "Uma dessas alíquotas é diferente em nota de 2026. Gera aviso, e não erro, em nota de outro ano, de homologação, com código que a tabela oficial traz como “Sem alíquota” ou em finalidade e regime que a NT 2025.002 dispensa dessa conferência. A CBS de 2027 passa a erro quando a tabela oficial trouxer o número, que hoje consta como “aguarda legislação”. Sem alíquota oficial para comparar, como a CBS a partir de 2028, a nota recebe um único aviso. Em compra governamental, também gera aviso o redutor (pRedutor) diferente de 39,7% de 01/03 a 31/12/2027 e, de 2028 em diante, o redutor que ainda não tem percentual oficial.",
       basis: buildCr007LegalBasis(),
     },
   ];

@@ -12,6 +12,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 - **Alíquota errada em nota de 2026 agora é erro:** antes era só aviso. Valem 0,1% de IBS e 0,9% de CBS. Notas de homologação e as que a Nota Técnica dispensa continuam com aviso.
 - **Compra governamental em 2027 e 2028:** a alíquota passa a ser comparada conforme o comprador (União, Estado, Distrito Federal ou Município). Diferença gera aviso.
+- **Redutor de compra governamental:** em 2028, a nota passa a avisar que o redutor não foi conferido, porque o percentual do ano ainda não foi publicado. Em 2027, o esperado segue 39,7%, e notas de fornecedor do Simples Nacional ou MEI fora do regime regular não recebem mais esse aviso.
 - **CBS de 2027 continua como aviso:** a tabela oficial do Portal da NF-e ainda diz "aguarda legislação" para esse ano. A de 2028 segue sem alíquota publicada.
 - **Devolução e nota complementar em 2027:** o aviso de alíquota da CBS não fala mais em rejeição, porque a regra da SEFAZ não se aplica a essas notas.
 - **Link do site:** mostra uma imagem de prévia quando compartilhado no WhatsApp e em outros aplicativos.
@@ -29,12 +30,18 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 - **CR007** (`evaluateCr007` e `buildCr007LegalBasis`): alíquotas nominais comparadas com a LC 214/2025 e com a tabela oficial. `ParsedNfeDocumentMeta` ganha `environmentType` (`tpAmb`).
 - **Compra governamental de 2027 e 2028**: alíquota por ente comprador, conforme os arts. 372 e 473 da LC 214/2025 e as regras UB18-20, UB37-20 e UB56-20 da NT 2025.002. Consórcio público e Comitê Gestor do IBS seguem não conferidos, porque a lei e a NT divergem.
 - **Aviso de versão nova no robô semanal**: o Portal publica cada versão em outro endereço, que o robô não conhecia. Agora ele lê a listagem de arquivos vigentes e mantém uma única issue com o que falta importar, para todas as tabelas.
+- **Tamanho e SHA-256 no aviso do robô**: a issue de versão nova traz os dois para cada arquivo, e links de IBS/CBS fora do domínio oficial aparecem nela e no PR do robô, sem serem abertos.
 - **Prévia de compartilhamento do site**: imagem em `/og.png` (1200x630) e as meta tags `og:image` e `twitter:image`, com teste sobre o site gerado.
 
 ### Corrigido
 
 - **Alíquota da CBS a partir de 2027**: o aviso citava a regra UB56-10 da NT 2025.002 e dizia que a SEFAZ poderia rejeitar devoluções, notas complementares e alguns créditos e débitos. A regra do período é a UB56-20, que dispensa esses casos.
+- **Redutor de compra governamental** ([#39](https://github.com/geriobrito/audita-reforma/issues/39)): de 2028 em diante faltava o aviso `NOT_CHECKED` de `pRedutor`. Fornecedor do Simples Nacional ou MEI fora do regime regular recebia aviso indevido em 2027 (LC 214/2025, art. 472, parágrafo único, III).
 - **Fixtures de compra governamental da União**: traziam a alíquota dividida entre os entes, contra o art. 473 da LC 214/2025.
+
+### Segurança
+
+- **Downloads do robô de tabelas**: redirecionamento para fora do domínio oficial é recusado, o limite de tamanho vale durante o download e um link de outro site com o mesmo identificador não passa mais por arquivo oficial.
 
 ## [0.2.0] — 2026-12-22
 
