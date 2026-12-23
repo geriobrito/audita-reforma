@@ -1,7 +1,7 @@
 {
   "name": "@audita-reforma/core",
   "version": "0.3.0",
-  "description": "Motor puro de conferência fiscal de NF-e (modelo 55) para IBS e CBS da Reforma Tributária (regras CR001 a CR007)",
+  "description": "Motor puro de conferência fiscal de NF-e (modelo 55) e NFS-e nacional para IBS e CBS da Reforma Tributária",
   "type": "module",
   "license": "MIT",
   "homepage": "https://auditareforma.com.br/",
@@ -19,6 +19,7 @@
     "ibs",
     "cbs",
     "nfe",
+    "nfse",
     "auditoria-fiscal",
     "lc-214-2025",
     "lc-227-2026",

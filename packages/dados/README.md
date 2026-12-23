@@ -34,7 +34,7 @@ console.log(classTrib ? isValidAtDate(classTrib.validity, "2027-01-15") : false)
 console.log(getManifest().entries.map((e) => `${e.table}: ${e.documentVersion}`));
 ```
 
-> **Aviso importante:** o Audita Reforma é uma ferramenta open source de apoio à conferência técnica de documentos fiscais (NF-e modelo 55 nesta versão). Ele não substitui a análise do contador, a legislação vigente nem a validação oficial da SEFAZ.
+> **Aviso importante:** o Audita Reforma é uma ferramenta open source de apoio à conferência técnica de documentos fiscais (NF-e modelo 55 e NFS-e nacional nesta versão). Ele não substitui a análise do contador, a legislação vigente nem a validação oficial da SEFAZ.
 
 ## Fontes oficiais vigentes
 

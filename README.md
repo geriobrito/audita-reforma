@@ -4,7 +4,14 @@
 
 Auditor open source de XML fiscal da reforma tributária do consumo. Confere em lote os valores de IBS e CBS destacados em documentos fiscais eletrônicos, aponta divergências item a item com fundamentação legal e processa tudo localmente — nenhum XML sai do computador do usuário.
 
-> Status: em desenvolvimento, com versões públicas `0.x` para NF-e (modelo 55) no [site](https://auditareforma.com.br/) e no npm. O que mudou em cada uma está no [CHANGELOG](CHANGELOG.md).
+> Status: em desenvolvimento, com versões públicas `0.x` no [site](https://auditareforma.com.br/) e no npm. O que mudou em cada uma está no [CHANGELOG](CHANGELOG.md).
+
+## O que confere
+
+- **NF-e (modelo 55):** regras `CR001` a `CR007`.
+- **NFS-e do padrão nacional (leiautes 1.01 e 1.02):** regras `CR101` a `CR108`, para prestador do regime regular e competência até 31/12/2026. Simples Nacional, MEI, casos especiais e competência de 2027 em diante recebem o aviso "não conferido". As fontes estão em [docs/fontes-nfse.md](docs/fontes-nfse.md).
+
+As regras estão descritas no [README do núcleo](packages/core/README.md).
 
 ## Por que existe
 
@@ -18,7 +25,7 @@ Até lá, a ferramenta não compara a alíquota das notas desse bimestre e, na d
 
 ## O que está sendo construído
 
-- Biblioteca TypeScript de conferência de XML (NF-e primeiro; NFS-e e NFC-e depois)
+- Biblioteca TypeScript de conferência de XML (NF-e e NFS-e nacional; NFC-e depois)
 - Pacote de dados oficiais versionados (CST, cClassTrib, alíquotas), com fonte, data e hash
 - Site onde o contador arrasta os XMLs e baixa o relatório de divergências
 - CLI para conferir uma pasta inteira de XMLs no fechamento do mês

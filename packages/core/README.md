@@ -1,6 +1,6 @@
 # `@audita-reforma/core`
 
-Motor puro de conferência fiscal do **Audita Reforma** para XMLs de **NF-e (modelo 55)** frente às regras de IBS e CBS da Reforma Tributária (`CR001` a `CR007`).
+Motor puro de conferência fiscal do **Audita Reforma** para XMLs de **NF-e (modelo 55)**, regras `CR001` a `CR007`, e de **NFS-e do padrão nacional**, regras `CR101` a `CR108`, frente ao IBS e à CBS da Reforma Tributária.
 
 - **Zero dependência de framework ou rede:** roda em Node.js (`>= 20`) e diretamente no navegador.
 - **Parser XML seguro:** linear, sem dependências externas, com bloqueio estrito de DTD, XXE e entidades customizadas e limites explícitos em bytes UTF-8, profundidade, nós e atributos.
@@ -20,7 +20,7 @@ Requer Node.js `>= 20` (ESM).
 
 ```ts
 import {
-  auditNfeXml,
+  auditXml,
   buildBatchReport,
   buildCr001LegalBasis,
   createInvoiceReportFromAudit,
@@ -28,11 +28,11 @@ import {
   generateReportJson,
 } from "@audita-reforma/core";
 
-const xml = `<!-- XML de NF-e modelo 55 -->`;
-const result = auditNfeXml(xml);
+const xml = `<!-- XML de NF-e modelo 55 ou de NFS-e nacional -->`;
+const result = auditXml(xml);
 
 console.log(result.summary.isValid);
-console.log(result.findings); // Achados CR001–CR007 com fundamentação legal
+console.log(result.findings); // Achados com fundamentação legal
 console.log(result.notices);  // Avisos NOT_CHECKED separados de divergências
 
 // Relatório em lote e exportação CSV (padrão Excel pt-BR com ';' e BOM UTF-8)
@@ -49,7 +49,9 @@ for (const part of generateReportJson(batchReport)) {
 console.log(buildCr001LegalBasis().articles);
 ```
 
-## Regras implementadas
+`auditXml` escolhe a conferência pela raiz do XML. `auditNfeXml` e `auditNfseXml` aceitam só um dos documentos.
+
+## Regras da NF-e
 
 | Regra | O que confere |
 | --- | --- |
@@ -124,15 +126,42 @@ Limites da conferência de `CR004` e `CR005`:
 
 Cada achado cita só os artigos que sustentam aquela conferência. A multa do art. 341-F, por exemplo, só aparece quando o imposto foi declarado a menor. Chamados sem argumento, `buildCr004LegalBasis()` e `buildCr005LegalBasis()` devolvem tudo o que a regra pode citar.
 
+## Regras da NFS-e nacional
+
+| Regra | O que confere |
+| --- | --- |
+| `CR101` | Presença do grupo `IBSCBS`, com base, alíquotas e valores quando o `CST` tem tributação, em nota com competência a partir de 01/10/2026 e serviço da lista da LC 116/2003 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III, "d"). |
+| `CR102` | Existência e vigência do `CST` na data de competência (`dCompet`). |
+| `CR103` | Existência, compatibilidade com o `CST`, permissão de uso na NFS-e e vigência do `cClassTrib` em `dCompet`. |
+| `CR104` | CBS: percentual de redução comparado à tabela oficial, alíquota efetiva e `vCBS`. |
+| `CR105` | IBS estadual e municipal: as mesmas conferências da `CR104`, com `vIBSUF` e `vIBSMun`. |
+| `CR106` | `vIBSTot` = `vIBSUF` + `vIBSMun`, e `vTotNF` = `vLiq`, porque em 2026 o IBS e a CBS ainda não são somados ao total. |
+| `CR107` | Alíquotas nominais de 2026: 0,1% de IBS estadual, 0% de IBS municipal e 0,9% de CBS. É aviso em nota de homologação ou com `cClassTrib` que não usa a alíquota padrão. |
+| `CR108` | Base de 2026: valor do serviço, menos desconto incondicional, ISS, PIS e COFINS (LC 214/2025, art. 12, § 2º). |
+
+Os valores de IBS e CBS, inclusive `vIBSTot`, têm tolerância de R$ 0,01. A base e o `vTotNF` são comparados sem tolerância. O imposto é recalculado sobre a base informada: o efeito de uma base errada não entra nas somas de diferença, e `describeBatchImpact()` avisa.
+
+**Escopo:** leiautes 1.01 e 1.02, prestador do regime regular (`opSimpNac` = 1) e competência de 01/01 a 31/12/2026. Fora dele, a nota recebe só avisos `NOT_CHECKED`, com o motivo: Simples Nacional, MEI, outra competência, nota transcrita de prefeitura, avulsa ou emitida por decisão judicial, emitida pelo tomador ou intermediário, de débito ou crédito, de compra governamental, de imóvel ou condomínio, com `cClassTrib` em que as tabelas oficiais divergem (`011001` e `011005`) e versão de leiaute desconhecida.
+
+**Falta do grupo com aviso, e não erro (`CR101`):** competência anterior a 01/10/2026; homologação; `cTribNac` inválido; subitens 1.03, 1.05, 1.09 e 16.01 e operações fora da lista, que têm data própria; serviços que podem ser registrados na DeRE (item 15 e subitens 4.22, 4.23, 5.09, 19.01 e 25.03); nota com intermediário ou de intermediação (item 10), que pode ser de plataforma digital; e emitente sem CNPJ, que pode ser nanoempreendedor (LC 214/2025, art. 26, IV).
+
+**Base não conferida (`vBC`):** há dedução, repasse, reembolso ou outro ajuste; falta o ISS; ou o PIS e a COFINS estão ausentes, retidos ou ambíguos.
+
+**Valores não conferidos:** diferimento, tributação regular (`gTribRegular`), crédito presumido, operação com a Zona Franca de Manaus (`indZFMALC`) e códigos de transferência, ajuste ou estorno de crédito.
+
+As fontes, com data e hash, e as dúvidas em aberto estão em [docs/fontes-nfse.md](https://github.com/geriobrito/audita-reforma/blob/main/docs/fontes-nfse.md).
+
+## Relatório, impacto e resumo por tributo
+
 O relatório em lote detalha até 200.000 ocorrências (`DEFAULT_BATCH_LIMITS.maxOccurrences`), somando achados e avisos; o excedente entra nas somas e nos contadores, e a omissão é informada em `omittedOccurrences`. Para conferir lotes grandes sem guardar todos os detalhes na memória, acumule as notas com `createBatchCollector()`.
 
-`describeBatchImpact(report)` resume o impacto em reais do lote: linhas de IBS, CBS e total (líquida e absoluta, já formatadas), a frase que explica o número e o que ficou fora da soma (`caveats`). O site e a CLI usam os mesmos textos. A soma cobre só o valor do IBS e da CBS dos itens (`CR004` e `CR005`), recalculado com a base e a alíquota informadas na nota.
+`describeBatchImpact(report)` resume o impacto em reais do lote: linhas de IBS, CBS e total (líquida e absoluta, já formatadas), a frase que explica o número e o que ficou fora da soma (`caveats`). O site e a CLI usam os mesmos textos. A soma cobre só o valor do IBS e da CBS (`CR004` e `CR005` na NF-e; `CR104`, `CR105` e o `vIBSTot` da `CR106` na NFS-e), recalculado com a base e a alíquota informadas na nota.
 
 Cada achado e cada aviso traz em `action` o que fazer. No achado, é a correção, e o código, o percentual ou o valor indicado vem da tabela oficial, da lei ou do recálculo. No aviso, é só o que conferir. Quando a resposta depende de algo fora da nota, o texto pede a confirmação. Mostre `ACTION_GUIDANCE` junto das ações: ela diz que o texto parte só dos dados da nota e não substitui a análise do contador.
 
-`splitLegalCitations(texto)` separa uma fundamentação ou mensagem em trechos e põe em `link` a URL da fonte oficial de cada citação: artigos da LC 214/2025, NT 2025.002, NT 2026.005, Informes Técnicos do manifesto, Atos Conjuntos nº 4 e nº 7/2026 e Resolução do Senado nº 61/2026. As URLs vêm de uma lista conferida, nunca do XML, e só apontam para os domínios de `OFFICIAL_SOURCE_HOSTS`. Artigo sem âncora no Planalto ou versão fora da lista fica sem `link`. Ao citar uma versão nova da NT, atualize a lista em `src/legal-sources.ts`: até lá, a citação aparece como texto.
+`splitLegalCitations(texto)` separa uma fundamentação ou mensagem em trechos e põe em `link` a URL da fonte oficial de cada citação: artigos da LC 214/2025, NT 2025.002, NT 2026.005, Informes Técnicos do manifesto, Atos Conjuntos nº 4 e nº 7/2026, Resolução do Senado nº 61/2026, Anexo I da NFS-e e comunicados do Comitê Gestor da NFS-e. As URLs vêm de uma lista conferida, nunca do XML, e só apontam para os domínios de `OFFICIAL_SOURCE_HOSTS`. Artigo sem âncora no Planalto ou versão fora da lista fica sem `link`. Ao citar uma versão nova da NT, atualize a lista em `src/legal-sources.ts`: até lá, a citação aparece como texto.
 
-`auditNfeXml(xml).taxes` traz um resumo do IBS e outro da CBS, com a base, as alíquotas, o valor destacado e o recalculado, somados dos itens. O campo `status` de cada um diz:
+`auditXml(xml).taxes` traz um resumo do IBS e outro da CBS, com a base, as alíquotas, o valor destacado e o recalculado, somados dos itens na NF-e. A NFS-e, que não tem itens, conta como um só. O campo `status` de cada um diz:
 
 | `status` | Quando |
 | --- | --- |
@@ -144,10 +173,10 @@ Cada achado e cada aviso traz em `action` o que fazer. No achado, é a correçã
 
 Achado ou aviso sem tributo próprio, como código inválido ou grupo ausente, atinge os dois. `getFindingScope(finding)` e `getNoticeScope(notice)` dizem que tributo cada um atinge e se ele é da nota inteira. `recalculatedCents` é `null` quando algum item não foi recalculado.
 
-Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 2025.002 v1.61** e tabelas oficiais embarcadas em `@audita-reforma/dados`.
+Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 2025.002 v1.61** (NF-e), Anexo I dos leiautes 1.01 e 1.02 (NFS-e) e tabelas oficiais embarcadas em `@audita-reforma/dados`.
 
 ## Escopo e aviso importante
 
-Nesta versão, o motor cobre exclusivamente **NF-e (modelo 55)**. Ainda não cobre NFC-e (modelo 65), NFS-e, CT-e nem o recálculo automático de grupos especiais (monofásico, tributação regular complementar, transferência/ajuste de crédito, Simples Nacional e ALC/ZFM — que geram avisos `NOT_CHECKED` sem falsos positivos). Se o XML for de outro documento, `auditNfeXml` lança um `CoreError` cuja mensagem diz qual é, e `isOtherDocumentError(error.code)` devolve `true`.
+Nesta versão, o motor cobre **NF-e (modelo 55)** e **NFS-e do padrão nacional**, esta no escopo descrito acima. Ainda não cobre NFC-e (modelo 65), NFS-e em formato próprio de prefeitura, CT-e nem o recálculo automático de grupos especiais (monofásico, tributação regular complementar, transferência/ajuste de crédito, Simples Nacional e ALC/ZFM — que geram avisos `NOT_CHECKED` sem falsos positivos). Se o XML for de outro documento, `auditXml` lança um `CoreError` cuja mensagem diz qual é, e `isOtherDocumentError(error.code)` devolve `true`.
 
 O Audita Reforma é uma ferramenta open source de apoio à conferência técnica de documentos fiscais. Ele **não substitui a análise do contador**, não constitui consultoria ou parecer contábil e **não substitui a validação oficial da SEFAZ**.
