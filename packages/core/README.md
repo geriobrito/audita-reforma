@@ -125,6 +125,18 @@ O relatório em lote detalha até 200.000 ocorrências (`DEFAULT_BATCH_LIMITS.ma
 
 `describeBatchImpact(report)` resume o impacto em reais do lote: linhas de IBS, CBS e total (líquida e absoluta, já formatadas), a frase que explica o número e o que ficou fora da soma (`caveats`). O site e a CLI usam os mesmos textos. A soma cobre só o valor do IBS e da CBS dos itens (`CR004` e `CR005`), recalculado com a base e a alíquota informadas na nota.
 
+`auditNfeXml(xml).taxes` traz um resumo do IBS e outro da CBS, com a base, as alíquotas, o valor destacado e o recalculado, somados dos itens. O campo `status` de cada um diz:
+
+| `status` | Quando |
+| --- | --- |
+| `conforme` | nenhum achado nem aviso atinge o tributo |
+| `divergencia` | há achado, e o tributo foi todo conferido |
+| `divergencia_parcial` | há achado, e parte do tributo não foi conferida |
+| `nao_conferido_parcial` | não há achado, e parte do tributo não foi conferida |
+| `nao_conferido` | não há achado, e nenhum item foi recalculado |
+
+Achado ou aviso sem tributo próprio, como código inválido ou grupo ausente, atinge os dois. `getFindingScope(finding)` e `getNoticeScope(notice)` dizem que tributo cada um atinge e se ele é da nota inteira. `recalculatedCents` é `null` quando algum item não foi recalculado.
+
 Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 2025.002 v1.61** e tabelas oficiais embarcadas em `@audita-reforma/dados`.
 
 ## Escopo e aviso importante
