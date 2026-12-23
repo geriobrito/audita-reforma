@@ -78,7 +78,7 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
       {taxes.some(({ itemCount }) => itemCount > 0) && (
         <p className="tax-cards__footnote">
           Os valores somam os itens da nota. O recálculo usa a base e a alíquota informadas na nota e
-          a redução da tabela oficial.
+          a redução de alíquota da tabela oficial.
         </p>
       )}
 
