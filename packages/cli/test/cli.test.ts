@@ -61,10 +61,10 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stderr).toBe("");
     expect(exitCode).toBe(1);
     expect(stdout).toContain("00.000.000/0001-91 — EMPRESA SINTETICA MODELO LTDA");
-    expect(stdout).toContain("Total de notas     : 52");
+    expect(stdout).toContain("Total de notas     : 53");
     expect(stdout).toContain("OK                 : 8");
     expect(stdout).toContain("Com divergências   : 27");
-    expect(stdout).toContain("Não conferidas     : 17");
+    expect(stdout).toContain("Não conferidas     : 18");
     expect(stdout).toContain("Erros              : 0");
     // Sem dupla contagem: entram vIBSUF, vIBSMun e vIBS (CR005) e vCBS (CR004).
     // CR005: +0,30; CR004: +0,60; redução (IBS e CBS) divergente: -0,40 e -3,60; indevida: -0,60 e -5,40; ausente: +1,20 e +10,80
@@ -243,7 +243,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
       invoices: Array<{ document: { issuer: { taxIdFormatted: string; name: string } | null } }>;
     };
     expect(parsed.schemaVersion).toBe(2);
-    expect(parsed.summary.totalInvoices).toBe(52);
+    expect(parsed.summary.totalInvoices).toBe(53);
     expect(parsed.summary.totalIbsDifferenceCents).toBe(30);
     expect(parsed.summary.totalCbsDifferenceCents).toBe(-840);
     expect(parsed.summary.totalIbsDifferenceFormatted).toBe("+R$ 0,30");

@@ -59,6 +59,22 @@ const CBS_UNKNOWN = "nota pCBS";
 const GOV =
   "<finNFe>1</finNFe><gCompraGov><tpEnteGov>2</tpEnteGov><pRedutor>0.0000</pRedutor><tpOperGov>1</tpOperGov></gCompraGov>";
 
+function reducerNotices(
+  issuedAt: string,
+  reducer: string,
+  emit = "<CRT>3</CRT>",
+): readonly AuditNotice[] {
+  const xml = buildNfe({
+    cst: "000",
+    cClassTrib: "000001",
+    issuedAt: `${issuedAt}T12:00:00-03:00`,
+    ide: GOV.replace("0.0000", reducer),
+    emit,
+    inner: buildGIbsCbs(),
+  });
+  return auditNfeXml(xml).notices.filter((notice) => notice.group === "pRedutor");
+}
+
 const govIde = (code: string) => GOV.replace("<tpEnteGov>2<", `<tpEnteGov>${code}<`);
 
 describe("CR007 — alíquota nominal", () => {
@@ -303,21 +319,43 @@ describe("CR007 — alíquota nominal", () => {
     ["zero em dezembro de 2027", "2027-12-31", "0.0000", ["nota pRedutor"]],
     ["25% no bimestre adiado", "2027-02-28", "25.0000", []],
     ["25% em 2026", "2026-12-31", "25.0000", []],
-    ["25% em 2028, sem redutor publicado", "2028-01-01", "25.0000", []],
   ])("redutor de compra governamental: %s", (_label, issuedAt, reducer, expected) => {
-    const xml = buildNfe({
-      cst: "000",
-      cClassTrib: "000001",
-      issuedAt: `${issuedAt}T12:00:00-03:00`,
-      ide: GOV.replace("0.0000", reducer),
-      inner: buildGIbsCbs(),
-    });
-    const notices = auditNfeXml(xml).notices.filter((notice) => notice.group === "pRedutor");
+    const notices = reducerNotices(issuedAt, reducer);
     expect(summarize(notices)).toEqual(expected);
     if (expected.length > 0) {
       expect(notices[0]?.message).toContain("39,7000%: Resolução do Senado Federal nº 61, de 2026");
       expect(notices[0]?.message).toContain("art. 472, parágrafo único");
+      expect(notices[0]?.message).toContain("dispensa de licitação");
+      expect(notices[0]?.message).toContain("alíquota nacionalmente uniforme");
     }
+  });
+
+  it.each([
+    ["2028-01-01", "39.7000"],
+    ["2028-12-31", "0.0000"],
+    ["2029-01-01", "25.0000"],
+    ["2034-06-15", "39.7000"],
+  ])("redutor em %s (%s): não conferido, sem usar o de 2027", (issuedAt, reducer) => {
+    const [notice, ...others] = reducerNotices(issuedAt, reducer);
+    expect(others).toEqual([]);
+    expect(notice).toMatchObject({ code: "NOT_CHECKED", itemNumber: null });
+    expect(notice?.message).toContain(`emitida em ${issuedAt.slice(0, 4)}`);
+    expect(notice?.message).toContain("arts. 370 e 472");
+    expect(notice?.message).not.toContain("Resolução do Senado");
+    // O único percentual citado é o que está na nota.
+    expect(notice?.message.match(/[\d,]+%/g)).toEqual([`${reducer.replace(".", ",")}%`]);
+  });
+
+  it.each<[string, string, readonly string[]]>([
+    ["Simples Nacional", "<CRT>1</CRT>", []],
+    ["Simples com excesso de sublimite", "<CRT>2</CRT>", []],
+    ["MEI", "<CRT>4</CRT>", []],
+    ["Simples no regime regular", "<CRT>1</CRT><tpRegimeIBSCBS>1</tpRegimeIBSCBS>", ["nota pRedutor"]],
+    ["regime normal", "<CRT>3</CRT>", ["nota pRedutor"]],
+    ["regime não informado", "", ["nota pRedutor"]],
+  ])("redutor zero, fornecedor: %s (art. 472, parágrafo único, III)", (_label, emit, expected) => {
+    expect(summarize(reducerNotices("2027-06-15", "0.0000", emit))).toEqual(expected);
+    expect(summarize(reducerNotices("2028-06-15", "0.0000", emit))).toEqual(expected);
   });
 
   it("não repete aviso quando o código do item já é erro ou não há data válida", () => {

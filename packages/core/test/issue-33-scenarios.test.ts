@@ -92,6 +92,11 @@ const SCENARIOS: ReadonlyArray<{
     findings: [],
     notices: ["gTribCompraGov", "pCBS"],
   },
+  {
+    fixture: "nfe-cr007-compra-estado-2028",
+    findings: [],
+    notices: ["gTribCompraGov", "pRedutor", "pCBS"],
+  },
 ];
 
 describe("cenários da issue #33 com fixtures sintéticas", () => {
