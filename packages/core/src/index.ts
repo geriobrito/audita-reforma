@@ -46,6 +46,7 @@ export {
   buildCr007LegalBasis,
 } from "./rules/legal-basis.js";
 export { parseNfeXml } from "./xml/nfe-extractor.js";
+export { parseNfseXml } from "./xml/nfse-extractor.js";
 export { DEFAULT_PARSE_LIMITS, parseXmlStrict } from "./xml/parser.js";
 export type { XmlElementNode } from "./xml/parser.js";
 export type {
@@ -53,6 +54,7 @@ export type {
   AuditNotice,
   AuditResult,
   AuditSummary,
+  DocumentType,
   FindingSeverity,
   LegalBasis,
   OfficialTableProvenance,
@@ -69,6 +71,13 @@ export type {
   ParsedNfeDocumentMeta,
   ParsedNfeIssuer,
   ParsedNfeItem,
+  ParsedNfse,
+  ParsedNfseAmounts,
+  ParsedNfseContent,
+  ParsedNfseDeclaration,
+  ParsedNfsePisCofins,
+  ParsedNfseTaxSlice,
+  ParsedNfseTaxes,
   ParsedPresumedCreditSlice,
   ParsedReduction,
   ParsedTaxRefund,
