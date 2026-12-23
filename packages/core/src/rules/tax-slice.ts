@@ -57,6 +57,11 @@ export function getTaxSlice(details: ParsedIbsCbsDetails, name: TaxSliceName): P
   return SLICE_GETTERS[name](details);
 }
 
+/** false nos regimes especiais da CBS que o núcleo ainda não recalcula. */
+export function isCbsRecalculated(details: ParsedIbsCbsDetails): boolean {
+  return !details.hasCbsAlcZfm && !details.hasCbsTransition408;
+}
+
 function buildLegalFacts(
   name: TaxSliceName,
   slice: ParsedTaxSlice | null,

@@ -33,6 +33,8 @@ describe("situação do IBS e da CBS na nota", () => {
     ["nfe-cr005-ibs-divergente", "divergencia", "conforme"],
     ["nfe-aliquota-nominal-divergente", "conforme", "divergencia"],
     ["nfe-reducao-divergente", "divergencia", "divergencia"],
+    // O percentual de diferimento não tem fonte oficial para comparar.
+    ["nfe-diferimento-valida", "nao_conferido_parcial", "nao_conferido_parcial"],
     // Sem gDif obrigatório o tributo não é recalculado.
     ["nfe-diferimento-ausente", "divergencia_parcial", "divergencia_parcial"],
     // Grupo ausente e totais atingem os tributos, mesmo sem achado no item.
