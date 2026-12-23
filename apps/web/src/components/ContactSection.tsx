@@ -29,7 +29,7 @@ export function ContactSection() {
           </p>
           <p className="contact-card__warning">
             <strong>Importante:</strong> nunca anexe XML real de cliente em issues públicas. Use
-            sempre dados fictícios ou anonimizados.
+            sempre dados sintéticos.
           </p>
           <a
             className="btn btn--primary contact-card__cta"

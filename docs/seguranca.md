@@ -24,6 +24,6 @@ Este documento resume o que o projeto protege, quais controles já estão ativos
 ## O que é responsabilidade do usuário
 
 - **Ambiente local**: manter o sistema operacional, o navegador e o Node.js atualizados e protegidos na máquina onde os XMLs são conferidos.
-- **Guarda de documentos e certificados**: nunca anexar XML real de cliente, chaves privadas ou certificados digitais em issues públicas, pull requests ou relatos de bug — usar apenas exemplos sintéticos e anonimizados.
+- **Guarda de documentos e certificados**: nunca anexar XML real de cliente, chaves privadas ou certificados digitais em issues públicas, pull requests ou relatos de bug — usar apenas exemplos sintéticos.
 - **Procedência**: baixar o site, a CLI e os pacotes apenas dos canais oficiais do projeto.
 - **Validação contábil e fiscal**: o Audita Reforma é uma ferramenta de conferência de apoio e não substitui a análise de um contador nem a legislação vigente.
