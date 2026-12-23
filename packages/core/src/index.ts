@@ -100,6 +100,8 @@ export {
   formatStatusLabel,
   formatTaxId,
 } from "./report/format-helpers.js";
+export { describeBatchImpact } from "./report/impact.js";
+export type { BatchImpact, BatchImpactRow } from "./report/impact.js";
 export { formatReportAsJson, generateReportJson } from "./report/json.js";
 export { createLegalBasisRegistry, joinInParts } from "./report/parts.js";
 export type { LegalBasisEntry, LegalBasisRegistry } from "./report/parts.js";
