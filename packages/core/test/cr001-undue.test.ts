@@ -180,10 +180,10 @@ describe("CR001 — IBSCBS indevido: mensagem e fundamentação", () => {
 
   it("avisa que o conteúdo não foi conferido e que IBSCBSTot também sai", () => {
     for (const options of [{ ide: ADJUSTMENT }, { emit: MEI }]) {
-      const message = audit(options).findings[0]?.message;
-      expect(message).toContain("O conteúdo do grupo não foi conferido");
-      expect(message).toContain("IBSCBSTot");
-      expect(message).toContain("1118");
+      const [finding] = audit(options).findings;
+      expect(finding?.message).toContain("O conteúdo do grupo não foi conferido");
+      expect(finding?.action).toContain("IBSCBSTot");
+      expect(finding?.action).toContain("1118");
     }
   });
 

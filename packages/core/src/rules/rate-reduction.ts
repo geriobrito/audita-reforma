@@ -1,5 +1,6 @@
 import { bpsToScale4, calculateEffectiveRateScale4, formatRateScale4Percent } from "../money.js";
 import type { AuditFinding, ParsedGovPurchase, ParsedTaxSlice } from "../types.js";
+import { FINDING_ACTIONS } from "./actions.js";
 import { createSliceFinding } from "./tax-slice.js";
 import type { NtValidation, TaxSliceContext, TaxSliceName } from "./tax-slice.js";
 
@@ -90,6 +91,14 @@ export function evaluateRateReduction(
             ? `Grupo <gRed> com pRedAliq de ${formatRateScale4Percent(officialScale4)}`
             : "Grupo <gRed> preenchido",
         found: "ausente",
+        action: cst.flags.rateReduction
+          ? FINDING_ACTIONS.missingReduction(
+              ofTax,
+              classTrib !== null && officialScale4 !== null
+                ? { classTrib: classTrib.code, rateScale4: officialScale4 }
+                : null,
+            )
+          : FINDING_ACTIONS.missingGovReduction(ofTax, officialScale4),
         reference: classTrib !== null ? classTribReference : cstReference,
         legalScope: "reduction",
       }),
@@ -104,6 +113,7 @@ export function evaluateRateReduction(
           problem: `grupo gRed ${ofTax} informado, embora o CST ${cst.code} (${cst.description}) não admita redução de alíquota.`,
           expected: "Grupo <gRed> não informado",
           found: "informado",
+          action: FINDING_ACTIONS.undueReduction(ofTax, cst.code),
           reference: cstReference,
           legalScope: "reduction",
         }),
@@ -117,6 +127,7 @@ export function evaluateRateReduction(
           problem: `redução de alíquota ${ofTax} (${declared}) diverge da prevista na tabela oficial para o cClassTrib ${classTrib?.code ?? ""} (${official}).`,
           expected: official,
           found: declared,
+          action: FINDING_ACTIONS.wrongReduction(ofTax, classTrib?.code ?? "", officialScale4),
           reference: classTribReference,
           legalScope: "reduction",
         }),
@@ -140,6 +151,11 @@ export function evaluateRateReduction(
           problem: `alíquota efetiva ${ofTax} (${declared}) diverge da recalculada (${expected}).`,
           expected,
           found: declared,
+          action: FINDING_ACTIONS.wrongEffectiveRate(
+            ofTax,
+            expectedEffective,
+            govPurchase !== null,
+          ),
           legalScope: "effectiveRate",
         }),
       );

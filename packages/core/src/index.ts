@@ -17,6 +17,7 @@ export {
   sumCentsSafe,
   utf8ByteLength,
 } from "./money.js";
+export { ACTION_GUIDANCE } from "./rules/actions.js";
 export {
   CORE_VERSION,
   auditNfeXml,

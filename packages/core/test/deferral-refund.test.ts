@@ -75,6 +75,8 @@ describe("pDif sem fonte oficial (issue #56)", () => {
         group: "pDif",
         message:
           "Item 1: percentual de diferimento (pDif) não conferido. A tabela oficial exige diferimento para o CST 515, mas não traz o percentual. O valor do diferimento e o do imposto foram recalculados com o percentual informado na nota (100,0000%).",
+        action:
+          "Confirme com o emitente o percentual de diferimento e a regra que o define (na tabela oficial, este cClassTrib remete à LC 214/2025, art. 138, § 2º).",
       },
     ]);
     expect(createInvoiceReportFromAudit("a.xml", "a.xml", result).status).toBe("nao_conferido");

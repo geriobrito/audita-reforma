@@ -1,7 +1,8 @@
-import { findCst, isValidAtDate } from "@audita-reforma/dados";
+import { findClassTrib, findCst, isValidAtDate } from "@audita-reforma/dados";
 import type { IsoDate } from "@audita-reforma/dados";
 import type { AuditFinding, ParsedNfeItem } from "../types.js";
 import { describeCode, quoteCode } from "../xml/official-format.js";
+import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr002LegalBasis } from "./legal-basis.js";
 
 /**
@@ -16,7 +17,8 @@ export function evaluateCr002(
     return [];
   }
 
-  const cst = item.ibsCbs.cst;
+  const { cst, cClassTrib } = item.ibsCbs;
+  const classTrib = cClassTrib !== null ? findClassTrib(cClassTrib) : undefined;
   if (cst === null) {
     return [
       {
@@ -28,6 +30,7 @@ export function evaluateCr002(
         expected: "CST de 3 dígitos constante da tabela oficial",
         found: "ausente",
         legalBasis: buildCr002LegalBasis(),
+        action: FINDING_ACTIONS.chooseCst(classTrib),
       },
     ];
   }
@@ -44,6 +47,7 @@ export function evaluateCr002(
         expected: "CST constante da tabela oficial (IT 2025.002 v1.71)",
         found: describeCode("CST", cst),
         legalBasis: buildCr002LegalBasis(),
+        action: FINDING_ACTIONS.chooseCst(classTrib),
       },
     ];
   }
@@ -61,6 +65,7 @@ export function evaluateCr002(
         expected: `CST vigente em ${issuedAt}`,
         found: `${cst} (vigência ${startLabel} a ${endLabel})`,
         legalBasis: buildCr002LegalBasis(),
+        action: FINDING_ACTIONS.outOfValidity("CST", issuedAt),
       },
     ];
   }

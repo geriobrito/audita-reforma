@@ -70,10 +70,16 @@ export function evaluateCr004(
 
   if (Math.abs(cbs.valueCents - expectedCbsCents) > TOLERANCE_CENTS) {
     findings.push(
-      createTaxValueFinding(context, "vCBS", "da CBS", {
-        expected: expectedCbsCents,
-        found: cbs.valueCents,
-      }),
+      createTaxValueFinding(
+        context,
+        "vCBS",
+        "da CBS",
+        { expected: expectedCbsCents, found: cbs.valueCents },
+        {
+          hasBaseReduction: details.baseReductionCbsCents > 0,
+          hasDeferral: deferral.deferralCents > 0,
+        },
+      ),
     );
   }
 

@@ -1,5 +1,6 @@
 import type { IsoDate } from "@audita-reforma/dados";
 import type { AuditFinding, AuditNotice, ParsedNfeDocumentMeta } from "../types.js";
+import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { buildUndueIbsCbsLegalBasis } from "./legal-basis.js";
 import { buildContext, findUnusableTags } from "./requirement-context.js";
 import type { RequirementContext } from "./requirement-context.js";
@@ -19,7 +20,7 @@ type UndueReason = "adjustment" | "mei";
 /** Situação do grupo IBSCBS informado: admitido, de proibição incerta ou indevido. */
 type UndueStatus =
   | { readonly kind: "allowed" }
-  | { readonly kind: "uncertain"; readonly message: string }
+  | { readonly kind: "uncertain"; readonly message: string; readonly action: string }
   | {
       readonly kind: "undue";
       readonly issuedAt: IsoDate;
@@ -42,15 +43,20 @@ function findAdjustmentDoubt({ issuedAt }: RequirementContext): string | null {
     : null;
 }
 
-function findMeiDoubt(context: RequirementContext): string | null {
-  const { issuedAt, issuePurpose, creditNoteType, debitNoteType } = context;
-  // NT 2026.005 v1.01, item 2.4: nessas notas o grupo espelha o item da nota de fornecimento.
-  if (
+/** NT 2026.005 v1.01, item 2.4: nessas notas o grupo espelha o item da nota de fornecimento. */
+function mirrorsSupplyInvoice(context: RequirementContext): boolean {
+  const { issuePurpose, creditNoteType, debitNoteType } = context;
+  return (
     issuePurpose === "4" ||
     creditNoteType === "03" ||
     creditNoteType === "06" ||
     debitNoteType === "09"
-  ) {
+  );
+}
+
+function findMeiDoubt(context: RequirementContext): string | null {
+  const { issuedAt } = context;
+  if (mirrorsSupplyInvoice(context)) {
     return "em devolução ou retorno por recusa, o grupo deve espelhar o item da nota de fornecimento referenciada (NT 2026.005, item 2.4); confira com a nota de origem";
   }
   if (issuedAt === null) {
@@ -85,6 +91,10 @@ function resolveUndueStatus(context: RequirementContext): UndueStatus {
     : {
         kind: "uncertain",
         message: `grupo IBSCBS informado em ${REASON_LABELS[first[0]]}, que em regra não o admite. Não foi apontado como erro: ${first[1] ?? ""}.`,
+        action:
+          first[0] === "mei" && mirrorsSupplyInvoice(context)
+            ? NOTICE_ACTIONS.mirrorSupplyInvoice
+            : NOTICE_ACTIONS.uncertainBan,
       };
 }
 
@@ -123,6 +133,7 @@ export function evaluateUndueIbsCbs(
           itemNumber,
           group: "IBSCBS",
           message: `Item ${itemNumber}: ${status.message}`,
+          action: status.action,
         },
       };
     case "undue": {
@@ -135,13 +146,14 @@ export function evaluateUndueIbsCbs(
           severity: "error",
           itemNumber,
           field: "IBSCBS",
-          message: `Item ${itemNumber}: grupo IBSCBS informado indevidamente em ${labels}. Contraria a legislação. ${explanations} O conteúdo do grupo não foi conferido. Para corrigir, retire o grupo de todos os itens e também os totais (IBSCBSTot): total sem nenhum item com IBSCBS causa a rejeição 1118.`,
+          message: `Item ${itemNumber}: grupo IBSCBS informado indevidamente em ${labels}. Contraria a legislação. ${explanations} O conteúdo do grupo não foi conferido.`,
           expected: "Grupo <IBSCBS> não informado",
           found: "informado",
           legalBasis: buildUndueIbsCbsLegalBasis({
             isAdjustment: reasons.includes("adjustment"),
             isMei: reasons.includes("mei"),
           }),
+          action: FINDING_ACTIONS.undueIbsCbs,
         },
         notice: null,
       };

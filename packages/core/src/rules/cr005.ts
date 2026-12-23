@@ -9,6 +9,7 @@ import type {
   ParsedNfeItem,
 } from "../types.js";
 import { quoteCode } from "../xml/official-format.js";
+import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { buildCr005LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
@@ -73,6 +74,7 @@ function evaluateIbsItemTotal(
       group: "cCredPres",
       tax: "IBS",
       message: `Item ${itemNumber}: código de crédito presumido ${quoteCode("cCredPres", credPresOper.code)} não encontrado na tabela oficial. Não é possível saber se vCredPres deve ser deduzido de vIBS; só é apontado erro se o valor não fechar nem com a dedução nem sem ela.`,
+      action: NOTICE_ACTIONS.unknownPresumedCredit,
     });
     const withoutDeduction = Math.abs(details.ibsTotalCents - slicesCents);
     const withDeduction = Math.abs(details.ibsTotalCents - (slicesCents - creditCents));
@@ -110,6 +112,7 @@ function evaluateIbsItemTotal(
             deductedCents !== 0 ? findLawArticleNumber(credPresEntry?.lc214Reference) : null,
           differenceCents,
         }),
+        action: FINDING_ACTIONS.wrongIbsTotal(expectedCents, deductedCents !== 0),
       },
     ],
     notices,
@@ -168,10 +171,16 @@ export function evaluateCr005(
     }
     if (Math.abs(slice.valueCents - expectedCents) > TOLERANCE_CENTS) {
       findings.push(
-        createTaxValueFinding(context, valueTag, `do ${valueLabel}`, {
-          expected: expectedCents,
-          found: slice.valueCents,
-        }),
+        createTaxValueFinding(
+          context,
+          valueTag,
+          `do ${valueLabel}`,
+          { expected: expectedCents, found: slice.valueCents },
+          {
+            hasBaseReduction: details.baseReductionIbsCents > 0,
+            hasDeferral: deferral.deferralCents > 0,
+          },
+        ),
       );
     }
   }

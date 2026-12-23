@@ -17,6 +17,7 @@ import { evaluateCr004 } from "./cr004.js";
 import { evaluateCr005 } from "./cr005.js";
 import { evaluateCr006 } from "./cr006.js";
 import { evaluateCr007 } from "./cr007.js";
+import { NOTICE_ACTIONS } from "./actions.js";
 import { buildBaseReductionNotice } from "./base-reduction.js";
 import { buildDeferralRateNotice } from "./deferral-refund.js";
 import { summarizeTaxes } from "./tax-summary.js";
@@ -60,6 +61,7 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
       group: "dhEmi",
       message:
         "Data de emissão (dhEmi) ausente ou inválida. Sem ela, não foram conferidas a vigência do CST e do cClassTrib nem as demais regras que dependem da data.",
+      action: NOTICE_ACTIONS.invalidIssueDate,
     });
   }
 
@@ -92,6 +94,7 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
           group,
           ...(tax !== undefined ? { tax } : {}),
           message: `Item ${item.itemNumber}: contém ${SPECIAL_GROUP_LABELS[group]}, ainda não recalculado automaticamente por esta versão do núcleo.`,
+          action: NOTICE_ACTIONS.specialGroup(SPECIAL_GROUP_LABELS[group]),
         });
       }
       notices.push(
@@ -145,6 +148,7 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
           itemNumber: null,
           group,
           message: `Totais da nota: o grupo ${totalGroup} de IBSCBSTot foi informado, mas nenhum item tem ${SPECIAL_GROUP_LABELS[group]}. O total não foi conferido.`,
+          action: NOTICE_ACTIONS.specialGroupTotal(SPECIAL_GROUP_LABELS[group]),
         });
       }
     }

@@ -1,7 +1,8 @@
-import { findClassTrib, isValidAtDate } from "@audita-reforma/dados";
+import { findClassTrib, findCst, isValidAtDate } from "@audita-reforma/dados";
 import type { IsoDate } from "@audita-reforma/dados";
 import type { AuditFinding, ParsedNfeItem } from "../types.js";
 import { describeCode, quoteCode } from "../xml/official-format.js";
+import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr003LegalBasis } from "./legal-basis.js";
 import { describeRejection } from "./tax-slice.js";
 
@@ -29,6 +30,7 @@ export function evaluateCr003(
         expected: "cClassTrib de 6 dígitos constante da tabela oficial",
         found: "ausente",
         legalBasis: buildCr003LegalBasis(),
+        action: FINDING_ACTIONS.chooseClassTrib(cst, issuedAt),
       },
     ];
   }
@@ -45,6 +47,7 @@ export function evaluateCr003(
         expected: "cClassTrib constante da tabela oficial (IT 2025.002 v1.71)",
         found: describeCode("cClassTrib", cClassTrib),
         legalBasis: buildCr003LegalBasis(),
+        action: FINDING_ACTIONS.chooseClassTrib(cst, issuedAt),
       },
     ];
   }
@@ -61,6 +64,11 @@ export function evaluateCr003(
       expected: `CST ${classEntry.cst} para cClassTrib ${cClassTrib}`,
       found: `CST ${describeCode("CST", cst)}`,
       legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
+      action: FINDING_ACTIONS.resolveCodeMismatch(
+        classEntry,
+        findCst(cst)?.code ?? null,
+        issuedAt,
+      ),
     });
   }
 
@@ -74,6 +82,7 @@ export function evaluateCr003(
       expected: "cClassTrib permitido na NF-e (modelo 55)",
       found: cClassTrib,
       legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
+      action: FINDING_ACTIONS.classTribNotInNfe,
     });
   }
 
@@ -89,6 +98,7 @@ export function evaluateCr003(
       expected: `cClassTrib vigente em ${issuedAt}`,
       found: `${cClassTrib} (vigência ${startLabel} a ${endLabel})`,
       legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
+      action: FINDING_ACTIONS.outOfValidity("cClassTrib", issuedAt),
     });
   }
 
