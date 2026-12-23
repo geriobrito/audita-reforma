@@ -297,32 +297,61 @@ function explainUnknownRate(document: ParsedNfeDocumentMeta, year: string): stri
 }
 
 /**
+ * Fornecedor no Simples Nacional ou MEI, sem opção pelo regime regular do IBS e da CBS: o redutor
+ * de compra governamental não se aplica (LC 214/2025, art. 472, parágrafo único, III).
+ */
+function isUnderSimplesRegime({ issuer }: ParsedNfeDocumentMeta): boolean {
+  const taxRegimeCode = issuer?.taxRegimeCode ?? "";
+  return (
+    taxRegimeCode === "4" ||
+    (["1", "2"].includes(taxRegimeCode) && (issuer?.ibsCbsRegimeType ?? null) === null)
+  );
+}
+
+/**
  * Compara o redutor de compra governamental com o que o Senado fixou para o exercício. É aviso, e
- * não erro, porque a nota não informa se a compra está nas exceções do art. 472.
+ * não erro, porque a nota não informa se a compra está nas exceções do art. 472. O redutor é
+ * fixado ano a ano (arts. 370 e 472): sem ato para o exercício, não se usa o de outro ano.
  */
 function evaluateGovPurchaseReduction(nfe: ParsedNfe, issuedAt: IsoDate): readonly AuditNotice[] {
   const { govPurchase } = nfe.document;
-  const reference = findCbsReference(issuedAt);
+  const year = issuedAt.slice(0, 4);
   if (
     govPurchase === null ||
-    reference === undefined ||
+    year < "2027" ||
     isInPostponedPeriod(issuedAt) ||
+    isUnderSimplesRegime(nfe.document) ||
     !nfe.items.some((item) => item.ibsCbs?.details)
   ) {
     return [];
+  }
+  const declared = `Redutor de compra governamental (${formatRateScale4Percent(govPurchase.reductionRateScale4)})`;
+  const reference = findCbsReference(issuedAt);
+  if (reference === undefined) {
+    return [
+      buildReductionNotice(
+        `${declared} não conferido: o redutor é fixado para cada ano (LC 214/2025, arts. 370 e 472), e ainda não há percentual oficial publicado para comparar com esta nota, emitida em ${year}.`,
+      ),
+    ];
   }
   const expectedScale4 = bpsToScale4(reference.govPurchaseReductionBps);
   if (govPurchase.reductionRateScale4 === expectedScale4) {
     return [];
   }
   return [
-    {
-      code: "NOT_CHECKED",
-      itemNumber: null,
-      group: "pRedutor",
-      message: `Redutor de compra governamental (${formatRateScale4Percent(govPurchase.reductionRateScale4)}) diferente do fixado para ${issuedAt.slice(0, 4)} (${formatRateScale4Percent(expectedScale4)}: ${findLegalActTitle(reference.sourceId)}, art. 2º). Confira se a compra está nas exceções do art. 472, parágrafo único, da LC 214/2025 ou se a nota repete o redutor da nota de origem. Os valores foram calculados com o redutor informado na nota.`,
-    },
+    buildReductionNotice(
+      `${declared} diferente do fixado para ${year} (${formatRateScale4Percent(expectedScale4)}: ${findLegalActTitle(reference.sourceId)}, art. 2º). Confira se a compra está nas exceções do art. 472, parágrafo único, da LC 214/2025 (compra presencial com dispensa de licitação, alíquota nacionalmente uniforme ou fornecedor do Simples Nacional ou MEI) ou se a nota repete o redutor da nota de origem.`,
+    ),
   ];
+}
+
+function buildReductionNotice(reason: string): AuditNotice {
+  return {
+    code: "NOT_CHECKED",
+    itemNumber: null,
+    group: "pRedutor",
+    message: `${reason} Os valores foram calculados com o redutor informado na nota.`,
+  };
 }
 
 export interface Cr007Evaluation {

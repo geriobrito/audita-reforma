@@ -70,7 +70,7 @@ jobs:
     needs: check-listing
     if: needs.check-listing.outputs.new_versions == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
       issues: write
@@ -136,6 +136,11 @@ jobs:
         env:
           NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
         run: node packages/dados/scripts/check-updates.mjs --apply --report-file "$RUNNER_TEMP/update-pr-body.md"
+
+      - name: Avisar no PR os links de IBS/CBS fora do domínio oficial
+        env:
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
+        run: node packages/dados/scripts/check-listing.mjs --append-external-links "$RUNNER_TEMP/update-pr-body.md"
 
       - name: Build
         run: npm run build
