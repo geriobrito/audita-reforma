@@ -6,6 +6,7 @@ import type {
   ParseOptions,
   ParsedIbsCbsDetails,
   ParsedNfse,
+  ParsedNfseDeclaration,
   ParsedNfseTaxSlice,
   ParsedNfseTaxes,
   ParsedTaxSlice,
@@ -15,6 +16,7 @@ import { CORE_VERSION } from "../core-version.js";
 import { summarizeTaxes } from "../tax-summary.js";
 import { listUnrecognizedTags } from "../unrecognized-tags.js";
 import { NFSE_NOTICE_ACTIONS } from "./actions.js";
+import { evaluateCr102, evaluateCr103 } from "./codes.js";
 import { evaluateCr101 } from "./cr101.js";
 import type { NfseEvaluation } from "./cr101.js";
 import { findOutOfScopeNotices } from "./scope.js";
@@ -66,6 +68,12 @@ function buildUnrecognizedTagsNotice(tags: readonly string[]): readonly AuditNot
       ];
 }
 
+/** Nota com os valores calculados, mas sem os códigos que o emitente declara. */
+const MISSING_DECLARATION: Pick<ParsedNfseDeclaration, "cst" | "cClassTrib"> = {
+  cst: null,
+  cClassTrib: null,
+};
+
 /**
  * Confere uma NFS-e nacional do regime regular, com competência de 2026 (regras CR101 a CR108). Fora
  * desse escopo, a nota sai só com avisos NOT_CHECKED.
@@ -74,7 +82,9 @@ export function auditParsedNfse(nfse: ParsedNfse): AuditResult {
   const { content, layout } = nfse;
   const findings: AuditFinding[] = [];
   const notices: AuditNotice[] = [...findOutOfScopeNotices(nfse)];
-  const isInScope = notices.length === 0 && content !== null && layout !== null;
+  const competence = nfse.document.competenceDate ?? null;
+  const isInScope =
+    notices.length === 0 && content !== null && layout !== null && competence !== null;
   const recalculated: { IBS: number | null; CBS: number | null } = {
     IBS: null,
     CBS: null,
@@ -86,6 +96,13 @@ export function auditParsedNfse(nfse: ParsedNfse): AuditResult {
   };
   if (isInScope) {
     add(evaluateCr101(nfse, content, layout));
+    if (content.declaration !== null || content.hasCalculatedGroup) {
+      const declaration = content.declaration ?? MISSING_DECLARATION;
+      findings.push(
+        ...evaluateCr102(declaration, competence, layout),
+        ...evaluateCr103(declaration, competence, layout),
+      );
+    }
     notices.push(...buildUnrecognizedTagsNotice(content.unrecognizedTags));
   }
 
