@@ -169,6 +169,8 @@ const TAX_ARTICLES = {
     "LC 214/2025, art. 347, § 1º, I (fatos geradores de 2027 e 2028: a diminuição de 0,1 ponto percentual da CBS é proporcional nas operações com alíquota reduzida)",
   govReduction:
     "LC 214/2025, art. 472, caput e I (redutor de alíquota em compra governamental a partir de 2027; redação dada pela LC 227/2026)",
+  govDestination:
+    "LC 214/2025, arts. 372 e 473 (compra governamental em 2027 e 2028: o IBS fica todo com o ente comprador e, na compra da União, é somado à CBS; exceção no art. 473, § 2º)",
   buyerCredit:
     "LC 214/2025, art. 47, § 2º, I (o crédito do adquirente corresponde ao débito destacado no documento fiscal e extinto)",
   declaration:
@@ -306,11 +308,15 @@ export function buildCr007LegalBasis(reference?: NominalRateReference): LegalBas
     ? reference.article === null
       ? []
       : [NOMINAL_RATE_ARTICLES[reference.article] ?? `LC 214/2025, ${reference.article}`]
-    : Object.values(NOMINAL_RATE_ARTICLES);
+    : [
+        ...Object.values(NOMINAL_RATE_ARTICLES),
+        TAX_ARTICLES.govReduction,
+        TAX_ARTICLES.govDestination,
+      ];
   const basis: LegalBasis = {
     legislation: LC_CONSOLIDATED,
     articles: [...rateArticles, TAX_ARTICLES.declaration],
-    technicalNote: `NT 2025.002 v1.61, ${reference ? `regra ${reference.rule}` : "regras UB18-10, UB37-10, UB56-10 e UB56-20"}`,
+    technicalNote: `NT 2025.002 v1.61, ${reference ? `regra ${reference.rule}` : "regras UB18-10, UB18-20, UB37-10, UB37-20, UB56-10 e UB56-20"}`,
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
   const usesRateTable = !reference || (reference.tax === "CBS" && reference.article !== null);

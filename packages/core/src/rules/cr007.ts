@@ -11,6 +11,7 @@ import type {
 } from "../types.js";
 import { buildCr007LegalBasis, findLegalActTitle } from "./legal-basis.js";
 import { findStatutoryRate } from "./legal-rates.js";
+import type { StatutoryRate } from "./legal-rates.js";
 import { POSTPONED_RATES_MESSAGE, isInPostponedPeriod } from "./postponement.js";
 import { buildTaxSliceContext, describeRejection, getTaxSlice } from "./tax-slice.js";
 import type { NtValidation, TaxSliceContext, TaxSliceName } from "./tax-slice.js";
@@ -51,10 +52,40 @@ const SLICE_RATES: readonly SliceRates[] = [
   },
 ];
 
+/** Compra governamental em 2027 e 2028: ente que recebe a alíquota (tpEnteGov 1 a 4). */
+type GovBuyer = "União" | "Estado" | "Distrito Federal" | "Município";
+const GOV_BUYERS: Readonly<Record<string, GovBuyer>> = {
+  "1": "União",
+  "2": "Estado",
+  "3": "Distrito Federal",
+  "4": "Município",
+};
+const GOV_IBS_VALIDATIONS: Partial<Record<RateTag, NtValidation>> = {
+  pIBSUF: { rejection: "1313", rule: "UB18-20" },
+  pIBSMun: { rejection: "1314", rule: "UB37-20" },
+};
+
+/** Compra governamental em período no qual a alíquota se concentra no ente comprador. */
+function isConcentratedPurchase(document: ParsedNfeDocumentMeta, year: string): boolean {
+  return document.govPurchase !== null && year >= "2027";
+}
+
+function findGovBuyer(document: ParsedNfeDocumentMeta): GovBuyer | undefined {
+  return GOV_BUYERS[document.govPurchase?.entityType ?? ""];
+}
+
 /** A CBS tem uma regra até 2026 (UB56-10) e outra a partir de 2027 (UB56-20), com a mesma rejeição. */
 const CBS_VALIDATION_FROM_2027: NtValidation = { rejection: "1037", rule: "UB56-20" };
 
-function getValidation(rates: SliceRates, year: string): NtValidation {
+function getValidation(
+  rates: SliceRates,
+  document: ParsedNfeDocumentMeta,
+  year: string,
+): NtValidation {
+  const govValidation = GOV_IBS_VALIDATIONS[rates.tag];
+  if (govValidation && isConcentratedPurchase(document, year)) {
+    return govValidation;
+  }
   return rates.tag === "pCBS" && year >= "2027" ? CBS_VALIDATION_FROM_2027 : rates.validation;
 }
 
@@ -69,6 +100,56 @@ const ZERO_FOR_INCENTIVIZED_AREA: LegalRate = {
   isConfirmed: false,
   source: "com o grupo gALCZFMCBS, a alíquota do item deve ser zero",
 };
+
+function describeStatutorySource({ article, act }: StatutoryRate): string {
+  return `LC 214/2025, ${article}${act ? `, com a ${act}` : ""}`;
+}
+
+/**
+ * Compra governamental de 2027 e 2028 (LC 214/2025, arts. 372 e 473; NT, regras UB18-20, UB37-20
+ * e UB56-20): o IBS vai todo para o ente comprador, e a CBS só muda na compra da União, em que
+ * recebe a soma. É sempre aviso, porque a nota não informa se a compra está na exceção do
+ * art. 473, § 2º. Consórcio público e Comitê Gestor ficam sem comparação: a lei (art. 473, §§ 4º
+ * e 6º) os equipara ao Município, e a NT mantém neles a alíquota comum.
+ */
+function findGovPurchaseRate(
+  rates: SliceRates,
+  buyer: GovBuyer | undefined,
+  issuedAt: IsoDate,
+): LegalRate | null {
+  const ibsUf = findStatutoryRate("gIBSUF", issuedAt);
+  const ibsMun = findStatutoryRate("gIBSMun", issuedAt);
+  if (buyer === undefined || ibsUf === null || ibsMun === null) {
+    return null;
+  }
+  const ibsScale4 = ibsUf.rateScale4 + ibsMun.rateScale4;
+  const purchase = `em compra ${buyer === "União" ? "da" : "de"} ${buyer}`;
+  if (rates.tag === "pCBS") {
+    const cbs = findStatutoryRate("gCBS", issuedAt);
+    if (cbs === null) {
+      return null;
+    }
+    return {
+      rateScale4: cbs.rateScale4 + (buyer === "União" ? ibsScale4 : 0),
+      source:
+        buyer === "União"
+          ? `${describeStatutorySource(cbs)}, mais o IBS de ${formatRateScale4Percent(ibsScale4)} (arts. 344, 372 e 473), ${purchase}`
+          : `${describeStatutorySource(cbs)}, ${purchase}`,
+      article: cbs.article,
+      isConfirmed: false,
+    };
+  }
+  const isBuyerShare =
+    rates.tag === "pIBSMun"
+      ? buyer === "Município"
+      : buyer === "Estado" || buyer === "Distrito Federal";
+  return {
+    rateScale4: isBuyerShare ? ibsScale4 : 0,
+    source: `LC 214/2025, arts. 344, 372 e 473, ${purchase}`,
+    article: ibsUf.article,
+    isConfirmed: false,
+  };
+}
 
 /** Alíquota que se aplica ao item, ou null quando esta versão não tem como determiná-la. */
 function findLegalRate(
@@ -88,17 +169,15 @@ function findLegalRate(
   if (rates.tag === "pCBS" && details.hasCbsAlcZfm && year >= "2027") {
     return ZERO_FOR_INCENTIVIZED_AREA;
   }
-  // Compra governamental a partir de 2027: a LC 214/2025, art. 473, e a NT (UB18-20 e UB37-20)
-  // somam alíquotas diferentes para o ente comprador. Sem fonte única, não há valor a comparar.
-  if (document.govPurchase !== null && year >= "2027") {
-    return null;
+  if (isConcentratedPurchase(document, year)) {
+    return findGovPurchaseRate(rates, findGovBuyer(document), issuedAt);
   }
   const statutory = findStatutoryRate(rates.name, issuedAt);
   return statutory === null
     ? null
     : {
         rateScale4: statutory.rateScale4,
-        source: `LC 214/2025, ${statutory.article}${statutory.act ? `, com a ${statutory.act}` : ""}`,
+        source: describeStatutorySource(statutory),
         article: statutory.article,
         isConfirmed: statutory.isConfirmed,
       };
@@ -163,11 +242,13 @@ function describeMismatch({ context, declaredScale4, legal }: RateMismatch): str
   return `Item ${context.itemNumber}: alíquota nominal ${context.ofTax} (${formatRateScale4Percent(declaredScale4)}) diferente da prevista (${formatRateScale4Percent(legal.rateScale4)}: ${legal.source}).`;
 }
 
+const GOV_PURCHASE_EXCEPTION =
+  " Se a compra foi presencial e com dispensa de licitação, a alíquota não se concentra no ente comprador (LC 214/2025, art. 473, § 2º), e a nota não traz essa informação.";
 const DECLARED_RATE_USED = "O valor do imposto foi calculado com a alíquota informada na nota.";
 
 function buildRateFinding(mismatch: RateMismatch): AuditFinding {
-  const { context, rates, declaredScale4, legal, year } = mismatch;
-  const validation = getValidation(rates, year);
+  const { context, rates, declaredScale4, legal, document, year } = mismatch;
+  const validation = getValidation(rates, document, year);
   return {
     ruleCode: "CR007",
     severity: "error",
@@ -186,13 +267,15 @@ function buildRateFinding(mismatch: RateMismatch): AuditFinding {
 
 function buildRateNotice(mismatch: RateMismatch): AuditNotice {
   const { context, rates, document, year } = mismatch;
-  const { rejection, rule } = getValidation(rates, year);
+  const { rejection, rule } = getValidation(rates, document, year);
   let consequence = `Confira: a SEFAZ pode rejeitar a nota (rejeição ${rejection}, NT 2025.002 v1.61, regra ${rule}).`;
   if (isExemptFromRateValidation(rates.tag, document, year)) {
     consequence = `A regra ${rule} da NT 2025.002 não se aplica a esta finalidade ou regime: confira a alíquota com a nota de origem ou com o regime do emitente.`;
-  } else if (document.environmentType === "2") {
+  } else if (document.environmentType === "2" && year === "2026") {
     consequence =
       "A nota é de homologação (tpAmb = 2), ambiente que em 2026 aceita também as alíquotas de 2027.";
+  } else if (isConcentratedPurchase(document, year)) {
+    consequence += GOV_PURCHASE_EXCEPTION;
   }
   return {
     code: "NOT_CHECKED",
@@ -200,6 +283,17 @@ function buildRateNotice(mismatch: RateMismatch): AuditNotice {
     group: rates.tag,
     message: `${describeMismatch(mismatch)} ${consequence} ${DECLARED_RATE_USED}`,
   };
+}
+
+/** Por que a nota ficou sem alíquota a comparar. */
+function explainUnknownRate(document: ParsedNfeDocumentMeta, year: string): string {
+  // De 2029 em diante falta a própria alíquota, qualquer que seja o comprador.
+  if (isConcentratedPurchase(document, year) && year < "2029" && !findGovBuyer(document)) {
+    return ["5", "6"].includes(document.govPurchase?.entityType ?? "")
+      ? "em compra de consórcio público ou do Comitê Gestor do IBS, a LC 214/2025 (art. 473, §§ 4º e 6º) e a NT 2025.002 (regras UB18-10 e UB37-10) indicam alíquotas diferentes"
+      : "a nota não informa um ente comprador válido (tpEnteGov), e a alíquota de compra governamental depende dele (LC 214/2025, art. 473)";
+  }
+  return `ainda não há alíquota oficial publicada para comparar com esta nota, emitida em ${year}`;
 }
 
 /**
@@ -305,16 +399,11 @@ export function evaluateCr007(nfe: ParsedNfe): Cr007Evaluation {
     const taxes = [isIbsUnknown ? "do IBS" : null, isCbsUnknown ? "da CBS" : null]
       .filter((label) => label !== null)
       .join(" e ");
-    // LC 214/2025, art. 473: na compra governamental, a alíquota se concentra no ente comprador.
-    const govPurchaseNote =
-      nfe.document.govPurchase !== null && year >= "2027"
-        ? " Em compra governamental, a alíquota se concentra no ente comprador e vai a zero nos demais (LC 214/2025, art. 473), o que esta versão também não confere."
-        : "";
     notices.push({
       code: "NOT_CHECKED",
       itemNumber: null,
       group: isCbsUnknown ? "pCBS" : "pIBSUF",
-      message: `Alíquota nominal ${taxes} não conferida: ainda não há alíquota oficial publicada para comparar com esta nota, emitida em ${year}. Os valores foram calculados com as alíquotas informadas na nota.${govPurchaseNote}`,
+      message: `Alíquota nominal ${taxes} não conferida: ${explainUnknownRate(nfe.document, year)}. Os valores foram calculados com as alíquotas informadas na nota.`,
     });
   }
   return { findings, notices };

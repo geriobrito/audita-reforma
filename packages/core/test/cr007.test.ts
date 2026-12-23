@@ -59,6 +59,8 @@ const CBS_UNKNOWN = "nota pCBS";
 const GOV =
   "<finNFe>1</finNFe><gCompraGov><tpEnteGov>2</tpEnteGov><pRedutor>0.0000</pRedutor><tpOperGov>1</tpOperGov></gCompraGov>";
 
+const govIde = (code: string) => GOV.replace("<tpEnteGov>2<", `<tpEnteGov>${code}<`);
+
 describe("CR007 — alíquota nominal", () => {
   it.each<[string, string, Rates, readonly string[]]>([
     ["2026 com alíquotas legais", "2026-12-31", RATES_2026, []],
@@ -248,11 +250,51 @@ describe("CR007 — alíquota nominal", () => {
     ).toEqual([]);
   });
 
-  it("não compara o IBS de compra governamental a partir de 2027", () => {
-    expect(summarize(rateNotices("2026-06-15", RATES_2026, { ide: GOV }))).toEqual([]);
-    const [notice, ...others] = rateNotices("2027-06-15", RATES_2026, { ide: GOV });
+  it.each<[string, string, Rates, readonly string[]]>([
+    ["União", "1", { uf: "0.0000", mun: "0.0000", cbs: "10.5000" }, ["1 pIBSUF", "1 pIBSMun", "1 pCBS"]],
+    ["Estado", "2", { uf: "0.1000", mun: "0.0000", cbs: "10.4000" }, ["1 pIBSUF", "1 pIBSMun"]],
+    ["Distrito Federal", "3", { uf: "0.1000", mun: "0.0000", cbs: "10.4000" }, ["1 pIBSUF", "1 pIBSMun"]],
+    ["Município", "4", { uf: "0.0000", mun: "0.1000", cbs: "10.4000" }, ["1 pIBSUF", "1 pIBSMun"]],
+  ])("compra governamental, %s: a alíquota se concentra no comprador", (buyer, code, legal, common) => {
+    const ide = govIde(code);
+    for (const date of ["2027-03-01", "2027-12-31"]) {
+      expect(outcome(date, legal, { ide })).toEqual([]);
+      // Alíquotas comuns, sem a concentração do art. 473.
+      expect(outcome(date, RATES_2027, { ide })).toEqual(common);
+    }
+    // Em 2028, o IBS continua conferido, e a CBS depende de resolução ainda não publicada.
+    expect(outcome("2028-06-15", legal, { ide })).toEqual([CBS_UNKNOWN]);
+    // Em 2026, valem as alíquotas comuns (art. 372, I, "a"); de 2029 em diante, falta a alíquota.
+    expect(outcome("2026-12-31", RATES_2026, { ide })).toEqual([]);
+    expect(outcome("2029-01-01", legal, { ide })).toEqual([CBS_UNKNOWN]);
+    // O bimestre adiado não compara alíquota nenhuma.
+    expect(outcome("2027-02-28", legal, { ide })).toEqual([CBS_UNKNOWN]);
+
+    const [notice] = rateNotices("2027-06-15", RATES_2027, { ide });
+    expect(notice?.message).toContain(buyer);
+    expect(notice?.message).toContain("LC 214/2025, arts. 344, 372 e 473");
+    expect(notice?.message).toContain("rejeição 1313, NT 2025.002 v1.61, regra UB18-20");
+    expect(notice?.message).toContain("art. 473, § 2º");
+  });
+
+  it("mostra a conta da CBS na compra da União", () => {
+    const notices = rateNotices("2027-06-15", RATES_2027, { ide: govIde("1") });
+    const cbs = notices.find((notice) => notice.group === "pCBS");
+    expect(cbs?.message).toContain("diferente da prevista (10,5000%: LC 214/2025, art. 347");
+    expect(cbs?.message).toContain("mais o IBS de 0,1000%");
+    expect(cbs?.message).toContain("regra UB56-20");
+  });
+
+  it.each([
+    ["consórcio público", "5", "indicam alíquotas diferentes"],
+    ["Comitê Gestor do IBS", "6", "indicam alíquotas diferentes"],
+    ["código inexistente", "9", "ente comprador válido"],
+  ])("não compara a alíquota de compra governamental: %s", (_label, code, reason) => {
+    const [notice, ...others] = rateNotices("2027-06-15", RATES_2027, { ide: govIde(code) });
     expect(others).toEqual([]);
-    expect(notice?.message).toContain("do IBS e da CBS");
+    expect(notice?.message).toContain("Alíquota nominal do IBS e da CBS não conferida");
+    expect(notice?.message).toContain(reason);
+    expect(notice?.message).not.toContain("%");
   });
 
   it.each<[string, string, string, readonly string[]]>([

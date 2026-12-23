@@ -67,7 +67,7 @@ function buildLegalFacts(
   const issuedAt = toCalendarDate(document.issuedAt);
   const { govPurchase } = document;
   // Os arts. 343 e 346 tratam de fatos geradores de 2026; em compra governamental, a partir de
-  // 2027, a alíquota segue o art. 473, que esta versão não confere.
+  // 2027, a alíquota segue os arts. 372 e 473, conferidos pela CR007.
   const isRateSetByLaw =
     issuedAt !== null &&
     issuedAt >= "2026-01-01" &&

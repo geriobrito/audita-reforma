@@ -77,6 +77,21 @@ const SCENARIOS: ReadonlyArray<{
     findings: [],
     notices: ["pIBSUF", "pIBSMun", "pCBS"],
   },
+  {
+    fixture: "nfe-cr007-compra-estado-2027",
+    findings: [],
+    notices: ["gTribCompraGov"],
+  },
+  {
+    fixture: "nfe-cr007-compra-municipio-divergente",
+    findings: [],
+    notices: ["gTribCompraGov", "pIBSUF", "pIBSMun"],
+  },
+  {
+    fixture: "nfe-cr007-compra-consorcio-2027",
+    findings: [],
+    notices: ["gTribCompraGov", "pCBS"],
+  },
 ];
 
 describe("cenários da issue #33 com fixtures sintéticas", () => {
