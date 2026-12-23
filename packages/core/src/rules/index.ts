@@ -47,7 +47,7 @@ const SPECIAL_GROUP_TAXES: Partial<Record<SpecialIbsCbsGroup, TaxName>> = {
 /** Grupo do item que corresponde a cada grupo de total ainda não conferido. */
 const UNCHECKED_TOTAL_GROUPS = { gMono: "gIBSCBSMono", gTribSN: "gTribSN" } as const;
 
-export const CORE_VERSION = "0.2.0";
+export const CORE_VERSION = "0.3.0";
 
 export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   const findings: AuditFinding[] = [];
