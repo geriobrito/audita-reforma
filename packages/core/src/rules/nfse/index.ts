@@ -16,12 +16,14 @@ import { CORE_VERSION } from "../core-version.js";
 import { summarizeTaxes } from "../tax-summary.js";
 import { listUnrecognizedTags } from "../unrecognized-tags.js";
 import { NFSE_NOTICE_ACTIONS } from "./actions.js";
+import { evaluateCr108 } from "./base.js";
 import { evaluateCr102, evaluateCr103 } from "./codes.js";
 import { evaluateCr101 } from "./cr101.js";
 import type { NfseEvaluation } from "./cr101.js";
 import { findOutOfScopeNotices } from "./scope.js";
 import { evaluateNfseTaxes } from "./taxes.js";
 import type { NfseTaxEvaluation } from "./taxes.js";
+import { evaluateCr106 } from "./totals.js";
 
 function toTaxSlice(slice: ParsedNfseTaxSlice): ParsedTaxSlice {
   return {
@@ -105,6 +107,8 @@ export function auditParsedNfse(nfse: ParsedNfse): AuditResult {
     const taxEvaluation = evaluateNfseTaxes(nfse, content, competence, layout);
     add(taxEvaluation);
     recalculated = taxEvaluation.recalculated;
+    findings.push(...evaluateCr106(content, layout));
+    add(evaluateCr108(content, layout));
     notices.push(...buildUnrecognizedTagsNotice(content.unrecognizedTags));
   }
 
