@@ -97,6 +97,29 @@ const SCENARIOS: ReadonlyArray<{
     findings: [],
     notices: ["gTribCompraGov", "pRedutor", "pCBS"],
   },
+  // NT 2025.002 v1.61: em compra governamental, o gRed é obrigatório mesmo no CST sem redução, com
+  // pRedAliq zero (UB26-20 e UB27-10); no CST com redução, vale o percentual da tabela oficial.
+  {
+    fixture: "nfe-compra-governamental-sem-reducao",
+    findings: [],
+    notices: ["gTribCompraGov"],
+  },
+  {
+    fixture: "nfe-compra-governamental-com-reducao",
+    findings: [],
+    notices: ["gTribCompraGov"],
+  },
+  {
+    fixture: "nfe-compra-governamental-reducao-zerada",
+    findings: [
+      "CR004 IBSCBS.gIBSCBS.gCBS.gRed.pRedAliq",
+      "CR004 IBSCBS.gIBSCBS.gCBS.vCBS",
+      "CR005 IBSCBS.gIBSCBS.gIBSUF.gRed.pRedAliq",
+      "CR005 IBSCBS.gIBSCBS.gIBSUF.vIBSUF",
+      "CR005 IBSCBS.gIBSCBS.gIBSMun.gRed.pRedAliq",
+    ],
+    notices: ["gTribCompraGov"],
+  },
 ];
 
 describe("cenários da issue #33 com fixtures sintéticas", () => {
