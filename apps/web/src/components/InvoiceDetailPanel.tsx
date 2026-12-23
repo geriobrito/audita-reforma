@@ -88,9 +88,10 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
             Avisos da nota inteira — não conferido ({documentNotices.length})
           </h3>
           <p className="detail-panel__notice-hint">
-            Avisos <code>NOT_CHECKED</code> indicam grupos especiais ainda fora do recálculo automático
-            desta versão, ou grupos ausentes cuja exigência não pôde ser confirmada, e{" "}
-            <strong>não</strong> são contabilizados como divergências.
+            Avisos <code>NOT_CHECKED</code> indicam o que esta versão não conseguiu conferir: grupos
+            especiais fora do recálculo, grupos ausentes cuja exigência não pôde ser confirmada ou
+            valores sem fonte oficial para comparar. Eles <strong>não</strong> são contabilizados como
+            divergências.
           </p>
           <NoticeList notices={documentNotices} />
         </div>

@@ -286,6 +286,7 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(statusOf(valid, "IBS")).toBe("Não conferido em parte");
     expect(statusOf(valid, "CBS")).toBe("Não conferido em parte");
     expect(valid).toContain("percentual informado na nota (100,0000%)");
+    expect(valid).toContain("valores sem fonte oficial para comparar");
     expect(valueRow(card(missing, "CBS"), "Valor recalculado")[0]).toMatch(/^Não recalculado/);
     expect(statusOf(missing, "CBS")).toBe("Com divergência, não conferido em parte");
   });

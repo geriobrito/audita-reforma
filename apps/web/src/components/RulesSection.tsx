@@ -51,7 +51,7 @@ function getRulesCatalog(): readonly RuleDocItem[] {
       code: "CR004",
       title: "Redução, diferimento e valor da CBS",
       checks:
-        "Compara a redução de alíquota (pRedAliq) com a prevista na tabela oficial para o cClassTrib, confere se o CST admite ou exige redução e diferimento, recalcula o valor diferido (vDif) e a alíquota efetiva (com o redutor de compra governamental) e, com os valores corretos, recalcula o vCBS. O percentual de diferimento (pDif) é aceito como declarado, porque não consta das tabelas oficiais.",
+        "Compara a redução de alíquota (pRedAliq) com a prevista na tabela oficial para o cClassTrib, confere se o CST admite ou exige redução e diferimento, recalcula o valor diferido (vDif) e a alíquota efetiva (com o redutor de compra governamental) e, com os valores corretos, recalcula o vCBS. O percentual de diferimento (pDif) não consta das tabelas oficiais: o cálculo usa o da nota, e o item recebe um aviso.",
       triggersWhen:
         "O grupo gRed ou gDif falta quando é exigido ou aparece quando não é admitido; pRedAliq difere da tabela; pAliqEfet difere da recalculada; vDif ou vCBS diferem do recalculado em mais de R$ 0,01; ou há devolução de tributo (gDevTrib) em nota emitida a partir de 09/12/2026. Antes dessa data, gDevTrib gera aviso, não erro.",
       basis: buildCr004LegalBasis(),
