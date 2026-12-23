@@ -1,0 +1,62 @@
+import { formatBigIntCentsBrl, formatLegalBasisSummary } from "@audita-reforma/core";
+import type { AuditFinding, AuditNotice } from "@audita-reforma/core";
+
+export function FindingList({ findings }: { readonly findings: readonly AuditFinding[] }) {
+  return (
+    <ul className="finding-list">
+      {findings.map((finding, index) => (
+        <li
+          key={`${finding.ruleCode}-${finding.field}-${finding.itemNumber ?? "tot"}-${index}`}
+          className="finding"
+        >
+          <p className="finding__head">
+            <span className="code-pill code-pill--error">{finding.ruleCode}</span>
+            <span className="finding__item">
+              {finding.itemNumber !== null ? `Item ${finding.itemNumber}` : "Total"}
+            </span>
+            <code className="finding__field">{finding.field}</code>
+            <span className="severity-tag">{finding.severity === "error" ? "erro" : "alerta"}</span>
+          </p>
+          <dl className="finding__values">
+            <div>
+              <dt>Esperado</dt>
+              <dd>{finding.expected ?? "-"}</dd>
+            </div>
+            <div>
+              <dt>Encontrado</dt>
+              <dd>{finding.found ?? "-"}</dd>
+            </div>
+            <div>
+              <dt>Diferença</dt>
+              <dd>
+                {finding.differenceCents !== undefined
+                  ? formatBigIntCentsBrl(finding.differenceCents, { showPositiveSign: true })
+                  : "-"}
+              </dd>
+            </div>
+          </dl>
+          <p className="finding-message">{finding.message}</p>
+          <p className="finding-basis">
+            <strong>Fundamentação:</strong> {formatLegalBasisSummary(finding.legalBasis)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function NoticeList({ notices }: { readonly notices: readonly AuditNotice[] }) {
+  return (
+    <ul className="notice-list">
+      {notices.map((notice, index) => (
+        <li key={`${notice.code}-${notice.group}-${notice.itemNumber ?? "doc"}-${index}`}>
+          <strong>
+            {notice.itemNumber !== null ? `Item ${notice.itemNumber}` : "Documento"} (
+            <code>{notice.group}</code>):
+          </strong>{" "}
+          {notice.message}
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -100,6 +100,7 @@ export function createInvoiceReportFromAudit(
     findingsCount: result.findings.length,
     noticesCount: result.notices.length,
     omittedOccurrences: 0,
+    taxes: result.taxes,
     ...sumItemTaxDifferences(result.findings),
     duplicateOf: null,
   };
@@ -128,6 +129,7 @@ export function createErrorInvoiceReport(
     findingsCount: 0,
     noticesCount: 0,
     omittedOccurrences: 0,
+    taxes: [],
     ibsDifferenceCents: 0n,
     cbsDifferenceCents: 0n,
     ibsAbsoluteDifferenceCents: 0n,

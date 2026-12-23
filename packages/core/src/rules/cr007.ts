@@ -281,6 +281,7 @@ function buildRateNotice(mismatch: RateMismatch): AuditNotice {
     code: "NOT_CHECKED",
     itemNumber: context.itemNumber,
     group: rates.tag,
+    tax: rates.tag === "pCBS" ? "CBS" : "IBS",
     message: `${describeMismatch(mismatch)} ${consequence} ${DECLARED_RATE_USED}`,
   };
 }
@@ -432,6 +433,7 @@ export function evaluateCr007(nfe: ParsedNfe): Cr007Evaluation {
       code: "NOT_CHECKED",
       itemNumber: null,
       group: isCbsUnknown ? "pCBS" : "pIBSUF",
+      ...(isCbsUnknown && isIbsUnknown ? {} : { tax: isCbsUnknown ? "CBS" : "IBS" }),
       message: `Alíquota nominal ${taxes} não conferida: ${explainUnknownRate(nfe.document, year)}. Os valores foram calculados com as alíquotas informadas na nota.`,
     });
   }

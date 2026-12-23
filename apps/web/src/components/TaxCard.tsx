@@ -1,0 +1,182 @@
+import { formatBigIntCentsBrl, formatRateScale4Percent } from "@audita-reforma/core";
+import type {
+  AuditFinding,
+  AuditNotice,
+  TaxRateSummary,
+  TaxStatus,
+  TaxSummary,
+} from "@audita-reforma/core";
+import { FindingList, NoticeList } from "./FindingList";
+
+interface TaxCardProps {
+  readonly summary: TaxSummary;
+  /** Achados e avisos só deste tributo. */
+  readonly findings: readonly AuditFinding[];
+  readonly notices: readonly AuditNotice[];
+  /** Soma das diferenças acima da tolerância, já apontadas nos achados. */
+  readonly reportedDifferenceCents: bigint;
+  /** Há achado ou aviso da nota inteira que atinge este tributo. */
+  readonly hasDocumentFinding: boolean;
+  readonly hasDocumentNotice: boolean;
+}
+
+const STATUS: Record<
+  TaxStatus,
+  { readonly symbol: string; readonly label: string; readonly tone: string }
+> = {
+  conforme: { symbol: "✓", label: "Conforme", tone: "ok" },
+  divergencia: { symbol: "!", label: "Com divergência", tone: "divergencias" },
+  divergencia_parcial: {
+    symbol: "!",
+    label: "Com divergência, não conferido em parte",
+    tone: "divergencias",
+  },
+  nao_conferido_parcial: { symbol: "i", label: "Não conferido em parte", tone: "nao_conferido" },
+  nao_conferido: { symbol: "i", label: "Não conferido", tone: "nao_conferido" },
+};
+
+const PHRASES = {
+  IBS: { inTax: "no IBS", theTax: "o IBS" },
+  CBS: { inTax: "na CBS", theTax: "a CBS" },
+} as const;
+
+function formatRates({ values, distinctCount }: TaxRateSummary, label: string | null): string {
+  const percents = values.map(formatRateScale4Percent);
+  const prefix = label !== null ? `${label} ` : "";
+  if (distinctCount === 1) {
+    return `${prefix}${percents[0]}`;
+  }
+  const varies = `${prefix}${label !== null ? "varia" : "Varia"} entre os itens`;
+  return distinctCount > values.length
+    ? `${varies} (${distinctCount} alíquotas)`
+    : `${varies}: ${percents.slice(0, -1).join(", ")} e ${percents.at(-1)}`;
+}
+
+function describeRecalculated(summary: TaxSummary): string {
+  const { recalculatedCents, itemCount, recalculatedItemCount } = summary;
+  if (recalculatedCents !== null) {
+    return formatBigIntCentsBrl(recalculatedCents);
+  }
+  return recalculatedItemCount === 0
+    ? "Não recalculado"
+    : `Não recalculado em ${itemCount - recalculatedItemCount} de ${itemCount} itens`;
+}
+
+/** Explica os centavos que separam os dois valores e não geram achado. */
+function describeTolerance(summary: TaxSummary, reportedDifferenceCents: bigint): string | null {
+  const { declaredCents, recalculatedCents } = summary;
+  if (
+    recalculatedCents === null ||
+    declaredCents - recalculatedCents === reportedDifferenceCents
+  ) {
+    return null;
+  }
+  return reportedDifferenceCents === 0n
+    ? "Diferença dentro da tolerância de R$ 0,01 por item."
+    : "Parte da diferença está dentro da tolerância de R$ 0,01 por item.";
+}
+
+function TaxValues({ summary }: { readonly summary: TaxSummary }) {
+  const { rates, baseCents, baseReductionCents, deferralCents, declaredCents } = summary;
+  const effectiveRates = rates.flatMap(({ label, nominal, effective }) =>
+    rates.some((rate) => rate.effective !== null)
+      ? [formatRates(effective ?? nominal, label)]
+      : [],
+  );
+  const rows: readonly { readonly label: string; readonly lines: readonly string[] }[] = [
+    { label: "Base (informada)", lines: [formatBigIntCentsBrl(baseCents)] },
+    ...(baseReductionCents > 0n
+      ? [
+          {
+            label: "Redução da base (informada)",
+            lines: [formatBigIntCentsBrl(baseReductionCents)],
+          },
+        ]
+      : []),
+    { label: "Alíquota", lines: rates.map(({ label, nominal }) => formatRates(nominal, label)) },
+    ...(effectiveRates.length > 0
+      ? [{ label: "Alíquota efetiva (com redução)", lines: effectiveRates }]
+      : []),
+    ...(deferralCents > 0n
+      ? [{ label: "Valor diferido", lines: [formatBigIntCentsBrl(deferralCents)] }]
+      : []),
+    { label: "Valor destacado", lines: [formatBigIntCentsBrl(declaredCents)] },
+    { label: "Valor recalculado", lines: [describeRecalculated(summary)] },
+  ];
+
+  return (
+    <dl className="tax-card__values">
+      {rows.map(({ label, lines }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          {lines.map((line) => (
+            <dd key={line}>{line}</dd>
+          ))}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Situação, valores e ocorrências de um tributo na nota. */
+export function TaxCard({
+  summary,
+  findings,
+  notices,
+  reportedDifferenceCents,
+  hasDocumentFinding,
+  hasDocumentNotice,
+}: TaxCardProps) {
+  const { tax, status, itemCount } = summary;
+  const { symbol, label, tone } = STATUS[status];
+  const phrases = PHRASES[tax];
+  const tolerance = describeTolerance(summary, reportedDifferenceCents);
+
+  return (
+    <section className="tax-card" aria-label={`${tax}: ${label}`}>
+      <div className="tax-card__head">
+        <h3 className="tax-card__title">{tax}</h3>
+        <span className={`status-badge tax-card__status status-badge--${tone}`}>
+          <span aria-hidden="true">{symbol}</span> {label}
+        </span>
+      </div>
+
+      {itemCount > 0 ? (
+        <TaxValues summary={summary} />
+      ) : (
+        <p className="tax-card__note">
+          A nota não traz {tax} no grupo <code>gIBSCBS</code>.
+        </p>
+      )}
+      {tolerance !== null && <p className="tax-card__note">{tolerance}</p>}
+      {status === "conforme" && (
+        <p className="tax-card__note">Nenhuma divergência {phrases.inTax}.</p>
+      )}
+      {hasDocumentFinding && (
+        <p className="tax-card__note">
+          Há divergência da nota inteira que atinge {phrases.theTax}: veja acima.
+        </p>
+      )}
+      {hasDocumentNotice && (
+        <p className="tax-card__note">
+          Há parte não conferida da nota inteira que atinge {phrases.theTax}: veja abaixo.
+        </p>
+      )}
+
+      {findings.length > 0 && (
+        <div className="tax-card__block">
+          <h4 className="tax-card__subtitle">Divergências ({findings.length})</h4>
+          <FindingList findings={findings} />
+        </div>
+      )}
+      {notices.length > 0 && (
+        <div className="tax-card__block detail-block--notices">
+          <h4 className="tax-card__subtitle detail-panel__title--notice">
+            Não conferido ({notices.length})
+          </h4>
+          <NoticeList notices={notices} />
+        </div>
+      )}
+    </section>
+  );
+}

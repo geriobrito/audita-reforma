@@ -11,6 +11,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 ### Para quem confere notas
 
 - **Impacto em reais no resumo do lote:** o topo mostra quanto o IBS e a CBS destacados diferem do recalculado, com o total. Se houver nota não conferida ou divergência que não entra na soma, o resumo avisa que o número pode estar incompleto.
+- **Detalhe da nota por tributo:** cada nota mostra um cartão para o IBS e outro para a CBS, com status, base, alíquota, valor destacado e recalculado. Se parte do tributo não foi conferida, o status diz isso.
 - **Alíquota errada em nota de 2026 agora é erro:** antes era só aviso. Valem 0,1% de IBS e 0,9% de CBS. Notas de homologação e as que a Nota Técnica dispensa continuam com aviso.
 - **Compra governamental em 2027 e 2028:** a alíquota passa a ser comparada conforme o comprador (União, Estado, Distrito Federal ou Município). Diferença gera aviso.
 - **Redutor de compra governamental:** em 2028, a nota passa a avisar que o redutor não foi conferido, porque o percentual do ano ainda não foi publicado. Em 2027, o esperado segue 39,7%, e notas de fornecedor do Simples Nacional ou MEI fora do regime regular não recebem mais esse aviso.
@@ -24,11 +25,13 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 
 - **Regra nova `CR007`**: `RuleCode` ganha `"CR007"`, e nota de 2026 com alíquota nominal divergente passa de `nao_conferido` a `divergencias`. Na CLI, o código de saída desse lote passa de `0` a `1`. O achado não traz valor em reais nem entra nas somas de diferença.
 - **`@audita-reforma/cli`, formato texto**: as linhas `Diferença IBS (itens)` e `Diferença CBS (itens)` dão lugar ao bloco `Impacto das divergências`, no começo do resumo. CSV, JSON e códigos de saída não mudam.
+- **`AuditResult` e `BatchInvoiceReport`** ganham o campo obrigatório `taxes`. Só muda algo para quem monta esses objetos no próprio código, por exemplo em testes. CSV, JSON e CLI não mudam.
 - **`@audita-reforma/dados`**: o manifesto tem uma quarta tabela, e `OfficialTableName` ganha `"pCBS"`. Trate os valores novos em `switch` exaustivo.
 
 ### Adicionado
 
 - **Impacto das divergências** (`describeBatchImpact` em `@audita-reforma/core`): IBS, CBS e total, líquido e absoluto, com as frases que o site e a CLI mostram no topo do resumo.
+- **Resumo por tributo** em `@audita-reforma/core`: `taxes` traz, para o IBS e para a CBS, a situação e os valores somados dos itens. `AuditNotice` ganha `tax`, opcional, quando o aviso é de um tributo só. `getFindingScope()` e `getNoticeScope()` dizem que tributo cada achado ou aviso atinge.
 - **Tabela oficial de alíquotas da CBS (IT 2026.002 v1.00)** em `@audita-reforma/dados`, com proveniência e hashes: `CBS_RATE_ENTRIES` e `findCbsRate()`. Ela traz 0,9% para 2026 e "aguarda legislação" para 2027, que entra sem número.
 - **CR007** (`evaluateCr007` e `buildCr007LegalBasis`): alíquotas nominais comparadas com a LC 214/2025 e com a tabela oficial. `ParsedNfeDocumentMeta` ganha `environmentType` (`tpAmb`).
 - **Compra governamental de 2027 e 2028**: alíquota por ente comprador, conforme os arts. 372 e 473 da LC 214/2025 e as regras UB18-20, UB37-20 e UB56-20 da NT 2025.002. Consórcio público e Comitê Gestor do IBS seguem não conferidos, porque a lei e a NT divergem.

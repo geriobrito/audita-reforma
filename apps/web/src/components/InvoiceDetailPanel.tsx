@@ -1,14 +1,25 @@
 import {
   describeDuplicateInvoice,
   describeInvoiceOmission,
-  formatBigIntCentsBrl,
-  formatLegalBasisSummary,
+  getFindingScope,
+  getNoticeScope,
 } from "@audita-reforma/core";
-import type { BatchInvoiceReport } from "@audita-reforma/core";
+import type { BatchInvoiceReport, OccurrenceScope, TaxName } from "@audita-reforma/core";
+import { FindingList, NoticeList } from "./FindingList";
+import { TaxCard } from "./TaxCard";
 
 interface InvoiceDetailPanelProps {
   readonly invoice: BatchInvoiceReport;
   readonly occurrenceLimit: number;
+}
+
+/** Ocorrência do cálculo de um tributo só: aparece no cartão dele. */
+function belongsToCard({ tax, isDocumentWide }: OccurrenceScope, target: TaxName): boolean {
+  return !isDocumentWide && tax === target;
+}
+
+function reaches({ tax }: OccurrenceScope, target: TaxName): boolean {
+  return tax === null || tax === target;
 }
 
 export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPanelProps) {
@@ -23,88 +34,65 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
     );
   }
 
+  const { findings, notices, taxes } = invoice;
+  const documentFindings = findings.filter((finding) => getFindingScope(finding).isDocumentWide);
+  const documentNotices = notices.filter((notice) => getNoticeScope(notice).isDocumentWide);
+
   return (
     <div className="detail-panel">
       {invoice.duplicateOf !== null && (
         <p className="omission-note">{describeDuplicateInvoice(invoice.duplicateOf)}</p>
       )}
 
-      {invoice.findingsCount === 0 && invoice.noticesCount === 0 && (
-        <p className="detail-panel__ok-text">
-          Nenhuma divergência encontrada nas regras CR001 a CR007 para esta NF-e.
-        </p>
-      )}
-
-      {invoice.findings.length > 0 && (
+      {documentFindings.length > 0 && (
         <div className="detail-block">
           <h3 className="detail-panel__title">
-            Divergências encontradas ({invoice.findingsCount})
+            Divergências da nota inteira ({documentFindings.length})
           </h3>
-          <ul className="finding-list">
-            {invoice.findings.map((finding, index) => (
-              <li
-                key={`${finding.ruleCode}-${finding.field}-${finding.itemNumber ?? "tot"}-${index}`}
-                className="finding"
-              >
-                <p className="finding__head">
-                  <span className="code-pill code-pill--error">{finding.ruleCode}</span>
-                  <span className="finding__item">
-                    {finding.itemNumber !== null ? `Item ${finding.itemNumber}` : "Total"}
-                  </span>
-                  <code className="finding__field">{finding.field}</code>
-                  <span className="severity-tag">
-                    {finding.severity === "error" ? "erro" : "alerta"}
-                  </span>
-                </p>
-                <dl className="finding__values">
-                  <div>
-                    <dt>Esperado</dt>
-                    <dd>{finding.expected ?? "-"}</dd>
-                  </div>
-                  <div>
-                    <dt>Encontrado</dt>
-                    <dd>{finding.found ?? "-"}</dd>
-                  </div>
-                  <div>
-                    <dt>Diferença</dt>
-                    <dd>
-                      {finding.differenceCents !== undefined
-                        ? formatBigIntCentsBrl(finding.differenceCents, { showPositiveSign: true })
-                        : "-"}
-                    </dd>
-                  </div>
-                </dl>
-                <p className="finding-message">{finding.message}</p>
-                <p className="finding-basis">
-                  <strong>Fundamentação:</strong> {formatLegalBasisSummary(finding.legalBasis)}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <p className="detail-panel__notice-hint">
+            Códigos, grupos ou totais da nota. Contam no status dos tributos que atingem.
+          </p>
+          <FindingList findings={documentFindings} />
         </div>
       )}
 
-      {invoice.notices.length > 0 && (
+      <div className="tax-cards">
+        {taxes.map((summary) => (
+          <TaxCard
+            key={summary.tax}
+            summary={summary}
+            findings={findings.filter((item) => belongsToCard(getFindingScope(item), summary.tax))}
+            notices={notices.filter((item) => belongsToCard(getNoticeScope(item), summary.tax))}
+            reportedDifferenceCents={
+              summary.tax === "IBS" ? invoice.ibsDifferenceCents : invoice.cbsDifferenceCents
+            }
+            hasDocumentFinding={documentFindings.some((item) =>
+              reaches(getFindingScope(item), summary.tax),
+            )}
+            hasDocumentNotice={documentNotices.some((item) =>
+              reaches(getNoticeScope(item), summary.tax),
+            )}
+          />
+        ))}
+      </div>
+      {taxes.some(({ itemCount }) => itemCount > 0) && (
+        <p className="tax-cards__footnote">
+          Os valores somam os itens da nota. O recálculo usa a base e a alíquota informadas na nota e
+          a redução da tabela oficial.
+        </p>
+      )}
+
+      {documentNotices.length > 0 && (
         <div className="detail-block detail-block--notices">
           <h3 className="detail-panel__title detail-panel__title--notice">
-            Avisos — não conferido automaticamente ({invoice.noticesCount})
+            Avisos da nota inteira — não conferido ({documentNotices.length})
           </h3>
           <p className="detail-panel__notice-hint">
             Avisos <code>NOT_CHECKED</code> indicam grupos especiais ainda fora do recálculo automático
             desta versão, ou grupos ausentes cuja exigência não pôde ser confirmada, e{" "}
             <strong>não</strong> são contabilizados como divergências.
           </p>
-          <ul className="notice-list">
-            {invoice.notices.map((notice, index) => (
-              <li key={`${notice.code}-${notice.group}-${notice.itemNumber ?? "doc"}-${index}`}>
-                <strong>
-                  {notice.itemNumber !== null ? `Item ${notice.itemNumber}` : "Documento"} (
-                  <code>{notice.group}</code>):
-                </strong>{" "}
-                {notice.message}
-              </li>
-            ))}
-          </ul>
+          <NoticeList notices={documentNotices} />
         </div>
       )}
 

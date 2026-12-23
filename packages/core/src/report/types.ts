@@ -1,6 +1,6 @@
 import type { DataManifestEntry } from "@audita-reforma/dados";
 import type { CoreErrorCode } from "../errors.js";
-import type { AuditFinding, AuditNotice } from "../types.js";
+import type { AuditFinding, AuditNotice, TaxSummary } from "../types.js";
 
 export type InvoiceAuditStatus = "ok" | "divergencias" | "nao_conferido" | "erro";
 
@@ -67,6 +67,8 @@ export interface BatchInvoiceReport {
   /** Achados e avisos sem detalhe, porque o lote passou do limite de ocorrências. */
   readonly omittedOccurrences: number;
   readonly error: BatchInvoiceError | null;
+  /** Resumo do IBS e da CBS; vazio quando o arquivo não pôde ser lido. */
+  readonly taxes: readonly TaxSummary[];
   /** Soma líquida (encontrado - esperado) das diferenças de IBS nos itens (CR005), em centavos. */
   readonly ibsDifferenceCents: bigint;
   /** Soma líquida (encontrado - esperado) das diferenças de CBS nos itens (CR004/vCBS), em centavos. */

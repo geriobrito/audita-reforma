@@ -165,6 +165,7 @@ export function evaluateRefund(
           code: "NOT_CHECKED",
           itemNumber,
           group: "gDevTrib",
+          tax: context.name === "gCBS" ? "CBS" : "IBS",
           message: `Item ${itemNumber}: devolução de tributo (gDevTrib) ${ofTax} não conferida: ${reason}. O valor declarado foi aceito no cálculo do imposto.`,
         },
       ],

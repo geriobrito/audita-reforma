@@ -12,6 +12,8 @@ import { TOLERANCE_CENTS, buildTaxSliceContext, createTaxValueFinding } from "./
 export interface Cr004Evaluation {
   readonly findings: readonly AuditFinding[];
   readonly notices: readonly AuditNotice[];
+  /** vCBS recalculado; null quando não há como recalculá-lo. */
+  readonly recalculatedCents: number | null;
 }
 
 /**
@@ -25,12 +27,12 @@ export function evaluateCr004(
 ): Cr004Evaluation {
   const details = item.ibsCbs?.details;
   if (!details) {
-    return { findings: [], notices: [] };
+    return { findings: [], notices: [], recalculatedCents: null };
   }
 
   // Não gera achado falso em regimes especiais de CBS ainda fora do escopo do núcleo
   if (details.hasCbsAlcZfm || details.hasCbsTransition408) {
-    return { findings: [], notices: [] };
+    return { findings: [], notices: [], recalculatedCents: null };
   }
 
   const cbs = details.cbs;
@@ -50,7 +52,7 @@ export function evaluateCr004(
   ];
 
   if (deferral.deferralCents === null) {
-    return { findings, notices: refund.notices };
+    return { findings, notices: refund.notices, recalculatedCents: null };
   }
 
   const expectedCbsCents = calculateExpectedTaxCents({
@@ -70,5 +72,5 @@ export function evaluateCr004(
     );
   }
 
-  return { findings, notices: refund.notices };
+  return { findings, notices: refund.notices, recalculatedCents: expectedCbsCents };
 }

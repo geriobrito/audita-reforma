@@ -146,7 +146,9 @@
   .metric-box,
   .batch-total,
   .impact__panel,
-  .finding {
+  .finding,
+  .tax-card__head,
+  .tax-card__values {
     break-inside: avoid;
   }
 

@@ -4,6 +4,7 @@ import { calculateExpectedTaxCents, formatCentsBrl } from "../money.js";
 import type {
   AuditFinding,
   AuditNotice,
+  ParsedIbsCbsDetails,
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
 } from "../types.js";
@@ -27,6 +28,15 @@ const IBS_SLICES = [
 export interface Cr005Evaluation {
   readonly findings: readonly AuditFinding[];
   readonly notices: readonly AuditNotice[];
+  /** vIBS recalculado, com as parcelas certas; null quando não há como recalculá-lo. */
+  readonly recalculatedCents: number | null;
+}
+
+interface IbsItemTotalEvaluation {
+  readonly findings: readonly AuditFinding[];
+  readonly notices: readonly AuditNotice[];
+  /** Crédito presumido deduzido de vIBS. */
+  readonly deductedCents: number;
 }
 
 /** Número do artigo no início do texto da tabela oficial (ex.: "Art. 171. O contribuinte…"). */
@@ -44,13 +54,10 @@ const IBS_TOTAL_VALIDATION = { rejection: "1150", rule: "UB54a-10" } as const;
  */
 function evaluateIbsItemTotal(
   item: ParsedNfeItem,
+  details: ParsedIbsCbsDetails,
   document: ParsedNfeDocumentMeta,
-): Cr005Evaluation {
+): IbsItemTotalEvaluation {
   const { itemNumber } = item;
-  const details = item.ibsCbs?.details;
-  if (!details) {
-    return { findings: [], notices: [] };
-  }
 
   const notices: AuditNotice[] = [];
   const slicesCents = details.ibsUf.valueCents + details.ibsMun.valueCents;
@@ -64,6 +71,7 @@ function evaluateIbsItemTotal(
       code: "NOT_CHECKED",
       itemNumber,
       group: "cCredPres",
+      tax: "IBS",
       message: `Item ${itemNumber}: código de crédito presumido ${quoteCode("cCredPres", credPresOper.code)} não encontrado na tabela oficial. Não é possível saber se vCredPres deve ser deduzido de vIBS; só é apontado erro se o valor não fechar nem com a dedução nem sem ela.`,
     });
     const withoutDeduction = Math.abs(details.ibsTotalCents - slicesCents);
@@ -74,7 +82,7 @@ function evaluateIbsItemTotal(
   const expectedCents = slicesCents - deductedCents;
   const differenceCents = details.ibsTotalCents - expectedCents;
   if (differenceCents === 0) {
-    return { findings: [], notices };
+    return { findings: [], notices, deductedCents };
   }
 
   const expected = formatCentsBrl(expectedCents);
@@ -105,6 +113,7 @@ function evaluateIbsItemTotal(
       },
     ],
     notices,
+    deductedCents,
   };
 }
 
@@ -119,11 +128,12 @@ export function evaluateCr005(
 ): Cr005Evaluation {
   const details = item.ibsCbs?.details;
   if (!details) {
-    return { findings: [], notices: [] };
+    return { findings: [], notices: [], recalculatedCents: null };
   }
 
   const findings: AuditFinding[] = [];
   const notices: AuditNotice[] = [];
+  let slicesCents: number | null = 0;
 
   for (const { name, valueTag, valueLabel } of IBS_SLICES) {
     const slice = getTaxSlice(details, name);
@@ -141,6 +151,7 @@ export function evaluateCr005(
 
     // Sem gDif obrigatório não há como recalcular a parcela.
     if (deferral.deferralCents === null) {
+      slicesCents = null;
       continue;
     }
 
@@ -152,6 +163,9 @@ export function evaluateCr005(
       refundCents: refund.refundCents,
     });
 
+    if (slicesCents !== null) {
+      slicesCents += expectedCents;
+    }
     if (Math.abs(slice.valueCents - expectedCents) > TOLERANCE_CENTS) {
       findings.push(
         createTaxValueFinding(context, valueTag, `do ${valueLabel}`, {
@@ -162,9 +176,10 @@ export function evaluateCr005(
     }
   }
 
-  const total = evaluateIbsItemTotal(item, document);
+  const total = evaluateIbsItemTotal(item, details, document);
   return {
     findings: [...findings, ...total.findings],
     notices: [...notices, ...total.notices],
+    recalculatedCents: slicesCents === null ? null : slicesCents - total.deductedCents,
   };
 }

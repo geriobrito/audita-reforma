@@ -226,9 +226,13 @@ export interface AuditFinding {
   readonly legalBasis: LegalBasis;
 }
 
+export type TaxName = "IBS" | "CBS";
+
 export interface AuditNotice {
   readonly code: "NOT_CHECKED";
   readonly itemNumber: number | null;
+  /** Tributo a que o aviso se restringe; ausente quando ele atinge o IBS e a CBS. */
+  readonly tax?: TaxName;
   /**
    * Grupo não conferido. IBSCBS, gIBSCBS e gIBSCBSMono também indicam ausência com exigência
    * incerta (CR001); IBSCBS também indica grupo informado em NF-e de ajuste ou de MEI quando a
@@ -264,6 +268,44 @@ export interface AuditSummary {
   readonly isValid: boolean;
 }
 
+/** Situação de um tributo na nota. "parcial": parte dele não foi conferida. */
+export type TaxStatus =
+  | "conforme"
+  | "divergencia"
+  | "divergencia_parcial"
+  | "nao_conferido_parcial"
+  | "nao_conferido";
+
+/** Alíquotas distintas dos itens, em ordem crescente, na escala inteira 10^-4. */
+export interface TaxRateSummary {
+  /** No máximo três; distinctCount diz quantas são. */
+  readonly values: readonly number[];
+  readonly distinctCount: number;
+}
+
+/** Soma dos itens com gIBSCBS e situação de um tributo. */
+export interface TaxSummary {
+  readonly tax: TaxName;
+  readonly status: TaxStatus;
+  readonly itemCount: number;
+  readonly recalculatedItemCount: number;
+  /** Base informada na nota (vBC), em centavos. */
+  readonly baseCents: bigint;
+  /** Redução da base informada na nota (gRedBC), em centavos. */
+  readonly baseReductionCents: bigint;
+  /** IBS: UF e Município; CBS: uma só, sem rótulo. */
+  readonly rates: readonly {
+    readonly label: "UF" | "Município" | null;
+    readonly nominal: TaxRateSummary;
+    /** Alíquota efetiva informada; null quando nenhum item a tem diferente da nominal. */
+    readonly effective: TaxRateSummary | null;
+  }[];
+  readonly deferralCents: bigint;
+  readonly declaredCents: bigint;
+  /** null quando algum item não foi recalculado. */
+  readonly recalculatedCents: bigint | null;
+}
+
 export interface AuditResult {
   readonly coreVersion: string;
   readonly document: ParsedNfeDocumentMeta;
@@ -271,4 +313,6 @@ export interface AuditResult {
   readonly summary: AuditSummary;
   readonly findings: readonly AuditFinding[];
   readonly notices: readonly AuditNotice[];
+  /** Resumo do IBS e da CBS, nesta ordem. */
+  readonly taxes: readonly TaxSummary[];
 }

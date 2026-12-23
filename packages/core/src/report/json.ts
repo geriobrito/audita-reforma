@@ -1,4 +1,4 @@
-import type { AuditFinding } from "../types.js";
+import type { AuditFinding, AuditNotice } from "../types.js";
 import {
   formatBigIntCentsBrl,
   formatTaxId,
@@ -117,6 +117,10 @@ function buildJsonFinding(finding: AuditFinding, registry: LegalBasisRegistry): 
   };
 }
 
+function buildJsonNotice({ code, itemNumber, group, message }: AuditNotice): object {
+  return { code, itemNumber, group, message };
+}
+
 /** Lista JSON com um elemento por linha. */
 function* generateJsonList<T>(
   items: readonly T[],
@@ -143,7 +147,7 @@ function* generateJsonPieces(report: BatchAuditReport): Generator<string, void, 
     yield ',"findings":';
     yield* generateJsonList(invoice.findings, (finding) => buildJsonFinding(finding, registry));
     yield ',"notices":';
-    yield* generateJsonList(invoice.notices, (notice) => notice);
+    yield* generateJsonList(invoice.notices, buildJsonNotice);
     yield "}";
   }
   const legalBases = Object.fromEntries(
