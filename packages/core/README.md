@@ -123,6 +123,8 @@ Cada achado cita só os artigos que sustentam aquela conferência. A multa do ar
 
 O relatório em lote detalha até 200.000 ocorrências (`DEFAULT_BATCH_LIMITS.maxOccurrences`), somando achados e avisos; o excedente entra nas somas e nos contadores, e a omissão é informada em `omittedOccurrences`. Para conferir lotes grandes sem guardar todos os detalhes na memória, acumule as notas com `createBatchCollector()`.
 
+`describeBatchImpact(report)` resume o impacto em reais do lote: linhas de IBS, CBS e total (líquida e absoluta, já formatadas), a frase que explica o número e o que ficou fora da soma (`caveats`). O site e a CLI usam os mesmos textos. A soma cobre só o valor do IBS e da CBS dos itens (`CR004` e `CR005`), recalculado com a base e a alíquota informadas na nota.
+
 Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 2025.002 v1.61** e tabelas oficiais embarcadas em `@audita-reforma/dados`.
 
 ## Escopo e aviso importante
