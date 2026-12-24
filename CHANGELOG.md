@@ -6,17 +6,18 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 A seção "Para quem confere notas" abre cada versão e alimenta a página Novidades do site. Ela aceita só uma lista simples, com texto, **negrito** e `código`.
 
-## [Não publicado]
+## [0.4.1] — 2026-12-24
 
 ### Para quem confere notas
 
-- **Alíquota de 2027 em nota de 2026 agora é aviso:** antes era erro. A lei fixa 0,1% de IBS e 0,9% de CBS para 2026, mas a Nota Técnica 2025.002 v1.62, de 24/12/2026, manda a SEFAZ aceitar até 28/02/2027 as alíquotas dos dois anos (IBS de 0,05% estadual e 0,05% municipal e CBS de 10,4%). Alíquota que não é de nenhum dos dois anos continua erro.
-- **CBS errada em nota a partir de 01/03/2027 agora é erro:** antes era aviso. A tabela oficial de 24/12/2026 confirmou os 10,4% de 2027, que já eram usados na conferência. O IBS de 2027 e a compra governamental continuam como aviso.
-- **Janeiro e fevereiro de 2027:** a alíquota continua sem comparação, e o aviso passa a dizer que a SEFAZ aceita as dos dois anos.
-- **Tabela oficial de cClassTrib atualizada:** a ferramenta passa a usar a versão 1.80, publicada em 23/12/2026. Antes, uma nota correta com código novo podia receber o erro "não existe na tabela oficial".
+- **Correção importante na tabela de cClassTrib:** a tabela oficial mudou em 23/12/2026 para a versão 1.80, com 182 códigos. Na versão 0.4.0 da ferramenta, uma nota correta com código novo podia receber o erro "não existe na tabela oficial" (`CR003`). Se isso aconteceu, confira a nota de novo.
 - **Nove códigos novos:** `200057`, `200058`, `200059`, `410038`, `410039`, `510002`, `550030`, `550031` e `820010`. O `510002` é só da DUIMP, e continua sendo erro na NF-e.
 - **Códigos do Renaval na NF-e:** `550024` e `550025` passam a ser aceitos na NF-e, como na tabela nova.
 - **Atenção até 04/01/2027:** esse é o prazo oficial para a SEFAZ carregar a tabela nova. Até lá, ela pode recusar um código novo que aqui aparece como válido.
+- **Alíquota de 2027 em nota de 2026 agora é aviso:** antes era erro. A lei fixa 0,1% de IBS e 0,9% de CBS para 2026, mas a Nota Técnica 2025.002 v1.62, de 24/12/2026, manda a SEFAZ aceitar até 28/02/2027 as alíquotas dos dois anos (IBS de 0,05% estadual e 0,05% municipal e CBS de 10,4%). Alíquota que não é de nenhum dos dois anos continua erro.
+- **Janeiro e fevereiro de 2027:** a alíquota continua sem comparação, e o aviso passa a dizer que a SEFAZ aceita as dos dois anos.
+- **CBS errada em nota de 01/03 a 31/12/2027 agora é erro:** antes era aviso. A tabela oficial de 24/12/2026 confirmou os 10,4% de 2027. O IBS de 2027 e a compra governamental continuam como aviso.
+- **Tabelas oficiais da CBS e do redutor:** a ferramenta passa a trazer as planilhas de 24/12/2026, com a CBS de 10,4% e o redutor de compra governamental de 39,7% em 2027. São os mesmos percentuais que a conferência já usava.
 
 ### Alterado
 
