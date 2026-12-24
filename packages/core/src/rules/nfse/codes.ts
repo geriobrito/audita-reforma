@@ -3,6 +3,8 @@ import type { IsoDate, ValidityPeriod } from "@audita-reforma/dados";
 import { formatIsoDateBr } from "../../calendar-date.js";
 import type { AuditFinding, ParsedNfseDeclaration } from "../../types.js";
 import { describeCode, quoteCode } from "../../xml/official-format.js";
+import { createFinding } from "../registry/create.js";
+import type { FindingId } from "../registry/create.js";
 import { NFSE_FINDING_ACTIONS } from "./actions.js";
 import { buildCr102LegalBasis, buildCr103LegalBasis } from "./legal-basis.js";
 import type { NfseLayout } from "./legal-basis.js";
@@ -36,20 +38,19 @@ export function evaluateCr102(
   layout: NfseLayout,
 ): readonly AuditFinding[] {
   const create = (
+    id: Extract<FindingId, `CR102.${string}`>,
     detail: Pick<AuditFinding, "message" | "expected" | "found" | "action">,
   ): readonly AuditFinding[] => [
-    {
-      ruleCode: "CR102",
-      severity: "error",
+    createFinding(id, {
       itemNumber: null,
       field: "IBSCBS.CST",
       legalBasis: buildCr102LegalBasis(layout),
       ...detail,
-    },
+    }),
   ];
   const classTrib = cClassTrib !== null ? findClassTrib(cClassTrib) : undefined;
   if (cst === null) {
-    return create({
+    return create("CR102.missing", {
       message: "CST ausente no grupo de IBS e CBS da NFS-e.",
       expected: "CST de 3 dígitos constante da tabela oficial",
       found: "ausente",
@@ -58,7 +59,7 @@ export function evaluateCr102(
   }
   const entry = findCst(cst);
   if (entry === undefined) {
-    return create({
+    return create("CR102.unknown", {
       message: `CST ${quoteCode("CST", cst)} não existe na tabela oficial de IBS e CBS.`,
       expected: `CST constante da tabela oficial (${TABLE})`,
       found: describeCode("CST", cst),
@@ -66,7 +67,7 @@ export function evaluateCr102(
     });
   }
   if (!isValidAtDate(entry.validity, competence)) {
-    return create({
+    return create("CR102.expired", {
       message: `CST "${cst}" fora de vigência na data de competência, ${formatIsoDateBr(competence)} (vigência oficial: ${describeValidity(entry.validity)}).`,
       expected: `CST vigente em ${formatIsoDateBr(competence)}`,
       found: `${cst} (vigência ${describeValidity(entry.validity)})`,
@@ -83,20 +84,20 @@ export function evaluateCr103(
   layout: NfseLayout,
 ): readonly AuditFinding[] {
   const create = (
+    id: Extract<FindingId, `CR103.${string}`>,
     detail: Pick<AuditFinding, "message" | "expected" | "found" | "action">,
     specificArticle?: string | null,
-  ): AuditFinding => ({
-    ruleCode: "CR103",
-    severity: "error",
-    itemNumber: null,
-    field: "IBSCBS.cClassTrib",
-    legalBasis: buildCr103LegalBasis(layout, specificArticle),
-    ...detail,
-  });
+  ): AuditFinding =>
+    createFinding(id, {
+      itemNumber: null,
+      field: "IBSCBS.cClassTrib",
+      legalBasis: buildCr103LegalBasis(layout, specificArticle),
+      ...detail,
+    });
   const admitted = listAdmittedClassTribs(cst, competence);
   if (cClassTrib === null) {
     return [
-      create({
+      create("CR103.missing", {
         message: "cClassTrib ausente no grupo de IBS e CBS da NFS-e.",
         expected: "cClassTrib de 6 dígitos constante da tabela oficial",
         found: "ausente",
@@ -107,7 +108,7 @@ export function evaluateCr103(
   const entry = findClassTrib(cClassTrib);
   if (entry === undefined) {
     return [
-      create({
+      create("CR103.unknown", {
         message: `cClassTrib ${quoteCode("cClassTrib", cClassTrib)} não existe na tabela oficial de IBS e CBS.`,
         expected: `cClassTrib constante da tabela oficial (${TABLE})`,
         found: describeCode("cClassTrib", cClassTrib),
@@ -122,6 +123,7 @@ export function evaluateCr103(
   if (cst !== null && entry.cst !== cst) {
     findings.push(
       create(
+        "CR103.otherCst",
         {
           message: `${label} pertence ao CST "${entry.cst}", mas a nota informa CST ${quoteCode("CST", cst)}. O Anexo I da NFS-e prevê rejeição (regra E0959).`,
           expected: `CST ${entry.cst} para cClassTrib ${cClassTrib}`,
@@ -139,6 +141,7 @@ export function evaluateCr103(
   if (!entry.documents.nfse) {
     findings.push(
       create(
+        "CR103.notInNfse",
         {
           message: `${label} não é permitido na NFS-e, segundo a tabela oficial. O Anexo I da NFS-e prevê rejeição (regra E0958).`,
           expected: "cClassTrib permitido na NFS-e",
@@ -152,6 +155,7 @@ export function evaluateCr103(
   if (!isValidAtDate(entry.validity, competence)) {
     findings.push(
       create(
+        "CR103.expired",
         {
           message: `${label} fora de vigência na data de competência, ${formatIsoDateBr(competence)} (vigência oficial: ${describeValidity(entry.validity)}).`,
           expected: `cClassTrib vigente em ${formatIsoDateBr(competence)}`,

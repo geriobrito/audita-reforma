@@ -5,7 +5,11 @@ import { calculateDeferralCents, formatCentsBrl, formatRateScale4Percent } from 
 import type { AuditFinding, AuditNotice, ParsedNfeItem, ParsedTaxSlice } from "../types.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { TOLERANCE_CENTS, createSliceFinding, isCbsRecalculated } from "./tax-slice.js";
-import type { NtValidation, TaxSliceContext, TaxSliceName } from "./tax-slice.js";
+import { createNotice } from "./registry/create.js";
+import { ntRule } from "./registry/nt-rules.js";
+import type { NtValidation } from "./registry/nt-rules.js";
+import { PERIODS, isInPeriod } from "./registry/periods.js";
+import type { TaxSliceContext, TaxSliceName } from "./tax-slice.js";
 
 interface DeferralValidations {
   /** gDif informado com CST que não admite diferimento. */
@@ -19,19 +23,19 @@ interface DeferralValidations {
 /** NT 2025.002 v1.62, grupo UB. */
 const DEFERRAL_VALIDATIONS: Record<TaxSliceName, DeferralValidations> = {
   gIBSUF: {
-    notAllowed: { rejection: "1029", rule: "UB22-10" },
-    missing: { rejection: "1030", rule: "UB22-20" },
-    wrongValue: { rejection: "1031", rule: "UB23-10" },
+    notAllowed: ntRule("UB22-10"),
+    missing: ntRule("UB22-20"),
+    wrongValue: ntRule("UB23-10"),
   },
   gIBSMun: {
-    notAllowed: { rejection: "1083", rule: "UB40-20" },
-    missing: { rejection: "1044", rule: "UB40-10" },
-    wrongValue: { rejection: "1045", rule: "UB42-10" },
+    notAllowed: ntRule("UB40-20"),
+    missing: ntRule("UB40-10"),
+    wrongValue: ntRule("UB42-10"),
   },
   gCBS: {
-    notAllowed: { rejection: "1090", rule: "UB59-20" },
-    missing: { rejection: "1061", rule: "UB59-10" },
-    wrongValue: { rejection: "1062", rule: "UB61-10" },
+    notAllowed: ntRule("UB59-20"),
+    missing: ntRule("UB59-10"),
+    wrongValue: ntRule("UB61-10"),
   },
 };
 
@@ -40,10 +44,13 @@ const DEFERRAL_VALIDATIONS: Record<TaxSliceName, DeferralValidations> = {
  * v1.40; CBS pela v1.61 (publicada em 09/12/2026, com implantação imediata), que também
  * revogou as regras de cálculo de vDevTrib (UB62a-10 e UB63-10).
  */
-const REFUND_PROHIBITIONS: Record<TaxSliceName, NtValidation & { readonly since: IsoDate }> = {
-  gIBSUF: { rejection: "1111", rule: "UB24-10", since: "2026-08-03" },
-  gIBSMun: { rejection: "1112", rule: "UB43-10", since: "2026-08-03" },
-  gCBS: { rejection: "1187", rule: "UB62-10", since: "2026-12-09" },
+const REFUND_PROHIBITIONS: Record<
+  TaxSliceName,
+  { readonly validation: NtValidation; readonly period: "ntAugust2026" | "cbsRefundBan" }
+> = {
+  gIBSUF: { validation: ntRule("UB24-10"), period: "ntAugust2026" },
+  gIBSMun: { validation: ntRule("UB43-10"), period: "ntAugust2026" },
+  gCBS: { validation: ntRule("UB62-10"), period: "cbsRefundBan" },
 };
 
 export interface DeferralEvaluation {
@@ -75,7 +82,7 @@ export function evaluateDeferral(
       deferral === null
         ? []
         : [
-            createSliceFinding(context, validations.notAllowed, {
+            createSliceFinding(context, "undueDeferral", validations.notAllowed, {
               field: "gDif",
               problem: `grupo gDif ${ofTax} informado, embora o CST ${cst.code} (${cst.description}) não admita diferimento.`,
               expected: "Grupo <gDif> não informado",
@@ -90,7 +97,7 @@ export function evaluateDeferral(
   if (deferral === null) {
     return {
       findings: [
-        createSliceFinding(context, validations.missing, {
+        createSliceFinding(context, "missingDeferral", validations.missing, {
           field: "gDif",
           problem: `grupo gDif ${ofTax} ausente, embora o CST ${cst.code} (${cst.description}) exija diferimento. Sem ele, o valor ${ofTax} não foi conferido.`,
           expected: "Grupo <gDif> preenchido",
@@ -115,7 +122,7 @@ export function evaluateDeferral(
     const expected = formatCentsBrl(expectedCents);
     const found = formatCentsBrl(deferral.deferralCents);
     findings.push(
-      createSliceFinding(context, validations.wrongValue, {
+      createSliceFinding(context, "wrongDeferral", validations.wrongValue, {
         field: "gDif.vDif",
         problem: `valor do diferimento ${ofTax} (${found}) diverge do recalculado (${expected}): base de ${formatCentsBrl(baseCents)} × alíquota de ${formatRateScale4Percent(declaredRateScale4)} × diferimento de ${formatRateScale4Percent(deferral.deferralRateScale4)}, com tolerância de R$ 0,01.`,
         expected,
@@ -165,8 +172,7 @@ export function buildDeferralRateNotice(item: ParsedNfeItem): AuditNotice | null
     rates.length === 1
       ? `o percentual informado na nota (${rates[0]})`
       : `os percentuais informados na nota (${rates.slice(0, -1).join(", ")} e ${rates.at(-1)})`;
-  return {
-    code: "NOT_CHECKED",
+  return createNotice("NFE.deferralRate", {
     itemNumber: item.itemNumber,
     group: "pDif",
     ...(tax !== null ? { tax } : {}),
@@ -174,7 +180,7 @@ export function buildDeferralRateNotice(item: ParsedNfeItem): AuditNotice | null
     action: NOTICE_ACTIONS.deferralRate(
       classTrib?.cst === cst.code ? classTrib.legalBasis.lc214Article : null,
     ),
-  };
+  });
 }
 
 export interface RefundEvaluation {
@@ -196,11 +202,11 @@ export function evaluateRefund(
     return { findings: [], notices: [], refundCents: 0 };
   }
 
-  const prohibition = REFUND_PROHIBITIONS[context.name];
-  const since = formatIsoDateBr(prohibition.since);
+  const { validation, period } = REFUND_PROHIBITIONS[context.name];
+  const since = formatIsoDateBr(PERIODS[period].start);
   const issueDate = toCalendarDate(issuedAt);
 
-  if (issueDate === null || issueDate < prohibition.since) {
+  if (!isInPeriod(period, issueDate)) {
     const reason =
       issueDate === null
         ? `a nota não tem data de emissão válida, e o grupo só é proibido a partir de ${since}`
@@ -208,14 +214,13 @@ export function evaluateRefund(
     return {
       findings: [],
       notices: [
-        {
-          code: "NOT_CHECKED",
+        createNotice(context.name === "gCBS" ? "CR004.earlierRefund" : "CR005.earlierRefund", {
           itemNumber,
           group: "gDevTrib",
           tax: context.name === "gCBS" ? "CBS" : "IBS",
           message: `Item ${itemNumber}: devolução de tributo (gDevTrib) ${ofTax} não conferida: ${reason}. O valor declarado foi aceito no cálculo do imposto.`,
           action: NOTICE_ACTIONS.earlierRefund,
-        },
+        }),
       ],
       refundCents: refund.refundCents,
     };
@@ -223,7 +228,7 @@ export function evaluateRefund(
 
   return {
     findings: [
-      createSliceFinding(context, prohibition, {
+      createSliceFinding(context, "refund", validation, {
         field: "gDevTrib",
         problem: `grupo gDevTrib ${ofTax} informado, embora proibido na NF-e desde ${since}.`,
         expected: "Grupo <gDevTrib> não informado",

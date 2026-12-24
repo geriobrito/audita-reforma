@@ -3,6 +3,7 @@ import type { IsoDate, ValidityPeriod } from "@audita-reforma/dados";
 import { bpsToScale4 } from "../money.js";
 import { findLegalActTitle } from "./legal-basis.js";
 import { isInPostponedPeriod } from "./postponement.js";
+import { PERIODS, isInPeriod } from "./registry/periods.js";
 import type { TaxSliceName } from "./tax-slice.js";
 
 /** Alíquota legal, na escala inteira 10^-4, com o artigo da LC 214/2025 que a determina. */
@@ -24,27 +25,11 @@ interface DatedRate extends Omit<StatutoryRate, "isConfirmed"> {
   readonly validity: ValidityPeriod;
 }
 
-/** Arts. 343 e 346 (fatos geradores de 2026). A NT 2025.002 aplica a 2025 as mesmas alíquotas. */
-const TEST_PERIOD: ValidityPeriod = { start: "2025-01-01", end: "2026-12-31" };
-/** Fatos geradores do art. 343. As notas de 2025 seguem só a NT. */
-const CONFIRMED_IBS_PERIOD: ValidityPeriod = { start: "2026-01-01", end: "2026-12-31" };
-/** Arts. 344 e 347 (fatos geradores de 2027 e 2028). */
-const TRANSITION_PERIOD: ValidityPeriod = { start: "2027-01-01", end: "2028-12-31" };
-
 const IBS_TRANSITION: DatedRate = {
   rateScale4: 500,
   article: "art. 344",
-  validity: TRANSITION_PERIOD,
+  validity: PERIODS.transitionYears,
 };
-
-/**
- * NT 2025.002 v1.62 (24/12/2026): em nota emitida até esta data, a SEFAZ aceita as alíquotas de
- * 2026 e as de 2027. Fontes: Observação 1 do cronograma; regras UB18-10 e UB37-10, exceção 4; e
- * UB56-20, exceção 7. A UB56-10, da CBS de 2026, não foi reescrita e ainda pede 0,9%.
- */
-const LAST_DAY_ACCEPTING_2027_RATES: IsoDate = "2027-02-28";
-/** Primeiro dia em que as alíquotas de 2027 são comparadas. */
-const FIRST_DAY_WITH_2027_RATES: IsoDate = "2027-03-01";
 
 /** Art. 347: a CBS é a alíquota de referência reduzida em 0,1 ponto percentual. */
 const CBS_TRANSITION_DISCOUNT_SCALE4 = 1_000;
@@ -55,13 +40,13 @@ const CBS_TRANSITION_DISCOUNT_SCALE4 = 1_000;
  * partir de 2029) fica sem valor. As vigências de um mesmo tributo não se sobrepõem.
  */
 const STATUTORY_RATES: Record<TaxSliceName, readonly DatedRate[]> = {
-  gIBSUF: [{ rateScale4: 1_000, article: "art. 343", validity: TEST_PERIOD }, IBS_TRANSITION],
-  gIBSMun: [{ rateScale4: 0, article: "art. 343", validity: TEST_PERIOD }, IBS_TRANSITION],
-  gCBS: [{ rateScale4: 9_000, article: "art. 346", validity: TEST_PERIOD }],
+  gIBSUF: [{ rateScale4: 1_000, article: "art. 343", validity: PERIODS.testRates }, IBS_TRANSITION],
+  gIBSMun: [{ rateScale4: 0, article: "art. 343", validity: PERIODS.testRates }, IBS_TRANSITION],
+  gCBS: [{ rateScale4: 9_000, article: "art. 346", validity: PERIODS.testRates }],
 };
 
 function findCbsTransitionRate(issuedAt: IsoDate): Omit<StatutoryRate, "isConfirmed"> | null {
-  const reference = isValidAtDate(TRANSITION_PERIOD, issuedAt)
+  const reference = isInPeriod("transitionYears", issuedAt)
     ? findCbsReference(issuedAt)
     : undefined;
   return reference === undefined
@@ -84,7 +69,7 @@ export function findStatutoryRate(name: TaxSliceName, issuedAt: IsoDate): Statut
     return null;
   }
   if (name !== "gCBS") {
-    return { ...rate, isConfirmed: isValidAtDate(CONFIRMED_IBS_PERIOD, issuedAt) };
+    return { ...rate, isConfirmed: isInPeriod("testYear", issuedAt) };
   }
   const officialBps = findCbsRate(issuedAt)?.rateBps ?? null;
   return officialBps === null
@@ -92,9 +77,12 @@ export function findStatutoryRate(name: TaxSliceName, issuedAt: IsoDate): Statut
     : { ...rate, rateScale4: bpsToScale4(officialBps), isConfirmed: true };
 }
 
-/** Alíquota de 2027 que a NT manda aceitar na data, ou null fora do período de aceitação. */
+/**
+ * Alíquota de 2027 que a NT manda aceitar na data, ou null fora do período de aceitação. A UB56-10,
+ * da CBS de 2026, não foi reescrita com a aceitação e ainda pede 0,9%.
+ */
 export function findAccepted2027Rate(name: TaxSliceName, issuedAt: IsoDate): number | null {
-  return issuedAt <= LAST_DAY_ACCEPTING_2027_RATES
-    ? (findStatutoryRate(name, FIRST_DAY_WITH_2027_RATES)?.rateScale4 ?? null)
+  return isInPeriod("rateAcceptance", issuedAt)
+    ? (findStatutoryRate(name, PERIODS.rates2027.start)?.rateScale4 ?? null)
     : null;
 }

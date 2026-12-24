@@ -2,7 +2,9 @@ import { bpsToScale4, calculateEffectiveRateScale4, formatRateScale4Percent } fr
 import type { AuditFinding, ParsedGovPurchase, ParsedTaxSlice } from "../types.js";
 import { FINDING_ACTIONS } from "./actions.js";
 import { createSliceFinding } from "./tax-slice.js";
-import type { NtValidation, TaxSliceContext, TaxSliceName } from "./tax-slice.js";
+import { ntRule } from "./registry/nt-rules.js";
+import type { NtValidation } from "./registry/nt-rules.js";
+import type { TaxSliceContext, TaxSliceName } from "./tax-slice.js";
 
 interface ReductionValidations {
   /** gRed informado com CST que não admite redução. */
@@ -18,22 +20,22 @@ interface ReductionValidations {
 /** NT 2025.002 v1.62, grupo UB. */
 const REDUCTION_VALIDATIONS: Record<TaxSliceName, ReductionValidations> = {
   gIBSUF: {
-    notAllowed: { rejection: "1032", rule: "UB26-10" },
-    missing: { rejection: "1033", rule: "UB26-20" },
-    wrongRate: { rejection: "1034", rule: "UB27-10" },
-    wrongEffectiveRate: { rejection: "1035", rule: "UB28-10" },
+    notAllowed: ntRule("UB26-10"),
+    missing: ntRule("UB26-20"),
+    wrongRate: ntRule("UB27-10"),
+    wrongEffectiveRate: ntRule("UB28-10"),
   },
   gIBSMun: {
-    notAllowed: { rejection: "1007", rule: "UB45-10" },
-    missing: { rejection: "1074", rule: "UB45-20" },
-    wrongRate: { rejection: "1046", rule: "UB46-10" },
-    wrongEffectiveRate: { rejection: "1047", rule: "UB47-10" },
+    notAllowed: ntRule("UB45-10"),
+    missing: ntRule("UB45-20"),
+    wrongRate: ntRule("UB46-10"),
+    wrongEffectiveRate: ntRule("UB47-10"),
   },
   gCBS: {
-    notAllowed: { rejection: "1028", rule: "UB64-10" },
-    missing: { rejection: "1079", rule: "UB64-20" },
-    wrongRate: { rejection: "1063", rule: "UB65-10" },
-    wrongEffectiveRate: { rejection: "1064", rule: "UB66-10" },
+    notAllowed: ntRule("UB64-10"),
+    missing: ntRule("UB64-20"),
+    wrongRate: ntRule("UB65-10"),
+    wrongEffectiveRate: ntRule("UB66-10"),
   },
 };
 
@@ -81,7 +83,7 @@ export function evaluateRateReduction(
 
   if (cst !== null && reduction === null && (cst.flags.rateReduction || govPurchase !== null)) {
     findings.push(
-      createSliceFinding(context, validations.missing, {
+      createSliceFinding(context, "missingReduction", validations.missing, {
         field: "gRed",
         problem: cst.flags.rateReduction
           ? `grupo gRed ${ofTax} ausente, embora o CST ${cst.code} (${cst.description}) exija redução de alíquota.`
@@ -108,7 +110,7 @@ export function evaluateRateReduction(
   if (cst !== null && reduction !== null) {
     if (!cst.flags.rateReduction && govPurchase === null) {
       findings.push(
-        createSliceFinding(context, validations.notAllowed, {
+        createSliceFinding(context, "undueReduction", validations.notAllowed, {
           field: "gRed",
           problem: `grupo gRed ${ofTax} informado, embora o CST ${cst.code} (${cst.description}) não admita redução de alíquota.`,
           expected: "Grupo <gRed> não informado",
@@ -122,7 +124,7 @@ export function evaluateRateReduction(
       const declared = formatRateScale4Percent(reduction.reductionRateScale4);
       const official = formatRateScale4Percent(officialScale4);
       findings.push(
-        createSliceFinding(context, validations.wrongRate, {
+        createSliceFinding(context, "wrongReduction", validations.wrongRate, {
           field: "gRed.pRedAliq",
           problem: `redução de alíquota ${ofTax} (${declared}) diverge da prevista na tabela oficial para o cClassTrib ${classTrib?.code ?? ""} (${official}).`,
           expected: official,
@@ -146,7 +148,7 @@ export function evaluateRateReduction(
       const declared = formatRateScale4Percent(reduction.effectiveRateScale4);
       const expected = formatRateScale4Percent(expectedEffective);
       findings.push(
-        createSliceFinding(context, validations.wrongEffectiveRate, {
+        createSliceFinding(context, "wrongEffectiveRate", validations.wrongEffectiveRate, {
           field: "gRed.pAliqEfet",
           problem: `alíquota efetiva ${ofTax} (${declared}) diverge da recalculada (${expected}).`,
           expected,

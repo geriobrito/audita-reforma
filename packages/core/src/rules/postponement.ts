@@ -1,5 +1,5 @@
-import { isValidAtDate } from "@audita-reforma/dados";
-import type { IsoDate, ValidityPeriod } from "@audita-reforma/dados";
+import type { IsoDate } from "@audita-reforma/dados";
+import { isInPeriod } from "./registry/periods.js";
 
 /**
  * Bimestre em que a mudança de regime de 01/01/2027 está adiada. Fontes: Instrumento de Acordo e
@@ -9,10 +9,8 @@ import type { IsoDate, ValidityPeriod } from "@audita-reforma/dados";
  * O adiamento é uma camada sobre as datas da lei e do Ato Conjunto nº 4/2026, que continuam nas
  * regras. Se o plenário não o confirmar, basta retirar esta camada.
  */
-const POSTPONED_PERIOD: ValidityPeriod = { start: "2027-01-01", end: "2027-02-28" };
-
 export function isInPostponedPeriod(issuedAt: IsoDate): boolean {
-  return isValidAtDate(POSTPONED_PERIOD, issuedAt);
+  return isInPeriod("postponement", issuedAt);
 }
 
 /** Complemento do motivo do aviso quando a obrigação começaria dentro do bimestre. */

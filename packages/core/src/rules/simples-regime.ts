@@ -2,12 +2,7 @@ import type { IsoDate } from "@audita-reforma/dados";
 import { toCalendarDate } from "../calendar-date.js";
 import type { ParsedNfeDocumentMeta } from "../types.js";
 import { isInPostponedPeriod } from "./postponement.js";
-
-/**
- * NF-e do optante pelo Simples Nacional: Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II, na
- * redação do Ato Conjunto RFB/CGIBS nº 7/2026. A data vale por fato gerador, que a nota não prova.
- */
-export const SIMPLES_MANDATORY_DATE = "2027-03-01";
+import { isInPeriod } from "./registry/periods.js";
 
 /**
  * Situação que a nota declara (CRT e tpRegimeIBSCBS, NT 2026.005 v1.01, itens 2.1 e 2.3). O
@@ -73,7 +68,7 @@ export function listOperationDates(
   ].flatMap(({ label, date }) => (date === null ? [] : [{ label, date }]));
 }
 
-const isMandatoryAt = (date: IsoDate): boolean => date >= SIMPLES_MANDATORY_DATE;
+const isMandatoryAt = (date: IsoDate): boolean => isInPeriod("simplesObligation", date);
 
 export function getSimplesPeriod(document: ParsedNfeDocumentMeta): SimplesPeriod {
   const issuedAt = toCalendarDate(document.issuedAt);

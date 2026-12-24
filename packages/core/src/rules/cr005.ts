@@ -13,6 +13,8 @@ import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { buildCr005LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
+import { createFinding, createNotice } from "./registry/create.js";
+import { ntRule } from "./registry/nt-rules.js";
 import {
   TOLERANCE_CENTS,
   buildTaxSliceContext,
@@ -46,7 +48,7 @@ function findLawArticleNumber(reference: string | null | undefined): string | nu
 }
 
 /** NT 2025.002 v1.62: vIBS é a soma exata das parcelas declaradas. */
-const IBS_TOTAL_VALIDATION = { rejection: "1150", rule: "UB54a-10" } as const;
+const IBS_TOTAL_VALIDATION = ntRule("UB54a-10");
 
 /**
  * Confere vIBS contra vIBSUF + vIBSMun declarados na nota, sem tolerância, menos vCredPres quando
@@ -68,14 +70,15 @@ function evaluateIbsItemTotal(
 
   let deductedCents = credPresEntry?.deductsFromTotal === true ? creditCents : 0;
   if (credPresOper !== null && !credPresEntry) {
-    notices.push({
-      code: "NOT_CHECKED",
-      itemNumber,
-      group: "cCredPres",
-      tax: "IBS",
-      message: `Item ${itemNumber}: código de crédito presumido ${quoteCode("cCredPres", credPresOper.code)} não encontrado na tabela oficial. Não é possível saber se vCredPres deve ser deduzido de vIBS; só é apontado erro se o valor não fechar nem com a dedução nem sem ela.`,
-      action: NOTICE_ACTIONS.unknownPresumedCredit,
-    });
+    notices.push(
+      createNotice("CR005.unknownPresumedCredit", {
+        itemNumber,
+        group: "cCredPres",
+        tax: "IBS",
+        message: `Item ${itemNumber}: código de crédito presumido ${quoteCode("cCredPres", credPresOper.code)} não encontrado na tabela oficial. Não é possível saber se vCredPres deve ser deduzido de vIBS; só é apontado erro se o valor não fechar nem com a dedução nem sem ela.`,
+        action: NOTICE_ACTIONS.unknownPresumedCredit,
+      }),
+    );
     const withoutDeduction = Math.abs(details.ibsTotalCents - slicesCents);
     const withDeduction = Math.abs(details.ibsTotalCents - (slicesCents - creditCents));
     deductedCents = withDeduction < withoutDeduction ? creditCents : 0;
@@ -95,9 +98,7 @@ function evaluateIbsItemTotal(
       : "vIBSUF + vIBSMun";
   return {
     findings: [
-      {
-        ruleCode: "CR005",
-        severity: "error",
+      createFinding("CR005.vIBS", {
         itemNumber,
         field: "IBSCBS.gIBSCBS.vIBS",
         message: `Item ${itemNumber}: valor total do IBS (${found}) diverge em ${formatCentsBrl(Math.abs(differenceCents))} da soma das parcelas declaradas na nota: ${formula} = ${expected}. ${describeRejection(IBS_TOTAL_VALIDATION)}`,
@@ -113,7 +114,7 @@ function evaluateIbsItemTotal(
           differenceCents,
         }),
         action: FINDING_ACTIONS.wrongIbsTotal(expectedCents, deductedCents !== 0),
-      },
+      }),
     ],
     notices,
     deductedCents,

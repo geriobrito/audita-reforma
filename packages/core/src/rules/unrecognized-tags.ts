@@ -1,5 +1,6 @@
 import type { AuditNotice } from "../types.js";
 import { NOTICE_ACTIONS } from "./actions.js";
+import { createNotice } from "./registry/create.js";
 
 const MAX_LISTED_TAGS = 5;
 const MAX_TAG_LENGTH = 60;
@@ -31,12 +32,11 @@ export function buildUnrecognizedTagsNotices(
   }
   const prefix = itemNumber === null ? "Totais da nota" : `Item ${itemNumber}`;
   return [
-    {
-      code: "NOT_CHECKED",
+    createNotice("NFE.unrecognizedTags", {
       itemNumber,
       group: "naoReconhecido",
       message: `${prefix}: o grupo ${parentGroup} tem tags que o esquema oficial da NF-e (PL_010i v1.03) não prevê: ${listUnrecognizedTags(tags)}. O conteúdo delas não foi conferido.`,
       action: NOTICE_ACTIONS.unrecognizedTags,
-    },
+    }),
   ];
 }

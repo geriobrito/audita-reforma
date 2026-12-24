@@ -4,24 +4,20 @@ import type { AuditFinding, AuditNotice, ParsedNfe, ParsedNfeDocumentMeta } from
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { compareTotalField } from "./cr006.js";
 import { buildCr006LegalBasis } from "./legal-basis.js";
+import { createFinding, createNotice } from "./registry/create.js";
+import type { NoticeId } from "./registry/create.js";
+import { ntRule } from "./registry/nt-rules.js";
+import { isInPeriod } from "./registry/periods.js";
 import { describeRejection } from "./tax-slice.js";
-import type { NtValidation } from "./tax-slice.js";
-
-/**
- * Produção dos campos do Simples Nacional na NF-e: NT 2026.005 v1.01, "Histórico de Alterações /
- * Cronograma" (a v1.00 previa 16/11/2026). As rejeições 1275, 1276, 1277 e 1284 conferem esses
- * campos e não valem antes deles. Aqui conta a emissão, e não o fato gerador: a rejeição atua na
- * autorização, que não é anterior à emissão.
- */
-export const SIMPLES_FIELDS_PRODUCTION_DATE = "2026-12-14";
 
 const NOTE = "NT 2026.005 v1.01";
+/** Só valem desde a produção dos campos do Simples (período simplesFields). */
 const VALIDATIONS = {
-  missing: { rejection: "1275", rule: "W59h-10", note: NOTE },
-  notAllowed: { rejection: "1276", rule: "W59h-20", note: NOTE },
-  ibs: { rejection: "1277", rule: "W59i-10", note: NOTE },
-  cbs: { rejection: "1284", rule: "W59j-10", note: NOTE },
-} as const satisfies Record<string, NtValidation>;
+  missing: ntRule("W59h-10"),
+  notAllowed: ntRule("W59h-20"),
+  ibs: ntRule("W59i-10"),
+  cbs: ntRule("W59j-10"),
+} as const;
 
 const FIELD = "IBSCBSTot.gTribSN";
 
@@ -46,17 +42,16 @@ function dependsOnAnotherInvoice(document: ParsedNfeDocumentMeta): boolean {
   );
 }
 
-function notChecked(reason: string): SimplesTotalsEvaluation {
+function notChecked(id: NoticeId, reason: string): SimplesTotalsEvaluation {
   return {
     findings: [],
     notices: [
-      {
-        code: "NOT_CHECKED",
+      createNotice(id, {
         itemNumber: null,
         group: "gTribSN",
         message: `Totais da nota: o total do Simples Nacional (gTribSN de IBSCBSTot) não foi conferido, porque ${reason}.`,
         action: NOTICE_ACTIONS.simplesTotals,
-      },
+      }),
     ],
   };
 }
@@ -70,9 +65,7 @@ function presenceFinding(
   const validation = isMissing ? VALIDATIONS.missing : VALIDATIONS.notAllowed;
   return {
     findings: [
-      {
-        ruleCode: "CR006",
-        severity: "error",
+      createFinding(isMissing ? "CR006.missingSimplesTotal" : "CR006.undueSimplesTotal", {
         itemNumber: null,
         field: FIELD,
         message: `${problem} ${describeRejection(validation)}`,
@@ -80,7 +73,7 @@ function presenceFinding(
         found: isMissing ? "ausente" : "informado",
         legalBasis: buildCr006LegalBasis(validation),
         action,
-      },
+      }),
     ],
     notices: [],
   };
@@ -104,16 +97,19 @@ export function evaluateSimplesTotals(nfe: ParsedNfe): SimplesTotalsEvaluation {
   const issuedAt = toCalendarDate(nfe.document.issuedAt);
   if (issuedAt === null) {
     return notChecked(
+      "CR006.simplesTotalsBeforeStart",
       `a nota não tem data de emissão válida, e as rejeições desse total só valem desde 14/12/2026 (${NOTE})`,
     );
   }
-  if (issuedAt < SIMPLES_FIELDS_PRODUCTION_DATE) {
+  if (!isInPeriod("simplesFields", issuedAt)) {
     return notChecked(
+      "CR006.simplesTotalsBeforeStart",
       `a nota é anterior a 14/12/2026, início em produção dos campos e das rejeições do Simples (${NOTE})`,
     );
   }
   if ((declared === null || items.length === 0) && dependsOnAnotherInvoice(nfe.document)) {
     return notChecked(
+      "CR006.simplesTotalsSourceInvoice",
       "o grupo não aparece ao mesmo tempo nos itens e no total, e, em devolução, retorno por recusa, nota complementar ou nota sem finalidade válida, isso depende da nota de origem",
     );
   }
