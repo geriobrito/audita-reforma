@@ -16,6 +16,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **Falta do destaque com dúvida gera aviso, não erro:** é o caso de serviço que tem data própria ou pode ir na DeRE, de possível plataforma digital e de prestador sem CNPJ.
 - **Base de cálculo da NFS-e:** só é conferida quando a nota traz ISS, PIS e COFINS sem dúvida e não tem dedução, repasse ou reembolso. Nos outros casos, a nota recebe aviso, e o imposto é recalculado sobre a base informada.
 - **Base errada e impacto em reais:** a diferença de base não entra na soma. O resumo avisa que o impacto pode ser maior.
+- **Base legal com link nos avisos da NFS-e:** a lei, o ato conjunto, o leiaute ou o comunicado que explica cada aviso abre direto na página oficial. No Simples Nacional, o aviso leva também ao cronograma oficial dos campos que ainda faltam na NFS-e.
 - **NFS-e em formato de prefeitura e DPS:** não são conferidas. O site e a CLI explicam o que o arquivo é.
 - **Simples Nacional na NF-e:** a nota do optante passa a ser conferida pelo regime que ela declara. Desde 01/03/2027, é erro faltar o grupo do Simples (`gTribSN`) quando o CST exige tributação. A empresa com opção ainda pendente recebe aviso, não erro.
 - **Totais do Simples na NF-e:** em notas emitidas desde 14/12/2026, o total de IBS e CBS do Simples é comparado com a soma dos itens. Em nota anterior, ele fica não conferido.
@@ -24,6 +25,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **O percentual do Simples não é conferido:** ele depende da receita dos últimos 12 meses, que a nota não traz. Toda nota com `gTribSN` sai como "Não conferida".
 - **MEI com IBS e CBS na NF-e agora é aviso:** antes era erro. O MEI está dispensado de destacar, e só uma nota técnica pede para não informar, sem rejeição prevista. Nota de ajuste com IBS e CBS continua erro.
 - **Fontes da NFS-e acompanhadas toda semana:** um robô confere as páginas oficiais da NFS-e nacional e avisa o projeto quando sai versão nova ou muda uma data. Nenhuma regra muda sozinha: cada atualização é revisada antes.
+- **Link do site:** a imagem e os textos da prévia de compartilhamento passam a citar NF-e e NFS-e.
 
 ### Mudanças incompatíveis
 
@@ -44,7 +46,8 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 
 - **`auditXml()`** em `@audita-reforma/core`: confere NF-e ou NFS-e nacional, conforme a raiz do XML. `auditNfeXml()` continua só com NF-e. Há também `auditNfseXml()`, `parseNfseXml()` e `auditParsedNfse()`, com o erro `XML_NOT_NFSE` para arquivo que não é NFS-e nacional.
 - **JSON do relatório**: `document.type` e `document.competenceDate`, com `schemaVersion` ainda 2.
-- **Links da base legal da NFS-e**: Anexo I e comunicados do Comitê Gestor da NFS-e, no portal `www.gov.br/nfse`. As fontes estão em `docs/fontes-nfse.md`.
+- **Links da base legal da NFS-e**: Anexos I e VIII, NT 007, NT 009 e seu cronograma e comunicados do Comitê Gestor da NFS-e, no portal `www.gov.br/nfse`, além do Ato Conjunto nº 12/2026 e da LC 116/2003. As fontes estão em `docs/fontes-nfse.md`.
+- **Link da LC 227/2026** na base legal da NF-e e da NFS-e.
 - **Fixtures sintéticas de NFS-e** em `fixtures/nfse-*.xml`.
 - **Campos do Simples Nacional na NF-e**: `simplesTaxes` no grupo do item e nos totais, `simplesActivityCode` no item, `movedAt` e `expectedDeliveryAt` no documento, com os tipos `ParsedSimplesTaxes`, `ParsedSimplesTaxSlice` e `ParsedSimplesTotals`.
 - **Fixtures sintéticas do Simples Nacional** em `fixtures/nfe-simples-*.xml`. As fontes estão em `docs/fontes-simples.md`.
