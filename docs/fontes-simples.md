@@ -1,6 +1,6 @@
 # Simples Nacional e MEI: levantamento de fontes
 
-Situação em 23/12/2026. Este documento só levanta fontes e desenha o escopo. Nenhuma regra foi implementada ou alterada.
+Situação das fontes em 23/12/2026. Este documento levanta as fontes e desenha o escopo. A primeira etapa, da NF-e, já está no núcleo: a seção 7.1 diz o que ela confere.
 
 Documentos cobertos: NF-e modelo 55 e NFS-e do padrão nacional. Complementa [fontes-nfse.md](fontes-nfse.md).
 
@@ -176,7 +176,7 @@ Pontos de atenção:
 
 ### 4.3 Coluna `tpRBSN` da tabela oficial
 
-O arquivo do IT 2025.002 v1.71, já registrado em `packages/dados`, classifica cada cClassTrib para o Simples. O projeto ainda não importa essa coluna.
+O arquivo do IT 2025.002 v1.71, já registrado em `packages/dados`, classifica cada cClassTrib para o Simples. O projeto já importa essa coluna, no campo `simplesNacionalGrossRevenueType`.
 
 | `tpRBSN` | Significado | Quantidade |
 |---|---|---|
@@ -188,7 +188,13 @@ O arquivo do IT 2025.002 v1.71, já registrado em `packages/dados`, classifica c
 | 5 | Mercado interno e exportação | 1 |
 | 9 | **Fornecimento incompatível com o Simples** | 33 |
 
-São 173 códigos. Entre os incompatíveis há os monofásicos 620001 a 620005, embora a NT 2026.005 preveja o CST 620 na nota do Simples. É preciso esclarecer esse conflito antes de tratar esses códigos como erro.
+São 173 códigos. "cClassTrib incompatível com o Simples" e "`tpRBSN` = 9" são a mesma conferência, com uma fonte só: esta coluna. Os 33 códigos incompatíveis se dividem assim:
+
+| Grupo | Códigos | Tratamento na NF-e |
+|---|---|---|
+| Admitidos na NF-e | 200054, 410005, 410006, 410007, 410012, 410023, 410025 e 410035 | Aviso desde 01/03/2027; não conferidos em janeiro e fevereiro de 2027 |
+| Monofásicos em conflito | 620001 a 620005 | **Fora da conferência.** A tabela os marca como incompatíveis, mas a NT 2026.005 (item 2.3) prevê o CST 620 na nota do Simples. A nota recebe um aviso que explica o conflito. |
+| Não admitidos na NF-e | Os outros 20 | Já são erro da `CR003`, em qualquer regime |
 
 ## 5. Calendário
 
@@ -320,11 +326,11 @@ Dados que o sistema não tem: RBT12, folha de salários, receita no mercado inte
 
 - O valor fixo **não vai para a nota**. Desde 01/01/2027, o CGSN dispensa expressamente o destaque (art. 106, § 1º, V).
 - A falta do grupo nunca é erro.
-- **NF-e com o grupo:** a NT 2026.005 diz que o MEI "não deve informar" (desde 30/10/2026). Não há rejeição própria. O projeto já aponta erro.
+- **NF-e com o grupo:** a NT 2026.005 diz que o MEI "não deve informar" (desde 30/10/2026). Não há rejeição própria. O projeto gera **aviso**, não erro.
 - **NFS-e com o grupo:** não foi localizada proibição. O indicado é "não conferido".
 - A compra de MEI não gera crédito, salvo transporte de carga (LC 214, art. 169).
 
-Atenção: "dispensado", na resolução, é mais brando que "não deve", na nota técnica. A gravidade usada hoje na NF-e se apoia só na nota técnica.
+**Decisão do mantenedor, em 23/12/2026:** a presença do grupo na NF-e do MEI passou de erro a aviso. "Dispensado", na resolução, é mais brando que "não deve", na nota técnica, e só a nota técnica, sem rejeição, sustentava o erro. O aviso vale desde 30/10/2026, a data em que o erro começava. A NF-e de ajuste (`finNFe` = 3) com o grupo continua erro em qualquer regime, pela regra UB12-05 da NT 2025.002.
 
 ### 6.7 E janeiro e fevereiro de 2027?
 
@@ -357,15 +363,33 @@ O que passa na autorização aparece depois, no evento 412140, na apuração ass
 
 ## 7. Desenho de escopo
 
-### 7.1 Ponto de partida
+### 7.1 O que o projeto já confere
 
-O que o projeto já faz hoje:
+Primeira etapa, só NF-e. É erro o que a lei, o ato conjunto, a resolução do CGSN ou uma rejeição em produção sustentam sem margem. O que só a nota técnica prevê, sem rejeição, é aviso, e a nota sai como "não conferida".
 
-- **NF-e do Simples (CRT 1 e 2):** dispensa o grupo até 28/02/2027 e aponta erro na falta dele a partir de 01/03/2027 (CR001).
-- **NF-e de CRT 1 com o grupo `IBSCBS`, mas sem `gTribSN` nem `gIBSCBS` quando o CST exige tributação:** aviso.
-- **NF-e de MEI com o grupo:** erro desde 30/10/2026.
+| Conferência | Resultado | Início | Fonte |
+|---|---|---|---|
+| Falta do `IBSCBS` na nota do optante (CR001) | Erro | 01/03/2027 | Ato Conjunto nº 4/2026, art. 1º, § 1º, II (redação do nº 7/2026) |
+| Falta do `gTribSN` no Simples puro ou com excesso de sublimite, com CST que exige tributação (CR001) | Erro | 01/03/2027 | O mesmo ato; Resolução CGSN nº 140, art. 59, § 4º |
+| Total `gTribSN` ausente, indevido ou diferente da soma dos itens (CR006) | Erro | 14/12/2026 | NT 2026.005 v1.01, regras W59h-10, W59h-20, W59i-10 e W59j-10 (rejeições 1275, 1276, 1277 e 1284) |
+| Total `gTribSN` em nota anterior a 14/12/2026 | Aviso | – | NT 2026.005 v1.01, cronograma |
+| Falta do `gTribSN` do optante pendente | Aviso | 01/03/2027 | Resolução CGSN nº 140, art. 59-A. O Ato Conjunto só cita optantes. |
+| Falta do `gTribSN` com CST desconhecido, ausente ou que não exige tributação | Aviso | 01/03/2027 | NT 2026.005, item 2.3 |
+| Grupo a mais, `gIBSSN` a mais ou a menos, `tpRegimeIBSCBS` que não combina com o CRT | Aviso | 01/03/2027 | NT 2026.005, itens 2.1 e 2.3 |
+| CBS diferente de zero em `gIBSCBS` no excesso de sublimite (CR007) | Aviso | 01/03/2027 | NT 2026.005, item 2.3 |
+| `cAtivSN` ausente, fora da lista ou informado no regime normal | Aviso | 01/03/2027 | NT 2026.005, item 2.2, e esquema PL_010i v1.03 |
+| cClassTrib incompatível (`tpRBSN` = 9), sem os monofásicos | Aviso | 01/03/2027 | IT 2025.002 v1.71 |
+| Base de cálculo e opção do híbrido | Aviso | 01/01/2027 | Sem orientação oficial (seção 8, item 3) |
+| MEI com `IBSCBS` | Aviso | 30/10/2026 | NT 2026.005, item 2.3; desde 01/01/2027, Resolução CGSN nº 140, art. 106, § 1º, V |
+
+Limites desta etapa:
+
+- **Datas em lados diferentes de 01/03/2027:** se a emissão e a saída (`dhSaiEnt`) ou a previsão de entrega (`dPrevEntrega`) divergirem, a nota recebe aviso. A obrigação conta pelo fato gerador, que o XML não prova.
+- **Devolução, retorno por recusa e nota complementar:** ficam fora dos erros de combinação. Os totais só são comparados quando o grupo aparece nos itens e no total.
+- **Regime do emitente:** é o declarado na nota. O cadastro do Simples não é consultado.
+- **Percentuais e valores do `gTribSN`:** não são recalculados. Toda nota com esse grupo sai como não conferida, assim como a do híbrido desde 01/01/2027.
+- **Simples puro com `gIBSCBS`:** o conteúdo do grupo não é conferido nem entra no impacto em reais.
 - **NFS-e de Simples e MEI:** não conferida.
-- O conteúdo do `gTribSN` não é conferido.
 
 ### 7.2 Modalidade × documento × período
 
@@ -379,7 +403,7 @@ O que o projeto já faz hoje:
 | Excesso de sublimite | NFS-e | Não conferido | Não conferido | Parcial, após a Release 4 |
 | Pendente | NF-e | Conferir como regular, como já é feito | Parcial: segue o tratamento do regime regular no período | **Conferir** como regular e parcial no `gTribSN` |
 | Pendente | NFS-e | Não identificável | Não conferido | Parcial, após a Release 4 |
-| MEI | NF-e | Falta: nada a apontar. Presença: erro desde 30/10/2026 | Igual | Igual |
+| MEI | NF-e | Falta: nada a apontar. Presença: aviso desde 30/10/2026 | Igual | Igual |
 | MEI | NFS-e | Não conferido | Falta: nada a apontar. Presença: não conferido | Igual |
 
 ### 7.3 O que continua não conferido
@@ -399,11 +423,13 @@ O que o projeto já faz hoje:
 
 ### 7.4 Ordem sugerida
 
+Os itens 1 a 5 foram feitos na primeira etapa (seção 7.1).
+
 1. **Ler os campos novos da NF-e** (`gTribSN` e `cAtivSN`), sem apontar nada.
 2. **Soma e totais do `gTribSN` na NF-e.** Fonte fechada (1275, 1276, 1277 e 1284) e dado todo no XML.
 3. **Combinação de regime e grupos na NF-e** (tabela da seção 4.1), a partir de 01/03/2027. É onde a autorização não barra.
-4. **cClassTrib incompatível com o Simples**, importando `tpRBSN`. Começar como aviso e deixar os monofásicos de fora.
-5. **Textos do MEI:** citar a dispensa do art. 106, § 1º, V, e decidir se a presença do grupo na NF-e continua erro.
+4. **cClassTrib incompatível com o Simples**, pela coluna `tpRBSN`, que o projeto já importa. É uma conferência só (seção 4.3), como aviso e sem os monofásicos.
+5. **MEI:** citar a dispensa do art. 106, § 1º, V, e trocar o erro da presença do grupo na NF-e por aviso.
 6. **NFS-e**, só depois de a Release 4 publicar esquema e regras: ler os campos, identificar a modalidade e conferir base e valor.
 7. **Híbrido na NFS-e**, reaproveitando as regras do regime regular.
 
