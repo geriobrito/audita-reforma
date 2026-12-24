@@ -236,6 +236,12 @@ export const NOTICE_ACTIONS = {
     "Confirme com o emitente a atividade do item no Simples Nacional e o código que o sistema emissor deveria informar.",
   unexpectedActivityCode:
     "Confirme com o emitente se ele é optante ou tem opção pendente pelo Simples Nacional.",
+  incompatibleSimplesCode:
+    "Confirme se o cClassTrib corresponde à operação e se o emitente é optante pelo Simples Nacional.",
+  postponedSimplesCode:
+    "Confira se o cClassTrib corresponde à operação. Na tabela oficial, veja a coluna tpRBSN do código.",
+  divergentSimplesCode:
+    "Confirme com o emitente o tratamento do combustível no Simples Nacional. As fontes oficiais ainda divergem.",
   inconsistentRegime:
     "Confirme no Portal do Simples Nacional o regime do emitente e compare com o CRT e o tpRegimeIBSCBS da nota.",
   simplesSourceInvoice:

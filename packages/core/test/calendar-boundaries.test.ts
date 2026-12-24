@@ -111,7 +111,12 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
     [
       "monofásica do Simples Nacional sem gIBSCBSMono",
       { cst: "620", cClassTrib: "620001", emit: SIMPLES, prod: "<cAtivSN>01</cAtivSN>" },
-      ["~gIBSCBSMono", "~gIBSCBSMono", "~gIBSCBSMono", "CR001 IBSCBS.gIBSCBSMono"],
+      [
+        "~gIBSCBSMono",
+        "~cClassTrib, ~gIBSCBSMono",
+        "~cClassTrib, ~gIBSCBSMono",
+        "CR001 IBSCBS.gIBSCBSMono, ~cClassTrib",
+      ],
     ],
     [
       "MEI com IBSCBS",

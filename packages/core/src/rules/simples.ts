@@ -1,4 +1,4 @@
-import { findCst } from "@audita-reforma/dados";
+import { findClassTrib, findCst } from "@audita-reforma/dados";
 import type { CstEntry } from "@audita-reforma/dados";
 import { formatIsoDateBr, toCalendarDate } from "../calendar-date.js";
 import type {
@@ -220,6 +220,79 @@ function evaluateActivityCode(
   ];
 }
 
+/** tpRBSN da tabela oficial: "Fornecimento incompatível com o Simples". */
+const INCOMPATIBLE_REVENUE_TYPE = 9;
+/**
+ * Fora da conferência: a tabela oficial (IT 2025.002 v1.71) traz tpRBSN 9 nestes códigos, mas a NT
+ * 2026.005 v1.01 (item 2.3) prevê o CST 620 na nota do Simples. Sem fonte que resolva o conflito,
+ * a nota recebe um aviso que o explica, e não o de código incompatível.
+ */
+const CONFLICTING_MONOPHASIC_CODES: ReadonlySet<string> = new Set([
+  "620001",
+  "620002",
+  "620003",
+  "620004",
+  "620005",
+]);
+
+/**
+ * Confere o cClassTrib contra a coluna tpRBSN da tabela oficial. É aviso, e só desde 01/03/2027:
+ * em janeiro e fevereiro, a NF-e do Simples ainda não é obrigatória, e o código fica não conferido.
+ * Código que a tabela não admite na NF-e ou no CST já é erro da CR003.
+ */
+function evaluateRevenueType(
+  ibsCbs: ParsedIbsCbsGroup,
+  document: ParsedNfeDocumentMeta,
+): readonly NoticeDetail[] {
+  const entry = ibsCbs.cClassTrib !== null ? findClassTrib(ibsCbs.cClassTrib) : undefined;
+  if (
+    entry?.simplesNacionalGrossRevenueType !== INCOMPATIBLE_REVENUE_TYPE ||
+    entry.cst !== ibsCbs.cst ||
+    !entry.documents.nfe
+  ) {
+    return [];
+  }
+  const modality = getSimplesModality(document);
+  const period = getSimplesPeriod(document);
+  const isPending = modality === "pendingPure" || modality === "pendingExcess";
+  const isSimples =
+    ["pure", "excess", "hybrid"].includes(modality) ||
+    (isPending && ibsCbs.specialGroups.includes("gTribSN"));
+  if (
+    !isSimples ||
+    !isOrdinarySupply(document) ||
+    (period !== "postponed" && period !== "inForce")
+  ) {
+    return [];
+  }
+  const code = `cClassTrib ${entry.code}`;
+  if (CONFLICTING_MONOPHASIC_CODES.has(entry.code)) {
+    return [
+      {
+        group: "cClassTrib",
+        message: `uso do ${code} no Simples Nacional não conferido, porque as fontes oficiais divergem: a tabela do IT 2025.002 v1.71 o classifica como incompatível com o Simples (tpRBSN 9), e a NT 2026.005 (item 2.3) prevê a tributação monofásica (CST 620) na nota do optante.`,
+        action: NOTICE_ACTIONS.divergentSimplesCode,
+      },
+    ];
+  }
+  if (period === "postponed") {
+    return [
+      {
+        group: "cClassTrib",
+        message: `uso do ${code} no Simples Nacional não conferido: a NF-e do optante só é obrigatória a partir de 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II), e a classificação da tabela oficial para o Simples (tpRBSN) só é conferida desde essa data.`,
+        action: NOTICE_ACTIONS.postponedSimplesCode,
+      },
+    ];
+  }
+  return [
+    {
+      group: "cClassTrib",
+      message: `o ${code} (${entry.name}) consta na tabela oficial como fornecimento incompatível com o Simples Nacional (tpRBSN 9, IT 2025.002 v1.71), e a nota declara ${describeModality(modality)}. As notas técnicas não preveem rejeição para esse caso.`,
+      action: NOTICE_ACTIONS.incompatibleSimplesCode,
+    },
+  ];
+}
+
 /** Confere, no item com IBSCBS, os grupos e o código de atividade contra o regime declarado. */
 export function evaluateSimplesItem(
   item: ParsedNfeItem,
@@ -234,12 +307,15 @@ export function evaluateSimplesItem(
   const uncheckedValues = hasGroup
     ? [toNotice(itemNumber, buildUncheckedValuesNotice(document))]
     : [];
+  const revenueType = evaluateRevenueType(ibsCbs, document).map((detail) =>
+    toNotice(itemNumber, detail),
+  );
   const isChecked =
     getSimplesPeriod(document) === "inForce" &&
     isOrdinarySupply(document) &&
     !["mei", "inconsistent", "unknown"].includes(modality);
   if (!isChecked) {
-    return { findings: [], notices: uncheckedValues };
+    return { findings: [], notices: [...uncheckedValues, ...revenueType] };
   }
 
   const cst = ibsCbs.cst !== null ? findCst(ibsCbs.cst) : undefined;
@@ -275,7 +351,11 @@ export function evaluateSimplesItem(
 
   return {
     findings: missing.findings,
-    notices: [...missing.notices, ...details.map((detail) => toNotice(itemNumber, detail))],
+    notices: [
+      ...missing.notices,
+      ...details.map((detail) => toNotice(itemNumber, detail)),
+      ...revenueType,
+    ],
   };
 }
 
