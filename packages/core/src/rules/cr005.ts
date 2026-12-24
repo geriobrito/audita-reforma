@@ -13,7 +13,7 @@ import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { buildCr005LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
-import { createNotice } from "./registry/create.js";
+import { createFinding, createNotice } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import {
   TOLERANCE_CENTS,
@@ -98,9 +98,7 @@ function evaluateIbsItemTotal(
       : "vIBSUF + vIBSMun";
   return {
     findings: [
-      {
-        ruleCode: "CR005",
-        severity: "error",
+      createFinding("CR005.vIBS", {
         itemNumber,
         field: "IBSCBS.gIBSCBS.vIBS",
         message: `Item ${itemNumber}: valor total do IBS (${found}) diverge em ${formatCentsBrl(Math.abs(differenceCents))} da soma das parcelas declaradas na nota: ${formula} = ${expected}. ${describeRejection(IBS_TOTAL_VALIDATION)}`,
@@ -116,7 +114,7 @@ function evaluateIbsItemTotal(
           differenceCents,
         }),
         action: FINDING_ACTIONS.wrongIbsTotal(expectedCents, deductedCents !== 0),
-      },
+      }),
     ],
     notices,
     deductedCents,

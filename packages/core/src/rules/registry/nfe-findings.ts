@@ -374,10 +374,453 @@ const CODE_FINDINGS = {
   }),
 } as const;
 
+/** O que se confere em cada tributo do item. */
+export type SliceCondition =
+  | "missingReduction"
+  | "undueReduction"
+  | "wrongReduction"
+  | "wrongEffectiveRate"
+  | "missingDeferral"
+  | "undueDeferral"
+  | "wrongDeferral"
+  | "refund"
+  | "value";
+
+interface SliceRules {
+  readonly rate: "pCBS" | "pIBSUF" | "pIBSMun";
+  readonly value: "vCBS" | "vIBSUF" | "vIBSMun";
+  readonly baseReduction: "vRedBCCBS" | "vRedBCIBS";
+  readonly rules: Readonly<Record<SliceCondition, NtRuleId>>;
+  /** Produção da proibição de gDevTrib. */
+  readonly refundBan: PeriodId;
+}
+
+/** Entradas de um tributo do item: as três parcelas têm as mesmas condições. */
+function sliceFindings<Code extends "CR004" | "CR005", Slice extends "gCBS" | "gIBSUF" | "gIBSMun">(
+  code: Code,
+  slice: Slice,
+  { rate, value, baseReduction, rules, refundBan }: SliceRules,
+) {
+  const field = (name: string) => [`IBSCBS.gIBSCBS.${slice}.${name}`] as const;
+  const id = (condition: SliceCondition) => `${code}.${slice}.${condition}`;
+  const common = { regimes: REGIMES.taxed, ...sinceProduction("ntGeneral") };
+  const entries: Readonly<Record<SliceCondition, Finding>> = {
+    missingReduction: finding({
+      ...common,
+      title: `gRed ausente em ${slice}, exigido pelo CST ou pela compra governamental`,
+      requiredContext: ["CST", "gCompraGov"],
+      sources: [nt(rules.missingReduction), from("cstTable", "indicador de gRed"), DOCUMENT_DUTY],
+      fields: field("gRed"),
+      relatedTo: [id("value")],
+      action: "missingReduction",
+    }),
+    undueReduction: finding({
+      ...common,
+      title: `gRed informado em ${slice} com CST que não admite redução`,
+      requiredContext: ["CST", "gCompraGov"],
+      sources: [nt(rules.undueReduction), from("cstTable", "indicador de gRed"), DOCUMENT_DUTY],
+      fields: field("gRed"),
+      relatedTo: [id("value")],
+      action: "undueReduction",
+    }),
+    wrongReduction: finding({
+      ...common,
+      title: `pRedAliq de ${slice} diferente do previsto para o cClassTrib`,
+      requiredContext: ["CST", "cClassTrib"],
+      sources: [
+        nt(rules.wrongReduction),
+        from("classTribTable", "percentual de redução"),
+        from("lc214", "art. 16, parágrafo único"),
+      ],
+      fields: field("gRed.pRedAliq"),
+      calculation: { formula: "pRedAliq = redução da tabela oficial", tolerance: "exato" },
+      relatedTo: [id("value")],
+      action: "wrongReduction",
+    }),
+    wrongEffectiveRate: finding({
+      ...common,
+      title: `pAliqEfet de ${slice} diferente da recalculada`,
+      requiredContext: [rate, "pRedAliq", "gCompraGov"],
+      sources: [nt(rules.wrongEffectiveRate), from("lc214", "art. 16, parágrafo único")],
+      fields: field("gRed.pAliqEfet"),
+      calculation: {
+        formula: `pAliqEfet = ${rate} × (1 − pRedAliq) × (1 − pRedutor, se houver)`,
+        tolerance: "exato",
+      },
+      relatedTo: [id("value")],
+      action: "wrongEffectiveRate",
+    }),
+    missingDeferral: finding({
+      ...common,
+      title: `gDif ausente em ${slice}, exigido pelo CST`,
+      requiredContext: ["CST"],
+      sources: [nt(rules.missingDeferral), from("cstTable", "indicador de gDif"), DOCUMENT_DUTY],
+      fields: field("gDif"),
+      action: "missingDeferral",
+    }),
+    undueDeferral: finding({
+      ...common,
+      title: `gDif informado em ${slice} com CST que não admite diferimento`,
+      requiredContext: ["CST"],
+      sources: [nt(rules.undueDeferral), from("cstTable", "indicador de gDif"), DOCUMENT_DUTY],
+      fields: field("gDif"),
+      relatedTo: [id("value")],
+      action: "undueDeferral",
+    }),
+    wrongDeferral: finding({
+      ...common,
+      title: `vDif de ${slice} diferente do recalculado`,
+      requiredContext: ["vBC", rate, "pDif"],
+      sources: [nt(rules.wrongDeferral), DOCUMENT_DUTY],
+      fields: field("gDif.vDif"),
+      calculation: {
+        formula: `vDif = vBC × (${rate} ou pAliqEfet) × pDif`,
+        tolerance: "R$ 0,01",
+      },
+      relatedTo: [id("value")],
+      action: "wrongDeferral",
+    }),
+    refund: finding({
+      title: `gDevTrib informado em ${slice} depois da proibição`,
+      regimes: REGIMES.taxed,
+      requiredContext: ["dhEmi"],
+      sources: [nt(rules.refund), DOCUMENT_DUTY],
+      validity: agreed([refundBan]),
+      fields: field("gDevTrib"),
+      relatedTo: [id("value")],
+      action: "prohibitedRefund",
+    }),
+    value: finding({
+      ...common,
+      title: `${value} diferente do recalculado`,
+      requiredContext: ["vBC", rate, "CST", "cClassTrib"],
+      sources: [nt(rules.value), general("lc214", "art. 60, § 1º")],
+      fields: field(value),
+      calculation: {
+        formula: `${value} = (vBC − ${baseReduction}) × alíquota com as reduções oficiais − diferimento − devolução`,
+        tolerance: "R$ 0,01",
+      },
+      impact: "summed",
+      action: "wrongTaxValue",
+    }),
+  };
+  // O TypeScript não deriva as chaves montadas por Object.fromEntries.
+  return Object.fromEntries(
+    Object.entries(entries).map(([condition, entry]) => [id(condition as SliceCondition), entry]),
+  ) as { readonly [Condition in SliceCondition as `${Code}.${Slice}.${Condition}`]: Finding };
+}
+
+/** CR004 e CR005: tributos do item. */
+const TAX_FINDINGS = {
+  ...sliceFindings("CR004", "gCBS", {
+    rate: "pCBS",
+    value: "vCBS",
+    baseReduction: "vRedBCCBS",
+    rules: {
+      missingReduction: "UB64-20",
+      undueReduction: "UB64-10",
+      wrongReduction: "UB65-10",
+      wrongEffectiveRate: "UB66-10",
+      missingDeferral: "UB59-10",
+      undueDeferral: "UB59-20",
+      wrongDeferral: "UB61-10",
+      refund: "UB62-10",
+      value: "UB67-10",
+    },
+    refundBan: "cbsRefundBan",
+  }),
+  ...sliceFindings("CR005", "gIBSUF", {
+    rate: "pIBSUF",
+    value: "vIBSUF",
+    baseReduction: "vRedBCIBS",
+    rules: {
+      missingReduction: "UB26-20",
+      undueReduction: "UB26-10",
+      wrongReduction: "UB27-10",
+      wrongEffectiveRate: "UB28-10",
+      missingDeferral: "UB22-20",
+      undueDeferral: "UB22-10",
+      wrongDeferral: "UB23-10",
+      refund: "UB24-10",
+      value: "UB35-10",
+    },
+    refundBan: "ntAugust2026",
+  }),
+  ...sliceFindings("CR005", "gIBSMun", {
+    rate: "pIBSMun",
+    value: "vIBSMun",
+    baseReduction: "vRedBCIBS",
+    rules: {
+      missingReduction: "UB45-20",
+      undueReduction: "UB45-10",
+      wrongReduction: "UB46-10",
+      wrongEffectiveRate: "UB47-10",
+      missingDeferral: "UB40-10",
+      undueDeferral: "UB40-20",
+      wrongDeferral: "UB42-10",
+      refund: "UB43-10",
+      value: "UB54-10",
+    },
+    refundBan: "ntAugust2026",
+  }),
+  "CR005.vIBS": finding({
+    title: "vIBS diferente da soma das parcelas declaradas",
+    regimes: REGIMES.taxed,
+    requiredContext: ["vIBSUF", "vIBSMun", "cCredPres"],
+    sources: [nt("UB54a-10"), from("credPresTable", "indDeduzCredPres")],
+    ...sinceProduction("ntGeneral"),
+    fields: ["IBSCBS.gIBSCBS.vIBS"],
+    calculation: {
+      formula: "vIBS = vIBSUF + vIBSMun − vCredPres, se a tabela manda deduzir",
+      tolerance: "exato",
+    },
+    impact: "summed",
+    relatedTo: ["CR005.unknownPresumedCredit"],
+    action: "wrongIbsTotal",
+  }),
+} as const;
+
+type TotalSource =
+  | { readonly rule: NtRuleId; readonly production: PeriodId }
+  | {
+      readonly layoutField: string;
+      readonly reason: string;
+      readonly decision: "G2" | "G3";
+    };
+
+/** Total conferido contra a soma exata dos itens. */
+function totalFinding<Field extends string>(tag: Field, item: string, source: TotalSource) {
+  const entry = finding({
+    title: `Total ${tag} diferente da soma dos itens`,
+    regimes: REGIMES.taxed,
+    requiredContext: [item],
+    ...("rule" in source
+      ? {
+          sources: [nt(source.rule), DOCUMENT_DUTY] as const,
+          ...sinceProduction(source.production),
+        }
+      : {
+          sources: [
+            from("nt2025002", `leiaute, campo ${source.layoutField}`),
+            DOCUMENT_DUTY,
+            gap(source.reason),
+          ] as const,
+          validity: {
+            decidedBy: "dhEmi" as const,
+            official: { unknown: source.reason },
+            applied: "always" as const,
+          },
+          openDecisions: [source.decision],
+        }),
+    fields: [`IBSCBSTot.${tag}`],
+    calculation: { formula: `${tag} = soma de ${item} dos itens`, tolerance: "exato" },
+    action: "wrongTotal",
+  });
+  return { [`CR006.IBSCBSTot.${tag}`]: entry } as {
+    readonly [Id in `CR006.IBSCBSTot.${Field}`]: Finding;
+  };
+}
+
+const NO_SUSPENDED_REJECTION =
+  "não há regra de validação que compare este total com a soma dos itens";
+const simplesTotalValidity = agreed(["simplesFields"]);
+
+/** CR006: totais da nota. */
+const TOTAL_FINDINGS = {
+  "CR006.missingTotals": finding({
+    title: "IBSCBSTot ausente em nota com IBSCBS no item",
+    regimes: REGIMES.taxed,
+    requiredContext: ["IBSCBS"],
+    sources: [nt("W34-20"), DOCUMENT_DUTY],
+    ...sinceProduction("ntGeneral"),
+    fields: ["IBSCBSTot"],
+    action: "missingTotals",
+  }),
+  ...totalFinding("vBCIBSCBS", "vBC", {
+    layoutField: "W35",
+    reason: "a NT 2025.002 v1.60 removeu a regra W35-10 e tornou o campo facultativo",
+    decision: "G2",
+  }),
+  ...totalFinding("gIBS.gIBSUF.vDif", "gIBSUF.gDif.vDif", {
+    rule: "W38-10",
+    production: "ntGeneral",
+  }),
+  ...totalFinding("gIBS.gIBSUF.vDevTrib", "gIBSUF.gDevTrib.vDevTrib", {
+    rule: "W39-10",
+    production: "ntGeneral",
+  }),
+  ...totalFinding("gIBS.gIBSUF.vIBSUF", "vIBSUF", { rule: "W41-10", production: "ntGeneral" }),
+  ...totalFinding("gIBS.gIBSMun.vDif", "gIBSMun.gDif.vDif", {
+    rule: "W43-10",
+    production: "ntGeneral",
+  }),
+  ...totalFinding("gIBS.gIBSMun.vDevTrib", "gIBSMun.gDevTrib.vDevTrib", {
+    rule: "W44-10",
+    production: "ntGeneral",
+  }),
+  ...totalFinding("gIBS.gIBSMun.vIBSMun", "vIBSMun", { rule: "W46-10", production: "ntGeneral" }),
+  ...totalFinding("gIBS.vIBS", "vIBS", { rule: "W47-10", production: "ntGeneral" }),
+  ...totalFinding("gIBS.vCredPres", "gIBSCredPres.vCredPres", {
+    rule: "W48-10",
+    production: "ntGeneral",
+  }),
+  ...totalFinding("gIBS.vCredPresCondSus", "gIBSCredPres.vCredPresCondSus", {
+    layoutField: "W49",
+    reason: NO_SUSPENDED_REJECTION,
+    decision: "G3",
+  }),
+  ...totalFinding("gCBS.vDif", "gCBS.gDif.vDif", { rule: "W53-10", production: "ntGeneral" }),
+  ...totalFinding("gCBS.vDevTrib", "gCBS.gDevTrib.vDevTrib", {
+    rule: "W54-10",
+    production: "ntGeneral",
+  }),
+  ...totalFinding("gCBS.vCBS", "vCBS", { rule: "W56-10", production: "ntGeneral" }),
+  ...totalFinding("gCBS.vCredPres", "gCBSCredPres.vCredPres", {
+    rule: "W56a-10",
+    production: "ntGeneral",
+  }),
+  ...totalFinding("gCBS.vCredPresCondSus", "gCBSCredPres.vCredPresCondSus", {
+    layoutField: "W56b",
+    reason: NO_SUSPENDED_REJECTION,
+    decision: "G3",
+  }),
+  ...totalFinding("gEstornoCred.vIBSEstCred", "gEstornoCred.vIBSEstCred", {
+    rule: "W59f-10",
+    production: "ntFebruary2026",
+  }),
+  ...totalFinding("gEstornoCred.vCBSEstCred", "gEstornoCred.vCBSEstCred", {
+    rule: "W59g-10",
+    production: "ntFebruary2026",
+  }),
+
+  "CR006.missingSimplesTotal": finding({
+    title: "gTribSN ausente no total, com gTribSN nos itens",
+    regimes: REGIMES.taxed,
+    requiredContext: ["dhEmi", "finNFe", "gTribSN"],
+    sources: [nt("W59h-10"), DOCUMENT_DUTY],
+    validity: simplesTotalValidity,
+    fields: ["IBSCBSTot.gTribSN"],
+    action: "missingSimplesTotal",
+  }),
+  "CR006.undueSimplesTotal": finding({
+    title: "gTribSN informado no total, sem gTribSN nos itens",
+    regimes: REGIMES.taxed,
+    requiredContext: ["dhEmi", "finNFe", "gTribSN"],
+    sources: [nt("W59h-20"), DOCUMENT_DUTY],
+    validity: simplesTotalValidity,
+    fields: ["IBSCBSTot.gTribSN"],
+    relatedTo: ["CR001.missing.gTribSN"],
+    action: "undueSimplesTotal",
+  }),
+  "CR006.IBSCBSTot.gTribSN.vIBSSN": finding({
+    title: "Total do IBS no Simples diferente da soma dos itens",
+    regimes: REGIMES.taxed,
+    requiredContext: ["dhEmi", "gTribSN"],
+    sources: [nt("W59i-10"), DOCUMENT_DUTY],
+    validity: simplesTotalValidity,
+    fields: ["IBSCBSTot.gTribSN.vIBSSN"],
+    calculation: { formula: "vIBSSN = soma de vIBSSN dos itens", tolerance: "exato" },
+    action: "wrongTotal",
+  }),
+  "CR006.IBSCBSTot.gTribSN.vCBSSN": finding({
+    title: "Total da CBS no Simples diferente da soma dos itens",
+    regimes: REGIMES.taxed,
+    requiredContext: ["dhEmi", "gTribSN"],
+    sources: [nt("W59j-10"), DOCUMENT_DUTY],
+    validity: simplesTotalValidity,
+    fields: ["IBSCBSTot.gTribSN.vCBSSN"],
+    calculation: { formula: "vCBSSN = soma de vCBSSN dos itens", tolerance: "exato" },
+    action: "wrongTotal",
+  }),
+} as const;
+
+const RATE_CONTEXT = ["dhEmi", "cClassTrib", "finNFe", "tpAmb"] as const;
+const rateField = (slice: string, tag: string) => [`IBSCBS.gIBSCBS.${slice}.${tag}`] as const;
+
+/** CR007: alíquota nominal com número na lei ou na tabela oficial. */
+const RATE_FINDINGS = {
+  "CR007.pIBSUF": finding({
+    title: "Alíquota estadual do IBS diferente da de 2026",
+    regimes: REGIMES.taxed,
+    requiredContext: RATE_CONTEXT,
+    sources: [from("lc214", "art. 343"), nt("UB18-10")],
+    validity: agreed(["testYear"]),
+    fields: rateField("gIBSUF", "pIBSUF"),
+    calculation: { formula: "pIBSUF = 0,1%, ou a de 2027 (0,05%)", tolerance: "exato" },
+    action: "wrongNominalRate",
+  }),
+  "CR007.pIBSMun": finding({
+    title: "Alíquota municipal do IBS diferente da de 2026",
+    regimes: REGIMES.taxed,
+    requiredContext: RATE_CONTEXT,
+    sources: [from("lc214", "art. 343"), nt("UB37-10")],
+    validity: agreed(["testYear"]),
+    fields: rateField("gIBSMun", "pIBSMun"),
+    calculation: { formula: "pIBSMun = 0%, ou a de 2027 (0,05%)", tolerance: "exato" },
+    action: "wrongNominalRate",
+  }),
+  "CR007.pCBS": finding({
+    title: "Alíquota da CBS diferente da de 2026",
+    regimes: REGIMES.taxed,
+    requiredContext: RATE_CONTEXT,
+    sources: [from("lc214", "art. 346"), from("cbsRateTable", "linha de 2026"), nt("UB56-10")],
+    validity: agreed(["testYear"]),
+    fields: rateField("gCBS", "pCBS"),
+    calculation: { formula: "pCBS = 0,9%, ou a de 2027 (10,4%)", tolerance: "exato" },
+    action: "wrongNominalRate",
+  }),
+  "CR007.pCBS2027": finding({
+    title: "Alíquota da CBS diferente da de 2027",
+    regimes: REGIMES.taxed,
+    requiredContext: RATE_CONTEXT,
+    sources: [
+      from("lc214", "art. 347"),
+      from("senate61", "art. 1º"),
+      from("cbsRateTable", "linha de 2027"),
+      nt("UB56-20"),
+    ],
+    validity: {
+      decidedBy: "dhEmi",
+      official: ["cbsTable2027"],
+      applied: ["cbsRates2027"],
+    },
+    fields: rateField("gCBS", "pCBS"),
+    calculation: {
+      formula: "pCBS = alíquota de referência (10,5%) − 0,1 ponto percentual",
+      tolerance: "exato",
+    },
+    openDecisions: ["G7"],
+    action: "wrongNominalRate",
+  }),
+  "CR007.regularTaxation": finding({
+    title: "Alíquota do item diferente de zero com tributação regular",
+    regimes: REGIMES.taxed,
+    requiredContext: RATE_CONTEXT,
+    sources: [
+      nt("UB18-10", "exceção 1"),
+      nt("UB37-10", "exceção 1"),
+      nt("UB56-10", "exceção 1"),
+      from("classTribTable", "indicador de gTribRegular"),
+    ],
+    validity: agreed(["testYear"]),
+    fields: [
+      ...rateField("gIBSUF", "pIBSUF"),
+      ...rateField("gIBSMun", "pIBSMun"),
+      ...rateField("gCBS", "pCBS"),
+    ],
+    calculation: { formula: "alíquota do item = 0", tolerance: "exato" },
+    relatedTo: ["CR007.regularTaxationRate"],
+    action: "wrongNominalRate",
+  }),
+} as const;
+
 /** Achados da NF-e: um id por condição que gera erro. */
 export const NFE_FINDINGS = {
   ...CR001_FINDINGS,
   ...CODE_FINDINGS,
+  ...TAX_FINDINGS,
+  ...TOTAL_FINDINGS,
+  ...RATE_FINDINGS,
 } as const satisfies Readonly<Record<`${RuleCode}.${string}`, Finding>>;
 
 export type NfeFindingId = keyof typeof NFE_FINDINGS;

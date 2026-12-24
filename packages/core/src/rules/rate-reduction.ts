@@ -83,7 +83,7 @@ export function evaluateRateReduction(
 
   if (cst !== null && reduction === null && (cst.flags.rateReduction || govPurchase !== null)) {
     findings.push(
-      createSliceFinding(context, validations.missing, {
+      createSliceFinding(context, "missingReduction", validations.missing, {
         field: "gRed",
         problem: cst.flags.rateReduction
           ? `grupo gRed ${ofTax} ausente, embora o CST ${cst.code} (${cst.description}) exija redução de alíquota.`
@@ -110,7 +110,7 @@ export function evaluateRateReduction(
   if (cst !== null && reduction !== null) {
     if (!cst.flags.rateReduction && govPurchase === null) {
       findings.push(
-        createSliceFinding(context, validations.notAllowed, {
+        createSliceFinding(context, "undueReduction", validations.notAllowed, {
           field: "gRed",
           problem: `grupo gRed ${ofTax} informado, embora o CST ${cst.code} (${cst.description}) não admita redução de alíquota.`,
           expected: "Grupo <gRed> não informado",
@@ -124,7 +124,7 @@ export function evaluateRateReduction(
       const declared = formatRateScale4Percent(reduction.reductionRateScale4);
       const official = formatRateScale4Percent(officialScale4);
       findings.push(
-        createSliceFinding(context, validations.wrongRate, {
+        createSliceFinding(context, "wrongReduction", validations.wrongRate, {
           field: "gRed.pRedAliq",
           problem: `redução de alíquota ${ofTax} (${declared}) diverge da prevista na tabela oficial para o cClassTrib ${classTrib?.code ?? ""} (${official}).`,
           expected: official,
@@ -148,7 +148,7 @@ export function evaluateRateReduction(
       const declared = formatRateScale4Percent(reduction.effectiveRateScale4);
       const expected = formatRateScale4Percent(expectedEffective);
       findings.push(
-        createSliceFinding(context, validations.wrongEffectiveRate, {
+        createSliceFinding(context, "wrongEffectiveRate", validations.wrongEffectiveRate, {
           field: "gRed.pAliqEfet",
           problem: `alíquota efetiva ${ofTax} (${declared}) diverge da recalculada (${expected}).`,
           expected,

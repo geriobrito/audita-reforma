@@ -3,12 +3,21 @@ import type { AuditFinding, ParsedNfe } from "../types.js";
 import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr006LegalBasis } from "./legal-basis.js";
 import { describeRejection } from "./tax-slice.js";
+import { createFinding } from "./registry/create.js";
+import type { FindingId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 
+/** Total conferido contra a soma dos itens: o caminho do campo é o do registro. */
+type TotalField = FindingId extends infer Id
+  ? Id extends `CR006.${infer Field extends `IBSCBSTot.${string}`}`
+    ? Field
+    : never
+  : never;
+
 /** Compara um total com a soma dos itens. Total não informado (null) conta como zero. */
 export function compareTotalField(
-  field: string,
+  field: TotalField,
   label: string,
   declaredCents: number | null,
   expectedCents: number,
@@ -23,9 +32,7 @@ export function compareTotalField(
     declaredCents === null
       ? `Total ${label} ausente em IBSCBSTot, embora a soma dos itens seja ${formatCentsBrl(expectedCents)}.`
       : `Total ${label} em IBSCBSTot (${formatCentsBrl(foundCents)}) diverge da soma dos itens (${formatCentsBrl(expectedCents)}) em ${formatCentsBrl(Math.abs(diffCents))}.`;
-  return {
-    ruleCode: "CR006",
-    severity: "error",
+  return createFinding(`CR006.${field}`, {
     itemNumber: null,
     field,
     message: validation ? `${problem} ${describeRejection(validation)}` : problem,
@@ -36,7 +43,7 @@ export function compareTotalField(
     differenceCents: diffCents,
     legalBasis: buildCr006LegalBasis(validation ?? { rule: "IBSCBSTot" }),
     action: FINDING_ACTIONS.wrongTotal(label, expectedCents, declaredCents === null),
-  };
+  });
 }
 
 /**
@@ -45,8 +52,12 @@ export function compareTotalField(
  * total ausente conta como zero; só vBCIBSCBS é opcional (NT 2025.002, desde a v1.60).
  */
 export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
-  const itemsWithDetails = nfe.items.filter((item) => item.ibsCbs?.details !== null && item.ibsCbs !== null);
-  const itemsWithCredPres = nfe.items.filter((item) => item.ibsCbs?.credPresOper !== null && item.ibsCbs !== null);
+  const itemsWithDetails = nfe.items.filter(
+    (item) => item.ibsCbs?.details !== null && item.ibsCbs !== null,
+  );
+  const itemsWithCredPres = nfe.items.filter(
+    (item) => item.ibsCbs?.credPresOper !== null && item.ibsCbs !== null,
+  );
 
   const { totals } = nfe;
   if (totals === null) {
@@ -54,9 +65,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
       return [];
     }
     return [
-      {
-        ruleCode: "CR006",
-        severity: "error",
+      createFinding("CR006.missingTotals", {
         itemNumber: null,
         field: "IBSCBSTot",
         message: `Grupo total/IBSCBSTot ausente, embora a nota tenha item com o grupo IBSCBS, mesmo que sem tributação. ${describeRejection(ntRule("W34-20"))}`,
@@ -64,7 +73,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
         found: "ausente",
         legalBasis: buildCr006LegalBasis({ rule: "W34-20" }),
         action: FINDING_ACTIONS.missingTotals,
-      },
+      }),
     ];
   }
 
@@ -145,28 +154,93 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
   // vBCIBSCBS é opcional desde a NT 2025.002 v1.60 — só compara se presente
   if (totals.baseCents !== null) {
     checks.push(
-      compareTotalField("IBSCBSTot.vBCIBSCBS", "da base de cálculo (vBCIBSCBS)", totals.baseCents, sumBase),
+      compareTotalField(
+        "IBSCBSTot.vBCIBSCBS",
+        "da base de cálculo (vBCIBSCBS)",
+        totals.baseCents,
+        sumBase,
+      ),
     );
   }
 
   const { ibs, cbs } = totals;
   checks.push(
-    compareTotalField("IBSCBSTot.gIBS.gIBSUF.vDif", "de diferimento do IBS UF (vDif)", ibs?.uf.deferralCents ?? null, sumIbsUfDif),
-    compareTotalField("IBSCBSTot.gIBS.gIBSUF.vDevTrib", "de devolução do IBS UF (vDevTrib)", ibs?.uf.refundCents ?? null, sumIbsUfDevTrib),
-    compareTotalField("IBSCBSTot.gIBS.gIBSUF.vIBSUF", "do IBS UF (vIBSUF)", ibs?.uf.valueCents ?? null, sumIbsUfVal),
-    compareTotalField("IBSCBSTot.gIBS.gIBSMun.vDif", "de diferimento do IBS Municipal (vDif)", ibs?.mun.deferralCents ?? null, sumIbsMunDif),
-    compareTotalField("IBSCBSTot.gIBS.gIBSMun.vDevTrib", "de devolução do IBS Municipal (vDevTrib)", ibs?.mun.refundCents ?? null, sumIbsMunDevTrib),
-    compareTotalField("IBSCBSTot.gIBS.gIBSMun.vIBSMun", "do IBS Municipal (vIBSMun)", ibs?.mun.valueCents ?? null, sumIbsMunVal),
+    compareTotalField(
+      "IBSCBSTot.gIBS.gIBSUF.vDif",
+      "de diferimento do IBS UF (vDif)",
+      ibs?.uf.deferralCents ?? null,
+      sumIbsUfDif,
+    ),
+    compareTotalField(
+      "IBSCBSTot.gIBS.gIBSUF.vDevTrib",
+      "de devolução do IBS UF (vDevTrib)",
+      ibs?.uf.refundCents ?? null,
+      sumIbsUfDevTrib,
+    ),
+    compareTotalField(
+      "IBSCBSTot.gIBS.gIBSUF.vIBSUF",
+      "do IBS UF (vIBSUF)",
+      ibs?.uf.valueCents ?? null,
+      sumIbsUfVal,
+    ),
+    compareTotalField(
+      "IBSCBSTot.gIBS.gIBSMun.vDif",
+      "de diferimento do IBS Municipal (vDif)",
+      ibs?.mun.deferralCents ?? null,
+      sumIbsMunDif,
+    ),
+    compareTotalField(
+      "IBSCBSTot.gIBS.gIBSMun.vDevTrib",
+      "de devolução do IBS Municipal (vDevTrib)",
+      ibs?.mun.refundCents ?? null,
+      sumIbsMunDevTrib,
+    ),
+    compareTotalField(
+      "IBSCBSTot.gIBS.gIBSMun.vIBSMun",
+      "do IBS Municipal (vIBSMun)",
+      ibs?.mun.valueCents ?? null,
+      sumIbsMunVal,
+    ),
     compareTotalField("IBSCBSTot.gIBS.vIBS", "do IBS (vIBS)", ibs?.totalCents ?? null, sumIbsTotal),
-    compareTotalField("IBSCBSTot.gIBS.vCredPres", "de crédito presumido do IBS (vCredPres)", ibs?.presumedCreditCents ?? null, sumIbsCredPres),
-    compareTotalField("IBSCBSTot.gIBS.vCredPresCondSus", "de crédito presumido sob condição suspensiva do IBS (vCredPresCondSus)", ibs?.suspendedPresumedCreditCents ?? null, sumIbsCredPresCondSus),
+    compareTotalField(
+      "IBSCBSTot.gIBS.vCredPres",
+      "de crédito presumido do IBS (vCredPres)",
+      ibs?.presumedCreditCents ?? null,
+      sumIbsCredPres,
+    ),
+    compareTotalField(
+      "IBSCBSTot.gIBS.vCredPresCondSus",
+      "de crédito presumido sob condição suspensiva do IBS (vCredPresCondSus)",
+      ibs?.suspendedPresumedCreditCents ?? null,
+      sumIbsCredPresCondSus,
+    ),
   );
   checks.push(
-    compareTotalField("IBSCBSTot.gCBS.vDif", "de diferimento da CBS (vDif)", cbs?.deferralCents ?? null, sumCbsDif),
-    compareTotalField("IBSCBSTot.gCBS.vDevTrib", "de devolução da CBS (vDevTrib)", cbs?.refundCents ?? null, sumCbsDevTrib),
+    compareTotalField(
+      "IBSCBSTot.gCBS.vDif",
+      "de diferimento da CBS (vDif)",
+      cbs?.deferralCents ?? null,
+      sumCbsDif,
+    ),
+    compareTotalField(
+      "IBSCBSTot.gCBS.vDevTrib",
+      "de devolução da CBS (vDevTrib)",
+      cbs?.refundCents ?? null,
+      sumCbsDevTrib,
+    ),
     compareTotalField("IBSCBSTot.gCBS.vCBS", "da CBS (vCBS)", cbs?.totalCents ?? null, sumCbsVal),
-    compareTotalField("IBSCBSTot.gCBS.vCredPres", "de crédito presumido da CBS (vCredPres)", cbs?.presumedCreditCents ?? null, sumCbsCredPres),
-    compareTotalField("IBSCBSTot.gCBS.vCredPresCondSus", "de crédito presumido sob condição suspensiva da CBS (vCredPresCondSus)", cbs?.suspendedPresumedCreditCents ?? null, sumCbsCredPresCondSus),
+    compareTotalField(
+      "IBSCBSTot.gCBS.vCredPres",
+      "de crédito presumido da CBS (vCredPres)",
+      cbs?.presumedCreditCents ?? null,
+      sumCbsCredPres,
+    ),
+    compareTotalField(
+      "IBSCBSTot.gCBS.vCredPresCondSus",
+      "de crédito presumido sob condição suspensiva da CBS (vCredPresCondSus)",
+      cbs?.suspendedPresumedCreditCents ?? null,
+      sumCbsCredPresCondSus,
+    ),
   );
   checks.push(
     compareTotalField(

@@ -14,6 +14,9 @@ import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr004LegalBasis, buildCr005LegalBasis } from "./legal-basis.js";
 import type { RuleTableReference, TaxLegalReference } from "./legal-basis.js";
 import { findStatutoryRate } from "./legal-rates.js";
+import { createFinding } from "./registry/create.js";
+import type { FindingId } from "./registry/create.js";
+import type { SliceCondition } from "./registry/nfe-findings.js";
 import { DEFAULT_NOTE } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
@@ -139,6 +142,10 @@ function buildSliceLegalBasis(
   return name === "gCBS" ? buildCr004LegalBasis(taxReference) : buildCr005LegalBasis(taxReference);
 }
 
+function getFindingId(name: TaxSliceName, condition: SliceCondition): FindingId {
+  return name === "gCBS" ? `CR004.gCBS.${condition}` : `CR005.${name}.${condition}`;
+}
+
 /** Achado de valor do imposto diferente do recalculado, com a fundamentação do sentido do erro. */
 export function createTaxValueFinding(
   context: TaxSliceContext,
@@ -153,9 +160,7 @@ export function createTaxValueFinding(
   const expected = formatCentsBrl(cents.expected);
   const found = formatCentsBrl(cents.found);
   const reference: TaxLegalReference = { ...legal, differenceCents };
-  return {
-    ruleCode: name === "gCBS" ? "CR004" : "CR005",
-    severity: "error",
+  return createFinding(getFindingId(name, "value"), {
     itemNumber,
     field: `IBSCBS.gIBSCBS.${name}.${valueTag}`,
     message: `Item ${itemNumber}: valor ${valueLabel} (${found}) diverge do recalculado (${expected}) em ${formatCentsBrl(Math.abs(differenceCents))}, acima da tolerância de R$ 0,01.`,
@@ -164,18 +169,18 @@ export function createTaxValueFinding(
     expectedCents: cents.expected,
     foundCents: cents.found,
     differenceCents,
-    legalBasis:
-      name === "gCBS" ? buildCr004LegalBasis(reference) : buildCr005LegalBasis(reference),
+    legalBasis: name === "gCBS" ? buildCr004LegalBasis(reference) : buildCr005LegalBasis(reference),
     action: FINDING_ACTIONS.wrongTaxValue(`${valueLabel} (${valueTag})`, cents.expected, {
       ...inputs,
       hasGovReduction: legal.hasGovReduction,
     }),
-  };
+  });
 }
 
 /** Monta um achado da CR004 (CBS) ou da CR005 (IBS) sobre um campo do tributo. */
 export function createSliceFinding(
   context: TaxSliceContext,
+  condition: SliceCondition,
   validation: NtValidation,
   detail: {
     readonly field: string;
@@ -188,9 +193,7 @@ export function createSliceFinding(
     readonly cents?: { readonly expected: number; readonly found: number };
   },
 ): AuditFinding {
-  return {
-    ruleCode: context.name === "gCBS" ? "CR004" : "CR005",
-    severity: "error",
+  return createFinding(getFindingId(context.name, condition), {
     itemNumber: context.itemNumber,
     field: `IBSCBS.gIBSCBS.${context.name}.${detail.field}`,
     message: `Item ${context.itemNumber}: ${detail.problem} ${describeRejection(validation)}`,
@@ -205,5 +208,5 @@ export function createSliceFinding(
       : {}),
     legalBasis: buildSliceLegalBasis(context, detail.legalScope ?? "none", detail.reference ?? {}),
     action: detail.action,
-  };
+  });
 }

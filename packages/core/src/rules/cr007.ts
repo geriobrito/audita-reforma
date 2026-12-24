@@ -14,8 +14,8 @@ import { buildCr007LegalBasis, findLegalActTitle } from "./legal-basis.js";
 import { findAccepted2027Rate, findStatutoryRate } from "./legal-rates.js";
 import type { StatutoryRate } from "./legal-rates.js";
 import { POSTPONED_RATES_MESSAGE, isInPostponedPeriod } from "./postponement.js";
-import { createNotice } from "./registry/create.js";
-import type { NoticeId } from "./registry/create.js";
+import { createFinding, createNotice } from "./registry/create.js";
+import type { FindingId, NoticeId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
@@ -255,12 +255,19 @@ const GOV_PURCHASE_EXCEPTION =
   " Se a compra foi presencial e com dispensa de licitação, a alíquota não se concentra no ente comprador (LC 214/2025, art. 473, § 2º), e a nota não traz essa informação.";
 const DECLARED_RATE_USED = "O valor do imposto foi calculado com a alíquota informada na nota.";
 
+function getRateFindingId({ rates, legal, issuedAt }: RateMismatch): FindingId {
+  if (legal.article === null) {
+    return "CR007.regularTaxation";
+  }
+  return rates.tag === "pCBS" && isInPeriod("since2027", issuedAt)
+    ? "CR007.pCBS2027"
+    : `CR007.${rates.tag}`;
+}
+
 function buildRateFinding(mismatch: RateMismatch): AuditFinding {
   const { context, rates, declaredScale4, legal, document, issuedAt } = mismatch;
   const validation = getValidation(rates, document, issuedAt);
-  return {
-    ruleCode: "CR007",
-    severity: "error",
+  return createFinding(getRateFindingId(mismatch), {
     itemNumber: context.itemNumber,
     field: `IBSCBS.gIBSCBS.${rates.name}.${rates.tag}`,
     message: `${describeMismatch(mismatch)} ${describeRejection(validation)} ${DECLARED_RATE_USED}`,
@@ -277,7 +284,7 @@ function buildRateFinding(mismatch: RateMismatch): AuditFinding {
       legal.rateScale4,
       legal.article !== null ? legal.source : null,
     ),
-  };
+  });
 }
 
 /** Onde a NT manda aceitar as alíquotas dos dois anos. */

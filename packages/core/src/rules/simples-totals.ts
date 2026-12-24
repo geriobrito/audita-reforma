@@ -4,7 +4,7 @@ import type { AuditFinding, AuditNotice, ParsedNfe, ParsedNfeDocumentMeta } from
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { compareTotalField } from "./cr006.js";
 import { buildCr006LegalBasis } from "./legal-basis.js";
-import { createNotice } from "./registry/create.js";
+import { createFinding, createNotice } from "./registry/create.js";
 import type { NoticeId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
@@ -65,9 +65,7 @@ function presenceFinding(
   const validation = isMissing ? VALIDATIONS.missing : VALIDATIONS.notAllowed;
   return {
     findings: [
-      {
-        ruleCode: "CR006",
-        severity: "error",
+      createFinding(isMissing ? "CR006.missingSimplesTotal" : "CR006.undueSimplesTotal", {
         itemNumber: null,
         field: FIELD,
         message: `${problem} ${describeRejection(validation)}`,
@@ -75,7 +73,7 @@ function presenceFinding(
         found: isMissing ? "ausente" : "informado",
         legalBasis: buildCr006LegalBasis(validation),
         action,
-      },
+      }),
     ],
     notices: [],
   };

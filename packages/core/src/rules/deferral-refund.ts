@@ -82,7 +82,7 @@ export function evaluateDeferral(
       deferral === null
         ? []
         : [
-            createSliceFinding(context, validations.notAllowed, {
+            createSliceFinding(context, "undueDeferral", validations.notAllowed, {
               field: "gDif",
               problem: `grupo gDif ${ofTax} informado, embora o CST ${cst.code} (${cst.description}) não admita diferimento.`,
               expected: "Grupo <gDif> não informado",
@@ -97,7 +97,7 @@ export function evaluateDeferral(
   if (deferral === null) {
     return {
       findings: [
-        createSliceFinding(context, validations.missing, {
+        createSliceFinding(context, "missingDeferral", validations.missing, {
           field: "gDif",
           problem: `grupo gDif ${ofTax} ausente, embora o CST ${cst.code} (${cst.description}) exija diferimento. Sem ele, o valor ${ofTax} não foi conferido.`,
           expected: "Grupo <gDif> preenchido",
@@ -122,7 +122,7 @@ export function evaluateDeferral(
     const expected = formatCentsBrl(expectedCents);
     const found = formatCentsBrl(deferral.deferralCents);
     findings.push(
-      createSliceFinding(context, validations.wrongValue, {
+      createSliceFinding(context, "wrongDeferral", validations.wrongValue, {
         field: "gDif.vDif",
         problem: `valor do diferimento ${ofTax} (${found}) diverge do recalculado (${expected}): base de ${formatCentsBrl(baseCents)} × alíquota de ${formatRateScale4Percent(declaredRateScale4)} × diferimento de ${formatRateScale4Percent(deferral.deferralRateScale4)}, com tolerância de R$ 0,01.`,
         expected,
@@ -228,7 +228,7 @@ export function evaluateRefund(
 
   return {
     findings: [
-      createSliceFinding(context, validation, {
+      createSliceFinding(context, "refund", validation, {
         field: "gDevTrib",
         problem: `grupo gDevTrib ${ofTax} informado, embora proibido na NF-e desde ${since}.`,
         expected: "Grupo <gDevTrib> não informado",
