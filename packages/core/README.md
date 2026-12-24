@@ -61,7 +61,7 @@ console.log(buildCr001LegalBasis().articles);
 | `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
 | `CR005` | IBS da UF e do Município: as mesmas conferências da `CR004` (`gDevTrib` proibido a partir de 03/08/2026) e recálculo de `vIBSUF` e `vIBSMun`, incluindo compra governamental. `vIBS` é conferido contra `vIBSUF + vIBSMun` declarados no item, menos `vCredPres` quando `indDeduzCredPres = 1` (rejeição 1150). |
 | `CR006` | Presença de `total/IBSCBSTot` quando algum item tem `IBSCBS` e totalizadores, inclusive o estorno de crédito, comparados à soma exata dos itens. Total ausente conta como zero; só `vBCIBSCBS` é opcional. Desde 14/12/2026, inclui o total do Simples Nacional (`gTribSN`, rejeições 1275, 1276, 1277 e 1284). |
-| `CR007` | Alíquotas nominais (`pIBSUF`, `pIBSMun` e `pCBS`) comparadas com a lei e com a tabela oficial de alíquotas da CBS. É erro nas notas de 2026 e aviso nas demais; veja a tabela abaixo. |
+| `CR007` | Alíquotas nominais (`pIBSUF`, `pIBSMun` e `pCBS`) comparadas com a lei e com a tabela oficial de alíquotas da CBS. É erro nas notas de 2026 e, na CBS, também de 01/03 a 31/12/2027. Nas demais, é aviso; veja a tabela abaixo. |
 
 Os valores recalculados têm tolerância de R$ 0,01. O `vIBS` do item e os totais da `CR006` são somas de valores declarados e são comparados sem tolerância.
 
@@ -74,8 +74,8 @@ Avisos `NOT_CHECKED` que não dependem de uma regra:
 - **Data de emissão (`dhEmi`):** ausente, ilegível ou inexistente no calendário. Sem ela, a vigência de `CST` e `cClassTrib` não é conferida.
 - **Redutor de compra governamental (`pRedutor`):** diferente de 39,7% em notas emitidas de 01/03 a 31/12/2027 (Resolução do Senado Federal nº 61/2026, art. 2º). É aviso porque a compra pode estar nas exceções do art. 472, parágrafo único, da LC 214/2025: compra presencial com dispensa de licitação ou alíquota nacionalmente uniforme. A terceira exceção, do Simples Nacional e do MEI, é reconhecida pelo `CRT`: fornecedor fora do regime regular fica sem a comparação. De 2028 em diante, o redutor recebe aviso de não conferido, porque é fixado ano a ano e ainda não há percentual publicado; o de 2027 não é reutilizado.
 - **Percentual de diferimento (`pDif`):** informado em `CST` que exige diferimento (510 e 515). As tabelas oficiais e a NT não trazem o percentual, e 100% não é presumido, porque o art. 138, § 3º, da LC 214/2025 limita o diferimento a uma parcela dos insumos. O cálculo usa o percentual da nota, e o aviso o mostra, um por item.
-- **Redução da base (`gRedBC`):** grupo presente, mesmo vazio. A NT 2025.002 v1.61 só o admite na venda ou revenda de bens de capital usados, e o valor depende do valor líquido e do ano de aquisição do bem (LC 214/2025, arts. 406 e 407), que estão em outra nota. O cálculo usa a redução da nota, e o aviso a mostra, um por item. As rejeições 1308 a 1312 ainda não são apontadas.
-- **`gRed` em compra governamental:** a NT 2025.002 v1.61 o exige mesmo em `CST` sem redução, com `pRedAliq` zero (regras UB26-20 e UB27-10, e equivalentes do Município e da CBS), e isso não gera achado. Em `CST` com redução, `pRedAliq` segue o percentual da tabela oficial, e zero é divergência.
+- **Redução da base (`gRedBC`):** grupo presente, mesmo vazio. A NT 2025.002 v1.62 só o admite na venda ou revenda de bens de capital usados, e o valor depende do valor líquido e do ano de aquisição do bem (LC 214/2025, arts. 406 e 407), que estão em outra nota. O cálculo usa a redução da nota, e o aviso a mostra, um por item. As rejeições 1308 a 1312 ainda não são apontadas.
+- **`gRed` em compra governamental:** a NT 2025.002 v1.62 o exige mesmo em `CST` sem redução, com `pRedAliq` zero (regras UB26-20 e UB27-10, e equivalentes do Município e da CBS), e isso não gera achado. Em `CST` com redução, `pRedAliq` segue o percentual da tabela oficial, e zero é divergência.
 
 ### Simples Nacional e MEI
 
@@ -104,15 +104,19 @@ A conferência usa o regime que a nota declara (`CRT` e `tpRegimeIBSCBS`) e não
 | Emissão | IBS (UF + Município) | CBS | Divergência |
 | --- | --- | --- | --- |
 | 2025 | 0,1% + 0% (NT 2025.002) | 0,9% (NT 2025.002) | aviso |
-| 2026 | 0,1% + 0% (LC 214/2025, art. 343) | 0,9% (art. 346 e tabela do IT 2026.002) | **erro** |
+| 2026 | 0,1% + 0% (LC 214/2025, art. 343) | 0,9% (art. 346 e tabela do IT 2026.002) | **erro**, ou aviso se for a alíquota de 2027 |
 | 01/01 a 28/02/2027 | não conferida | não conferida | aviso único |
-| 01/03 a 31/12/2027 | 0,05% + 0,05% (art. 344) | 10,4%: referência de 10,5% da Resolução do Senado Federal nº 61/2026 menos 0,1 ponto percentual (art. 347) | aviso |
+| 01/03 a 31/12/2027 | 0,05% + 0,05% (art. 344) | 10,4%: referência de 10,5% da Resolução do Senado Federal nº 61/2026 menos 0,1 ponto percentual (art. 347), confirmados na tabela do IT 2026.002 v2.00 | aviso no IBS e **erro** na CBS |
 | 2028 | 0,05% + 0,05% (art. 344) | não conferida: aguarda resolução do Senado | aviso |
 | 2029 em diante | não conferida | não conferida | aviso único |
 
-A tabela oficial de alíquotas da CBS (IT 2026.002 v1.00) traz 2027 como "aguarda legislação". Quando ela trouxer o número, a divergência da CBS de 2027 passa a ser erro sem mudança na regra.
+Na CBS, a divergência é erro nos anos em que a tabela oficial (IT 2026.002) traz a alíquota em número: 2026 e, desde a v2.00, de 24/12/2026, também 2027.
 
-Mesmo em 2026, a divergência é aviso quando a nota é de homologação (`tpAmb` = 2), quando a NT dispensa a finalidade ou o regime dessa conferência (regras UB18-10, UB37-10 e UB56-10) ou quando a tabela oficial traz o `cClassTrib` como "Sem alíquota". Nos códigos de tributação regular, a alíquota do item deve ser zero.
+**Alíquota de 2027 em nota de 2026.** A lei fixa 0,1% de IBS e 0,9% de CBS para 2026, mas a NT 2025.002 v1.62, de 24/12/2026, manda aceitar em produção, até 28/02/2027, tanto as alíquotas de 2026 quanto as de 2027: IBS estadual de 0,1% ou 0,05%, IBS municipal de 0% ou 0,05% e CBS de 0,9% ou 10,4%. Por isso, cada uma dessas alíquotas de 2027 gera aviso, e não erro. Uma alíquota que não é de nenhum dos dois anos continua erro.
+
+A aceitação está na Observação 1 do cronograma, na exceção 4 das regras UB18-10 e UB37-10 e na exceção 7 da UB56-20. A UB56-10, própria da CBS de 2025 e 2026, não foi reescrita e ainda pede 0,9%. O aviso da CBS diz isso.
+
+Mesmo nos casos de erro, a divergência é aviso quando a nota é de homologação (`tpAmb` = 2), quando a NT dispensa a finalidade ou o regime dessa conferência (regras UB18-10, UB37-10, UB56-10 e UB56-20) ou quando a tabela oficial traz o `cClassTrib` como "Sem alíquota". Nos códigos de tributação regular, a alíquota do item deve ser zero, e a de 2027 não é aceita.
 
 **Compra governamental, de 01/03/2027 a 31/12/2028** (arts. 372 e 473; NT, regras UB18-20, UB37-20 e UB56-20):
 
@@ -128,7 +132,7 @@ Sem alíquota oficial para comparar, a nota recebe um único aviso e fica, no m�
 
 ### Notas de 01/01 a 28/02/2027 (texto provisório)
 
-O calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado em 21/12/2026 adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS, e a NT 2025.002 v1.61 ainda traz para 2027 alíquotas diferentes das de 2026. Por isso, nesse bimestre:
+O calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado em 21/12/2026 adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS, e a NT 2025.002 v1.62 manda aceitar até 28/02/2027 tanto as alíquotas de 2026 quanto as de 2027. Por isso, nesse bimestre:
 
 - nenhuma alíquota nominal é comparada, e a nota tributada recebe um único aviso, com essa explicação;
 - importação sem `IBSCBS` e monofásica sem `gIBSCBSMono` geram aviso, e não erro. A partir de 01/03/2027, são erro;
@@ -195,7 +199,7 @@ Cada achado e cada aviso traz em `action` o que fazer. No achado, é a correçã
 
 Achado ou aviso sem tributo próprio, como código inválido ou grupo ausente, atinge os dois. `getFindingScope(finding)` e `getNoticeScope(notice)` dizem que tributo cada um atinge e se ele é da nota inteira. `recalculatedCents` é `null` quando algum item não foi recalculado.
 
-Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 2025.002 v1.61** (NF-e), Anexo I dos leiautes 1.01 e 1.02 (NFS-e) e tabelas oficiais embarcadas em `@audita-reforma/dados`.
+Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 2025.002 v1.62** (NF-e), Anexo I dos leiautes 1.01 e 1.02 (NFS-e) e tabelas oficiais embarcadas em `@audita-reforma/dados`.
 
 ## Escopo e aviso importante
 

@@ -19,7 +19,7 @@ export type GroupRule = GroupRuleBase &
     | { readonly source: "cClassTrib"; readonly requires: (entry: ClassTribEntry) => boolean }
   );
 
-/** NT 2025.002 v1.61, grupo UB. Os indicadores vêm das tabelas oficiais de packages/dados. */
+/** NT 2025.002 v1.62, grupo UB. Os indicadores vêm das tabelas oficiais de packages/dados. */
 export const GROUP_RULES: readonly GroupRule[] = [
   {
     group: "gIBSCBS",

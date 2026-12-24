@@ -60,7 +60,7 @@ describe("@audita-reforma/web", () => {
     }
     expect(html).toContain("LC 214/2025, art. 60");
     expect(html).toContain("LC 227/2026");
-    expect(html).toContain("NT 2025.002 v1.61");
+    expect(html).toContain("NT 2025.002 v1.62");
 
     // Privacidade, Sobre e FAQ
     expect(html).toContain("connect-src &#x27;none&#x27;");

@@ -32,9 +32,10 @@ const RATES_2027: GIbsCbsOptions = {
 };
 /** CBS de 10,4%: LC 214/2025, art. 347, e Resolução do Senado Federal nº 61/2026. */
 const FULL_RATES_2027: GIbsCbsOptions = { ...RATES_2027, cbsRate: "10.4000", cbsValue: "104.00" };
-/** CR007: em 2026, a alíquota diferente da lei é erro. */
-const IBS_ERRORS =
-  "CR007 IBSCBS.gIBSCBS.gIBSUF.pIBSUF, CR007 IBSCBS.gIBSCBS.gIBSMun.pIBSMun";
+/** CR007: a CBS de 2027 é erro porque a tabela oficial a traz em número (IT 2026.002 v2.00). */
+const CBS_ERROR = "CR007 IBSCBS.gIBSCBS.gCBS.pCBS";
+/** CR007: até 28/02/2027, a NT 2025.002 v1.62 manda aceitar também as alíquotas de 2027. */
+const IBS_2027_IN_2026 = "~pIBSUF, ~pIBSMun";
 const SIMPLES = "<CRT>1</CRT>";
 
 /** Totais de buildGIbsCbs() com a divisão do IBS entre UF e Município de `rates`. */
@@ -79,17 +80,17 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
     [
       "tributada com as alíquotas de 2026",
       { rates: RATES_2026 },
-      ["ok", "~pCBS", "~pCBS", "~pIBSUF, ~pIBSMun, ~pCBS"],
+      ["ok", "~pCBS", "~pCBS", `${CBS_ERROR}, ~pIBSUF, ~pIBSMun`],
     ],
     [
       "tributada com o IBS de 2027",
       { rates: RATES_2027 },
-      [IBS_ERRORS, "~pCBS", "~pCBS", "~pCBS"],
+      [IBS_2027_IN_2026, "~pCBS", "~pCBS", CBS_ERROR],
     ],
     [
       "tributada com o IBS e a CBS de 2027",
       { rates: FULL_RATES_2027 },
-      [`${IBS_ERRORS}, CR007 IBSCBS.gIBSCBS.gCBS.pCBS`, "~pCBS", "~pCBS", "ok"],
+      [`${IBS_2027_IN_2026}, ~pCBS`, "~pCBS", "~pCBS", "ok"],
     ],
     ["não tributada", { cst: "410", cClassTrib: "410001" }, same("ok")],
     ["regime normal sem IBSCBS", { isGroupMissing: true }, same("CR001 IBSCBS")],

@@ -32,7 +32,7 @@ describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas
     expect(result.findings).toHaveLength(1);
     expect(result.findings[0]?.ruleCode).toBe("CR001");
     expect(result.findings[0]?.itemNumber).toBe(1);
-    expect(result.findings[0]?.legalBasis.technicalNote).toContain("NT 2025.002 v1.61");
+    expect(result.findings[0]?.legalBasis.technicalNote).toContain("NT 2025.002 v1.62");
     expect(result.findings[0]?.legalBasis.articles.join(" ")).not.toContain("art. 62");
 
     // CST 000 exige tributação: ausência de gIBSCBS também dispara CR001
@@ -156,7 +156,7 @@ describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas
   </infNFe>
 </NFe>`;
     const govRes = auditNfeXml(govXml);
-    expect(govRes.findings).toEqual([]); // Note também: vBCIBSCBS omitido é aceito na v1.60/v1.61!
+    expect(govRes.findings).toEqual([]); // Note também: vBCIBSCBS omitido é aceito desde a v1.60!
 
     // Crédito presumido com indDeduzCredPres = 1 (código "04" na tabela oficial): vIBS = vIBSUF + vIBSMun - vCredPres
     const credPresXml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -172,7 +172,7 @@ describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas
             <gIBSUF><pIBSUF>1.0000</pIBSUF><vIBSUF>1.00</vIBSUF></gIBSUF>
             <gIBSMun><pIBSMun>0.5000</pIBSMun><vIBSMun>0.50</vIBSMun></gIBSMun>
             <vIBS>1.20</vIBS>
-            <gCBS><pCBS>0.9000</pCBS><vCBS>0.90</vCBS></gCBS>
+            <gCBS><pCBS>10.4000</pCBS><vCBS>10.40</vCBS></gCBS>
           </gIBSCBS>
           <gCredPresOper>
             <vBCCredPres>100.00</vBCCredPres>
@@ -190,7 +190,7 @@ describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas
           <gIBSMun><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vIBSMun>0.50</vIBSMun></gIBSMun>
           <vIBS>1.20</vIBS><vCredPres>0.30</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus>
         </gIBS>
-        <gCBS><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vCBS>0.90</vCBS><vCredPres>0.00</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus></gCBS>
+        <gCBS><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vCBS>10.40</vCBS><vCredPres>0.00</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus></gCBS>
       </IBSCBSTot>
     </total>
   </infNFe>

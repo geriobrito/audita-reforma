@@ -16,7 +16,7 @@ interface DeferralValidations {
   readonly wrongValue: NtValidation;
 }
 
-/** NT 2025.002 v1.61, grupo UB. */
+/** NT 2025.002 v1.62, grupo UB. */
 const DEFERRAL_VALIDATIONS: Record<TaxSliceName, DeferralValidations> = {
   gIBSUF: {
     notAllowed: { rejection: "1029", rule: "UB22-10" },

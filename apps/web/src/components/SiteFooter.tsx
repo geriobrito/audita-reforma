@@ -27,7 +27,7 @@ export function SiteFooter({ manifest }: SiteFooterProps) {
             ))}
           </ul>
           <p className="footer-legal">
-            Fundamentação: LC 214/2025 (com redação da LC 227/2026) e NT 2025.002 v1.61. Ferramenta
+            Fundamentação: LC 214/2025 (com redação da LC 227/2026) e NT 2025.002 v1.62. Ferramenta
             open source de apoio à conferência contábil — não constitui consultoria, parecer
             contábil nem substitui a validação oficial da SEFAZ.
           </p>

@@ -82,7 +82,7 @@ export function App() {
           <p className="print-header__title">Audita Reforma — Relatório de Conferência IBS/CBS</p>
           <p className="print-header__meta">
             Núcleo v{CORE_VERSION} · Tabelas oficiais do Portal NF-e · LC 214/2025 (LC 227/2026) · NT
-            2025.002 v1.61 (NF-e) · Leiautes 1.01 e 1.02 (NFS-e nacional)
+            2025.002 v1.62 (NF-e) · Leiautes 1.01 e 1.02 (NFS-e nacional)
           </p>
         </div>
 

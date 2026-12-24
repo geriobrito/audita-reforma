@@ -138,7 +138,11 @@ describe("Simples Nacional — grupos por regime declarado, desde 01/03/2027", (
     const { summary } = buildBatchReport([createInvoiceReportFromAudit("a.xml", "a.xml", result)]);
     expect(summary.totalCbsAbsoluteDifferenceCents).toBe(0n);
     // No híbrido, o mesmo grupo é o devido, e a diferença conta.
-    expect(summarize(audit(HYBRID, wrong, { total }))).toEqual(["CR004 IBSCBS.gIBSCBS.gCBS.vCBS", "~pCBS", "~vBC (nota)"]);
+    expect(summarize(audit(HYBRID, wrong, { total }))).toEqual([
+      "CR004 IBSCBS.gIBSCBS.gCBS.vCBS",
+      "CR007 IBSCBS.gIBSCBS.gCBS.pCBS",
+      "~vBC (nota)",
+    ]);
   });
 
   it("nota com gTribSN e nota de híbrido nunca saem como conformes", () => {
@@ -167,13 +171,13 @@ describe("Simples Nacional — limites do calendário", () => {
       [["~pCBS"], ["~pCBS (nota)"], ["~pCBS (nota)"], [MISSING, "~pIBSUF", "~pIBSMun"]],
     ],
     ["pendente sem gTribSN", PENDING, FULL, [
-      ["CR007 IBSCBS.gIBSCBS.gIBSUF.pIBSUF", "CR007 IBSCBS.gIBSCBS.gIBSMun.pIBSMun", "CR007 IBSCBS.gIBSCBS.gCBS.pCBS"],
+      ["~pIBSUF", "~pIBSMun", "~pCBS"],
       ["~pCBS (nota)"],
       ["~pCBS (nota)"],
       ["~gTribSN"],
     ]],
     ["híbrido", HYBRID, FULL, [
-      ["CR007 IBSCBS.gIBSCBS.gIBSUF.pIBSUF", "CR007 IBSCBS.gIBSCBS.gIBSMun.pIBSMun", "CR007 IBSCBS.gIBSCBS.gCBS.pCBS"],
+      ["~pIBSUF", "~pIBSMun", "~pCBS"],
       ["~pCBS (nota)", "~vBC (nota)"],
       ["~pCBS (nota)", "~vBC (nota)"],
       ["~vBC (nota)"],

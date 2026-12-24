@@ -69,17 +69,18 @@ describe("links da base legal", () => {
     expect(linksOf("LC 214/2025, art. 341-F, I e § 3º")).toEqual([
       ["LC 214/2025, art. 341-F", `${LC_214}#art341f`],
     ]);
-    expect(linksOf("NT 2025.002 v1.61, regra UB18-10")).toEqual([
-      ["NT 2025.002 v1.61", `${PORTAL}YtdheW9Fohk=`],
+    expect(linksOf("NT 2025.002 v1.62, regra UB18-10")).toEqual([
+      ["NT 2025.002 v1.62", `${PORTAL}jSbrC2dPO8M=`],
     ]);
-    expect(linksOf("(NT 2025.002, regra UB13-30)")).toEqual([["NT 2025.002", `${PORTAL}YtdheW9Fohk=`]]);
+    expect(linksOf("(NT 2025.002, regra UB13-30)")).toEqual([["NT 2025.002", `${PORTAL}jSbrC2dPO8M=`]]);
     expect(linksOf("NT 2026.005 v1.01.")).toEqual([["NT 2026.005 v1.01", `${PORTAL}zSgnErINMF8=`]]);
     expect(linksOf("Tabela x (IT 2025.002 v1.80)")).toEqual([
       ["IT 2025.002 v1.80", `${PORTAL}twJ9haV4jgE=`],
     ]);
-    expect(linksOf("IT 2025.002 v1.70 e IT 2026.002 v1.00")).toEqual([
+    expect(linksOf("IT 2025.002 v1.70, IT 2026.002 v2.00 e IT 2026.005 v1.00")).toEqual([
       ["IT 2025.002 v1.70", `${PORTAL}2fJ9V18v0U8=`],
-      ["IT 2026.002 v1.00", `${PORTAL}LRksVAMl7nQ=`],
+      ["IT 2026.002 v2.00", `${PORTAL}bCVPiKuPsfA=`],
+      ["IT 2026.005 v1.00", `${PORTAL}mrOJwZZAufQ=`],
     ]);
     expect(linksOf("Ato Conjunto RFB/CGIBS nº 4/2026 e Ato Conjunto nº 7/2026")).toEqual([
       ["Ato Conjunto RFB/CGIBS nº 4/2026", `${PORTAL}esD6zF5PwcE=`],
@@ -150,8 +151,9 @@ describe("links da base legal", () => {
     "LC 214/2025, art. 60-A",
     "LC 214/2025",
     "NT 2025.002 v1.60",
-    "NT 2025.002 v1.610",
-    "NT 2025.002 v1.61b",
+    "NT 2025.002 v1.61",
+    "NT 2025.002 v1.620",
+    "NT 2025.002 v1.62b",
     "NT 2026.011 v1.00",
     "IT 2025.002 v1.72",
     "Ato Conjunto RFB/CGIBS nº 5/2026",

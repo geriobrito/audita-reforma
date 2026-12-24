@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   CBS_RATE_ENTRIES,
   CBS_REFERENCE_ENTRIES,
+  GOV_PURCHASE_REDUCTION_ENTRIES,
   canonicalStringify,
   findCbsRate,
   findCbsReference,
@@ -10,6 +11,7 @@ import {
   findClassTribsByCst,
   findCredPres,
   findCst,
+  findGovPurchaseReduction,
   getAllClassTribs,
   getAllCredPres,
   getAllCsts,
@@ -38,7 +40,7 @@ describe("@audita-reforma/dados — integridade estrutural e proveniência", () 
 
   it("expõe manifesto versionado com fontes oficiais do Portal Nacional da NF-e", () => {
     expect(manifest.schemaVersion).toBe(2);
-    expect(manifest.entries).toHaveLength(4);
+    expect(manifest.entries).toHaveLength(5);
 
     const ids = new Set(manifest.entries.map((entry) => entry.id));
     expect(ids.size).toBe(manifest.entries.length);
@@ -102,16 +104,16 @@ describe("@audita-reforma/dados — integridade estrutural e proveniência", () 
     expect(findCbsReference("2028-01-01")).toBeUndefined();
   });
 
-  it("traz a alíquota da CBS de 2026 e registra 2027 sem número (IT 2026.002)", () => {
+  it("traz a alíquota da CBS de 2026 e de 2027 (IT 2026.002 v2.00)", () => {
     const [rate2026, rate2027, ...others] = CBS_RATE_ENTRIES;
     expect(others).toEqual([]);
     expect(rate2026).toMatchObject({ year: 2026, rateBps: 90, rateText: "8.9999999999999993E-3" });
-    expect(rate2027).toMatchObject({ year: 2027, rateBps: null, rateText: "aguarda legislação" });
+    expect(rate2027).toMatchObject({ year: 2027, rateBps: 1_040, rateText: "0.104" });
     expect(getRecordProvenance(rate2026!)).toMatchObject({
       table: "pCBS",
-      documentVersion: "IT 2026.002 v1.00",
-      publishedAt: "2026-05-12",
-      sourceSha256: "33f17aa3322de841c7cb7bd469a2785d34cea34fadd0571e18bd8f7c88872f3b",
+      documentVersion: "IT 2026.002 v2.00",
+      publishedAt: "2026-12-24",
+      sourceSha256: "f27db0f330cb1aff747b52e49a434a7429dc18b3f650b4c1c401b02b4bbc1765",
     });
     for (const [date, rate] of [
       ["2025-12-31", undefined],
@@ -121,6 +123,35 @@ describe("@audita-reforma/dados — integridade estrutural e proveniência", () 
       ["2028-01-01", undefined],
     ] as const) {
       expect(findCbsRate(date)).toBe(rate);
+    }
+  });
+
+  it("traz o redutor de compra governamental só para 2027 (IT 2026.005 v1.00)", () => {
+    const [entry, ...others] = GOV_PURCHASE_REDUCTION_ENTRIES;
+    expect(others).toEqual([]);
+    expect(entry).toMatchObject({ year: 2027, reductionBps: 3_970 });
+    expect(getRecordProvenance(entry!)).toMatchObject({
+      table: "pRedutor",
+      documentVersion: "IT 2026.005 v1.00",
+      publishedAt: "2026-12-24",
+      sourceSha256: "fa085c32eead3827c1b46fb0676a954bffa5d3c43ad393ae2f1fc8007d7bde1e",
+    });
+    for (const [date, expected] of [
+      ["2026-12-31", undefined],
+      ["2027-01-01", entry],
+      ["2027-12-31", entry],
+      ["2028-01-01", undefined],
+    ] as const) {
+      expect(findGovPurchaseReduction(date)).toBe(expected);
+    }
+  });
+
+  it("o redutor da tabela confere com o do Senado Federal, usado pela regra", () => {
+    // Se este teste falhar após uma atualização, as fontes divergem: decidir antes de publicar.
+    for (const { reductionBps, validity } of GOV_PURCHASE_REDUCTION_ENTRIES) {
+      const reference = findCbsReference(validity.start!);
+      expect(reference).toBeDefined();
+      expect(reductionBps).toBe(reference!.govPurchaseReductionBps);
     }
   });
 
@@ -239,6 +270,7 @@ describe("@audita-reforma/dados — integridade estrutural e proveniência", () 
       cClassTrib: classTribs,
       cCredPres: credPres,
       pCBS: CBS_RATE_ENTRIES,
+      pRedutor: GOV_PURCHASE_REDUCTION_ENTRIES,
     };
 
     for (const entry of manifest.entries) {

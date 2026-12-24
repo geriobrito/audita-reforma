@@ -359,7 +359,7 @@ A NFS-e sem destaque fica em "não conferido" porque a data de 01/01/2027 contin
 | cClassTrib incompatível (`tpRBSN` = 9) | Sem regra localizada nas NTs | Sem regra localizada |
 | Opção pelo Simples diferente do cadastro | Não verificado neste levantamento | E0160 |
 
-A NT 2025.002 v1.61 ainda dispensa o Simples de duas regras: a 1022 (falta de `gIBSCBS`) para CRT 1 e a 1037 (alíquota da CBS) para CRT 2, ambas sem `tpRegimeIBSCBS`.
+A NT 2025.002 v1.62 ainda dispensa o Simples de duas regras: a 1022 (falta de `gIBSCBS`) para CRT 1 e a 1037 (alíquota da CBS) para CRT 2, ambas sem `tpRegimeIBSCBS`.
 
 O que passa na autorização aparece depois, no evento 412140, na apuração assistida e na comparação com o PGDAS-D (arts. 38-A e 144-I). **É na NF-e que a conferência do projeto agrega mais.**
 
@@ -525,6 +525,7 @@ Base: `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=`.
 |---|---|---|---|---|
 | NT 2026.005 v1.01 | 02/12/2026 | `zSgnErINMF8=` | 504.183 | `1fc8ba27a0aff4037aaad2a1a2af0f884f8b16d8f8ffc4d0be3b0468325ad897` |
 | NT 2025.002 v1.61 | 09/12/2026 | `YtdheW9Fohk=` | 2.098.041 | `33ad7fa015878a9e0f1e7a84b93828e5cca39bdc1e87a26249726fa99f7b883f` |
+| NT 2025.002 v1.62 | 24/12/2026 | `jSbrC2dPO8M=` | 2.049.381 | `31e2a73c09055732d8c7098539be674485badbe7d3d324670a52ff777b5fbc4e` |
 | Esquemas PL_010i v1.03 (atual) | 21/12/2026 | `2ZYbFrRFKL8=` | 74.518 | `dcc86a2234395c6bb8ef8d45ca78adadc41bc384893c96dbf6100bafa134ce61` |
 | Esquemas PL_010h v1.03 (com o evento 412140) | 13/11/2026 | `YhWikFoTxUo=` | 52.038 | `bcbf6b277f79a6983d69016dfe0430f09b8a191997a4706a24938acddc18dc81` |
 | IT 2025.002 v1.71 (cClassTrib e `tpRBSN`) | 30/10/2026 | `Lt6DZCZap0g=` | 167.016 | `d104ce4df4d2fd8ea6329ce794d8d8ce03855f3adc1692b99f5446d87c4c71f8` |

@@ -528,9 +528,9 @@ describe("o que fazer — avisos de valor, alíquota e dado não conferido", () 
     ],
     [
       "alíquota diferente da prevista",
-      nfe({ issuedAt: at("2027-06-15") }, { ...RATES_2027, cbsRate: "9.0000" }),
-      "pCBS",
-      "Confira por que a alíquota da CBS não é 10,4000%, a prevista na legislação.",
+      nfe({ issuedAt: at("2027-06-15") }, { ...RATES_2027, ibsUfRate: "0.1000" }),
+      "pIBSUF",
+      "Confira por que a alíquota do IBS UF não é 0,0500%, a prevista na legislação.",
     ],
     [
       "alíquota diferente da que a NT prevê",
@@ -558,6 +558,12 @@ describe("o que fazer — avisos de valor, alíquota e dado não conferido", () 
       nfe({ ide: "<tpAmb>2</tpAmb><finNFe>1</finNFe>" }, { cbsRate: "10.4000" }),
       "pCBS",
       "Confira se o teste usou de propósito a alíquota de 2027. Em produção, a prevista para 2026 é 0,9000%.",
+    ],
+    [
+      "alíquota de 2027 em nota de 2026",
+      nfe({}, { cbsRate: "10.4000" }),
+      "pCBS",
+      "Confira se o emitente usou de propósito a alíquota de 2027. A prevista para a data desta nota é 0,9000%.",
     ],
     [
       "bimestre adiado",

@@ -89,7 +89,7 @@ function resolveIbsCbsRequirement(
 ): Requirement {
   const { issuedAt, issuePurpose, taxRegimeCode, creditNoteType, debitNoteType } = context;
 
-  // NT 2025.002 v1.61, regra UB12-05: a NF-e de ajuste não pode levar o grupo.
+  // NT 2025.002 v1.62, regra UB12-05: a NF-e de ajuste não pode levar o grupo.
   if (issuePurpose === "3") {
     return WAIVED;
   }
@@ -124,7 +124,7 @@ function resolveIbsCbsRequirement(
       NOTICE_ACTIONS.divergentSources,
     );
   }
-  // NT 2025.002 v1.61, regra UB12-10, exceção 1.
+  // NT 2025.002 v1.62, regra UB12-10, exceção 1.
   if (issuePurpose === "2" || issuePurpose === "4") {
     return uncertain(
       "em nota complementar ou de devolução, a exigência depende da data de emissão da NF-e referenciada (NT 2025.002, regra UB12-10, exceção 1)",
@@ -138,7 +138,7 @@ function resolveIbsCbsRequirement(
       NOTICE_ACTIONS.mirrorSupplyInvoice,
     );
   }
-  // NT 2025.002 v1.61, regra UB12-10, exceção 2; Ato Conjunto nº 4/2026, art. 1º, § 2º.
+  // NT 2025.002 v1.62, regra UB12-10, exceção 2; Ato Conjunto nº 4/2026, art. 1º, § 2º.
   // A Tabela de Combustíveis Sujeitos à Tributação Monofásica não está em packages/dados.
   if ((item.anpProductCode ?? null) !== null) {
     return uncertain(
@@ -173,7 +173,7 @@ function resolveIbsCbsRequirement(
   return { kind: "required", issuedAt };
 }
 
-/** NT 2025.002 v1.61: exceção comum às regras UB13-30 (exceção 1) e UB13-40. */
+/** NT 2025.002 v1.62: exceção comum às regras UB13-30 (exceção 1) e UB13-40. */
 function mirrorsAnotherInvoice(context: RequirementContext): boolean {
   const { issuePurpose, creditNoteType, debitNoteType } = context;
   return (
@@ -212,7 +212,7 @@ function resolveGIbsCbsRequirement(
       NOTICE_ACTIONS.mirrorSourceInvoice,
     );
   }
-  // NT 2025.002 v1.61, regra UB13-30, exceção 2.
+  // NT 2025.002 v1.62, regra UB13-30, exceção 2.
   if (isSimplesWithoutRegime) {
     return uncertain(
       "a rejeição 1022 não se aplica ao Simples Nacional (CRT=1) sem tpRegimeIBSCBS (NT 2025.002, regra UB13-30, exceção 2); confira se o grupo do Simples (gTribSN) é devido",
@@ -279,7 +279,7 @@ function buildMissingIbsCbsMessage(itemNumber: number, issuedAt: IsoDate): strin
     issuedAt < NON_ICMS_MANDATORY_DATE
       ? " Ressalva: se o emitente não é contribuinte do ICMS, a obrigação só começa em 01/12/2026."
       : "";
-  return `Item ${itemNumber}: grupo IBSCBS ausente no XML da NF-e. Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1115 ainda não está ativa em produção (NT 2025.002 v1.61), por isso a SEFAZ pode autorizar a nota mesmo assim.${nonIcmsCaveat}`;
+  return `Item ${itemNumber}: grupo IBSCBS ausente no XML da NF-e. Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1115 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a SEFAZ pode autorizar a nota mesmo assim.${nonIcmsCaveat}`;
 }
 
 function toNotice(
@@ -475,7 +475,7 @@ function evaluateGroupRule(
     problem: `grupo ${rule.group} (${rule.purpose}) ausente, embora ${code} o exija.`,
     consequence:
       rule.group === "gIBSCBSMono"
-        ? "Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1116 ainda não está ativa em produção (NT 2025.002 v1.61), por isso a SEFAZ pode autorizar a nota mesmo assim."
+        ? "Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1116 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a SEFAZ pode autorizar a nota mesmo assim."
         : describeRejection(rule.missing),
     isMissing: true,
     action: FINDING_ACTIONS.missingGroup(actionDetail),

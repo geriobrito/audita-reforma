@@ -40,7 +40,7 @@ describe("@audita-reforma/web — base legal com link", () => {
     expect(renderText("LC 214/2025, art. 60, § 1º")).toBe(
       '<a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art60" target="_blank" rel="noopener noreferrer">LC 214/2025, art. 60<span class="sr-only"> (abre em nova aba)</span></a>, § 1º',
     );
-    expect(renderText("NT 2025.002 v1.61")).toContain(">NT 2025.002 v1.61 (PDF)<span");
+    expect(renderText("NT 2025.002 v1.62")).toContain(">NT 2025.002 v1.62 (PDF)<span");
     expect(renderText("IT 2025.002 v1.80")).toContain(">IT 2025.002 v1.80 (planilha)<span");
   });
 

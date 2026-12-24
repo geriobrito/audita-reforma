@@ -1,9 +1,9 @@
 import { canonicalStringify } from "./parsers.mjs";
 
 /** Tabelas comparadas pelo robô, na ordem em que aparecem no PR. */
-export const REPORTED_TABLES = ["cst", "cClassTrib", "cCredPres", "pCBS"];
+export const REPORTED_TABLES = ["cst", "cClassTrib", "cCredPres", "pCBS", "pRedutor"];
 
-/** Chave do registro: o código ou, na tabela de alíquotas da CBS, o ano. */
+/** Chave do registro: o código ou, nas tabelas da CBS por ano, o ano. */
 function recordKey(record) {
   return record.code ?? String(record.year);
 }
@@ -22,7 +22,7 @@ function formatScalar(value, maxLength = 72) {
 }
 
 function recordLabel(record) {
-  const raw = record.name ?? record.description ?? record.rateText ?? "";
+  const raw = record.name ?? record.description ?? record.rateText ?? record.reductionText ?? "";
   const oneLine = String(raw).replace(/\s+/g, " ").trim();
   return oneLine.length > 90 ? `${oneLine.slice(0, 89)}…` : oneLine;
 }

@@ -1,12 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { diffTableRecords } from "../scripts/diff-tables.mjs";
-import { parseCbsRateRows } from "../scripts/parsers.mjs";
+import { parseCbsRateRows, parseGovPurchaseReductionRows } from "../scripts/parsers.mjs";
 
 const text = (value: string) => ({ type: "s", value });
 const number = (value: string) => ({ type: "", value });
 const EMPTY = number("");
 const TITLE = { A: text("Aliquota da CBS"), B: EMPTY };
-const HEADER = { A: text("Ano"), B: text("Alíquota") };
+const HEADER = {
+  A: text("Ano"),
+  B: text("Alíquota a ser informada nos Documentos Fiscais"),
+  C: text("Base Legal"),
+  D: text("Data de atualização"),
+};
+const REDUCTION_HEADER = {
+  A: text("Data de início"),
+  B: text("Redutor para compras governamentais"),
+  C: text("Base legal"),
+  D: text("Data de atualização"),
+};
 
 function parse(...rows: readonly object[]) {
   return parseCbsRateRows([TITLE, HEADER, ...rows], "fonte-sintetica");
@@ -24,6 +35,17 @@ describe("parseCbsRateRows", () => {
       [2027, 1_040],
     ]);
     expect(entries[1]?.validity).toEqual({ start: "2027-01-01", end: "2027-12-31" });
+  });
+
+  it("guarda a base legal e a data de atualização, ou null quando a célula vem vazia", () => {
+    const entries = parse(
+      { A: number("2026"), B: number("0.009"), C: text("art. 346"), D: EMPTY },
+      { A: number("2027"), B: number("0.104"), C: EMPTY, D: number("46371") },
+    );
+    expect(entries).toMatchObject([
+      { legalBasis: "art. 346", sourceUpdatedAt: null },
+      { legalBasis: null, sourceUpdatedAt: "2026-12-15" },
+    ]);
   });
 
   it("mantém sem número o ano que aguarda legislação", () => {
@@ -44,7 +66,7 @@ describe("parseCbsRateRows", () => {
         { A: number("2027"), B: number("0.105") },
       ],
     ],
-    ["coluna nova", [{ A: number("2027"), B: number("0.104"), C: text("exceto combustíveis") }]],
+    ["coluna nova", [{ A: number("2027"), B: number("0.104"), E: text("exceto combustíveis") }]],
     ["nenhum ano", []],
   ])("interrompe a importação: %s", (_label, rows) => {
     expect(() => parse(...rows)).toThrow();
@@ -52,6 +74,10 @@ describe("parseCbsRateRows", () => {
 
   it("interrompe a importação sem o cabeçalho esperado", () => {
     expect(() => parseCbsRateRows([TITLE], "fonte-sintetica")).toThrow(/Cabeçalho/);
+    // Leiaute da v1.00, só com duas colunas: a troca de formato nunca passa em silêncio.
+    const oldHeader = { A: text("Ano"), B: text("Alíquota") };
+    const row = { A: number("2027"), B: number("0.104") };
+    expect(() => parseCbsRateRows([TITLE, oldHeader, row], "fonte-sintetica")).toThrow(/Cabeçalho/);
   });
 
   it("o robô compara os registros pelo ano", () => {
@@ -64,5 +90,40 @@ describe("parseCbsRateRows", () => {
     expect(diff.added).toEqual([{ code: "2028", label: "aguarda legislação" }]);
     expect(diff.changed[0]?.code).toBe("2027");
     expect(diff.changed[0]?.fields).toContainEqual({ path: "rateBps", before: null, after: 1_040 });
+  });
+});
+
+describe("parseGovPurchaseReductionRows", () => {
+  const parseReduction = (...rows: readonly object[]) =>
+    parseGovPurchaseReductionRows([TITLE, REDUCTION_HEADER, ...rows], "fonte-sintetica");
+
+  it("converte o redutor em pontos-base exatos, com vigência só no próprio ano", () => {
+    const [entry] = parseReduction({
+      A: number("2027"),
+      B: number("0.39700000000000002"),
+      C: text("Resolução"),
+      D: number("46371"),
+    });
+    expect(entry).toEqual({
+      year: 2027,
+      reductionBps: 3_970,
+      reductionText: "0.39700000000000002",
+      legalBasis: "Resolução",
+      sourceUpdatedAt: "2026-12-15",
+      validity: { start: "2027-01-01", end: "2027-12-31" },
+      sourceId: "fonte-sintetica",
+    });
+  });
+
+  it("interrompe a importação com data no lugar do ano ou cabeçalho da outra tabela", () => {
+    expect(() => parseReduction({ A: number("46388"), B: number("0.397") })).toThrow(/Ano inválido/);
+    expect(() =>
+      parseGovPurchaseReductionRows([HEADER, { A: number("2027"), B: number("0.397") }], "x"),
+    ).toThrow(/Cabeçalho/);
+  });
+
+  it("o robô mostra o texto do redutor no resumo", () => {
+    const added = diffTableRecords([], parseReduction({ A: number("2027"), B: number("0.397") }));
+    expect(added.added).toEqual([{ code: "2027", label: "0.397" }]);
   });
 });

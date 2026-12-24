@@ -12,7 +12,7 @@ const MEI_BAN_DATE = "2026-10-30";
 /** Efeitos do art. 106, § 1º, V, da Resolução CGSN nº 140 (redação da Resolução CGSN nº 190). */
 const MEI_WAIVER_DATE = "2027-01-01";
 /**
- * Produção da rejeição 1307 no cronograma da NT 2025.002 v1.61. A própria regra UB12-05 diz
+ * Produção da rejeição 1307 no cronograma da NT 2025.002 v1.62. A própria regra UB12-05 diz
  * "implementação futura para produção", sem data.
  */
 const REJECTION_1307_SCHEDULED_DATE = "2027-04-26";
@@ -111,8 +111,8 @@ function resolveUndueStatus(context: RequirementContext): UndueStatus {
 function explainAdjustment(issuedAt: IsoDate): string {
   const rule = "A NT 2025.002 (regra UB12-05) trata o grupo como indevido na NF-e de ajuste.";
   return issuedAt < REJECTION_1307_SCHEDULED_DATE
-    ? `${rule} A rejeição 1307 ainda não está ativa em produção (NT 2025.002 v1.61), por isso a presença do grupo, sozinha, não impede a autorização da nota.`
-    : `${rule} A NT 2025.002 v1.61 se contradiz sobre a rejeição 1307: o cronograma prevê produção em 26/04/2027, mas a regra diz "implementação futura para produção". Confirme no Portal da NF-e se ela já está ativa.`;
+    ? `${rule} A rejeição 1307 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a presença do grupo, sozinha, não impede a autorização da nota.`
+    : `${rule} A NT 2025.002 v1.62 se contradiz sobre a rejeição 1307: o cronograma prevê produção em 26/04/2027, mas a regra diz "implementação futura para produção". Confirme no Portal da NF-e se ela já está ativa.`;
 }
 
 function explainMei(issuedAt: IsoDate): string {

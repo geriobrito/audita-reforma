@@ -213,13 +213,16 @@ describe("CR004 e CR005 — fundamentação de cada achado", () => {
   it("cita o art. 473 só no aviso de alíquota de compra governamental", () => {
     const ide =
       "<finNFe>1</finNFe><gCompraGov><tpEnteGov>1</tpEnteGov><pRedutor>25.0000</pRedutor><tpOperGov>1</tpOperGov></gCompraGov>";
-    const rateNotice = (options: Options) =>
-      audit(buildGIbsCbs(), options).notices.find((notice) => notice.group === "pCBS")?.message;
+    const rateMessage = (options: Options) => {
+      const { findings, notices } = audit(buildGIbsCbs(), options);
+      const finding = findings.find(({ field }) => field.endsWith(".pCBS"));
+      return (finding ?? notices.find((notice) => notice.group === "pCBS"))?.message;
+    };
 
-    expect(rateNotice({ issuedAt: "2027-03-01T12:00:00-04:00", ide })).toMatch(
+    expect(rateMessage({ issuedAt: "2027-03-01T12:00:00-04:00", ide })).toMatch(
       /art(s)?\. .*473/,
     );
-    expect(rateNotice({ issuedAt: "2027-03-01T12:00:00-04:00" })).not.toContain("art. 473");
+    expect(rateMessage({ issuedAt: "2027-03-01T12:00:00-04:00" })).not.toContain("art. 473");
   });
 
   it("cita o artigo do crédito presumido deduzido de vIBS, conforme o código", () => {

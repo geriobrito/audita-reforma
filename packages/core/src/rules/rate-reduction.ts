@@ -15,7 +15,7 @@ interface ReductionValidations {
   readonly wrongEffectiveRate: NtValidation;
 }
 
-/** NT 2025.002 v1.61, grupo UB. */
+/** NT 2025.002 v1.62, grupo UB. */
 const REDUCTION_VALIDATIONS: Record<TaxSliceName, ReductionValidations> = {
   gIBSUF: {
     notAllowed: { rejection: "1032", rule: "UB26-10" },

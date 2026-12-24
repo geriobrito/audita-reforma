@@ -53,13 +53,13 @@ describe("listagem de arquivos vigentes do Portal da NF-e", () => {
   });
 
   it("avisa quando a tabela do catálogo passa para Vigência expirada", () => {
-    const old = CATALOG.at(-1)!;
+    const old = CATALOG.find(({ title }) => title.includes("IT 2026.002"))!;
     const next = { id: "NOVA+tabela/1=", title: "Tabela de Alíquotas da CBS - Publicada em 10/01/2027" };
-    const result = compare(page([...CATALOG.slice(0, -1), next], [old]));
+    const result = compare(page([...CATALOG.filter((file) => file !== old), next], [old]));
     expect(result.hasNews).toBe(true);
     expect(result.outdated.map((workbook: { readonly key: string }) => workbook.key)).toEqual(["cbsRateWorkbook"]);
     const report = formatListingReport(result, OFFICIAL_LISTING_URL);
-    expect(report).toContain("`pCBS`: IT 2026.002 v.1.00 - Aliquotas da CBS.xlsx");
+    expect(report).toContain("`pCBS`: IT 2026.002 v.2.00 - Aliquotas da CBS.xlsx");
     expect(report).toContain(
       "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=NOVA+tabela/1=",
     );

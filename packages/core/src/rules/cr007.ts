@@ -11,7 +11,7 @@ import type {
 } from "../types.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { buildCr007LegalBasis, findLegalActTitle } from "./legal-basis.js";
-import { findStatutoryRate } from "./legal-rates.js";
+import { findAccepted2027Rate, findStatutoryRate } from "./legal-rates.js";
 import type { StatutoryRate } from "./legal-rates.js";
 import { POSTPONED_RATES_MESSAGE, isInPostponedPeriod } from "./postponement.js";
 import { getSimplesModality, getSimplesPeriod, isOrdinarySupply } from "./simples-regime.js";
@@ -186,7 +186,7 @@ function findLegalRate(
 }
 
 /**
- * NT 2025.002 v1.61: notas em que a SEFAZ não confere a alíquota contra a do ano de emissão. Até
+ * NT 2025.002 v1.62: notas em que a SEFAZ não confere a alíquota contra a do ano de emissão. Até
  * 2026, a regra da CBS (UB56-10) dispensa menos casos que as do IBS; a partir de 2027 (UB56-20),
  * dispensa os mesmos, além do Simples Nacional com excesso de sublimite.
  */
@@ -221,21 +221,35 @@ interface RateMismatch {
   readonly declaredScale4: number;
   readonly legal: LegalRate;
   readonly document: ParsedNfeDocumentMeta;
+  readonly issuedAt: IsoDate;
   readonly year: string;
 }
 
 /**
- * É erro só quando a alíquota está confirmada e nada dispensa a conferência. Em homologação, a NT
- * aceita em 2026 também as alíquotas de 2027. Código da tabela oficial "Sem alíquota" que não é de
+ * A nota traz a alíquota de 2027 no período em que a NT aceita as dos dois anos. A tributação
+ * regular fica de fora: a alíquota do item continua tendo de ser zero (exceção 1 das regras).
+ */
+function isAccepted2027Rate({ context, rates, declaredScale4, issuedAt }: RateMismatch): boolean {
+  return (
+    context.classTrib?.flags.regularTaxation !== true &&
+    declaredScale4 === findAccepted2027Rate(rates.name, issuedAt)
+  );
+}
+
+/**
+ * É erro só quando a alíquota está confirmada e nada dispensa a conferência. Até 28/02/2027, a NT
+ * aceita também as alíquotas de 2027. Código da tabela oficial "Sem alíquota" que não é de
  * tributação regular não tem alíquota inequívoca.
  */
-function isRateError({ context, rates, legal, document, year }: RateMismatch): boolean {
+function isRateError(mismatch: RateMismatch): boolean {
+  const { context, rates, legal, document, year } = mismatch;
   const isRateTypeKnown =
     context.classTrib?.rateType === "Padrão" || context.classTrib?.flags.regularTaxation === true;
   return (
     legal.isConfirmed &&
     isRateTypeKnown &&
     document.environmentType !== "2" &&
+    !isAccepted2027Rate(mismatch) &&
     !isExemptFromRateValidation(rates.tag, document, year)
   );
 }
@@ -273,6 +287,21 @@ function buildRateFinding(mismatch: RateMismatch): AuditFinding {
   };
 }
 
+/** Onde a NT manda aceitar as alíquotas dos dois anos. */
+const ACCEPTANCE_SOURCES: Record<RateTag, string> = {
+  pIBSUF: "regra UB18-10, exceção 4",
+  pIBSMun: "regra UB37-10, exceção 4",
+  pCBS: "cronograma, Observação 1, e regra UB56-20, exceção 7",
+};
+
+function describeAccepted2027Rate(tag: RateTag, year: string): string {
+  const law = year === "2026" ? "A lei fixa 0,1% de IBS e 0,9% de CBS para 2026, mas a" : "A";
+  const acceptance = `É a alíquota de 2027. ${law} NT 2025.002 v1.62 manda aceitar as alíquotas de 2026 e as de 2027 em nota emitida até 28/02/2027 (${ACCEPTANCE_SOURCES[tag]}).`;
+  return tag === "pCBS"
+    ? `${acceptance} A regra UB56-10, própria da CBS de 2026, não foi reescrita e ainda pede 0,9% (rejeição 1037).`
+    : acceptance;
+}
+
 function buildRateNotice(mismatch: RateMismatch): AuditNotice {
   const { context, rates, legal, document, year } = mismatch;
   const { rejection, rule } = getValidation(rates, document, year);
@@ -281,7 +310,7 @@ function buildRateNotice(mismatch: RateMismatch): AuditNotice {
     legal.rateScale4,
     legal.article !== null ? "legislação" : "NT 2025.002",
   );
-  let consequence = `Confira: a SEFAZ pode rejeitar a nota (rejeição ${rejection}, NT 2025.002 v1.61, regra ${rule}).`;
+  let consequence = `Confira: a SEFAZ pode rejeitar a nota (rejeição ${rejection}, NT 2025.002 v1.62, regra ${rule}).`;
   if (isExemptFromRateValidation(rates.tag, document, year)) {
     consequence = `A regra ${rule} da NT 2025.002 não se aplica a esta finalidade ou regime.`;
     action = NOTICE_ACTIONS.exemptRate;
@@ -289,6 +318,9 @@ function buildRateNotice(mismatch: RateMismatch): AuditNotice {
     consequence =
       "A nota é de homologação (tpAmb = 2), ambiente que em 2026 aceita também as alíquotas de 2027.";
     action = NOTICE_ACTIONS.testEnvironmentRate(legal.rateScale4);
+  } else if (isAccepted2027Rate(mismatch)) {
+    consequence = describeAccepted2027Rate(rates.tag, year);
+    action = NOTICE_ACTIONS.accepted2027Rate(legal.rateScale4);
   } else if (isConcentratedPurchase(document, year)) {
     consequence += GOV_PURCHASE_EXCEPTION;
     action = NOTICE_ACTIONS.govPurchaseRate(context.ofTax, legal.rateScale4);
@@ -392,7 +424,7 @@ function buildReductionNotice(reason: string, action: string): AuditNotice {
 /**
  * Excesso de sublimite sem regime regular (CRT 2, sem tpRegimeIBSCBS): a NT 2026.005 (item 2.3)
  * manda zerar a CBS de gIBSCBS, que vai em gTribSN. É aviso porque a rejeição 1037 não se aplica
- * (NT 2025.002 v1.61, regra UB56-20, exceção 4) e não há outra.
+ * (NT 2025.002 v1.62, regra UB56-20, exceção 4) e não há outra.
  */
 function buildExcessCbsNotice(itemNumber: number, declaredScale4: number): AuditNotice {
   return {
@@ -412,7 +444,9 @@ export interface Cr007Evaluation {
 
 /**
  * CR007 — Compara as alíquotas nominais (pIBSUF, pIBSMun e pCBS) com a lei e com a tabela oficial
- * de alíquotas da CBS (IT 2026.002). A divergência é erro nas notas de 2026 e aviso nas demais. O
+ * de alíquotas da CBS (IT 2026.002). A divergência é erro nas notas de 2026 e, na CBS, também de
+ * 01/03 a 31/12/2027, porque a tabela traz o número. Nas demais, é aviso, assim
+ * como a alíquota de 2027 em nota de 2026, que a NT manda aceitar. O
  * que não tem valor oficial a comparar gera um único aviso por nota.
  */
 export function evaluateCr007(nfe: ParsedNfe): Cr007Evaluation {
@@ -470,7 +504,15 @@ export function evaluateCr007(nfe: ParsedNfe): Cr007Evaluation {
         declaredScale4 === 0 &&
         (details.hasCbsAlcZfm || details.hasCbsTransition408);
       if (declaredScale4 !== legal.rateScale4 && !isAllowedZero) {
-        const mismatch = { context, rates, declaredScale4, legal, document: nfe.document, year };
+        const mismatch = {
+          context,
+          rates,
+          declaredScale4,
+          legal,
+          document: nfe.document,
+          issuedAt,
+          year,
+        };
         if (isRateError(mismatch)) {
           findings.push(buildRateFinding(mismatch));
         } else {
