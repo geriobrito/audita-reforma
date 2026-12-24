@@ -32,7 +32,7 @@ describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas
     expect(result.findings).toHaveLength(1);
     expect(result.findings[0]?.ruleCode).toBe("CR001");
     expect(result.findings[0]?.itemNumber).toBe(1);
-    expect(result.findings[0]?.legalBasis.technicalNote).toContain("NT 2025.002 v1.61");
+    expect(result.findings[0]?.legalBasis.technicalNote).toContain("NT 2025.002 v1.62");
     expect(result.findings[0]?.legalBasis.articles.join(" ")).not.toContain("art. 62");
 
     // CST 000 exige tributação: ausência de gIBSCBS também dispara CR001
@@ -156,7 +156,7 @@ describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas
   </infNFe>
 </NFe>`;
     const govRes = auditNfeXml(govXml);
-    expect(govRes.findings).toEqual([]); // Note também: vBCIBSCBS omitido é aceito na v1.60/v1.61!
+    expect(govRes.findings).toEqual([]); // Note também: vBCIBSCBS omitido é aceito desde a v1.60!
 
     // Crédito presumido com indDeduzCredPres = 1 (código "04" na tabela oficial): vIBS = vIBSUF + vIBSMun - vCredPres
     const credPresXml = `<?xml version="1.0" encoding="UTF-8"?>

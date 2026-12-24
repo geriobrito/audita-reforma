@@ -3,7 +3,7 @@ import { getManifest } from "@audita-reforma/dados";
 /**
  * Links das citações legais. As URLs vêm só desta lista e do manifesto de packages/dados, nunca do
  * XML da nota. Citação fora da lista continua como texto: não se monta URL sem conferir.
- * Endereços abertos e conferidos em 22 e 23/12/2026.
+ * Endereços abertos e conferidos de 22 a 24/12/2026.
  */
 
 /** O que o link entrega: página que abre no navegador ou arquivo que ele baixa. */
@@ -75,7 +75,7 @@ const portalFile = (id: string): string =>
 /** O Portal dá um endereço a cada versão: só a versão conferida vira link. */
 const TECHNICAL_NOTES: Readonly<Record<string, { readonly version: string; readonly url: string }>> =
   {
-    "2025.002": { version: "1.61", url: portalFile("YtdheW9Fohk=") },
+    "2025.002": { version: "1.62", url: portalFile("jSbrC2dPO8M=") },
     "2026.005": { version: "1.01", url: portalFile("zSgnErINMF8=") },
   };
 

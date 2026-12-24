@@ -97,7 +97,7 @@ const SCENARIOS: ReadonlyArray<{
     findings: [],
     notices: ["gTribCompraGov", "pRedutor", "pCBS"],
   },
-  // NT 2025.002 v1.61: em compra governamental, o gRed é obrigatório mesmo no CST sem redução, com
+  // NT 2025.002 v1.62: em compra governamental, o gRed é obrigatório mesmo no CST sem redução, com
   // pRedAliq zero (UB26-20 e UB27-10); no CST com redução, vale o percentual da tabela oficial.
   {
     fixture: "nfe-compra-governamental-sem-reducao",

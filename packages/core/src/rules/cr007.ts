@@ -186,7 +186,7 @@ function findLegalRate(
 }
 
 /**
- * NT 2025.002 v1.61: notas em que a SEFAZ não confere a alíquota contra a do ano de emissão. Até
+ * NT 2025.002 v1.62: notas em que a SEFAZ não confere a alíquota contra a do ano de emissão. Até
  * 2026, a regra da CBS (UB56-10) dispensa menos casos que as do IBS; a partir de 2027 (UB56-20),
  * dispensa os mesmos, além do Simples Nacional com excesso de sublimite.
  */
@@ -281,7 +281,7 @@ function buildRateNotice(mismatch: RateMismatch): AuditNotice {
     legal.rateScale4,
     legal.article !== null ? "legislação" : "NT 2025.002",
   );
-  let consequence = `Confira: a SEFAZ pode rejeitar a nota (rejeição ${rejection}, NT 2025.002 v1.61, regra ${rule}).`;
+  let consequence = `Confira: a SEFAZ pode rejeitar a nota (rejeição ${rejection}, NT 2025.002 v1.62, regra ${rule}).`;
   if (isExemptFromRateValidation(rates.tag, document, year)) {
     consequence = `A regra ${rule} da NT 2025.002 não se aplica a esta finalidade ou regime.`;
     action = NOTICE_ACTIONS.exemptRate;
@@ -392,7 +392,7 @@ function buildReductionNotice(reason: string, action: string): AuditNotice {
 /**
  * Excesso de sublimite sem regime regular (CRT 2, sem tpRegimeIBSCBS): a NT 2026.005 (item 2.3)
  * manda zerar a CBS de gIBSCBS, que vai em gTribSN. É aviso porque a rejeição 1037 não se aplica
- * (NT 2025.002 v1.61, regra UB56-20, exceção 4) e não há outra.
+ * (NT 2025.002 v1.62, regra UB56-20, exceção 4) e não há outra.
  */
 function buildExcessCbsNotice(itemNumber: number, declaredScale4: number): AuditNotice {
   return {

@@ -74,8 +74,8 @@ Avisos `NOT_CHECKED` que não dependem de uma regra:
 - **Data de emissão (`dhEmi`):** ausente, ilegível ou inexistente no calendário. Sem ela, a vigência de `CST` e `cClassTrib` não é conferida.
 - **Redutor de compra governamental (`pRedutor`):** diferente de 39,7% em notas emitidas de 01/03 a 31/12/2027 (Resolução do Senado Federal nº 61/2026, art. 2º). É aviso porque a compra pode estar nas exceções do art. 472, parágrafo único, da LC 214/2025: compra presencial com dispensa de licitação ou alíquota nacionalmente uniforme. A terceira exceção, do Simples Nacional e do MEI, é reconhecida pelo `CRT`: fornecedor fora do regime regular fica sem a comparação. De 2028 em diante, o redutor recebe aviso de não conferido, porque é fixado ano a ano e ainda não há percentual publicado; o de 2027 não é reutilizado.
 - **Percentual de diferimento (`pDif`):** informado em `CST` que exige diferimento (510 e 515). As tabelas oficiais e a NT não trazem o percentual, e 100% não é presumido, porque o art. 138, § 3º, da LC 214/2025 limita o diferimento a uma parcela dos insumos. O cálculo usa o percentual da nota, e o aviso o mostra, um por item.
-- **Redução da base (`gRedBC`):** grupo presente, mesmo vazio. A NT 2025.002 v1.61 só o admite na venda ou revenda de bens de capital usados, e o valor depende do valor líquido e do ano de aquisição do bem (LC 214/2025, arts. 406 e 407), que estão em outra nota. O cálculo usa a redução da nota, e o aviso a mostra, um por item. As rejeições 1308 a 1312 ainda não são apontadas.
-- **`gRed` em compra governamental:** a NT 2025.002 v1.61 o exige mesmo em `CST` sem redução, com `pRedAliq` zero (regras UB26-20 e UB27-10, e equivalentes do Município e da CBS), e isso não gera achado. Em `CST` com redução, `pRedAliq` segue o percentual da tabela oficial, e zero é divergência.
+- **Redução da base (`gRedBC`):** grupo presente, mesmo vazio. A NT 2025.002 v1.62 só o admite na venda ou revenda de bens de capital usados, e o valor depende do valor líquido e do ano de aquisição do bem (LC 214/2025, arts. 406 e 407), que estão em outra nota. O cálculo usa a redução da nota, e o aviso a mostra, um por item. As rejeições 1308 a 1312 ainda não são apontadas.
+- **`gRed` em compra governamental:** a NT 2025.002 v1.62 o exige mesmo em `CST` sem redução, com `pRedAliq` zero (regras UB26-20 e UB27-10, e equivalentes do Município e da CBS), e isso não gera achado. Em `CST` com redução, `pRedAliq` segue o percentual da tabela oficial, e zero é divergência.
 
 ### Simples Nacional e MEI
 
@@ -128,7 +128,7 @@ Sem alíquota oficial para comparar, a nota recebe um único aviso e fica, no m�
 
 ### Notas de 01/01 a 28/02/2027 (texto provisório)
 
-O calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado em 21/12/2026 adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS, e a NT 2025.002 v1.61 ainda traz para 2027 alíquotas diferentes das de 2026. Por isso, nesse bimestre:
+O calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado em 21/12/2026 adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS, e a NT 2025.002 v1.62 manda aceitar até 28/02/2027 tanto as alíquotas de 2026 quanto as de 2027. Por isso, nesse bimestre:
 
 - nenhuma alíquota nominal é comparada, e a nota tributada recebe um único aviso, com essa explicação;
 - importação sem `IBSCBS` e monofásica sem `gIBSCBSMono` geram aviso, e não erro. A partir de 01/03/2027, são erro;
@@ -195,7 +195,7 @@ Cada achado e cada aviso traz em `action` o que fazer. No achado, é a correçã
 
 Achado ou aviso sem tributo próprio, como código inválido ou grupo ausente, atinge os dois. `getFindingScope(finding)` e `getNoticeScope(notice)` dizem que tributo cada um atinge e se ele é da nota inteira. `recalculatedCents` é `null` quando algum item não foi recalculado.
 
-Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 2025.002 v1.61** (NF-e), Anexo I dos leiautes 1.01 e 1.02 (NFS-e) e tabelas oficiais embarcadas em `@audita-reforma/dados`.
+Fundamentação normativa: **LC 214/2025 (com redação da LC 227/2026)**, **NT 2025.002 v1.62** (NF-e), Anexo I dos leiautes 1.01 e 1.02 (NFS-e) e tabelas oficiais embarcadas em `@audita-reforma/dados`.
 
 ## Escopo e aviso importante
 

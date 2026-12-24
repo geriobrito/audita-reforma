@@ -142,7 +142,7 @@ export interface ParsedIbsTotSlice {
 }
 
 export interface ParsedIbsCbsTotals {
-  /** Opcional a partir da NT 2025.002 v1.60/v1.61. */
+  /** Opcional a partir da NT 2025.002 v1.60. */
   readonly baseCents: number | null;
   readonly ibs: {
     readonly uf: ParsedIbsTotSlice;

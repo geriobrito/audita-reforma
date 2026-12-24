@@ -20,13 +20,13 @@ export const TOLERANCE_CENTS = 1;
 
 export type TaxSliceName = "gIBSUF" | "gIBSMun" | "gCBS";
 
-const DEFAULT_NOTE = "NT 2025.002 v1.61";
+const DEFAULT_NOTE = "NT 2025.002 v1.62";
 
 /** Regra de validação da nota técnica e código da rejeição correspondente. */
 export interface NtValidation {
   readonly rejection: string;
   readonly rule: string;
-  /** Nota técnica da regra (padrão: NT 2025.002 v1.61). */
+  /** Nota técnica da regra (padrão: NT 2025.002 v1.62). */
   readonly note?: string;
 }
 

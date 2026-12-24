@@ -29,7 +29,7 @@ export function ValueCards() {
           <h2 className="value-card__title">Fundamentação legal</h2>
           <p className="value-card__text">
             Cada divergência traz a base normativa verificada na{" "}
-            <strong>LC 214/2025 (com redação da LC 227/2026)</strong>, NT 2025.002 v1.61 e versão
+            <strong>LC 214/2025 (com redação da LC 227/2026)</strong>, NT 2025.002 v1.62 e versão
             das tabelas oficiais vigentes.
           </p>
         </article>

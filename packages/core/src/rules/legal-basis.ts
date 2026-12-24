@@ -62,7 +62,7 @@ export function buildCr001LegalBasis(
     legislation: LC_CONSOLIDATED,
     articles,
     technicalNote:
-      "NT 2025.002 v1.61 — Grupo UB (det/imposto/IBSCBS), regras de presença dos grupos (UB12, UB13, UB68, UB82a, UB112, UB116 e UB131); NT 2026.005 v1.01",
+      "NT 2025.002 v1.62 — Grupo UB (det/imposto/IBSCBS), regras de presença dos grupos (UB12, UB13, UB68, UB82a, UB112, UB116 e UB131); NT 2026.005 v1.01",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
   return applyTableReference(basis, reference);
@@ -76,7 +76,7 @@ export function buildUndueIbsCbsLegalBasis(): LegalBasis {
       "LC 214/2025, art. 60, § 1º (o valor de IBS e CBS consignado no documento fiscal constitui confissão do valor devido)",
       "LC 214/2025, art. 60, §§ 3º e 6º (forma, conteúdo e idoneidade do documento fiscal eletrônico)",
     ],
-    technicalNote: "NT 2025.002 v1.61, regra UB12-05 (rejeição 1307)",
+    technicalNote: "NT 2025.002 v1.62, regra UB12-05 (rejeição 1307)",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
 }
@@ -104,7 +104,7 @@ export function buildCr002LegalBasis(): LegalBasis {
       "LC 214/2025, art. 60, caput, §§ 3º e 6º",
       "LC 214/2025, art. 341-G, IV e XIII (incluído pela LC 227/2026, art. 174)",
     ],
-    technicalNote: "NT 2025.002 v1.61 e IT 2025.002 v1.80 — Tabela CST IBS/CBS",
+    technicalNote: "NT 2025.002 v1.62 e IT 2025.002 v1.80 — Tabela CST IBS/CBS",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
     ...(officialTable ? { officialTable } : {}),
   };
@@ -122,7 +122,7 @@ export function buildCr003LegalBasis(specificArticle?: string | null): LegalBasi
   return {
     legislation: LC_CONSOLIDATED,
     articles,
-    technicalNote: "NT 2025.002 v1.61 e IT 2025.002 v1.80 — Tabela cClassTrib IBS/CBS",
+    technicalNote: "NT 2025.002 v1.62 e IT 2025.002 v1.80 — Tabela cClassTrib IBS/CBS",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
     ...(officialTable ? { officialTable } : {}),
   };
@@ -282,7 +282,7 @@ export function buildCr004LegalBasis(reference?: TaxLegalReference): LegalBasis 
   const basis: LegalBasis = {
     legislation: LC_CONSOLIDATED,
     articles: reference ? listTaxArticles("CBS", reference) : CR004_CATALOG_ARTICLES,
-    technicalNote: "NT 2025.002 v1.61 — Cálculo de gCBS (gRed, gDif, gDevTrib e vCBS)",
+    technicalNote: "NT 2025.002 v1.62 — Cálculo de gCBS (gRed, gDif, gDevTrib e vCBS)",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
   return applyTableReference(basis, reference ?? {});
@@ -293,7 +293,7 @@ export function buildCr005LegalBasis(reference?: TaxLegalReference): LegalBasis 
   const basis: LegalBasis = {
     legislation: LC_CONSOLIDATED,
     articles: reference ? listTaxArticles("IBS", reference) : CR005_CATALOG_ARTICLES,
-    technicalNote: "NT 2025.002 v1.61 — Cálculo de gIBSUF, gIBSMun (gRed, gDif, gDevTrib e valores) e vIBS",
+    technicalNote: "NT 2025.002 v1.62 — Cálculo de gIBSUF, gIBSMun (gRed, gDif, gDevTrib e valores) e vIBS",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
   return applyTableReference(basis, reference ?? {});
@@ -322,7 +322,7 @@ export function buildCr007LegalBasis(reference?: NominalRateReference): LegalBas
   const basis: LegalBasis = {
     legislation: LC_CONSOLIDATED,
     articles: [...rateArticles, TAX_ARTICLES.declaration],
-    technicalNote: `NT 2025.002 v1.61, ${reference ? `regra ${reference.rule}` : "regras UB18-10, UB18-20, UB37-10, UB37-20, UB56-10 e UB56-20"}`,
+    technicalNote: `NT 2025.002 v1.62, ${reference ? `regra ${reference.rule}` : "regras UB18-10, UB18-20, UB37-10, UB37-20, UB56-10 e UB56-20"}`,
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
   const usesRateTable = !reference || (reference.tax === "CBS" && reference.article !== null);
@@ -339,7 +339,7 @@ const SIMPLES_TOTAL_RULES = "NT 2026.005 v1.01, regras W59h-10, W59h-20, W59i-10
 
 /** Fundamentação da CR006. Sem referência (catálogo de regras), cita as duas notas técnicas. */
 export function buildCr006LegalBasis(reference?: TotalRuleReference): LegalBasis {
-  const totals = "NT 2025.002 v1.61 — Totalização em total/IBSCBSTot";
+  const totals = "NT 2025.002 v1.62 — Totalização em total/IBSCBSTot";
   return {
     legislation: LC_CONSOLIDATED,
     articles: [

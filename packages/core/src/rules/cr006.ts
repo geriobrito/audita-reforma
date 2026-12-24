@@ -41,7 +41,7 @@ export function compareTotalField(
 /**
  * CR006 — Exige total/IBSCBSTot quando algum item tem IBSCBS e confere os totalizadores contra a
  * soma exata dos itens: tributos, vDif, vDevTrib, crédito presumido e estorno de crédito. Grupo de
- * total ausente conta como zero; só vBCIBSCBS é opcional (NT 2025.002 v1.60/v1.61).
+ * total ausente conta como zero; só vBCIBSCBS é opcional (NT 2025.002, desde a v1.60).
  */
 export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
   const itemsWithDetails = nfe.items.filter((item) => item.ibsCbs?.details !== null && item.ibsCbs !== null);
@@ -141,7 +141,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
 
   const checks: Array<AuditFinding | null> = [];
 
-  // vBCIBSCBS é opcional na NT 2025.002 v1.60/v1.61 — só compara se presente
+  // vBCIBSCBS é opcional desde a NT 2025.002 v1.60 — só compara se presente
   if (totals.baseCents !== null) {
     checks.push(
       compareTotalField("IBSCBSTot.vBCIBSCBS", "da base de cálculo (vBCIBSCBS)", totals.baseCents, sumBase),

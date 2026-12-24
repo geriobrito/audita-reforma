@@ -45,7 +45,7 @@ function findLawArticleNumber(reference: string | null | undefined): string | nu
   return /^\s*Art\. (\d+)/.exec(reference ?? "")?.[1] ?? null;
 }
 
-/** NT 2025.002 v1.61: vIBS é a soma exata das parcelas declaradas. */
+/** NT 2025.002 v1.62: vIBS é a soma exata das parcelas declaradas. */
 const IBS_TOTAL_VALIDATION = { rejection: "1150", rule: "UB54a-10" } as const;
 
 /**

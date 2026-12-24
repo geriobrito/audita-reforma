@@ -21,4 +21,4 @@ export const POSTPONED_OBLIGATION_REASON =
 
 /** Texto provisório do aviso de alíquota, até o referendo e o ato da Receita Federal e do CGIBS. */
 export const POSTPONED_RATES_MESSAGE =
-  "Alíquota de IBS e CBS não conferida: o calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS, e a NT 2025.002 v1.61 ainda traz para 2027 alíquotas diferentes das de 2026. Os valores foram calculados com as alíquotas informadas na nota.";
+  "Alíquota de IBS e CBS não conferida: o calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS, e a NT 2025.002 v1.62 manda aceitar até 28/02/2027 tanto as alíquotas de 2026 quanto as de 2027. Os valores foram calculados com as alíquotas informadas na nota.";

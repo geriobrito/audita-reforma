@@ -112,8 +112,8 @@ export function FaqSection() {
               calendário de 2027 está em discussão no STF, nas ADIs 8.053 e 8.071. O acordo
               homologado em 21/12/2026 adia o início da cobrança para 01/03/2027, mas ainda depende
               de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da
-              Receita Federal e do CGIBS, e a NT 2025.002 v1.61 ainda traz para 2027 alíquotas
-              diferentes das de 2026.
+              Receita Federal e do CGIBS, e a NT 2025.002 v1.62 manda aceitar até 28/02/2027 tanto
+              as alíquotas de 2026 quanto as de 2027.
             </p>
             <p>
               Por isso, nas notas desse bimestre a alíquota não é comparada, e a nota tributada sai
