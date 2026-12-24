@@ -17,6 +17,10 @@ export const BROWSER_USER_AGENT =
 const DEFAULT_RETRY_DELAYS_MS = [2_000, 6_000];
 const MAX_REDIRECTS = 3;
 const CURL_FILE_SIZE_EXCEEDED = 63;
+const PORTAL_HEADERS = {
+  Cookie: "AspxAutoDetectCookieSupport=1",
+  "User-Agent": BROWSER_USER_AGENT,
+};
 
 /** Download recusado por segurança (domínio ou tamanho): não há nova tentativa. */
 export class BlockedDownloadError extends Error {}
@@ -34,10 +38,10 @@ export function assertOfficialUrl(url) {
   }
 }
 
-/** Endereço do redirecionamento, aceito só dentro da origem oficial. */
-function resolveRedirect(location, currentUrl) {
+/** Endereço do redirecionamento, aceito só dentro dos endereços oficiais permitidos. */
+function resolveRedirect(location, currentUrl, assertUrl = assertOfficialUrl) {
   const target = URL.canParse(location, currentUrl) ? new URL(location, currentUrl).href : location;
-  assertOfficialUrl(target);
+  assertUrl(target);
   return target;
 }
 
@@ -74,24 +78,27 @@ async function readLimitedBody(response, maxBytes) {
   return Buffer.concat(chunks);
 }
 
+/**
+ * Uma tentativa de download. O padrão é o Portal da NF-e; outro robô informa os próprios endereços
+ * permitidos em `assertUrl`, conferidos também a cada redirecionamento.
+ */
 export async function downloadWithFetch(
   sourceUrl,
   {
     fetchFn = fetch,
     maxBytes = DEFAULT_XLSX_LIMITS.maxArchiveBytes,
     timeoutMs = 45_000,
+    assertUrl = assertOfficialUrl,
+    headers = PORTAL_HEADERS,
   } = {},
 ) {
-  assertOfficialUrl(sourceUrl);
+  assertUrl(sourceUrl);
 
   const signal = AbortSignal.timeout(timeoutMs);
   let url = sourceUrl;
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects += 1) {
     const response = await fetchFn(url, {
-      headers: {
-        Cookie: "AspxAutoDetectCookieSupport=1",
-        "User-Agent": BROWSER_USER_AGENT,
-      },
+      headers,
       redirect: "manual",
       signal,
     });
@@ -99,7 +106,7 @@ export async function downloadWithFetch(
     const location = response.headers.get("location");
     if (response.status >= 300 && response.status < 400 && location !== null) {
       await response.body?.cancel();
-      url = resolveRedirect(location, url);
+      url = resolveRedirect(location, url, assertUrl);
       continue;
     }
     if (!response.ok) {

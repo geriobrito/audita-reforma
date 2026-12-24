@@ -84,6 +84,33 @@ describe("packages/dados/scripts/download.mjs", () => {
     },
   );
 
+  it("aceita outra lista de endereços só quando informada, e a confere no redirecionamento", async () => {
+    const allowed = "https://permitido.invalid/a";
+    const options = {
+      assertUrl: (url: string) => {
+        if (!url.startsWith("https://permitido.invalid/")) {
+          throw new BlockedDownloadError(url);
+        }
+      },
+      headers: { Accept: "application/json" },
+    };
+    const sent: unknown[] = [];
+    const ok = (async (_url: string, init: RequestInit) => {
+      sent.push(init.headers);
+      return new Response("ok");
+    }) as never;
+
+    expect((await downloadWithFetch(allowed, { ...options, fetchFn: ok } as never)).toString()).toBe("ok");
+    expect(sent).toEqual([{ Accept: "application/json" }]);
+    await expect(downloadWithFetch(allowed, { fetchFn: ok })).rejects.toThrow(/origem oficial/i);
+    await expect(
+      downloadWithFetch(allowed, {
+        ...options,
+        fetchFn: (async () => redirectTo(OFFICIAL_TEST_URL)) as never,
+      } as never),
+    ).rejects.toThrow(BlockedDownloadError);
+  });
+
   it("segue redirecionamento dentro do domínio oficial, com limite de saltos", async () => {
     const next = "https://www.nfe.fazenda.gov.br/portal/outro.aspx";
     const requested: string[] = [];
