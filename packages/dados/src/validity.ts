@@ -10,7 +10,7 @@ const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
  * `dFimVig` (`end`) são inclusivos. A partir do dia seguinte a `end` (`date > end`),
  * o código está fora de vigência.
  *
- * Exemplo real da tabela v1.71: códigos `220001`–`220003` possuem
+ * Exemplo real da tabela v1.80: códigos `220001`–`220003` possuem
  * `start = "2026-01-01"` e `end = "2026-01-01"` — vigentes apenas em `2026-01-01`
  * e encerrados a partir de `2026-01-02`.
  */

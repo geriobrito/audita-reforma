@@ -168,7 +168,7 @@ function findOperationReasons(nfse: ParsedNfse): readonly (OutOfScopeReason | nu
       ? {
           id: "divergentTables",
           group: "cClassTrib",
-          reason: `as tabelas oficiais divergem sobre o cClassTrib ${classTrib}: o Anexo VIII da NFS-e o indica para esse documento, e a IT 2025.002 v1.71, só para a DeRE`,
+          reason: `as tabelas oficiais divergem sobre o cClassTrib ${classTrib}: o Anexo VIII da NFS-e o indica para esse documento, e a IT 2025.002 v1.80, só para a DeRE`,
           action: NFSE_NOTICE_ACTIONS.divergentTables,
         }
       : null,

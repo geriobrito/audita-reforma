@@ -44,7 +44,7 @@ describe("CR004/CR005 — diferimento: cenários da issue #32", () => {
     expect(finding?.message).toContain("rejeição 1061");
     expect(finding?.message).toContain("UB59-10");
     expect(finding?.message).toContain("grupo gDif da CBS ausente");
-    expect(finding?.legalBasis.officialTable?.sourceId).toBe("nfe-it-2025-002-v1.71-cst");
+    expect(finding?.legalBasis.officialTable?.sourceId).toBe("nfe-it-2025-002-v1.80-cst");
   });
 });
 

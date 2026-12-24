@@ -8,18 +8,18 @@ export const OFFICIAL_WORKBOOKS = [
     key: "classTribWorkbook",
     source: "Portal Nacional da NF-e — Informe Técnico 2025.002",
     sourceUrl:
-      "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=Lt6DZCZap0g=",
-    documentVersion: "IT 2025.002 v1.71",
-    publishedAt: "2026-10-30",
-    filename: "Tabela IT 2025.002 v.1.71 - cClassTrib.xlsx",
+      "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=twJ9haV4jgE=",
+    documentVersion: "IT 2025.002 v1.80",
+    publishedAt: "2026-12-23",
+    filename: "IT 2025.002 v.1.80 - cClassTrib.xlsx",
     tables: {
       cst: {
-        id: "nfe-it-2025-002-v1.71-cst",
+        id: "nfe-it-2025-002-v1.80-cst",
         sheetName: "CST 2026-09-01",
       },
       cClassTrib: {
-        id: "nfe-it-2025-002-v1.71-cclasstrib",
-        sheetName: "cClass 2026-09-01",
+        id: "nfe-it-2025-002-v1.80-cclasstrib",
+        sheetName: "cClass 2026-12-01",
       },
     },
   },

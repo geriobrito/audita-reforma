@@ -48,11 +48,11 @@ export const NFSE_NOTICE_SOURCES = {
   individualIssuer: IN_REASON,
   // Valores (taxes.ts)
   nominalRate: IN_REASON,
-  untaxedValue: cited("IT 2025.002 v1.71"),
+  untaxedValue: cited("IT 2025.002 v1.80"),
   presumedCredit: cited("tabela de crédito presumido do IT 2025.002 v1.70"),
-  creditOperation: cited("IT 2025.002 v1.71"),
+  creditOperation: cited("IT 2025.002 v1.80"),
   regularTaxation: cited("Anexo I da NFS-e"),
-  deferral: cited("IT 2025.002 v1.71"),
+  deferral: cited("IT 2025.002 v1.80"),
   freeTradeZone: cited("LC 214/2025, arts. 451 e 466"),
   // Base de cálculo (base.ts)
   baseAdjustment: IN_REASON,

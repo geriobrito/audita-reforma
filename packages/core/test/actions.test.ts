@@ -103,9 +103,9 @@ describe("o que fazer — grupos (CR001)", () => {
 });
 
 describe("o que fazer — códigos (CR002 e CR003)", () => {
-  const CST = "Informe um CST da tabela oficial (IT 2025.002 v1.71) que corresponda à operação.";
+  const CST = "Informe um CST da tabela oficial (IT 2025.002 v1.80) que corresponda à operação.";
   const CLASS =
-    "Informe um cClassTrib da tabela oficial (IT 2025.002 v1.71) que corresponda à operação.";
+    "Informe um cClassTrib da tabela oficial (IT 2025.002 v1.80) que corresponda à operação.";
 
   it.each([
     ["CST inexistente", "999", "999999", "CST", CST],

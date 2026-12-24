@@ -69,7 +69,7 @@ export function buildCr101LegalBasis(layout: NfseLayout = CATALOG_LAYOUT): Legal
 export function buildCr102LegalBasis(layout: NfseLayout = CATALOG_LAYOUT): LegalBasis {
   return {
     ...buildCr002LegalBasis(),
-    technicalNote: "IT 2025.002 v1.71 — Tabela CST IBS/CBS",
+    technicalNote: "IT 2025.002 v1.80 — Tabela CST IBS/CBS",
     schemaProvenance: NFSE_SCHEMA_PROVENANCE[layout],
   };
 }
@@ -80,7 +80,7 @@ export function buildCr103LegalBasis(
 ): LegalBasis {
   return {
     ...buildCr003LegalBasis(specificArticle),
-    technicalNote: `IT 2025.002 v1.71 — Tabela cClassTrib IBS/CBS; ${describeAnnex(layout, "regras E0958 e E0959")}`,
+    technicalNote: `IT 2025.002 v1.80 — Tabela cClassTrib IBS/CBS; ${describeAnnex(layout, "regras E0958 e E0959")}`,
     schemaProvenance: NFSE_SCHEMA_PROVENANCE[layout],
   };
 }

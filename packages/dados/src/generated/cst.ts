@@ -1,4 +1,4 @@
-// Tabela CST IBS/CBS — IT 2025.002 v1.71
+// Tabela CST IBS/CBS — IT 2025.002 v1.80
 // Arquivo gerado por packages/dados/scripts/import-official-tables.mjs — não editar manualmente.
 import type { CstEntry } from "../types.js";
 
@@ -20,7 +20,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "010",
@@ -39,7 +39,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "011",
@@ -58,7 +58,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "200",
@@ -77,7 +77,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "220",
@@ -96,7 +96,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "221",
@@ -115,7 +115,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "222",
@@ -134,7 +134,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "400",
@@ -153,7 +153,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "410",
@@ -172,7 +172,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "510",
@@ -191,7 +191,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "515",
@@ -210,7 +210,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "550",
@@ -229,7 +229,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "620",
@@ -248,7 +248,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "800",
@@ -267,7 +267,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "810",
@@ -286,7 +286,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "811",
@@ -305,7 +305,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "820",
@@ -324,7 +324,7 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   },
   {
     "code": "830",
@@ -343,6 +343,6 @@ export const CST_ENTRIES: readonly CstEntry[] = [
       "start": null,
       "end": null
     },
-    "sourceId": "nfe-it-2025-002-v1.71-cst"
+    "sourceId": "nfe-it-2025-002-v1.80-cst"
   }
 ];

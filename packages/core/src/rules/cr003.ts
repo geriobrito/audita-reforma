@@ -44,7 +44,7 @@ export function evaluateCr003(
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
         message: `Item ${item.itemNumber}: cClassTrib ${quoteCode("cClassTrib", cClassTrib)} não existe na tabela oficial de IBS/CBS.`,
-        expected: "cClassTrib constante da tabela oficial (IT 2025.002 v1.71)",
+        expected: "cClassTrib constante da tabela oficial (IT 2025.002 v1.80)",
         found: describeCode("cClassTrib", cClassTrib),
         legalBasis: buildCr003LegalBasis(),
         action: FINDING_ACTIONS.chooseClassTrib(cst, issuedAt),

@@ -74,8 +74,8 @@ describe("links da base legal", () => {
     ]);
     expect(linksOf("(NT 2025.002, regra UB13-30)")).toEqual([["NT 2025.002", `${PORTAL}YtdheW9Fohk=`]]);
     expect(linksOf("NT 2026.005 v1.01.")).toEqual([["NT 2026.005 v1.01", `${PORTAL}zSgnErINMF8=`]]);
-    expect(linksOf("Tabela x (IT 2025.002 v1.71)")).toEqual([
-      ["IT 2025.002 v1.71", `${PORTAL}Lt6DZCZap0g=`],
+    expect(linksOf("Tabela x (IT 2025.002 v1.80)")).toEqual([
+      ["IT 2025.002 v1.80", `${PORTAL}twJ9haV4jgE=`],
     ]);
     expect(linksOf("IT 2025.002 v1.70 e IT 2026.002 v1.00")).toEqual([
       ["IT 2025.002 v1.70", `${PORTAL}2fJ9V18v0U8=`],
@@ -182,12 +182,13 @@ describe("links da base legal", () => {
     expect(linkCount).toBeGreaterThan(texts.length);
   });
 
-  it("todo artigo da tabela oficial tem link", () => {
-    for (const { code, legalBasis } of getAllClassTribs()) {
-      if (legalBasis.lc214Article) {
-        expect(linksOf(`LC 214/2025, ${legalBasis.lc214Article}`), code).not.toEqual([]);
-      }
-    }
+  it("todo artigo da tabela oficial tem link, salvo o que o Planalto traz sem âncora", () => {
+    const withoutLink = getAllClassTribs().filter(
+      ({ legalBasis }) =>
+        legalBasis.lc214Article && linksOf(`LC 214/2025, ${legalBasis.lc214Article}`).length === 0,
+    );
+    // Os dois citam o art. 412, que não tem âncora própria na página da lei.
+    expect(withoutLink.map(({ code }) => code)).toEqual(["410038", "410039"]);
   });
 
   it("toda tabela do manifesto usada como fonte está em domínio aceito", () => {

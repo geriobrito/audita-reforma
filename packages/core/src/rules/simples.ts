@@ -223,7 +223,7 @@ function evaluateActivityCode(
 /** tpRBSN da tabela oficial: "Fornecimento incompatível com o Simples". */
 const INCOMPATIBLE_REVENUE_TYPE = 9;
 /**
- * Fora da conferência: a tabela oficial (IT 2025.002 v1.71) traz tpRBSN 9 nestes códigos, mas a NT
+ * Fora da conferência: a tabela oficial (IT 2025.002 v1.80) traz tpRBSN 9 nestes códigos, mas a NT
  * 2026.005 v1.01 (item 2.3) prevê o CST 620 na nota do Simples. Sem fonte que resolva o conflito,
  * a nota recebe um aviso que o explica, e não o de código incompatível.
  */
@@ -270,7 +270,7 @@ function evaluateRevenueType(
     return [
       {
         group: "cClassTrib",
-        message: `uso do ${code} no Simples Nacional não conferido, porque as fontes oficiais divergem: a tabela do IT 2025.002 v1.71 o classifica como incompatível com o Simples (tpRBSN 9), e a NT 2026.005 (item 2.3) prevê a tributação monofásica (CST 620) na nota do optante.`,
+        message: `uso do ${code} no Simples Nacional não conferido, porque as fontes oficiais divergem: a tabela do IT 2025.002 v1.80 o classifica como incompatível com o Simples (tpRBSN 9), e a NT 2026.005 (item 2.3) prevê a tributação monofásica (CST 620) na nota do optante.`,
         action: NOTICE_ACTIONS.divergentSimplesCode,
       },
     ];
@@ -287,7 +287,7 @@ function evaluateRevenueType(
   return [
     {
       group: "cClassTrib",
-      message: `o ${code} (${entry.name}) consta na tabela oficial como fornecimento incompatível com o Simples Nacional (tpRBSN 9, IT 2025.002 v1.71), e a nota declara ${describeModality(modality)}. As notas técnicas não preveem rejeição para esse caso.`,
+      message: `o ${code} (${entry.name}) consta na tabela oficial como fornecimento incompatível com o Simples Nacional (tpRBSN 9, IT 2025.002 v1.80), e a nota declara ${describeModality(modality)}. As notas técnicas não preveem rejeição para esse caso.`,
       action: NOTICE_ACTIONS.incompatibleSimplesCode,
     },
   ];
