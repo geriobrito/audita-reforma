@@ -73,8 +73,9 @@ export function FaqSection() {
               inválida ou com tags que o esquema oficial não prevê, e a nota com diferimento, porque
               as tabelas oficiais não trazem o percentual (<code>pDif</code>), ou com redução da base (
               <code>gRedBC</code>), que depende da nota de aquisição do bem. Alíquota diferente da prevista é
-              erro em nota de 2026 e aviso nas de 2027 em diante, porque a tabela oficial ainda não
-              traz a alíquota desses anos. Em vez de gerar um alerta falso, o sistema separa esses casos como aviso{" "}
+              erro em nota de 2026 e, na CBS, também de 01/03 a 31/12/2027. É aviso no IBS a partir de
+              2027 e na nota de 2026 com a alíquota de 2027, porque a NT 2025.002 v1.62 manda aceitar
+              as dos dois anos até 28/02/2027. Em vez de gerar um alerta falso, o sistema separa esses casos como aviso{" "}
               <code>NOT_CHECKED</code> para revisão manual do contador.
             </p>
             <p>

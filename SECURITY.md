@@ -21,8 +21,6 @@ Use o canal privado oficial do GitHub:
 | `0.4.x` | Sim |
 | `< 0.4.0` | Não |
 
-Até a publicação da `0.4.0` no npm, a `0.3.x` continua suportada.
-
 ## Compromisso de resposta
 
 - **Confirmação de recebimento**: em até 72 horas.
