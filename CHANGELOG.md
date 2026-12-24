@@ -18,6 +18,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 ### Alterado
 
 - `packages/dados`: `CST` e `cClassTrib` do **IT 2025.002 v1.80** (18 CSTs, sem mudança de conteúdo, e 182 classificações tributárias). Mudam os `sourceId` das duas tabelas e a versão citada nas mensagens, nas ações e na base legal.
+- `packages/dados`: o `200015` deixa de ser permitido na NFC-e (`documents.nfce`). A ferramenta não confere NFC-e, então isso só afeta quem usa o pacote.
 
 ## [0.4.0] — 2026-12-24
 
