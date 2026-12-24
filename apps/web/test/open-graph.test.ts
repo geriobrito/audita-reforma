@@ -56,6 +56,38 @@ describe("prévia de compartilhamento no site gerado", () => {
     },
   );
 
+  it("cita NF-e e NFS-e em todos os textos, sem prometer o Simples Nacional", () => {
+    const html = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
+    const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "";
+    const descriptions = ["description", "og:description", "twitter:description"].map(
+      (name) => meta.get(name) ?? "",
+    );
+    const imageText = meta.get("og:image:alt") ?? "";
+
+    for (const text of [title, imageText, ...descriptions]) {
+      expect(text).toMatch(/\bNF-e\b/);
+      expect(text).toMatch(/\bNFS-e\b/);
+      expect(text).not.toMatch(/Simples|MEI|percentual/i);
+    }
+    for (const text of descriptions) {
+      expect(text).toContain("NFS-e nacional do regime regular");
+    }
+    expect(meta.get("og:title")).toBe(title);
+    expect(meta.get("twitter:title")).toBe(title);
+    expect(meta.get("twitter:image:alt")).toBe(imageText);
+    // Ao voltar de Novidades, a página repõe o mesmo título.
+    const newsView = fs.readFileSync(path.join(WEB_ROOT, "src/use-news-view.ts"), "utf8");
+    expect(newsView).toContain(`HOME_TITLE = "${title}"`);
+  });
+
+  it("descreve a imagem com a frase que está nela", () => {
+    const drawing = fs.readFileSync(path.join(WEB_ROOT, "og-image.html"), "utf8");
+    const phrase = /<p>(.*?)<\/p>/.exec(drawing)?.[1]?.replace(/<br \/>/g, " ") ?? "";
+
+    expect(phrase).toMatch(/\S/);
+    expect(meta.get("og:image:alt")?.toLowerCase()).toBe(`audita reforma: ${phrase.toLowerCase()}`);
+  });
+
   it("publica a imagem na raiz, em PNG, com o tamanho declarado e peso aceitável", () => {
     const image = fs.readFileSync(path.join(outDir, "og.png"));
 
