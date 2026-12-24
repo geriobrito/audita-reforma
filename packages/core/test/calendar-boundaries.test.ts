@@ -110,13 +110,18 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
     ],
     [
       "monofásica do Simples Nacional sem gIBSCBSMono",
-      { cst: "620", cClassTrib: "620001", emit: SIMPLES },
-      ["~gIBSCBSMono", "~gIBSCBSMono", "~gIBSCBSMono", "CR001 IBSCBS.gIBSCBSMono"],
+      { cst: "620", cClassTrib: "620001", emit: SIMPLES, prod: "<cAtivSN>01</cAtivSN>" },
+      [
+        "~gIBSCBSMono",
+        "~cClassTrib, ~gIBSCBSMono",
+        "~cClassTrib, ~gIBSCBSMono",
+        "CR001 IBSCBS.gIBSCBSMono, ~cClassTrib",
+      ],
     ],
     [
       "MEI com IBSCBS",
       { rates: RATES_2026, emit: "<CRT>4</CRT>" },
-      same("CR001 IBSCBS"),
+      same("~IBSCBS"),
     ],
   ])("%s", (_label, scenario, expected) => {
     expect(DAYS.map((day) => summarize(`${day}T12:00:00-03:00`, scenario))).toEqual(expected);

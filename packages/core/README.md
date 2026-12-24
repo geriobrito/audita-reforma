@@ -55,27 +55,49 @@ console.log(buildCr001LegalBasis().articles);
 
 | Regra | O que confere |
 | --- | --- |
-| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro: é o caso da importação e da tributação monofásica sem o grupo em notas emitidas até 28/02/2027. Também aponta `<IBSCBS>` informado em NF-e de ajuste (`finNFe=3`, a partir de 04/12/2026) ou de MEI (`CRT=4`, a partir de 30/10/2026). |
+| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro: é o caso da importação e da tributação monofásica sem o grupo em notas emitidas até 28/02/2027. Também aponta `<IBSCBS>` informado em NF-e de ajuste (`finNFe=3`, a partir de 04/12/2026) e a falta de `gTribSN` na nota do Simples Nacional; veja [Simples Nacional e MEI](#simples-nacional-e-mei). |
 | `CR002` | Existência e vigência do `CST` na data de emissão (`dhEmi`) conforme tabela oficial. |
 | `CR003` | Existência, compatibilidade com o `CST`, permissão de uso na NF-e (modelo 55) e vigência do `cClassTrib` em `dhEmi`. |
 | `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
 | `CR005` | IBS da UF e do Município: as mesmas conferências da `CR004` (`gDevTrib` proibido a partir de 03/08/2026) e recálculo de `vIBSUF` e `vIBSMun`, incluindo compra governamental. `vIBS` é conferido contra `vIBSUF + vIBSMun` declarados no item, menos `vCredPres` quando `indDeduzCredPres = 1` (rejeição 1150). |
-| `CR006` | Presença de `total/IBSCBSTot` quando algum item tem `IBSCBS` e totalizadores, inclusive o estorno de crédito, comparados à soma exata dos itens. Total ausente conta como zero; só `vBCIBSCBS` é opcional. |
+| `CR006` | Presença de `total/IBSCBSTot` quando algum item tem `IBSCBS` e totalizadores, inclusive o estorno de crédito, comparados à soma exata dos itens. Total ausente conta como zero; só `vBCIBSCBS` é opcional. Desde 14/12/2026, inclui o total do Simples Nacional (`gTribSN`, rejeições 1275, 1276, 1277 e 1284). |
 | `CR007` | Alíquotas nominais (`pIBSUF`, `pIBSMun` e `pCBS`) comparadas com a lei e com a tabela oficial de alíquotas da CBS. É erro nas notas de 2026 e aviso nas demais; veja a tabela abaixo. |
 
 Os valores recalculados têm tolerância de R$ 0,01. O `vIBS` do item e os totais da `CR006` são somas de valores declarados e são comparados sem tolerância.
 
-Quando o próprio `<IBSCBS>` é indevido (NF-e de ajuste ou de MEI), a `CR001` gera um único achado por item. As regras `CR002` a `CR006` e os avisos abaixo não são aplicados à nota, porque a correção é retirar o grupo e os totais. Na devolução e no retorno por recusa emitidos por MEI, o grupo pode ser devido: a nota recebe um aviso, e as outras conferências continuam.
+Quando o próprio `<IBSCBS>` não deveria estar na nota, a `CR001` gera um único registro por item: erro na NF-e de ajuste e aviso na de MEI. As regras `CR002` a `CR007` e os avisos abaixo não são aplicados à nota. Na devolução e no retorno por recusa emitidos por MEI, o grupo pode ser devido: a nota recebe um aviso, e as outras conferências continuam.
 
 Avisos `NOT_CHECKED` que não dependem de uma regra:
 
-- **Grupo presente, mas não recalculado:** `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gTribSN`, `gCredPresIBSZFM`, `gTribRegular`, `gEstornoCred`, `gTribCompraGov`, `gALCZFMCBS` e `indTransicao408`.
+- **Grupo presente, mas não recalculado:** `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular`, `gEstornoCred`, `gTribCompraGov`, `gALCZFMCBS` e `indTransicao408`. O `gTribSN` tem avisos próprios, na seção [Simples Nacional e MEI](#simples-nacional-e-mei).
 - **Tag desconhecida (`naoReconhecido`):** tag que o esquema oficial não prevê em `IBSCBS`, `gIBSCBS`, `gIBSUF`, `gIBSMun`, `gCBS` ou `IBSCBSTot`.
 - **Data de emissão (`dhEmi`):** ausente, ilegível ou inexistente no calendário. Sem ela, a vigência de `CST` e `cClassTrib` não é conferida.
 - **Redutor de compra governamental (`pRedutor`):** diferente de 39,7% em notas emitidas de 01/03 a 31/12/2027 (Resolução do Senado Federal nº 61/2026, art. 2º). É aviso porque a compra pode estar nas exceções do art. 472, parágrafo único, da LC 214/2025: compra presencial com dispensa de licitação ou alíquota nacionalmente uniforme. A terceira exceção, do Simples Nacional e do MEI, é reconhecida pelo `CRT`: fornecedor fora do regime regular fica sem a comparação. De 2028 em diante, o redutor recebe aviso de não conferido, porque é fixado ano a ano e ainda não há percentual publicado; o de 2027 não é reutilizado.
 - **Percentual de diferimento (`pDif`):** informado em `CST` que exige diferimento (510 e 515). As tabelas oficiais e a NT não trazem o percentual, e 100% não é presumido, porque o art. 138, § 3º, da LC 214/2025 limita o diferimento a uma parcela dos insumos. O cálculo usa o percentual da nota, e o aviso o mostra, um por item.
 - **Redução da base (`gRedBC`):** grupo presente, mesmo vazio. A NT 2025.002 v1.61 só o admite na venda ou revenda de bens de capital usados, e o valor depende do valor líquido e do ano de aquisição do bem (LC 214/2025, arts. 406 e 407), que estão em outra nota. O cálculo usa a redução da nota, e o aviso a mostra, um por item. As rejeições 1308 a 1312 ainda não são apontadas.
 - **`gRed` em compra governamental:** a NT 2025.002 v1.61 o exige mesmo em `CST` sem redução, com `pRedAliq` zero (regras UB26-20 e UB27-10, e equivalentes do Município e da CBS), e isso não gera achado. Em `CST` com redução, `pRedAliq` segue o percentual da tabela oficial, e zero é divergência.
+
+### Simples Nacional e MEI
+
+A conferência usa o regime que a nota declara (`CRT` e `tpRegimeIBSCBS`) e não consulta o cadastro do Simples Nacional. As fontes estão em [docs/fontes-simples.md](https://github.com/geriobrito/audita-reforma/blob/main/docs/fontes-simples.md).
+
+| Situação | Resultado | Desde |
+| --- | --- | --- |
+| Falta de `gTribSN` com `CRT` 1 ou 2, sem regime regular, e `CST` que exige tributação (`CR001`) | **erro** | 01/03/2027 |
+| Total `gTribSN` ausente, indevido ou diferente da soma dos itens (`CR006`) | **erro** | 14/12/2026 |
+| Falta de `gTribSN` do optante pendente (`CRT` 3 com `tpRegimeIBSCBS` 2 ou 3), ou com `CST` desconhecido ou que não exige tributação | aviso | 01/03/2027 |
+| Grupo a mais, IBS a mais ou a menos em `gTribSN`, ou `tpRegimeIBSCBS` que não combina com o `CRT` | aviso | 01/03/2027 |
+| `pCBS` diferente de zero com `CRT` 2, sem regime regular (`CR007`) | aviso | 01/03/2027 |
+| `cAtivSN` ausente, fora da lista oficial ou informado no regime normal | aviso | 01/03/2027 |
+| `cClassTrib` incompatível com o Simples (`tpRBSN` 9 na tabela oficial) | aviso | 01/03/2027 (em janeiro e fevereiro de 2027, não conferido) |
+| Base de cálculo e opção do híbrido (`CRT` 1 ou 2 com `tpRegimeIBSCBS` 1) | aviso | 01/01/2027 |
+| `IBSCBS` em nota de MEI (`CRT` 4) | aviso | 30/10/2026 |
+
+- **Percentuais e valores de `gTribSN`** não são recalculados: dependem da receita dos últimos 12 meses, que a nota não traz. Toda nota com o grupo recebe aviso.
+- **Datas em conflito:** se a emissão e a saída (`dhSaiEnt`) ou a previsão de entrega (`dPrevEntrega`) ficam em lados diferentes de 01/03/2027, a nota recebe aviso, não erro. A obrigação conta pelo fato gerador, que o XML não prova.
+- **Devolução, retorno por recusa e nota complementar** ficam fora dos erros de combinação. O total só é comparado quando `gTribSN` está nos itens e no total.
+- **Monofásicos 620001 a 620005** ficam fora da conferência de `tpRBSN`: a tabela os marca como incompatíveis, e a NT 2026.005 prevê o `CST` 620 no Simples. O aviso explica o conflito.
+- **`gIBSCBS` em nota do Simples sem regime regular (`CRT` 1)**, desde 01/03/2027: o conteúdo não é conferido nem entra nas diferenças de valor.
 
 ### Alíquota nominal (`CR007`)
 

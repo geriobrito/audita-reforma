@@ -104,15 +104,12 @@ describe("CR006 — estorno de crédito (gEstornoCred)", () => {
 });
 
 describe("totais reconhecidos, mas não conferidos", () => {
-  it.each([
-    ["gMono", "gIBSCBSMono"],
-    ["gTribSN", "gTribSN"],
-  ])("%s sem o grupo em nenhum item gera um aviso no documento", (totalGroup, group) => {
+  it("gMono sem o grupo em nenhum item gera um aviso no documento", () => {
     const { notices } = auditNfeXml(
-      buildNfe({ ...EXEMPT, total: `<IBSCBSTot><${totalGroup}/></IBSCBSTot>` }),
+      buildNfe({ ...EXEMPT, total: "<IBSCBSTot><gMono/></IBSCBSTot>" }),
     );
     expect(notices).toHaveLength(1);
-    expect(notices[0]).toMatchObject({ itemNumber: null, group });
+    expect(notices[0]).toMatchObject({ itemNumber: null, group: "gIBSCBSMono" });
   });
 
   it("não repete o aviso quando o item tem o grupo", () => {

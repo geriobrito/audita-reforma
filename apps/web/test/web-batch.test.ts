@@ -35,7 +35,7 @@ function loadAllFixturesAsWebFiles(): WebInputFile[] {
 }
 
 describe("@audita-reforma/web — conferência local em lote e exportação", () => {
-  it("confere todas as 87 fixtures de fixtures/ com totais e diferenças IBS/CBS idênticos aos da CLI", async () => {
+  it("confere todas as 95 fixtures de fixtures/ com totais e diferenças IBS/CBS idênticos aos da CLI", async () => {
     const files = loadAllFixturesAsWebFiles();
     const progressCalls: number[] = [];
 
@@ -45,18 +45,18 @@ describe("@audita-reforma/web — conferência local em lote e exportação", ()
       onProgress: (p) => progressCalls.push(p.processed),
     });
 
-    expect(progressCalls).toEqual(Array.from({ length: 87 }, (_, index) => index + 1));
-    expect(report.summary.totalInvoices).toBe(87);
+    expect(progressCalls).toEqual(Array.from({ length: 95 }, (_, index) => index + 1));
+    expect(report.summary.totalInvoices).toBe(95);
     expect(report.summary.okCount).toBe(11);
-    expect(report.summary.divergentCount).toBe(36);
-    expect(report.summary.notCheckedCount).toBe(40);
+    expect(report.summary.divergentCount).toBe(38);
+    expect(report.summary.notCheckedCount).toBe(46);
     expect(report.summary.errorCount).toBe(0);
     expect(report.summary.totalIbsDifferenceCents).toBe(166n);
     expect(report.summary.totalCbsDifferenceCents).toBe(3022n);
 
-    expect(filterInvoicesByStatus(report.invoices, "todos")).toHaveLength(87);
+    expect(filterInvoicesByStatus(report.invoices, "todos")).toHaveLength(95);
     expect(filterInvoicesByStatus(report.invoices, "ok")).toHaveLength(11);
-    expect(filterInvoicesByStatus(report.invoices, "divergencias")).toHaveLength(36);
+    expect(filterInvoicesByStatus(report.invoices, "divergencias")).toHaveLength(38);
     expect(filterInvoicesByStatus(report.invoices, "erro")).toHaveLength(0);
   });
 

@@ -15,6 +15,9 @@ import type {
   ParsedNfeItem,
   ParsedPresumedCreditSlice,
   ParsedReduction,
+  ParsedSimplesTaxSlice,
+  ParsedSimplesTaxes,
+  ParsedSimplesTotals,
   ParsedTaxRefund,
   ParsedTaxSlice,
   SpecialIbsCbsGroup,
@@ -243,6 +246,50 @@ function extractCreditReversal(
   };
 }
 
+function extractSimplesTaxSlice(
+  node: XmlElementNode,
+  rateTag: "pIBSSN" | "pCBSSN",
+  valueTag: "vIBSSN" | "vCBSSN",
+  context: string,
+): ParsedSimplesTaxSlice {
+  return {
+    rateScale4: parseRateToScale4(requireText(node, rateTag, context), `${context}/${rateTag}`),
+    valueCents: parseMoneyToCents(requireText(node, valueTag, context), `${context}/${valueTag}`),
+  };
+}
+
+function extractSimplesTaxes(
+  ibsCbsNode: XmlElementNode,
+  context: string,
+): ParsedSimplesTaxes | null {
+  const node = findUniqueChild(ibsCbsNode, "gTribSN", context);
+  if (!node) {
+    return null;
+  }
+  const subCtx = `${context}/gTribSN`;
+  const ibsNode = findUniqueChild(node, "gIBSSN", subCtx);
+  const cbsNode = requireUniqueChild(node, "gCBSSN", subCtx);
+  return {
+    ibs: ibsNode ? extractSimplesTaxSlice(ibsNode, "pIBSSN", "vIBSSN", `${subCtx}/gIBSSN`) : null,
+    cbs: extractSimplesTaxSlice(cbsNode, "pCBSSN", "vCBSSN", `${subCtx}/gCBSSN`),
+  };
+}
+
+function extractSimplesTotals(
+  totalNode: XmlElementNode,
+  context: string,
+): ParsedSimplesTotals | null {
+  const node = findUniqueChild(totalNode, "gTribSN", context);
+  if (!node) {
+    return null;
+  }
+  const subCtx = `${context}/gTribSN`;
+  return {
+    ibsCents: parseMoneyToCents(requireText(node, "vIBSSN", subCtx), `${subCtx}/vIBSSN`),
+    cbsCents: parseMoneyToCents(requireText(node, "vCBSSN", subCtx), `${subCtx}/vCBSSN`),
+  };
+}
+
 function findUnrecognizedItemTags(
   ibsCbsNode: XmlElementNode,
   gIbsCbsNode: XmlElementNode | null,
@@ -304,6 +351,7 @@ function extractIbsCbsGroup(impostoNode: XmlElementNode, itemNumber: number): Pa
     credPresOper,
     specialGroups,
     creditReversal: extractCreditReversal(ibsCbsNode, ibsCtx),
+    simplesTaxes: extractSimplesTaxes(ibsCbsNode, ibsCtx),
     unrecognizedTags: findUnrecognizedItemTags(ibsCbsNode, gIbsCbsNode),
   };
 }
@@ -383,7 +431,8 @@ function extractTotals(infNfe: XmlElementNode): ParsedIbsCbsTotals | null {
         }
       : null,
     creditReversal: extractCreditReversal(ibsCbsTot, ctx),
-    uncheckedGroups: (["gMono", "gTribSN"] as const).filter(
+    simplesTaxes: extractSimplesTotals(ibsCbsTot, ctx),
+    uncheckedGroups: (["gMono"] as const).filter(
       (group) => findUniqueChild(ibsCbsTot, group, ctx) !== null,
     ),
     unrecognizedTags: findUnrecognizedTags(ibsCbsTot, "IBSCBSTot"),
@@ -498,6 +547,7 @@ export function extractNfe(root: XmlElementNode): ParsedNfe {
       description: prod ? getOptionalText(prod, "xProd", prodCtx) : null,
       cfop: prod ? getOptionalText(prod, "CFOP", prodCtx) : null,
       anpProductCode: prod ? extractAnpProductCode(prod, prodCtx) : null,
+      simplesActivityCode: prod ? getOptionalText(prod, "cAtivSN", prodCtx) : null,
       ibsCbs: extractIbsCbsGroup(imposto, itemNumber),
     });
   }
@@ -509,6 +559,8 @@ export function extractNfe(root: XmlElementNode): ParsedNfe {
       number: readInvoiceNumber(getOptionalText(ide, "nNF", "infNFe/ide")),
       series: readSeries(getOptionalText(ide, "serie", "infNFe/ide")),
       issuedAt,
+      movedAt: extractIssuedDate(getOptionalText(ide, "dhSaiEnt", "infNFe/ide")),
+      expectedDeliveryAt: extractIssuedDate(getOptionalText(ide, "dPrevEntrega", "infNFe/ide")),
       environmentType: getOptionalText(ide, "tpAmb", "infNFe/ide"),
       issuePurpose: getOptionalText(ide, "finNFe", "infNFe/ide"),
       debitNoteType: getOptionalText(ide, "tpNFDebito", "infNFe/ide"),

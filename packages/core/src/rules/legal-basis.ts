@@ -68,24 +68,30 @@ export function buildCr001LegalBasis(
   return applyTableReference(basis, reference);
 }
 
-/** Fundamentação da CR001 quando o próprio grupo IBSCBS é indevido (NF-e de ajuste ou de MEI). */
-export function buildUndueIbsCbsLegalBasis(reasons: {
-  readonly isAdjustment: boolean;
-  readonly isMei: boolean;
-}): LegalBasis {
+/** Fundamentação da CR001 quando o próprio grupo IBSCBS é indevido (NF-e de ajuste). */
+export function buildUndueIbsCbsLegalBasis(): LegalBasis {
   return {
     legislation: LC_CONSOLIDATED,
     articles: [
       "LC 214/2025, art. 60, § 1º (o valor de IBS e CBS consignado no documento fiscal constitui confissão do valor devido)",
       "LC 214/2025, art. 60, §§ 3º e 6º (forma, conteúdo e idoneidade do documento fiscal eletrônico)",
-      ...(reasons.isMei
-        ? ["LC 214/2025, art. 41, § 2º (o optante pelo MEI fica sujeito às regras desse regime)"]
-        : []),
     ],
-    technicalNote: [
-      ...(reasons.isAdjustment ? ["NT 2025.002 v1.61, regra UB12-05 (rejeição 1307)"] : []),
-      ...(reasons.isMei ? ["NT 2026.005 v1.01, item 2.3"] : []),
-    ].join("; "),
+    technicalNote: "NT 2025.002 v1.61, regra UB12-05 (rejeição 1307)",
+    schemaProvenance: NFE_SCHEMA_PROVENANCE,
+  };
+}
+
+/** Fundamentação da CR001 quando falta gTribSN na NF-e do optante pelo Simples Nacional. */
+export function buildSimplesGroupLegalBasis(): LegalBasis {
+  return {
+    legislation: LC_CONSOLIDATED,
+    articles: [
+      "LC 214/2025, art. 60, §§ 3º e 6º (forma, conteúdo e idoneidade do documento fiscal eletrônico)",
+      "Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II (redação do Ato Conjunto RFB/CGIBS nº 7/2026: NF-e do optante pelo Simples Nacional desde 01/03/2027)",
+      "Resolução CGSN nº 140/2018, art. 59, § 4º (a nota do optante informa os percentuais e os valores do crédito de IBS e CBS)",
+      "LC 123/2006, art. 23, § 2º (a nota do optante informa a alíquota do crédito)",
+    ],
+    technicalNote: "NT 2026.005 v1.01, item 2.3",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
 }
@@ -323,14 +329,29 @@ export function buildCr007LegalBasis(reference?: NominalRateReference): LegalBas
   return applyTableReference(basis, usesRateTable ? { officialTable: "pCBS" } : {});
 }
 
-export function buildCr006LegalBasis(): LegalBasis {
+/** Regra de outra nota técnica que fundamenta o achado, no lugar da NT 2025.002. */
+export interface TotalRuleReference {
+  readonly rule: string;
+  readonly note?: string;
+}
+
+const SIMPLES_TOTAL_RULES = "NT 2026.005 v1.01, regras W59h-10, W59h-20, W59i-10 e W59j-10";
+
+/** Fundamentação da CR006. Sem referência (catálogo de regras), cita as duas notas técnicas. */
+export function buildCr006LegalBasis(reference?: TotalRuleReference): LegalBasis {
+  const totals = "NT 2025.002 v1.61 — Totalização em total/IBSCBSTot";
   return {
     legislation: LC_CONSOLIDATED,
     articles: [
       "LC 214/2025, art. 60, §§ 1º, 3º e 6º",
       "LC 214/2025, art. 341-G, IV e XIII (incluído pela LC 227/2026, art. 174)",
     ],
-    technicalNote: "NT 2025.002 v1.61 — Totalização em total/IBSCBSTot",
+    technicalNote:
+      reference === undefined
+        ? `${totals}; ${SIMPLES_TOTAL_RULES}`
+        : reference.note !== undefined
+          ? `${reference.note}, regra ${reference.rule}`
+          : totals,
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
 }

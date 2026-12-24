@@ -29,10 +29,10 @@ export interface OccurrenceScope {
  * ficam em IBSCBS.valores.uf, .mun (IBS) e .fed (CBS).
  */
 function findFieldTax(field: string): TaxName | null {
-  if (/\b(?:gCBS|vCBSEstCred|valores\.fed)\b/.test(field)) {
+  if (/\b(?:gCBS|vCBSEstCred|vCBSSN|valores\.fed)\b/.test(field)) {
     return "CBS";
   }
-  return /\b(?:gIBS|gIBSUF|gIBSMun|vIBS|vIBSEstCred|valores\.uf|valores\.mun)\b/.test(field)
+  return /\b(?:gIBS|gIBSUF|gIBSMun|vIBS|vIBSEstCred|vIBSSN|valores\.uf|valores\.mun)\b/.test(field)
     ? "IBS"
     : null;
 }

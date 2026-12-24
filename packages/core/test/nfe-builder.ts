@@ -12,6 +12,16 @@ export interface NfeOptions {
   readonly ide?: string;
   /** Conteúdo de <emit> (padrão: CRT=3). */
   readonly emit?: string;
+  /** Conteúdo extra de <prod>, depois do CFOP. */
+  readonly prod?: string;
+}
+
+export interface SimplesTaxesOptions {
+  readonly ibsRate?: string;
+  /** null remove gIBSSN. */
+  readonly ibsValue?: string | null;
+  readonly cbsRate?: string;
+  readonly cbsValue?: string;
 }
 
 export interface GIbsCbsOptions {
@@ -41,6 +51,24 @@ export function buildGIbsCbs(options: GIbsCbsOptions = {}): string {
   );
 }
 
+/** Grupo gTribSN do item. Percentuais fictícios: o núcleo não os confere. */
+export function buildGTribSn(options: SimplesTaxesOptions = {}): string {
+  const ibsValue = options.ibsValue === undefined ? "0.10" : options.ibsValue;
+  const ibs =
+    ibsValue === null
+      ? ""
+      : `<gIBSSN><pIBSSN>${options.ibsRate ?? "0.0100"}</pIBSSN><vIBSSN>${ibsValue}</vIBSSN></gIBSSN>`;
+  return (
+    `<gTribSN>${ibs}<gCBSSN><pCBSSN>${options.cbsRate ?? "0.6000"}</pCBSSN>` +
+    `<vCBSSN>${options.cbsValue ?? "6.00"}</vCBSSN></gCBSSN></gTribSN>`
+  );
+}
+
+/** Totais do Simples; sem opções, correspondem a um item de buildGTribSn(). */
+export function buildSimplesTotal(ibs = "0.10", cbs = "6.00"): string {
+  return `<gTribSN><vIBSSN>${ibs}</vIBSSN><vCBSSN>${cbs}</vCBSSN></gTribSN>`;
+}
+
 /** Totais que correspondem a buildGIbsCbs() sem opções. */
 export const DEFAULT_TOTAL =
   "<IBSCBSTot><vBCIBSCBS>1000.00</vBCIBSCBS>" +
@@ -57,7 +85,8 @@ export function buildNfe(options: NfeOptions): string {
     '<NFe xmlns="http://www.portalfiscal.inf.br/nfe"><infNFe versao="4.00">' +
     `<ide><mod>55</mod>${dhEmi}${options.ide ?? "<finNFe>1</finNFe>"}</ide>` +
     `<emit>${options.emit ?? "<CRT>3</CRT>"}</emit>` +
-    '<det nItem="1"><prod><CFOP>5102</CFOP></prod><imposto><IBSCBS>' +
+    '<det nItem="1"><prod><CFOP>5102</CFOP>' +
+    `${options.prod ?? ""}</prod><imposto><IBSCBS>` +
     `<CST>${options.cst}</CST><cClassTrib>${options.cClassTrib}</cClassTrib>${options.inner ?? ""}` +
     `</IBSCBS></imposto></det><total>${options.total ?? EMPTY_TOTAL}</total></infNFe></NFe>`
   );

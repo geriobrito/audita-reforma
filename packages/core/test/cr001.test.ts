@@ -90,7 +90,7 @@ describe("CR001 — cenários da issue #31 com fixtures sintéticas", () => {
 
   it.each([
     ["devolução CST 000", "nfe-cr001-devolucao-sem-gibscbs.xml", "gIBSCBS"],
-    ["Simples 2027 sem tpRegimeIBSCBS", "nfe-cr001-simples-2027-sem-gibscbs.xml", "gIBSCBS"],
+
     ["combustível em 2026", "nfe-cr001-combustivel-sem-ibscbs.xml", "IBSCBS"],
     ["importação em 2026", "nfe-cr001-importacao-sem-ibscbs.xml", "IBSCBS"],
   ])("%s: sem erro, com aviso NOT_CHECKED", (_label, fixture, group) => {

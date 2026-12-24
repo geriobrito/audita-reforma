@@ -20,10 +20,14 @@ export const TOLERANCE_CENTS = 1;
 
 export type TaxSliceName = "gIBSUF" | "gIBSMun" | "gCBS";
 
-/** Regra de validação da NT 2025.002 v1.61 e código da rejeição correspondente. */
+const DEFAULT_NOTE = "NT 2025.002 v1.61";
+
+/** Regra de validação da nota técnica e código da rejeição correspondente. */
 export interface NtValidation {
   readonly rejection: string;
   readonly rule: string;
+  /** Nota técnica da regra (padrão: NT 2025.002 v1.61). */
+  readonly note?: string;
 }
 
 const SLICE_LABELS: Record<TaxSliceName, string> = {
@@ -118,7 +122,7 @@ export function buildTaxSliceContext(
 }
 
 export function describeRejection(validation: NtValidation): string {
-  return `Seria rejeitada hoje pela SEFAZ: rejeição ${validation.rejection} (NT 2025.002 v1.61, regra ${validation.rule}).`;
+  return `Seria rejeitada hoje pela SEFAZ: rejeição ${validation.rejection} (${validation.note ?? DEFAULT_NOTE}, regra ${validation.rule}).`;
 }
 
 /**
