@@ -21,6 +21,10 @@ import {
 
 const SHA256_HEX = /^[a-f0-9]{64}$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const CST_CODES = [
+  "000", "010", "011", "200", "220", "221", "222", "400", "410",
+  "510", "515", "550", "620", "800", "810", "811", "820", "830",
+];
 
 function sha256OfCanonical(value: unknown): string {
   return createHash("sha256").update(canonicalStringify(value), "utf8").digest("hex");
@@ -47,6 +51,27 @@ describe("@audita-reforma/dados — integridade estrutural e proveniência", () 
       expect(entry.datasetSha256).toMatch(SHA256_HEX);
       expect(entry.sizeBytes).toBeGreaterThan(0);
       expect(entry.recordCount).toBeGreaterThan(0);
+    }
+  });
+
+  it("traz as mudanças da v1.80 do IT 2025.002", () => {
+    const added = [
+      "200057", "200058", "200059", "410038", "410039", "510002", "550030", "550031", "820010",
+    ];
+    for (const code of added) {
+      expect(findClassTrib(code)?.validity, code).toEqual({ start: "2026-01-01", end: null });
+    }
+    expect(findClassTrib("510002")?.documents).toMatchObject({ nfe: false, duimp: true });
+    expect(findClassTrib("550024")?.documents.nfe).toBe(true);
+    expect(findClassTrib("550025")?.documents.nfe).toBe(true);
+    // A NFC-e deixou de aceitar o código; a NF-e continua aceitando.
+    expect(findClassTrib("200015")?.documents).toMatchObject({ nfe: true, nfce: false });
+  });
+
+  it("mantém todos os CSTs, com ao menos um cClassTrib em cada", () => {
+    expect(csts.map(({ code }) => code)).toEqual(CST_CODES);
+    for (const code of CST_CODES) {
+      expect(findClassTribsByCst(code).length, code).toBeGreaterThan(0);
     }
   });
 

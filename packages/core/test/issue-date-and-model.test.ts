@@ -79,6 +79,13 @@ describe("CR003 — cClassTrib permitido na NF-e", () => {
     expect(findings.filter(({ ruleCode }) => ruleCode === "CR003")).toEqual([]);
   });
 
+  it("código que não está na tabela continua erro de inexistente", () => {
+    const { findings } = auditNfeXml(buildNfe({ cst: "410", cClassTrib: "410998" }));
+    const cr003 = findings.filter(({ ruleCode }) => ruleCode === "CR003");
+    expect(cr003).toHaveLength(1);
+    expect(cr003[0]?.message).toContain('cClassTrib "410998" não existe na tabela oficial');
+  });
+
   it("510002, só da DUIMP, existe na tabela e não é permitido na NF-e", () => {
     const { findings } = auditNfeXml(buildNfe({ cst: "510", cClassTrib: "510002" }));
     const cr003 = findings.filter(({ ruleCode }) => ruleCode === "CR003");
