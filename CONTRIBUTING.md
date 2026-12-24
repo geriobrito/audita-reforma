@@ -12,6 +12,10 @@ O Audita Reforma tem que ser 100% confiável. Quem confere uma nota precisa pode
 - **Lei e Nota Técnica divergem? Mostre.** Não escolha um lado em silêncio: marque como não conferido e explique o que cada uma diz.
 - **Contrariar a lei não é o mesmo que ser rejeitada.** A mensagem separa "contraria a legislação" de "seria rejeitada hoje pela SEFAZ". A SEFAZ pode autorizar uma nota errada, porque nem toda regra de validação está ativa.
 
+## Incluir ou mudar uma regra
+
+Toda conferência tem uma entrada no registro de regras, com fonte, vigência e cenário de teste. O passo a passo está em [docs/registro-de-regras.md](docs/registro-de-regras.md).
+
 ## Antes de abrir o pull request
 
 - Use só XML sintético, em `fixtures/`. Nunca envie XML real de cliente, nem anonimizado.
