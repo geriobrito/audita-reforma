@@ -602,7 +602,24 @@ describe("robô da NFS-e: domínios", () => {
   });
 });
 
-describe("robô da NFS-e: estado registrado", () => {
+describe("robô da NFS-e: estado registrado e workflow", () => {
+  it("só escreve em issues no job de aviso, na main, por agendamento ou disparo manual", () => {
+    const path = new URL("../../../.github/workflows/atualiza-fontes-nfse.yml", import.meta.url);
+    const workflow = fs.readFileSync(path, "utf8").replaceAll("\r\n", "\n");
+    const [header = "", jobs = ""] = workflow.split("\njobs:\n");
+    const [checkJob = "", notifyJob = ""] = jobs.split("\n  notify:\n");
+
+    expect(header).toMatch(/^on:\n {2}schedule:\n(?: {4}.*\n)+ {2}workflow_dispatch:\n\npermissions:\n {2}contents: read\n/m);
+    expect(workflow).not.toMatch(/pull_request|\bpush:|\bPAT\b/);
+    expect(workflow.match(/: write\b/g)).toHaveLength(1);
+    expect(checkJob).not.toMatch(/permissions:|secrets\.|GH_TOKEN/);
+    expect(notifyJob).toContain("issues: write");
+    expect(notifyJob).toContain(
+      "if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')",
+    );
+    expect(workflow.match(/secrets\.\w+/g)).toEqual(["secrets.GITHUB_TOKEN"]);
+  });
+
   const registry = parseRegistry(fs.readFileSync(REGISTRY_PATH, "utf8"));
 
   it("lê de docs/fontes-nfse.md os 23 documentos, as 4 releases e os 5 comunicados", () => {
