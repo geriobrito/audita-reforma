@@ -137,3 +137,17 @@ O workflow `.github/workflows/atualiza-tabelas.yml` roda toda segunda-feira às 
 - **Versão nova em endereço novo**: o Portal publica cada versão em outro endereço e passa a anterior para "Vigência expirada". O job `check-listing` lê a página Documentos > Diversos e, quando um arquivo do catálogo sai de "Vigentes" ou surge uma tabela de alíquotas de IBS/CBS desconhecida, o job `report-new-version` abre ou atualiza uma única issue (`[bot] Versão nova de tabela oficial IBS/CBS no Portal da NF-e`) com o endereço, o tamanho e o SHA-256 de cada arquivo novo. O conteúdo não é aberto nem gravado.
 - **Só o domínio oficial**: o robô baixa apenas de `https://www.nfe.fazenda.gov.br/`, recusa redirecionamento para outro endereço e interrompe o download que passa do limite (10 MB por arquivo, 2 MB na listagem). Link de "Vigentes" que cita IBS ou CBS e sai desse domínio vira aviso na issue e no PR do robô, e nunca é baixado.
 - **Limite**: o robô só avisa da versão nova. A conferência e a atualização de `packages/dados/scripts/sources.mjs` (seguida de `npm run sync:dados`) continuam humanas.
+
+### Fontes da NFS-e nacional
+
+O workflow `.github/workflows/atualiza-fontes-nfse.yml` roda no mesmo horário, sem depender do robô da NF-e. Ele só avisa: nenhuma regra, tabela ou documento é alterado.
+
+- **O que confere:** tamanho e SHA-256 dos documentos registrados em `docs/fontes-nfse.md`, texto dos comunicados citados lá, cronograma das releases da NT 009, arquivos novos nas pastas técnicas e notícias novas do portal. Os arquivos não são abertos.
+- **De onde lê:** só de `https://www.gov.br/nfse/` e `https://www.cgibs.gov.br/upload/arquivos/`, também nos redirecionamentos. As páginas são lidas pela API pública do portal (`/nfse/++api++/`), em JSON. Outro link é ignorado e listado no resumo da execução.
+- **Mudança:** abre ou atualiza a issue `[bot] Mudança nas fontes oficiais da NFS-e nacional`. Cada mudança tem impressão digital gravada no texto da issue, e só conteúdo inédito gera comentário. Quem fecha é o mantenedor. Notícia sem termo ligado ao leiaute, como IBS, CBS, nota técnica, release ou Simples Nacional, fica só no resumo.
+- **Release:** implantação, mudança de data, release nova e prazo vencido sem confirmação contam como mudança. Data ou situação em formato desconhecido conta como falha de leitura.
+- **Falha de acesso ou de leitura:** vai para outra issue, `[bot] Falha de acesso às fontes oficiais da NFS-e nacional`. O robô a fecha só quando uma execução completa lê e reconhece todas as fontes.
+- **Limites:** até 5 tentativas por arquivo, de 15 segundos cada, com espera progressiva e no máximo 75 segundos por arquivo e 4 minutos por domínio. Depois de 5 minutos, uma segunda rodada repete só o que falhou. O teto é de 20 MB por documento e 2 MB por página.
+- **Fora do alcance:** ato novo no site do CGIBS só aparece se o portal da NFS-e o noticiar. Arquivo conhecido, mas sem hash em `docs/fontes-nfse.md`, não é comparado.
+
+Para registrar uma mudança já revisada, atualize `docs/fontes-nfse.md` e rode `npm run sync:nfse --workspace=@audita-reforma/dados`. O comando regrava `scripts/nfse/known-files.json` com tudo o que está no portal naquele momento: revise cada linha do diff, porque o que entra na lista deixa de gerar aviso. Para conferir sem gravar, use `npm run check:nfse --workspace=@audita-reforma/dados`.

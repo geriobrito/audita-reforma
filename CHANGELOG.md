@@ -17,6 +17,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **Base de cálculo da NFS-e:** só é conferida quando a nota traz ISS, PIS e COFINS sem dúvida e não tem dedução, repasse ou reembolso. Nos outros casos, a nota recebe aviso, e o imposto é recalculado sobre a base informada.
 - **Base errada e impacto em reais:** a diferença de base não entra na soma. O resumo avisa que o impacto pode ser maior.
 - **NFS-e em formato de prefeitura e DPS:** não são conferidas. O site e a CLI explicam o que o arquivo é.
+- **Fontes da NFS-e acompanhadas toda semana:** um robô confere as páginas oficiais da NFS-e nacional e avisa o projeto quando sai versão nova ou muda uma data. Nenhuma regra muda sozinha: cada atualização é revisada antes.
 
 ### Mudanças incompatíveis
 
@@ -34,6 +35,7 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 - **JSON do relatório**: `document.type` e `document.competenceDate`, com `schemaVersion` ainda 2.
 - **Links da base legal da NFS-e**: Anexo I e comunicados do Comitê Gestor da NFS-e, no portal `www.gov.br/nfse`. As fontes estão em `docs/fontes-nfse.md`.
 - **Fixtures sintéticas de NFS-e** em `fixtures/nfse-*.xml`.
+- **Robô semanal das fontes da NFS-e**: compara o portal com `docs/fontes-nfse.md` e avisa por issue, com a falha de acesso em issue separada. Detalhes no README de `packages/dados`.
 
 ## [0.3.0] — 2026-12-22
 
