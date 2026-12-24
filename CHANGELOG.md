@@ -8,6 +8,8 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ## [Não publicado]
 
+## [0.4.0] — 2026-12-23
+
 ### Para quem confere notas
 
 - **NFS-e nacional:** o site e a linha de comando passam a conferir também a nota de serviço do padrão nacional, nos leiautes 1.01 e 1.02. Valem as notas de prestador do regime regular com competência até 31/12/2026.
