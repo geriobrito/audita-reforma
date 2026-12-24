@@ -8,6 +8,17 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ## [Não publicado]
 
+### Para quem confere notas
+
+- **Tabela oficial de cClassTrib atualizada:** a ferramenta passa a usar a versão 1.80, publicada em 23/12/2026. Antes, uma nota correta com código novo podia receber o erro "não existe na tabela oficial".
+- **Nove códigos novos:** `200057`, `200058`, `200059`, `410038`, `410039`, `510002`, `550030`, `550031` e `820010`. O `510002` é só da DUIMP, e continua sendo erro na NF-e.
+- **Códigos do Renaval na NF-e:** `550024` e `550025` passam a ser aceitos na NF-e, como na tabela nova.
+- **Atenção até 04/01/2027:** esse é o prazo oficial para a SEFAZ carregar a tabela nova. Até lá, ela pode recusar um código novo que aqui aparece como válido.
+
+### Alterado
+
+- `packages/dados`: `CST` e `cClassTrib` do **IT 2025.002 v1.80** (18 CSTs, sem mudança de conteúdo, e 182 classificações tributárias). Mudam os `sourceId` das duas tabelas e a versão citada nas mensagens, nas ações e na base legal.
+
 ## [0.4.0] — 2026-12-24
 
 ### Para quem confere notas
