@@ -33,9 +33,9 @@ function getNfeRules(): readonly RuleDocItem[] {
       code: "CR001",
       title: "Presença dos grupos de IBS e CBS",
       checks:
-        "Verifica se cada item da NF-e traz o grupo <IBSCBS> e exatamente os grupos que o CST e o cClassTrib exigem na tabela oficial: tributação normal, monofásica ou regular, transferência e estorno de crédito, ajuste de competência e crédito presumido da Zona Franca de Manaus. Confere também o grupo de compra governamental. Leva em conta a finalidade da nota (finNFe), o regime do emitente (CRT) e a data de emissão.",
+        "Verifica se cada item da NF-e traz o grupo <IBSCBS> e exatamente os grupos que o CST e o cClassTrib exigem na tabela oficial: tributação normal, monofásica ou regular, transferência e estorno de crédito, ajuste de competência e crédito presumido da Zona Franca de Manaus. Confere também o grupo de compra governamental. Leva em conta a finalidade da nota (finNFe), o regime que a nota declara (CRT e tpRegimeIBSCBS) e a data de emissão. O cadastro do Simples Nacional não é consultado.",
       triggersWhen:
-        "Falta <IBSCBS> ou outro grupo exigido, ou aparece um grupo que o CST ou o cClassTrib não admite. Também é erro informar <IBSCBS> em nota de ajuste emitida a partir de 04/12/2026 (NT 2025.002, regra UB12-05) ou em nota de MEI emitida a partir de 30/10/2026 (NT 2026.005), exceto devolução e retorno por recusa. Quando o grupo é indevido, o conteúdo dele e os totais não são conferidos. A falta do grupo da tributação monofásica e a falta de <IBSCBS> na importação só são erro em notas emitidas a partir de 01/03/2027; antes disso, geram aviso. Quando não dá para afirmar que o grupo é exigido ou proibido, a nota recebe um aviso NOT_CHECKED em vez de erro.",
+        "Falta <IBSCBS> ou outro grupo exigido, ou aparece um grupo que o CST ou o cClassTrib não admite. Também é erro informar <IBSCBS> em nota de ajuste emitida a partir de 04/12/2026 (NT 2025.002, regra UB12-05); em nota de MEI, a presença do grupo gera aviso. Nos dois casos, o conteúdo dele e os totais não são conferidos, salvo em devolução e retorno por recusa de MEI. No Simples Nacional sem regime regular, a falta do grupo gTribSN é erro em notas emitidas a partir de 01/03/2027, quando o CST exige tributação. As outras combinações de regime e grupos do Simples, o código de atividade (cAtivSN) e o cClassTrib incompatível com o Simples geram aviso. A falta do grupo da tributação monofásica e a falta de <IBSCBS> na importação só são erro em notas emitidas a partir de 01/03/2027; antes disso, geram aviso. Quando não dá para afirmar que o grupo é exigido ou proibido, a nota recebe um aviso NOT_CHECKED em vez de erro.",
       basis: buildCr001LegalBasis(),
     },
     {
@@ -78,9 +78,9 @@ function getNfeRules(): readonly RuleDocItem[] {
       code: "CR006",
       title: "Totalização em total/IBSCBSTot",
       checks:
-        "Soma os itens da nota e compara com os totalizadores de IBSCBSTot (vBCIBSCBS quando informado, vDif, vDevTrib, vIBSUF, vIBSMun, vIBS, vCBS, vCredPres, vCredPresCondSus e o estorno de crédito). Total não informado conta como zero.",
+        "Soma os itens da nota e compara com os totalizadores de IBSCBSTot (vBCIBSCBS quando informado, vDif, vDevTrib, vIBSUF, vIBSMun, vIBS, vCBS, vCredPres, vCredPresCondSus e o estorno de crédito). Total não informado conta como zero. Em notas emitidas a partir de 14/12/2026, compara também o total do Simples Nacional (gTribSN).",
       triggersWhen:
-        "O grupo IBSCBSTot está ausente e algum item tem o grupo IBSCBS, mesmo sem tributação, ou algum totalizador difere da soma exata dos itens.",
+        "O grupo IBSCBSTot está ausente e algum item tem o grupo IBSCBS, mesmo sem tributação, ou algum totalizador difere da soma exata dos itens. No Simples Nacional, também quando o total gTribSN falta ou aparece sem o grupo nos itens (rejeições 1275 e 1276).",
       basis: buildCr006LegalBasis(),
     },
     {
@@ -89,7 +89,7 @@ function getNfeRules(): readonly RuleDocItem[] {
       checks:
         "Compara pIBSUF, pIBSMun e pCBS com as alíquotas da lei e, na CBS, com a tabela oficial do Informe Técnico 2026.002. Em 2026: 0,1% para a UF, 0% para o Município e 0,9% de CBS. De 01/03 a 31/12/2027: 0,05% para a UF, 0,05% para o Município e 10,4% de CBS. Em 2028, só o IBS. Em compra governamental de 2027 e 2028, o IBS vai todo para o ente comprador e, na compra da União, é somado à CBS. Nos códigos de tributação regular, a alíquota do item deve ser zero.",
       triggersWhen:
-        "Uma dessas alíquotas é diferente em nota de 2026. Gera aviso, e não erro, em nota de outro ano, de homologação, com código que a tabela oficial traz como “Sem alíquota” ou em finalidade e regime que a NT 2025.002 dispensa dessa conferência. A CBS de 2027 passa a erro quando a tabela oficial trouxer o número, que hoje consta como “aguarda legislação”. Sem alíquota oficial para comparar, como a CBS a partir de 2028, a nota recebe um único aviso. Em compra governamental, também gera aviso o redutor (pRedutor) diferente de 39,7% de 01/03 a 31/12/2027 e, de 2028 em diante, o redutor que ainda não tem percentual oficial.",
+        "Uma dessas alíquotas é diferente em nota de 2026. Gera aviso, e não erro, em nota de outro ano, de homologação, com código que a tabela oficial traz como “Sem alíquota” ou em finalidade e regime que a NT 2025.002 dispensa dessa conferência. A CBS de 2027 passa a erro quando a tabela oficial trouxer o número, que hoje consta como “aguarda legislação”. Sem alíquota oficial para comparar, como a CBS a partir de 2028, a nota recebe um único aviso. Em compra governamental, também gera aviso o redutor (pRedutor) diferente de 39,7% de 01/03 a 31/12/2027 e, de 2028 em diante, o redutor que ainda não tem percentual oficial. No Simples Nacional com excesso de sublimite e sem regime regular, gera aviso, a partir de 01/03/2027, a CBS diferente de zero em gIBSCBS.",
       basis: buildCr007LegalBasis(),
     },
   ];

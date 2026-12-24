@@ -46,8 +46,14 @@ export function FaqSection() {
             <p>
               Ainda não cobre NFC-e (modelo 65), NFS-e em formato próprio de prefeitura, CT-e nem o recálculo automático de regimes
               específicos como tributação monofásica (<code>gIBSCBSMono</code>), tributação regular
-              complementar (<code>gTribRegular</code>), transferência/ajuste de crédito, Simples
-              Nacional (<code>gTribSN</code>) ou regimes ALC/ZFM.
+              complementar (<code>gTribRegular</code>), transferência/ajuste de crédito ou regimes
+              ALC/ZFM.
+            </p>
+            <p>
+              Na NF-e do <strong>Simples Nacional</strong>, confere se os grupos combinam com o regime
+              declarado na nota e se o total bate com a soma dos itens. O percentual e o valor de IBS e
+              CBS no Simples (<code>gTribSN</code>) não são recalculados, porque dependem da receita
+              dos últimos 12 meses, que a nota não traz. Por isso, a nota com esse grupo nunca sai como &ldquo;OK&rdquo;.
             </p>
           </div>
         </details>
