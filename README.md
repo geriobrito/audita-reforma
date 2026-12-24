@@ -4,7 +4,9 @@
 
 Auditor open source de XML fiscal da reforma tributária do consumo. Confere em lote os valores de IBS e CBS destacados em documentos fiscais eletrônicos, aponta divergências item a item com fundamentação legal e processa tudo localmente — nenhum XML sai do computador do usuário.
 
-> Status: em desenvolvimento, com versões públicas `0.x` no [site](https://auditareforma.com.br/) e no npm. O que mudou em cada uma está no [CHANGELOG](CHANGELOG.md).
+> Status: em desenvolvimento, com versões públicas `0.x` no [site](https://auditareforma.com.br/) e no [npm](https://www.npmjs.com/package/@audita-reforma/cli). O que mudou em cada uma está no [CHANGELOG](CHANGELOG.md).
+>
+> Este README descreve o código da branch `main`, que pode estar à frente da última versão publicada. A página do pacote no npm mostra a versão disponível e o que ela confere.
 
 ## O que confere
 

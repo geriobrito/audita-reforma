@@ -2,7 +2,7 @@
 
 Pacote de tabelas oficiais versionadas do IBS e da CBS para o **Audita Reforma**, com proveniência completa, vigência por código e verificação criptográfica de integridade.
 
-Nenhum código, descrição, percentual ou base legal é inventado: todos os arquivos em `src/generated/` são gerados diretamente a partir das planilhas oficiais publicadas pelo **Portal Nacional da NF-e** (usadas na conferência de NF-e modelo 55 nesta versão).
+Nenhum código, descrição, percentual ou base legal é inventado: todos os arquivos em `src/generated/` são gerados diretamente a partir das planilhas oficiais publicadas pelo **Portal Nacional da NF-e** (usadas na conferência de NF-e modelo 55 e de NFS-e nacional).
 
 - **Site (100% no navegador):** https://auditareforma.com.br/
 - **Repositório:** https://github.com/geriobrito/audita-reforma
