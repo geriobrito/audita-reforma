@@ -90,6 +90,21 @@ export function buildUndueIbsCbsLegalBasis(reasons: {
   };
 }
 
+/** Fundamentação da CR001 quando falta gTribSN na NF-e do optante pelo Simples Nacional. */
+export function buildSimplesGroupLegalBasis(): LegalBasis {
+  return {
+    legislation: LC_CONSOLIDATED,
+    articles: [
+      "LC 214/2025, art. 60, §§ 3º e 6º (forma, conteúdo e idoneidade do documento fiscal eletrônico)",
+      "Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II (redação do Ato Conjunto RFB/CGIBS nº 7/2026: NF-e do optante pelo Simples Nacional desde 01/03/2027)",
+      "Resolução CGSN nº 140/2018, art. 59, § 4º (a nota do optante informa os percentuais e os valores do crédito de IBS e CBS)",
+      "LC 123/2006, art. 23, § 2º (a nota do optante informa a alíquota do crédito)",
+    ],
+    technicalNote: "NT 2026.005 v1.01, item 2.3",
+    schemaProvenance: NFE_SCHEMA_PROVENANCE,
+  };
+}
+
 export function buildCr002LegalBasis(): LegalBasis {
   const officialTable = getOfficialTableProvenance("cst");
   return {

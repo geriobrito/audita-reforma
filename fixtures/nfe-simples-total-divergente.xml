@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — Simples Nacional: total de gTribSN diferente da soma dos itens (rejeições 1277 e 1284) -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51270300000000000191550010000007071000000709" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>707</nNF>
+      <dhEmi>2027-03-15T12:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
+    </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      <CRT>1</CRT>
+    </emit>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-SN</cProd>
+        <xProd>Item sintético de optante pelo Simples Nacional</xProd>
+        <CFOP>5102</CFOP>
+        <cAtivSN>01</cAtivSN>
+      </prod>
+      <imposto>
+        <IBSCBS>
+          <CST>000</CST>
+          <cClassTrib>000001</cClassTrib>
+          <gTribSN>
+            <gIBSSN><pIBSSN>0.0100</pIBSSN><vIBSSN>0.10</vIBSSN></gIBSSN>
+            <gCBSSN><pCBSSN>0.6000</pCBSSN><vCBSSN>6.00</vCBSSN></gCBSSN>
+          </gTribSN>
+        </IBSCBS>
+      </imposto>
+    </det>
+    <total>
+      <IBSCBSTot>
+        <gTribSN><vIBSSN>0.11</vIBSSN><vCBSSN>5.99</vCBSSN></gTribSN>
+      </IBSCBSTot>
+    </total>
+  </infNFe>
+</NFe>

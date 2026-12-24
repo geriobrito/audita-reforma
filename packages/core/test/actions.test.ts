@@ -415,7 +415,7 @@ describe("o que fazer — avisos de grupo ausente ou de proibição incerta", ()
     ],
     [
       "gIBSCBS no Simples Nacional",
-      loadFixture("nfe-cr001-simples-2027-sem-gibscbs"),
+      nfe({ inner: "", emit: "<CRT>1</CRT>", issuedAt: at("2027-02-28") }),
       "gIBSCBS",
       "Confirme com o emitente o regime de IBS/CBS e se o grupo do Simples (gTribSN) é devido.",
     ],

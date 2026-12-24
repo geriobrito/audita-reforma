@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — Simples Nacional: Simples puro com gIBSCBS cheio e sem gTribSN: um erro e um aviso da mesma causa -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51270300000000000191550010000007021000000702" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>702</nNF>
+      <dhEmi>2027-03-15T12:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
+    </ide>
+    <emit>
+      <CNPJ>00000000000191</CNPJ>
+      <xNome>EMPRESA SINTETICA MODELO LTDA</xNome>
+      <CRT>1</CRT>
+    </emit>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-SN</cProd>
+        <xProd>Item sintético de optante pelo Simples Nacional</xProd>
+        <CFOP>5102</CFOP>
+        <cAtivSN>01</cAtivSN>
+      </prod>
+      <imposto>
+        <IBSCBS>
+          <CST>000</CST>
+          <cClassTrib>000001</cClassTrib>
+          <gIBSCBS>
+            <vBC>1000.00</vBC>
+            <gIBSUF><pIBSUF>0.0500</pIBSUF><vIBSUF>0.50</vIBSUF></gIBSUF>
+            <gIBSMun><pIBSMun>0.0500</pIBSMun><vIBSMun>0.50</vIBSMun></gIBSMun>
+            <vIBS>1.00</vIBS>
+            <gCBS><pCBS>10.4000</pCBS><vCBS>104.00</vCBS></gCBS>
+          </gIBSCBS>
+        </IBSCBS>
+      </imposto>
+    </det>
+    <total>
+      <IBSCBSTot>
+        <vBCIBSCBS>1000.00</vBCIBSCBS>
+        <gIBS>
+          <gIBSUF><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vIBSUF>0.50</vIBSUF></gIBSUF>
+          <gIBSMun><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vIBSMun>0.50</vIBSMun></gIBSMun>
+          <vIBS>1.00</vIBS><vCredPres>0.00</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus>
+        </gIBS>
+        <gCBS>
+          <vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vCBS>104.00</vCBS>
+          <vCredPres>0.00</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus>
+        </gCBS>
+      </IBSCBSTot>
+    </total>
+  </infNFe>
+</NFe>

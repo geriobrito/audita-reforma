@@ -16,6 +16,9 @@ import type { RuleTableReference } from "./legal-basis.js";
 import { POSTPONED_OBLIGATION_REASON, isInPostponedPeriod } from "./postponement.js";
 import { buildContext, findUnusableTags } from "./requirement-context.js";
 import type { RequirementContext } from "./requirement-context.js";
+import { describeDateConflict, evaluateSimplesItem } from "./simples.js";
+import { SIMPLES_MANDATORY_DATE, getSimplesModality } from "./simples-regime.js";
+import type { SimplesModality } from "./simples-regime.js";
 import { describeRejection } from "./tax-slice.js";
 import { evaluateUndueIbsCbs } from "./undue-ibscbs.js";
 
@@ -32,11 +35,6 @@ const NFE_MANDATORY_DATE = "2026-08-03";
 const NON_ICMS_MANDATORY_DATE = "2026-12-01";
 /** Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 3º c/c inciso XIV: importação de bens materiais. */
 const IMPORT_MANDATORY_DATE = "2027-01-01";
-/**
- * Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II (redação do Ato Conjunto nº 7/2026):
- * optantes pelo Simples Nacional. Em 2026, ver também a LC 214/2025, art. 348, III, "c".
- */
-const SIMPLES_MANDATORY_DATE = "2027-03-01";
 /** Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 2º: tributação monofásica de combustíveis. */
 const MONOPHASIC_MANDATORY_DATE = "2027-01-01";
 /**
@@ -58,6 +56,17 @@ type Requirement =
   | { readonly kind: "waived" }
   | { readonly kind: "uncertain"; readonly reason: string; readonly action: string }
   | { readonly kind: "required"; readonly issuedAt: IsoDate };
+
+/** Tributos que o optante sem regime regular informa em gTribSN. */
+const MISSING_SIMPLES_TAXES: Partial<Record<SimplesModality, string>> = {
+  pure: "IBS e CBS",
+  excess: "CBS",
+};
+
+/** CRT do Simples Nacional, com ou sem regime regular: a obrigação começa em 01/03/2027. */
+function isSimplesIssuer({ taxRegimeCode }: RequirementContext): boolean {
+  return taxRegimeCode === "1" || taxRegimeCode === "2";
+}
 
 const WAIVED: Requirement = { kind: "waived" };
 const NOTHING: Cr001Evaluation = { findings: [], notices: [] };
@@ -92,8 +101,13 @@ function resolveIbsCbsRequirement(
     if (issuedAt < LAW_EFFECTIVE_DATE) {
       return WAIVED;
     }
-    if ((taxRegimeCode === "1" || taxRegimeCode === "2") && issuedAt < SIMPLES_MANDATORY_DATE) {
-      return WAIVED;
+    if (isSimplesIssuer(context)) {
+      if (context.simplesPeriod === "uncertain") {
+        return uncertain(describeDateConflict(context.document), NOTICE_ACTIONS.simplesDateConflict);
+      }
+      if (issuedAt < SIMPLES_MANDATORY_DATE) {
+        return WAIVED;
+      }
     }
   }
 
@@ -184,6 +198,14 @@ function resolveGIbsCbsRequirement(
   if (isSimplesWithoutRegime && hasSimplesGroup) {
     return WAIVED;
   }
+  // Desde 01/03/2027, a falta de gTribSN é conferida à parte (evaluateSimplesItem), e gIBSCBS não
+  // cabe na nota do Simples puro. Com datas em conflito, a nota recebe um aviso próprio.
+  if (
+    isSimplesWithoutRegime &&
+    (context.simplesPeriod === "inForce" || context.simplesPeriod === "uncertain")
+  ) {
+    return WAIVED;
+  }
   if (mirrorsAnotherInvoice(context)) {
     return uncertain(
       "a rejeição 1022 não se aplica a devolução, retorno por recusa ou perda em estoque (NT 2025.002, regra UB13-30, exceção 1); confira o item com a nota de origem",
@@ -214,7 +236,7 @@ function resolveGIbsCbsRequirement(
 
 /** Exigibilidade de gIBSCBSMono quando o CST exige tributação monofásica (regra UB13-40). */
 function resolveMonophasicRequirement(context: RequirementContext): Requirement {
-  const { issuedAt, taxRegimeCode } = context;
+  const { issuedAt } = context;
 
   if (mirrorsAnotherInvoice(context)) {
     return uncertain(
@@ -232,7 +254,10 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
       NOTICE_ACTIONS.monophasicStart(false),
     );
   }
-  if ((taxRegimeCode === "1" || taxRegimeCode === "2") && issuedAt < SIMPLES_MANDATORY_DATE) {
+  if (isSimplesIssuer(context) && context.simplesPeriod === "uncertain") {
+    return uncertain(describeDateConflict(context.document), NOTICE_ACTIONS.simplesDateConflict);
+  }
+  if (isSimplesIssuer(context) && issuedAt < SIMPLES_MANDATORY_DATE) {
     return uncertain(
       "para o optante pelo Simples Nacional, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II)",
       NOTICE_ACTIONS.monophasicStart(false),
@@ -534,7 +559,10 @@ export function evaluateCr001(
         expected: "Grupo <IBSCBS> preenchido",
         found: "ausente",
         legalBasis: buildCr001LegalBasis(issuedAt),
-        action: FINDING_ACTIONS.missingIbsCbs(issuedAt < NON_ICMS_MANDATORY_DATE),
+        action: FINDING_ACTIONS.missingIbsCbs(
+          issuedAt < NON_ICMS_MANDATORY_DATE,
+          MISSING_SIMPLES_TAXES[getSimplesModality(document)] ?? null,
+        ),
       }),
     );
   }
@@ -552,8 +580,11 @@ export function evaluateCr001(
       ? []
       : GROUP_RULES.map((rule) => evaluateGroupRule(rule, itemNumber, ibsCbs, codes, context));
 
+  const simples = evaluateSimplesItem(item, document);
+
   return {
     findings: [
+      ...simples.findings,
       ...evaluations.flatMap((evaluation) => evaluation.findings),
       ...evaluateGovPurchaseGroup(
         itemNumber,
@@ -565,6 +596,7 @@ export function evaluateCr001(
     ],
     notices: [
       ...(undue.notice !== null ? [undue.notice] : []),
+      ...simples.notices,
       ...evaluations.flatMap((evaluation) => evaluation.notices),
     ],
   };

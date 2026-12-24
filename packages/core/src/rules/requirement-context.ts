@@ -1,6 +1,8 @@
 import type { IsoDate } from "@audita-reforma/dados";
 import { toCalendarDate } from "../calendar-date.js";
 import type { ParsedNfeDocumentMeta } from "../types.js";
+import { getSimplesPeriod } from "./simples-regime.js";
+import type { SimplesPeriod } from "./simples-regime.js";
 
 // Domínios do esquema oficial (PL_010i v1.03, leiauteNFe_v4.00.xsd).
 const ISSUE_PURPOSES = /^[1-6]$/;
@@ -17,6 +19,9 @@ export interface RequirementContext {
   readonly debitNoteType: string | null;
   readonly taxRegimeCode: string | null;
   readonly ibsCbsRegimeType: string | null;
+  /** Posição da nota em relação ao início da obrigação da NF-e do Simples Nacional. */
+  readonly simplesPeriod: SimplesPeriod;
+  readonly document: ParsedNfeDocumentMeta;
 }
 
 export function buildContext(document: ParsedNfeDocumentMeta): RequirementContext {
@@ -27,6 +32,8 @@ export function buildContext(document: ParsedNfeDocumentMeta): RequirementContex
     debitNoteType: document.debitNoteType ?? null,
     taxRegimeCode: document.issuer?.taxRegimeCode ?? null,
     ibsCbsRegimeType: document.issuer?.ibsCbsRegimeType ?? null,
+    simplesPeriod: getSimplesPeriod(document),
+    document,
   };
 }
 

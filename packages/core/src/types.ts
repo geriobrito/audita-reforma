@@ -407,7 +407,11 @@ export interface AuditNotice {
    * da legal ou sem valor oficial a comparar; pRedutor indica redutor de compra governamental
    * diferente do fixado pelo Senado Federal; pDif indica percentual de diferimento, que não tem
    * valor oficial a comparar; gRedBC indica redução da base, que depende da nota de aquisição.
-   * Só na NFS-e: versao, opSimpNac, dCompet, tpEmis, cStat, tpEmit, finNFSe, tpEnteGov, cTribNac e
+   * No Simples Nacional: gTribSN indica o grupo não conferido, ausente com exigência incerta ou
+   * informado sem que a NT o preveja, como gIBSCBS; cAtivSN, o código de atividade;
+   * tpRegimeIBSCBS, regime que não combina com o CRT; dhEmi, também datas em lados diferentes do
+   * início da obrigação; e vBC, a base do optante com regime regular.
+   * Só na NFS-e, salvo vBC: versao, opSimpNac, dCompet, tpEmis, cStat, tpEmit, finNFSe, tpEnteGov, cTribNac e
    * cClassTrib indicam por que a nota ficou fora da conferência; vBC, a base não conferida; e
    * indZFMALC, a CBS de operação com a Zona Franca de Manaus ou área de livre comércio.
    */
@@ -425,6 +429,8 @@ export interface AuditNotice {
     | "pRedutor"
     | "pDif"
     | "gRedBC"
+    | "cAtivSN"
+    | "tpRegimeIBSCBS"
     | NfseNoticeGroup;
   readonly message: string;
   /** O que conferir à mão; nunca manda corrigir. */

@@ -21,6 +21,8 @@ import { NOTICE_ACTIONS } from "./actions.js";
 import { CORE_VERSION } from "./core-version.js";
 import { buildBaseReductionNotice } from "./base-reduction.js";
 import { buildDeferralRateNotice } from "./deferral-refund.js";
+import { evaluateSimplesDocument } from "./simples.js";
+import { isRegularGroupMisplaced } from "./simples-regime.js";
 import { evaluateSimplesTotals } from "./simples-totals.js";
 import { summarizeTaxes } from "./tax-summary.js";
 import { isIbsCbsUndue } from "./undue-ibscbs.js";
@@ -70,6 +72,8 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   const isGroupUndue =
     isIbsCbsUndue(nfe.document) && nfe.items.some((item) => item.ibsCbs !== null);
 
+  const isRegularMisplaced = isRegularGroupMisplaced(nfe.document);
+
   let checkedItems = 0;
   const recalculated = { IBS: [] as (number | null)[], CBS: [] as (number | null)[] };
 
@@ -86,7 +90,8 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     }
 
     if (item.ibsCbs) {
-      for (const group of item.ibsCbs.specialGroups) {
+      // gTribSN tem avisos próprios, conforme o regime declarado (evaluateSimplesItem).
+      for (const group of item.ibsCbs.specialGroups.filter((name) => name !== "gTribSN")) {
         const tax = SPECIAL_GROUP_TAXES[group];
         notices.push({
           code: "NOT_CHECKED",
@@ -112,6 +117,13 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
 
     findings.push(...evaluateCr002(item, issuedAt));
     findings.push(...evaluateCr003(item, issuedAt));
+    if (isRegularMisplaced) {
+      if (item.ibsCbs?.details) {
+        recalculated.IBS.push(null);
+        recalculated.CBS.push(null);
+      }
+      continue;
+    }
     const cr004 = evaluateCr004(item, nfe.document);
     findings.push(...cr004.findings);
     notices.push(...cr004.notices);
@@ -136,9 +148,12 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   }
 
   if (!isGroupUndue) {
-    const cr007 = evaluateCr007(nfe);
-    findings.push(...cr007.findings);
-    notices.push(...cr007.notices);
+    if (!isRegularMisplaced) {
+      const cr007 = evaluateCr007(nfe);
+      findings.push(...cr007.findings);
+      notices.push(...cr007.notices);
+    }
+    notices.push(...evaluateSimplesDocument(nfe));
     for (const totalGroup of nfe.totals?.uncheckedGroups ?? []) {
       const group = UNCHECKED_TOTAL_GROUPS[totalGroup];
       // Com o grupo no item, o aviso do item já diz que ele não foi recalculado.
@@ -155,7 +170,12 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     notices.push(
       ...buildUnrecognizedTagsNotices(null, "IBSCBSTot", nfe.totals?.unrecognizedTags ?? []),
     );
-    const simplesTotals = evaluateSimplesTotals(nfe);
+    // Sem gTribSN nos itens, o total "a mais" (1276) é a mesma falta que a CR001 já aponta.
+    const isSimplesGroupMissing = findings.some(({ field }) => field === "IBSCBS.gTribSN");
+    const simplesTotals =
+      isSimplesGroupMissing && !nfe.items.some((item) => item.ibsCbs?.simplesTaxes)
+        ? { findings: [], notices: [] }
+        : evaluateSimplesTotals(nfe);
     findings.push(...evaluateCr006(nfe), ...simplesTotals.findings);
     notices.push(...simplesTotals.notices);
   }

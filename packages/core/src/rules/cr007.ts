@@ -14,6 +14,7 @@ import { buildCr007LegalBasis, findLegalActTitle } from "./legal-basis.js";
 import { findStatutoryRate } from "./legal-rates.js";
 import type { StatutoryRate } from "./legal-rates.js";
 import { POSTPONED_RATES_MESSAGE, isInPostponedPeriod } from "./postponement.js";
+import { getSimplesModality, getSimplesPeriod, isOrdinarySupply } from "./simples-regime.js";
 import { buildTaxSliceContext, describeRejection, getTaxSlice } from "./tax-slice.js";
 import type { NtValidation, TaxSliceContext, TaxSliceName } from "./tax-slice.js";
 
@@ -388,6 +389,22 @@ function buildReductionNotice(reason: string, action: string): AuditNotice {
   };
 }
 
+/**
+ * Excesso de sublimite sem regime regular (CRT 2, sem tpRegimeIBSCBS): a NT 2026.005 (item 2.3)
+ * manda zerar a CBS de gIBSCBS, que vai em gTribSN. É aviso porque a rejeição 1037 não se aplica
+ * (NT 2025.002 v1.61, regra UB56-20, exceção 4) e não há outra.
+ */
+function buildExcessCbsNotice(itemNumber: number, declaredScale4: number): AuditNotice {
+  return {
+    code: "NOT_CHECKED",
+    itemNumber,
+    group: "pCBS",
+    tax: "CBS",
+    message: `Item ${itemNumber}: alíquota nominal da CBS (${formatRateScale4Percent(declaredScale4)}) diferente de zero em gIBSCBS. A nota declara Simples Nacional com excesso de sublimite, sem regime regular (CRT 2), e a NT 2026.005 (item 2.3) manda zerar essa alíquota, porque a CBS vai em gTribSN. Não há rejeição prevista para esse caso. ${DECLARED_RATE_USED}`,
+    action: NOTICE_ACTIONS.excessCbsRate,
+  };
+}
+
 export interface Cr007Evaluation {
   readonly findings: readonly AuditFinding[];
   readonly notices: readonly AuditNotice[];
@@ -408,6 +425,7 @@ export function evaluateCr007(nfe: ParsedNfe): Cr007Evaluation {
   const year = issuedAt.slice(0, 4);
   const notices: AuditNotice[] = [...evaluateGovPurchaseReduction(nfe, issuedAt)];
   const unknownTags = new Set<RateTag>();
+  const simplesPeriod = getSimplesPeriod(nfe.document);
 
   for (const item of nfe.items) {
     const details = item.ibsCbs?.details;
@@ -419,6 +437,19 @@ export function evaluateCr007(nfe: ParsedNfe): Cr007Evaluation {
       const { cst, classTrib } = context;
       // Código inválido (CR002, CR003) ou que não admite gIBSCBS (CR001) já é erro no item.
       if (cst === null || classTrib === null || !cst.flags.requiresTaxation) {
+        continue;
+      }
+      if (
+        rates.tag === "pCBS" &&
+        !classTrib.flags.regularTaxation &&
+        getSimplesModality(nfe.document) === "excess" &&
+        (simplesPeriod === "inForce" || simplesPeriod === "uncertain")
+      ) {
+        const declared = getTaxSlice(details, rates.name).nominalRateScale4;
+        // Fora do fornecimento ou com datas em conflito, a nota já recebe aviso do Simples.
+        if (simplesPeriod === "inForce" && isOrdinarySupply(nfe.document) && declared !== 0) {
+          notices.push(buildExcessCbsNotice(item.itemNumber, declared));
+        }
         continue;
       }
       const legal = findLegalRate(

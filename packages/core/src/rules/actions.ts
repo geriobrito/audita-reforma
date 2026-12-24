@@ -53,12 +53,20 @@ function fixCodes(source: CodeName): string {
 
 /** Ações dos achados: dizem o que corrigir. */
 export const FINDING_ACTIONS = {
-  missingIbsCbs: (mayBeNonIcmsIssuer: boolean) =>
+  missingIbsCbs: (mayBeNonIcmsIssuer: boolean, simplesTaxes: string | null = null) =>
     `Inclua o grupo IBS/CBS (IBSCBS) no item, com o CST e o cClassTrib da operação, e os totais da nota (IBSCBSTot).${
+      simplesTaxes !== null
+        ? ` No Simples Nacional sem regime regular, a parte de ${simplesTaxes} vai no grupo gTribSN.`
+        : ""
+    }${
       mayBeNonIcmsIssuer
         ? " Antes, confirme se o emitente é contribuinte do ICMS: se não for, a obrigação só começa em 01/12/2026."
         : ""
     }`,
+  missingSimplesGroup: (taxes: string, hasMisplacedGroup: boolean) =>
+    `Confirme no Portal do Simples Nacional o regime do emitente. Se o declarado na nota estiver certo, ${
+      hasMisplacedGroup ? "troque gIBSCBS por gTribSN no item" : "inclua gTribSN no item"
+    }, com o percentual e o valor de ${taxes} no Simples, e ajuste os totais (IBSCBSTot). Se não, corrija o CRT e o tpRegimeIBSCBS.`,
   undueIbsCbs:
     "Retire o grupo IBSCBS de todos os itens e também os totais (IBSCBSTot). Se os totais ficarem sem nenhum item com IBSCBS, a nota pode ser rejeitada (rejeição 1118).",
   missingGroup: ({ group, purpose, source, code }: GroupDetail) =>
@@ -208,6 +216,36 @@ export const NOTICE_ACTIONS = {
   specialGroup: (label: string) => `Confira manualmente os valores de ${label}.`,
   specialGroupTotal: (label: string) =>
     `Confira se algum item deveria trazer ${label} ou se o total foi informado por engano.`,
+  simplesValues:
+    "Compare os percentuais com a alíquota efetiva do emitente no mês da operação, calculada no Portal do Simples Nacional.",
+  unexpectedSimplesGroup:
+    "Confirme o CST do item e, com o emitente, o regime de IBS/CBS. Depois, confira se o grupo gTribSN deveria estar na nota.",
+  unexpectedRegularGroup:
+    "Confirme com o emitente se ele optou pelo regime regular de IBS e CBS. Se não optou, confira se o grupo gIBSCBS deveria estar na nota.",
+  simplesIbsMissing:
+    "Confirme com o emitente se o IBS está incluído no Simples na faixa de receita dele.",
+  simplesIbsUnexpected:
+    "Confirme com o emitente se ele ultrapassou o sublimite e se o IBS está sendo destacado em gIBSCBS.",
+  pendingSimplesGroup:
+    "Confirme com o emitente a situação da opção pelo Simples Nacional e se os campos do Simples devem ir na nota.",
+  simplesUnknownCst:
+    "Corrigido o CST, confira a nota de novo para saber se o grupo do Simples é exigido.",
+  simplesUntaxedCst:
+    "Confirme se o CST corresponde à operação e, com o responsável pelo sistema emissor, se o grupo gTribSN deve ser informado.",
+  missingActivityCode:
+    "Confirme com o emitente a atividade do item no Simples Nacional e o código que o sistema emissor deveria informar.",
+  unexpectedActivityCode:
+    "Confirme com o emitente se ele é optante ou tem opção pendente pelo Simples Nacional.",
+  inconsistentRegime:
+    "Confirme no Portal do Simples Nacional o regime do emitente e compare com o CRT e o tpRegimeIBSCBS da nota.",
+  simplesSourceInvoice:
+    "Compare os grupos com os da nota de origem e confirme se o grupo do Simples (gTribSN) é devido.",
+  simplesDateConflict:
+    "Confirme a data do fato gerador. Se for a partir de 01/03/2027, confira se a nota traz os grupos exigidos do optante pelo Simples.",
+  hybridBase:
+    "Confirme no Portal do Simples Nacional a opção pelo regime regular no semestre e, com o emitente, como a base foi formada.",
+  excessCbsRate:
+    "Confirme com o emitente se ele ultrapassou o sublimite e não optou pelo regime regular. Nesse caso, a CBS vai em gTribSN, e não em gIBSCBS.",
   simplesTotals:
     "Some vIBSSN e vCBSSN dos itens e compare com os totais do Simples Nacional na nota.",
   unrecognizedTags:
