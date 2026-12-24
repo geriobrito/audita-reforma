@@ -85,12 +85,33 @@ describe("links da base legal", () => {
       ["Ato Conjunto RFB/CGIBS nº 4/2026", `${PORTAL}esD6zF5PwcE=`],
       ["Ato Conjunto nº 7/2026", `${PORTAL}fbGtSAqS8Qo=`],
     ]);
+    expect(linksOf("Ato Conjunto RFB/CGIBS nº 12/2026, arts. 36 a 38")).toEqual([
+      ["Ato Conjunto RFB/CGIBS nº 12/2026", `${PORTAL}twppWb2SCpo=`],
+    ]);
+    expect(linksOf("subitem 1.03 da LC 116/2003 (incluído pela LC 227/2026, art. 174)")).toEqual([
+      ["LC 116/2003", "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm"],
+      ["LC 227/2026", "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm#art174"],
+    ]);
     expect(linksOf("a Resolução do Senado Federal nº 61, de 2026, art. 1º")).toEqual([
       [
         "Resolução do Senado Federal nº 61, de 2026",
         "https://legis.senado.leg.br/norma/44612226/publicacao/44616287",
       ],
     ]);
+  });
+
+  it("NFS-e: anexos, notas técnicas e cronograma apontam para a página que os lista", () => {
+    const library = "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica";
+    const schedule = `${library}/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009`;
+    expect(linksOf("Anexo VIII da NFS-e, NT 007 da NFS-e e NT 009 da NFS-e")).toEqual([
+      ["Anexo VIII da NFS-e", `${library}/rtc`],
+      ["NT 007 da NFS-e", `${library}/rtc`],
+      ["NT 009 da NFS-e", `${library}/rtc`],
+    ]);
+    expect(linksOf("Cronograma da NT 009 da NFS-e, Release 4")).toEqual([
+      ["Cronograma da NT 009 da NFS-e", schedule],
+    ]);
+    expect(linksOf("Anexo VI da NFS-e, NT 008 da NFS-e e NT 009 sem o nome do documento")).toEqual([]);
   });
 
   it("NFS-e: Anexo I e comunicados apontam para as páginas do Portal da NFS-e", () => {
@@ -120,7 +141,8 @@ describe("links da base legal", () => {
   });
 
   it.each([
-    "LC 227/2026, art. 174",
+    "LC 123/2006, art. 18",
+    "LC 116/2004",
     "LC 214/2025, art. 373",
     "LC 214/2025, art. 0",
     "LC 214/2025, art. 545",

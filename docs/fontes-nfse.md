@@ -187,6 +187,8 @@ Base B: `https://www.cgibs.gov.br/upload/arquivos/`.
 | Ato Técnico Conjunto nº 13/2026 (NT 009 v1.02 e Anexo VI v1.04.02) | 02/12/2026 | B: `202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf` | 972.055 | `6c4d7e4ac76bda0abb8310f6fdd27deb2d18557d17ef30e65a33312ab9a50852` |
 | Ato Técnico Conjunto nº 15/2026 (NT 008 v1.03) | 15/12/2026 | B: `202612/11072359-ato-tecnico-conjunto-n-15-nfse-vf.pdf` | 962.698 | `c3d03773236c51f98947ea8deb2677826b0ef3895f0dce605a384edd02284a01` |
 
+Nos avisos e achados, o link do Ato Conjunto nº 12/2026 abre a cópia do Portal da NF-e (`https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=twppWb2SCpo=`, 1.005.171 bytes, SHA-256 `76f8abbe6a8333fbdf1daa49a073c06f3aa2114180e0183c402adf188e97d137`), conferida em 23/12/2026.
+
 ### Leiaute e tabelas em produção
 
 | Documento | Publicação | Endereço | Bytes | SHA-256 |

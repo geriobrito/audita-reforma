@@ -4,6 +4,8 @@ import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "./actions.js";
 import type { NfseEvaluation } from "./cr101.js";
 import { buildCr108LegalBasis } from "./legal-basis.js";
 import type { NfseLayout } from "./legal-basis.js";
+import { createNfseNotice } from "./notices.js";
+import type { NfseNoticeReason } from "./notices.js";
 import { findNoteCodes } from "./taxes.js";
 
 /** CST de PIS e COFINS sem débito: alíquota zero, isenção, sem incidência e suspensão. */
@@ -14,14 +16,10 @@ const TAXED_CSTS: ReadonlySet<string> = new Set(["01", "02"]);
 const NOT_WITHHELD: ReadonlySet<string> = new Set(["0", "2", "8"]);
 const WITHHELD = /^[1345679]$/;
 
-interface Uncertainty {
-  readonly reason: string;
-  readonly action: string;
-}
-
 /** PIS e COFINS a excluir da base, em centavos, ou por que não dá para afirmar. */
-function resolvePisCofins(pisCofins: ParsedNfsePisCofins | null): number | Uncertainty {
-  const uncertain = (reason: string): Uncertainty => ({
+function resolvePisCofins(pisCofins: ParsedNfsePisCofins | null): number | NfseNoticeReason {
+  const uncertain = (reason: string): NfseNoticeReason => ({
+    id: "pisCofins",
     reason,
     action: NFSE_NOTICE_ACTIONS.pisCofins,
   });
@@ -44,7 +42,7 @@ function resolvePisCofins(pisCofins: ParsedNfsePisCofins | null): number | Uncer
   const retention = pisCofins.retentionType ?? "";
   if (WITHHELD.test(retention)) {
     return uncertain(
-      "a nota indica retenção de PIS ou COFINS, e a NT 007 relata que valores retidos foram lançados no lugar dos devidos",
+      "a nota indica retenção de PIS ou COFINS, e a NT 007 da NFS-e relata que valores retidos foram lançados no lugar dos devidos",
     );
   }
   if (!NOT_WITHHELD.has(retention)) {
@@ -57,9 +55,10 @@ function resolvePisCofins(pisCofins: ParsedNfsePisCofins | null): number | Uncer
       );
 }
 
-function resolveBase(amounts: ParsedNfseAmounts): number | Uncertainty {
+function resolveBase(amounts: ParsedNfseAmounts): number | NfseNoticeReason {
   if (amounts.hasBaseAdjustment) {
     return {
+      id: "baseAdjustment",
       reason:
         "há dedução, repasse, reembolso ou outro ajuste, que depende de documentos de terceiros (Ato Conjunto RFB/CGIBS nº 12/2026, arts. 36 a 38)",
       action: NFSE_NOTICE_ACTIONS.baseAdjustment,
@@ -69,6 +68,7 @@ function resolveBase(amounts: ParsedNfseAmounts): number | Uncertainty {
   const isIssExempt = ["2", "3", "4"].includes(amounts.issTaxationType ?? "");
   if (amounts.issCents === null && !isIssExempt) {
     return {
+      id: "missingIss",
       reason: "a nota não traz o valor do ISS, que a lei manda excluir da base",
       action: NFSE_NOTICE_ACTIONS.missingIss,
     };
@@ -82,6 +82,7 @@ function resolveBase(amounts: ParsedNfseAmounts): number | Uncertainty {
   return baseCents >= 0
     ? baseCents
     : {
+        id: "negativeBase",
         reason: "os descontos e os tributos informados passam do valor do serviço",
         action: NFSE_NOTICE_ACTIONS.negativeBase,
       };
@@ -101,13 +102,12 @@ export function evaluateCr108(content: ParsedNfseContent, layout: NfseLayout): N
     return {
       findings: [],
       notices: [
-        {
-          code: "NOT_CHECKED",
-          itemNumber: null,
+        createNfseNotice({
+          ...base,
           group: "vBC",
-          message: `Base de cálculo não conferida: ${base.reason}. O IBS e a CBS foram recalculados sobre a base informada.`,
-          action: base.action,
-        },
+          before: "Base de cálculo não conferida: ",
+          after: "O IBS e a CBS foram recalculados sobre a base informada.",
+        }),
       ],
     };
   }

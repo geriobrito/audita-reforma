@@ -20,6 +20,7 @@ import { evaluateCr108 } from "./base.js";
 import { evaluateCr102, evaluateCr103 } from "./codes.js";
 import { evaluateCr101 } from "./cr101.js";
 import type { NfseEvaluation } from "./cr101.js";
+import { createNfseNotice } from "./notices.js";
 import { findOutOfScopeNotices } from "./scope.js";
 import { evaluateNfseTaxes } from "./taxes.js";
 import type { NfseTaxEvaluation } from "./taxes.js";
@@ -62,13 +63,13 @@ function buildUnrecognizedTagsNotice(tags: readonly string[]): readonly AuditNot
   return tags.length === 0
     ? []
     : [
-        {
-          code: "NOT_CHECKED",
-          itemNumber: null,
+        createNfseNotice({
+          id: "unrecognizedTags",
           group: "naoReconhecido",
-          message: `A NFS-e tem, nos grupos de IBS e CBS, tags que os leiautes 1.01 e 1.02 não preveem: ${listUnrecognizedTags(tags)}. O conteúdo delas não foi conferido.`,
+          reason: `A NFS-e tem, nos grupos de IBS e CBS, tags que os leiautes 1.01 e 1.02 não preveem: ${listUnrecognizedTags(tags)}`,
+          after: "O conteúdo delas não foi conferido.",
           action: NFSE_NOTICE_ACTIONS.unrecognizedTags,
-        },
+        }),
       ];
 }
 

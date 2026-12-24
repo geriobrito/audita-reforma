@@ -22,6 +22,7 @@ import type { TaxSliceName } from "../tax-slice.js";
 import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "./actions.js";
 import { buildCr104LegalBasis, buildCr105LegalBasis, buildCr107LegalBasis } from "./legal-basis.js";
 import type { NfseLayout } from "./legal-basis.js";
+import { createNfseNotice } from "./notices.js";
 
 /** Campos de um tributo na NFS-e e as regras do Anexo I que os conferem, nos dois leiautes. */
 interface SliceFields {
@@ -336,7 +337,7 @@ function evaluateNominalRate(
   const tax = fields.name === "gCBS" ? "CBS" : "IBS";
   const expected = formatRateScale4Percent(statutory.rateScale4);
   const found = formatRateScale4Percent(slice.nominalRateScale4);
-  const mismatch = `Alíquota nominal ${ofTax} (${found}) diferente da prevista (${expected}: LC 214/2025, ${statutory.article}).`;
+  const mismatch = `Alíquota nominal ${ofTax} (${found}) diferente da prevista (${expected}: LC 214/2025, ${statutory.article})`;
   const calculation = "O valor do imposto foi calculado com a alíquota informada na nota.";
   if (classTrib.rateType === "Padrão" && environmentType === "1") {
     return {
@@ -345,7 +346,7 @@ function evaluateNominalRate(
         severity: "error",
         itemNumber: null,
         field: `${ratesPath}.${nominalTag}`,
-        message: `${mismatch} ${describeAnnexRule(rules.nominal)} ${calculation}`,
+        message: `${mismatch}. ${describeAnnexRule(rules.nominal)} ${calculation}`,
         expected,
         found,
         legalBasis: buildCr107LegalBasis({
@@ -363,14 +364,14 @@ function evaluateNominalRate(
       ? `O cClassTrib ${classTrib.code} não usa a alíquota padrão, e a tabela oficial não traz a dele.`
       : "A nota não é do ambiente de produção.";
   return {
-    notice: {
-      code: "NOT_CHECKED",
-      itemNumber: null,
+    notice: createNfseNotice({
+      id: "nominalRate",
       group: nominalTag,
       tax,
-      message: `${mismatch} ${reason} ${calculation}`,
+      reason: mismatch,
+      after: `${reason} ${calculation}`,
       action: NFSE_NOTICE_ACTIONS.unexpectedRate(ofTax, statutory.rateScale4),
-    },
+    }),
   };
 }
 
@@ -395,13 +396,13 @@ function evaluateUntaxed(cst: CstEntry, content: ParsedNfseContent): NfseTaxEval
   return {
     findings: [],
     notices: [
-      {
-        code: "NOT_CHECKED",
-        itemNumber: null,
+      createNfseNotice({
+        id: "untaxedValue",
         group: "gIBSCBS",
-        message: `O CST ${cst.code} (${cst.description}) não tem tributação, mas a nota traz ${hasValue ? "IBS ou CBS maior que zero" : "parte dos campos de base, alíquota e valor"}. Os valores não foram conferidos.`,
+        reason: `A nota traz ${hasValue ? "IBS ou CBS maior que zero" : "parte dos campos de base, alíquota e valor"}, mas o CST ${cst.code} (${cst.description}) não tem tributação`,
+        after: "Os valores não foram conferidos.",
         action: NFSE_NOTICE_ACTIONS.untaxedValue,
-      },
+      }),
     ],
     recalculated: NOT_RECALCULATED,
   };
@@ -411,26 +412,28 @@ function buildPartialNotices(content: ParsedNfseContent, codes: NoteCodes): read
   const { cst, classTrib } = codes;
   const notices: AuditNotice[] = [];
   if (content.hasPresumedCredit) {
-    notices.push({
-      code: "NOT_CHECKED",
-      itemNumber: null,
-      group: "cCredPres",
-      message: "A nota informa crédito presumido, que esta versão não confere na NFS-e.",
-      action: NFSE_NOTICE_ACTIONS.presumedCredit,
-    });
+    notices.push(
+      createNfseNotice({
+        id: "presumedCredit",
+        group: "cCredPres",
+        reason: "A nota informa crédito presumido, que esta versão não confere na NFS-e",
+        action: NFSE_NOTICE_ACTIONS.presumedCredit,
+      }),
+    );
   }
   if (
     cst?.flags.creditTransfer === true ||
     cst?.flags.competenceAdjustment === true ||
     classTrib?.flags.creditReversal === true
   ) {
-    notices.push({
-      code: "NOT_CHECKED",
-      itemNumber: null,
-      group: "cClassTrib",
-      message: `O ${classTrib !== null ? `cClassTrib ${classTrib.code}` : `CST ${cst?.code ?? ""}`} envolve transferência, ajuste ou estorno de crédito, que esta versão não confere na NFS-e.`,
-      action: NFSE_NOTICE_ACTIONS.creditOperation,
-    });
+    notices.push(
+      createNfseNotice({
+        id: "creditOperation",
+        group: "cClassTrib",
+        reason: `O ${classTrib !== null ? `cClassTrib ${classTrib.code}` : `CST ${cst?.code ?? ""}`} envolve transferência, ajuste ou estorno de crédito, que esta versão não confere na NFS-e`,
+        action: NFSE_NOTICE_ACTIONS.creditOperation,
+      }),
+    );
   }
   return notices;
 }
@@ -461,14 +464,13 @@ export function evaluateNfseTaxes(
       findings: [],
       notices: [
         ...partialNotices,
-        {
-          code: "NOT_CHECKED",
-          itemNumber: null,
+        createNfseNotice({
+          id: "regularTaxation",
           group: "gTribRegular",
-          message:
-            "A nota é de operação com tributação regular informada à parte (gTribRegular), que esta versão não confere na NFS-e.",
+          reason:
+            "A nota é de operação com tributação regular informada à parte (gTribRegular), que esta versão não confere na NFS-e",
           action: NFSE_NOTICE_ACTIONS.regularTaxation,
-        },
+        }),
       ],
       recalculated: NOT_RECALCULATED,
     };
@@ -483,25 +485,28 @@ export function evaluateNfseTaxes(
     slices.some(({ deferralCents }) => deferralCents > 0);
   const isCbsUnknown = declaration?.hasFreeTradeZoneFlag === true;
   if (hasDeferral) {
-    notices.push({
-      code: "NOT_CHECKED",
-      itemNumber: null,
-      group: "pDif",
-      message:
-        "Valores de IBS e CBS não conferidos: a operação tem diferimento, e as tabelas oficiais não trazem o percentual dele.",
-      action: NFSE_NOTICE_ACTIONS.deferral,
-    });
+    notices.push(
+      createNfseNotice({
+        id: "deferral",
+        group: "pDif",
+        before: "Valores de IBS e CBS não conferidos: ",
+        reason: "a operação tem diferimento, e as tabelas oficiais não trazem o percentual dele",
+        action: NFSE_NOTICE_ACTIONS.deferral,
+      }),
+    );
   }
   if (isCbsUnknown) {
-    notices.push({
-      code: "NOT_CHECKED",
-      itemNumber: null,
-      group: "indZFMALC",
-      tax: "CBS",
-      message:
-        "CBS não conferida: a nota indica operação com a Zona Franca de Manaus ou área de livre comércio (indZFMALC), que pode ter alíquota zero.",
-      action: NFSE_NOTICE_ACTIONS.freeTradeZone,
-    });
+    notices.push(
+      createNfseNotice({
+        id: "freeTradeZone",
+        group: "indZFMALC",
+        tax: "CBS",
+        before: "CBS não conferida: ",
+        reason:
+          "a nota indica operação com a Zona Franca de Manaus ou área de livre comércio (indZFMALC), que pode ter alíquota zero",
+        action: NFSE_NOTICE_ACTIONS.freeTradeZone,
+      }),
+    );
   }
 
   const evaluate = (fields: SliceFields): number | null => {
