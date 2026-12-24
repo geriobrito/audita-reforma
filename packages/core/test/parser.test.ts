@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { XmlParseError, XmlSecurityError, parseNfeXml, parseXmlStrict } from "../src/index.js";
+import { buildGTribSn, buildNfe, buildSimplesTotal } from "./nfe-builder.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -145,6 +146,64 @@ describe("@audita-reforma/core — parser XML seguro de NF-e (modelo 55)", () =>
       expect(() => parseNfeXml(duplicated)).toThrow(
         expect.objectContaining({ code: "XML_DUPLICATE_TAG" }),
       );
+    });
+  });
+
+  describe("campos do Simples Nacional (NT 2026.005 v1.01)", () => {
+    const SIMPLES_XML = buildNfe({
+      cst: "000",
+      cClassTrib: "000001",
+      ide: "<dhSaiEnt>2027-03-02T08:00:00-03:00</dhSaiEnt><dPrevEntrega>2027-03-05</dPrevEntrega><finNFe>1</finNFe>",
+      prod: "<cAtivSN>01</cAtivSN>",
+      inner: buildGTribSn({ ibsRate: "0.0068", ibsValue: "0.07", cbsRate: "0.6132", cbsValue: "6.13" }),
+      total: `<IBSCBSTot>${buildSimplesTotal("0.07", "6.13")}</IBSCBSTot>`,
+    });
+
+    it("lê gTribSN do item e do total em inteiros, cAtivSN e as datas da operação", () => {
+      const { document, items, totals } = parseNfeXml(SIMPLES_XML);
+      expect(items[0]?.simplesActivityCode).toBe("01");
+      expect(items[0]?.ibsCbs?.simplesTaxes).toEqual({
+        ibs: { rateScale4: 68, valueCents: 7 },
+        cbs: { rateScale4: 6132, valueCents: 613 },
+      });
+      expect(totals?.simplesTaxes).toEqual({ ibsCents: 7, cbsCents: 613 });
+      expect(document).toMatchObject({ movedAt: "2027-03-02", expectedDeliveryAt: "2027-03-05" });
+    });
+
+    it("aceita gTribSN sem gIBSSN, opcional no esquema", () => {
+      const xml = SIMPLES_XML.replace(/<gIBSSN>.*<\/gIBSSN>/, "");
+      expect(parseNfeXml(xml).items[0]?.ibsCbs?.simplesTaxes?.ibs).toBeNull();
+    });
+
+    it("devolve null quando os campos não existem", () => {
+      const { document, items, totals } = parseNfeXml(loadFixture("nfe-valida.xml"));
+      expect(items[0]?.simplesActivityCode).toBeNull();
+      expect(items[0]?.ibsCbs?.simplesTaxes).toBeNull();
+      expect(totals?.simplesTaxes).toBeNull();
+      expect(document).toMatchObject({ movedAt: null, expectedDeliveryAt: null });
+    });
+
+    it.each(["gCBSSN", "pCBSSN", "vCBSSN", "pIBSSN", "vIBSSN"])(
+      "rejeita gTribSN sem <%s>, obrigatória no esquema",
+      (tag) => {
+        const xml = SIMPLES_XML.replace(new RegExp(`<${tag}>.*?</${tag}>`), "");
+        expect(() => parseNfeXml(xml)).toThrow(XmlParseError);
+      },
+    );
+
+    it.each(["gTribSN", "gIBSSN", "gCBSSN", "vCBSSN", "cAtivSN", "dhSaiEnt", "dPrevEntrega"])(
+      "rejeita <%s> duplicada",
+      (tag) => {
+        const xml = SIMPLES_XML.replace(new RegExp(`<${tag}>.*?</${tag}>`), "$&$&");
+        expect(() => parseNfeXml(xml)).toThrow(
+          expect.objectContaining({ code: "XML_DUPLICATE_TAG" }),
+        );
+      },
+    );
+
+    it.each(["-6.13", "6,13", "NaN", "9".repeat(40)])("rejeita o valor %s", (value) => {
+      const xml = SIMPLES_XML.replace("<vCBSSN>6.13</vCBSSN></gCBSSN>", `<vCBSSN>${value}</vCBSSN></gCBSSN>`);
+      expect(() => parseNfeXml(xml)).toThrow();
     });
   });
 

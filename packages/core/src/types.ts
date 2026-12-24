@@ -89,6 +89,26 @@ export interface ParsedCreditReversal {
   readonly cbsCents: number;
 }
 
+/** Percentual e valor de um tributo no Simples Nacional, como declarados na nota. */
+export interface ParsedSimplesTaxSlice {
+  /** Alíquota efetiva declarada, na escala inteira 10^-4. */
+  readonly rateScale4: number;
+  readonly valueCents: number;
+}
+
+/** IBS e CBS devidos no Simples Nacional (gTribSN do item, NT 2026.005 v1.01). */
+export interface ParsedSimplesTaxes {
+  /** null quando gIBSSN, opcional no esquema, não foi informado. */
+  readonly ibs: ParsedSimplesTaxSlice | null;
+  readonly cbs: ParsedSimplesTaxSlice;
+}
+
+/** Totais de IBS e CBS do Simples Nacional (gTribSN de IBSCBSTot). */
+export interface ParsedSimplesTotals {
+  readonly ibsCents: number;
+  readonly cbsCents: number;
+}
+
 export interface ParsedIbsCbsGroup {
   readonly cst: string | null;
   readonly cClassTrib: string | null;
@@ -96,6 +116,8 @@ export interface ParsedIbsCbsGroup {
   readonly credPresOper: ParsedCredPresOper | null;
   readonly specialGroups: readonly SpecialIbsCbsGroup[];
   readonly creditReversal?: ParsedCreditReversal | null;
+  /** Conteúdo de gTribSN; ausente ou null quando o grupo não foi informado. */
+  readonly simplesTaxes?: ParsedSimplesTaxes | null;
   /** Tags fora do esquema oficial, com o caminho a partir de IBSCBS (ex.: "gIBSCBS/gNovo"). */
   readonly unrecognizedTags?: readonly string[];
 }
@@ -108,6 +130,8 @@ export interface ParsedNfeItem {
   readonly cfop?: string | null;
   /** Código de produto da ANP (<prod>/<comb>/<cProdANP>), como informado no XML. */
   readonly anpProductCode?: string | null;
+  /** Código de atividade do Simples Nacional (<prod>/<cAtivSN>), como informado no XML. */
+  readonly simplesActivityCode?: string | null;
   readonly ibsCbs: ParsedIbsCbsGroup | null;
 }
 
@@ -135,6 +159,8 @@ export interface ParsedIbsCbsTotals {
     readonly suspendedPresumedCreditCents: number;
   } | null;
   readonly creditReversal?: ParsedCreditReversal | null;
+  /** Conteúdo de gTribSN; ausente ou null quando o grupo não foi informado. */
+  readonly simplesTaxes?: ParsedSimplesTotals | null;
   /** Grupos de total presentes que o núcleo reconhece, mas não confere. */
   readonly uncheckedGroups?: readonly ("gMono" | "gTribSN")[];
   /** Tags fora do esquema oficial, com o caminho a partir de IBSCBSTot. */
@@ -175,6 +201,10 @@ export interface ParsedNfeDocumentMeta {
   readonly series: string | null;
   /** Data de emissão YYYY-MM-DD extraída de dhEmi (ou null se ausente, ilegível ou inexistente). */
   readonly issuedAt: IsoDate | null;
+  /** Data de saída ou entrada da mercadoria (<ide>/<dhSaiEnt>); null se ausente ou inválida. */
+  readonly movedAt?: IsoDate | null;
+  /** Previsão de entrega (<ide>/<dPrevEntrega>); null se ausente ou inválida. */
+  readonly expectedDeliveryAt?: IsoDate | null;
   /** Data de competência da NFS-e (dCompet), que define a alíquota. Ausente na NF-e. */
   readonly competenceDate?: IsoDate | null;
   /** Ambiente de emissão (<ide>/<tpAmb>), como informado no XML: 1 é produção e 2, homologação. */

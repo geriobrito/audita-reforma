@@ -2,7 +2,7 @@ import { getAllCsts } from "@audita-reforma/dados";
 import { describe, expect, it } from "vitest";
 import { auditNfeXml } from "../src/index.js";
 import type { AuditResult } from "../src/index.js";
-import { DEFAULT_TOTAL, buildGIbsCbs, buildNfe } from "./nfe-builder.js";
+import { DEFAULT_TOTAL, buildGIbsCbs, buildGTribSn, buildNfe } from "./nfe-builder.js";
 import type { NfeOptions } from "./nfe-builder.js";
 
 function cr001Of(result: AuditResult): readonly string[] {
@@ -75,7 +75,7 @@ describe("CR001 — grupo exigido pelo código e ausente", () => {
   });
 
   it("aceita gTribSN no lugar de gIBSCBS só no Simples sem tpRegimeIBSCBS", () => {
-    const audit = (emit: string) => auditGroups({ ...TAXED, inner: "<gTribSN/>", emit });
+    const audit = (emit: string) => auditGroups({ ...TAXED, inner: buildGTribSn(), emit });
     const simples = audit("<CRT>1</CRT>");
     expect(cr001Of(simples)).toEqual([]);
     expect(simples.notices.map((notice) => notice.group)).toEqual(["gTribSN"]);
