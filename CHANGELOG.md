@@ -10,30 +10,29 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ### Para quem confere notas
 
-- **NFS-e nacional:** o site e a CLI passam a conferir também a nota de serviço do padrão nacional, nos leiautes 1.01 e 1.02, junto com a NF-e. Nesta primeira etapa, entram as notas de prestador do regime regular com competência até 31/12/2026.
+- **NFS-e nacional:** o site e a linha de comando passam a conferir também a nota de serviço do padrão nacional, nos leiautes 1.01 e 1.02. Valem as notas de prestador do regime regular com competência até 31/12/2026.
 - **O que é conferido na NFS-e:** falta do destaque desde 01/10/2026, CST e cClassTrib, reduções, alíquotas de 2026, valores de IBS e CBS, totais e base de cálculo. São oito regras, da `CR101` à `CR108`, com o que fazer e a base legal em cada caso.
 - **NFS-e que sai como "Não conferida":** Simples Nacional, MEI, competência de 2027 em diante, compra governamental, imóvel, nota avulsa, emitida por decisão judicial, transcrita do sistema da prefeitura ou emitida pelo tomador. O aviso diz o motivo.
-- **Falta do destaque com dúvida gera aviso, não erro:** é o caso de serviço que tem data própria ou pode ir na DeRE, de possível plataforma digital e de prestador sem CNPJ.
-- **Base de cálculo da NFS-e:** só é conferida quando a nota traz ISS, PIS e COFINS sem dúvida e não tem dedução, repasse ou reembolso. Nos outros casos, a nota recebe aviso, e o imposto é recalculado sobre a base informada.
-- **Base errada e impacto em reais:** a diferença de base não entra na soma. O resumo avisa que o impacto pode ser maior.
-- **Base legal com link nos avisos da NFS-e:** a lei, o ato conjunto, o leiaute ou o comunicado que explica cada aviso abre direto na página oficial. No Simples Nacional, o aviso leva também ao cronograma oficial dos campos que ainda faltam na NFS-e.
-- **NFS-e em formato de prefeitura e DPS:** não são conferidas. O site e a CLI explicam o que o arquivo é.
-- **Simples Nacional na NF-e:** a nota do optante passa a ser conferida pelo regime que ela declara. Desde 01/03/2027, é erro faltar o grupo do Simples (`gTribSN`) quando o CST exige tributação. A empresa com opção ainda pendente recebe aviso, não erro.
+- **Falta do destaque na NFS-e, quando há dúvida, gera aviso, não erro:** é o caso de serviço que tem data própria ou pode ir na DeRE, de possível plataforma digital e de prestador sem CNPJ.
+- **Base de cálculo da NFS-e:** só é conferida quando a nota traz ISS, PIS e COFINS sem dúvida e não tem dedução, repasse ou reembolso. Nos outros casos, a nota recebe aviso, e o imposto é recalculado sobre a base informada. Diferença de base não entra no impacto em reais, e o resumo avisa.
+- **NFS-e em formato de prefeitura e DPS:** não são conferidas. A ferramenta explica o que o arquivo é.
+- **Simples Nacional na NF-e:** a nota do optante passa a ser conferida pelo regime que ela declara. Em notas a partir de 01/03/2027, é erro faltar o grupo do Simples (`gTribSN`) quando o CST exige tributação. A empresa com opção ainda pendente recebe aviso, não erro.
 - **Totais do Simples na NF-e:** em notas emitidas desde 14/12/2026, o total de IBS e CBS do Simples é comparado com a soma dos itens. Em nota anterior, ele fica não conferido.
-- **Combinação de regime e grupos do Simples:** grupo a mais, código de atividade (`cAtivSN`) ausente e CBS cheia no excesso de sublimite geram aviso desde 01/03/2027.
-- **cClassTrib incompatível com o Simples:** gera aviso desde 01/03/2027, pela tabela oficial. Combustíveis ficam de fora, porque a tabela e a Nota Técnica divergem.
-- **O percentual do Simples não é conferido:** ele depende da receita dos últimos 12 meses, que a nota não traz. Toda nota com `gTribSN` sai como "Não conferida".
+- **Avisos do Simples na NF-e:** em notas a partir de 01/03/2027, geram aviso o grupo a mais, a falta do código de atividade (`cAtivSN`), a CBS cheia no excesso de sublimite e o cClassTrib que a tabela oficial marca como incompatível com o Simples. Combustíveis ficam fora desse último, porque a tabela e a Nota Técnica divergem.
+- **O percentual do Simples não é conferido:** ele depende da receita dos últimos 12 meses, que a nota não traz. Por isso, a nota com `gTribSN` nunca sai como "OK": fica "Não conferida" ou, se houver erro em outro ponto, "Com divergências".
 - **MEI com IBS e CBS na NF-e agora é aviso:** antes era erro. O MEI está dispensado de destacar, e só uma nota técnica pede para não informar, sem rejeição prevista. Nota de ajuste com IBS e CBS continua erro.
+- **Base legal com link nos avisos da NFS-e:** a lei, o ato conjunto, o leiaute ou o comunicado que explica o aviso abre direto na página oficial. O aviso de competência de 2027 em diante não tem link, porque é um limite desta versão, e não uma regra.
 - **Fontes da NFS-e acompanhadas toda semana:** um robô confere as páginas oficiais da NFS-e nacional e avisa o projeto quando sai versão nova ou muda uma data. Nenhuma regra muda sozinha: cada atualização é revisada antes.
-- **Link do site:** a imagem e os textos da prévia de compartilhamento passam a citar NF-e e NFS-e.
+- **Link do site:** a imagem e os textos que aparecem ao compartilhar passam a citar NF-e e NFS-e.
 
 ### Mudanças incompatíveis
 
 Para quem usa os pacotes no próprio código ou lê os relatórios em outro sistema.
 
-- **`RuleCode`** ganha `"CR101"` a `"CR108"`, e **`AuditNotice.group`**, os grupos da NFS-e: `versao`, `opSimpNac`, `dCompet`, `tpEmis`, `cStat`, `tpEmit`, `finNFSe`, `tpEnteGov`, `cTribNac`, `cClassTrib`, `vBC` e `indZFMALC`. Trate os valores novos em `switch` exaustivo.
-- **`AuditNotice.group` na NF-e** ganha `cAtivSN` e `tpRegimeIBSCBS`, e a NF-e passa a usar também `vBC` e `cClassTrib`.
-- **NF-e de MEI com `IBSCBS`**: o achado da `CR001` vira aviso `NOT_CHECKED`, e a nota passa de "Com divergências" para "Não conferida". O código de saída da CLI pode mudar.
+- **`AuditNotice.group` na NF-e** ganha `"cAtivSN"` e `"tpRegimeIBSCBS"`, nos avisos do Simples Nacional, e a NF-e passa a usar também `"vBC"` e `"cClassTrib"`. Trate os valores novos em `switch` exaustivo.
+- **`AuditNotice.group` na NFS-e** ganha `versao`, `opSimpNac`, `dCompet`, `tpEmis`, `cStat`, `tpEmit`, `finNFSe`, `tpEnteGov`, `cTribNac`, `cClassTrib`, `vBC` e `indZFMALC`. Também precisam entrar no `switch`.
+- **`RuleCode`** ganha `"CR101"` a `"CR108"`, e **`CoreErrorCode`**, `"XML_NOT_NFSE"`.
+- **NF-e de MEI com `IBSCBS`, de erro para aviso**: o achado da `CR001` vira aviso `NOT_CHECKED`, e a nota passa de "Com divergências" para "Não conferida". O código de saída da CLI pode mudar.
 - **Total `gTribSN` sem o grupo nos itens**: o aviso vira erro da `CR006` em notas emitidas desde 14/12/2026 (rejeição 1276).
 - **`gTribSN` fora do esquema**: sem um campo obrigatório ou com valor inválido, o arquivo passa a erro de leitura, como já ocorre com `gIBSCBS`.
 - **`ParsedIbsCbsTotals.uncheckedGroups`** deixa de trazer `"gTribSN"`. O total está em `simplesTaxes`.
@@ -51,6 +50,7 @@ Para quem usa os pacotes no próprio código ou lê os relatórios em outro sist
 - **Fixtures sintéticas de NFS-e** em `fixtures/nfse-*.xml`.
 - **Campos do Simples Nacional na NF-e**: `simplesTaxes` no grupo do item e nos totais, `simplesActivityCode` no item, `movedAt` e `expectedDeliveryAt` no documento, com os tipos `ParsedSimplesTaxes`, `ParsedSimplesTaxSlice` e `ParsedSimplesTotals`.
 - **Fixtures sintéticas do Simples Nacional** em `fixtures/nfe-simples-*.xml`. As fontes estão em `docs/fontes-simples.md`.
+- **Prévia de compartilhamento do site**: imagem `/og.png` nova e descrições que citam NF-e e NFS-e nacional do regime regular.
 - **Robô semanal das fontes da NFS-e**: compara o portal com `docs/fontes-nfse.md` e avisa por issue, com a falha de acesso em issue separada. Detalhes no README de `packages/dados`.
 
 ### Alterado
