@@ -121,7 +121,7 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
     [
       "MEI com IBSCBS",
       { rates: RATES_2026, emit: "<CRT>4</CRT>" },
-      same("CR001 IBSCBS"),
+      same("~IBSCBS"),
     ],
   ])("%s", (_label, scenario, expected) => {
     expect(DAYS.map((day) => summarize(`${day}T12:00:00-03:00`, scenario))).toEqual(expected);

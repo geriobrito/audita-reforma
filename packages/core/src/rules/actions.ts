@@ -236,6 +236,8 @@ export const NOTICE_ACTIONS = {
     "Confirme com o emitente a atividade do item no Simples Nacional e o código que o sistema emissor deveria informar.",
   unexpectedActivityCode:
     "Confirme com o emitente se ele é optante ou tem opção pendente pelo Simples Nacional.",
+  meiIbsCbs:
+    "Confirme com o emitente se ele é MEI (CRT 4). Se for, o destaque de IBS e CBS não é exigido na nota.",
   incompatibleSimplesCode:
     "Confirme se o cClassTrib corresponde à operação e se o emitente é optante pelo Simples Nacional.",
   postponedSimplesCode:

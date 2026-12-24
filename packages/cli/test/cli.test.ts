@@ -64,8 +64,8 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout).toContain("00.000.000/0001-91 — EMPRESA SINTETICA MODELO LTDA");
     expect(stdout).toContain("Total de notas     : 95");
     expect(stdout).toContain("OK                 : 11");
-    expect(stdout).toContain("Com divergências   : 39");
-    expect(stdout).toContain("Não conferidas     : 45");
+    expect(stdout).toContain("Com divergências   : 38");
+    expect(stdout).toContain("Não conferidas     : 46");
     expect(stdout).toContain("Erros              : 0");
     // Sem dupla contagem: entram vIBSUF, vIBSMun e vIBS (CR005) e vCBS (CR004).
     // CR005: +0,30; CR004: +0,60; redução (IBS e CBS) divergente: -0,40 e -3,60; indevida: -0,60 e -5,40; ausente: +1,20 e +10,80
@@ -83,8 +83,8 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
         "  Na soma líquida, as notas destacaram R$ 31,88 a mais que o recalculado.",
         "  É a diferença entre o destacado nas notas e o recalculado pelas regras, só nas 10 notas com divergência de valor. Não indica economia nem crédito.",
         "  O impacto pode estar incompleto:",
-        "    - 45 notas não conferidas ficaram fora da soma.",
-        "    - 28 notas têm divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.",
+        "    - 46 notas não conferidas ficaram fora da soma.",
+        "    - 27 notas têm divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.",
         "    - 1 NFS-e tem base de cálculo divergente, que não entra na soma: o impacto dela pode ser maior.",
         "    - 5 notas com divergência também têm partes não conferidas.",
         "",

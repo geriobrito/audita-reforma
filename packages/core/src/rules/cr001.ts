@@ -20,7 +20,7 @@ import { describeDateConflict, evaluateSimplesItem } from "./simples.js";
 import { SIMPLES_MANDATORY_DATE, getSimplesModality } from "./simples-regime.js";
 import type { SimplesModality } from "./simples-regime.js";
 import { describeRejection } from "./tax-slice.js";
-import { evaluateUndueIbsCbs } from "./undue-ibscbs.js";
+import { evaluateUndueIbsCbs, isIbsCbsContentUnchecked } from "./undue-ibscbs.js";
 
 export interface Cr001Evaluation {
   readonly findings: readonly AuditFinding[];
@@ -568,9 +568,12 @@ export function evaluateCr001(
   }
 
   const undue = evaluateUndueIbsCbs(itemNumber, context);
-  if (undue.finding !== null) {
-    // A correção é retirar o grupo: apontar erros dentro dele daria instruções contraditórias.
-    return { findings: [undue.finding], notices: [] };
+  if (isIbsCbsContentUnchecked(document)) {
+    // O grupo não deveria estar na nota: apontar erros dentro dele daria instruções contraditórias.
+    return {
+      findings: undue.finding !== null ? [undue.finding] : [],
+      notices: undue.notice !== null ? [undue.notice] : [],
+    };
   }
 
   // CST inexistente ou ausente é apontado pela CR002; sem ele, não há indicador a conferir.

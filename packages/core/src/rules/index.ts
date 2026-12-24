@@ -25,7 +25,7 @@ import { evaluateSimplesDocument } from "./simples.js";
 import { isRegularGroupMisplaced } from "./simples-regime.js";
 import { evaluateSimplesTotals } from "./simples-totals.js";
 import { summarizeTaxes } from "./tax-summary.js";
-import { isIbsCbsUndue } from "./undue-ibscbs.js";
+import { isIbsCbsContentUnchecked } from "./undue-ibscbs.js";
 import { buildUnrecognizedTagsNotices } from "./unrecognized-tags.js";
 
 const SPECIAL_GROUP_LABELS: Record<SpecialIbsCbsGroup, string> = {
@@ -67,10 +67,10 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     });
   }
 
-  // IBSCBS indevido (ajuste ou MEI): a CR001 aponta o grupo, e o conteúdo dele e os totais não são
-  // conferidos, porque a correção é retirá-los da nota.
-  const isGroupUndue =
-    isIbsCbsUndue(nfe.document) && nfe.items.some((item) => item.ibsCbs !== null);
+  // IBSCBS que não deveria estar na nota: a CR001 aponta o grupo (erro no ajuste, aviso no MEI), e
+  // o conteúdo dele e os totais não são conferidos.
+  const isContentUnchecked =
+    isIbsCbsContentUnchecked(nfe.document) && nfe.items.some((item) => item.ibsCbs !== null);
 
   const isRegularMisplaced = isRegularGroupMisplaced(nfe.document);
 
@@ -80,8 +80,10 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   for (const item of nfe.items) {
     checkedItems += 1;
 
-    if (isGroupUndue) {
-      findings.push(...evaluateCr001(item, nfe.document).findings);
+    if (isContentUnchecked) {
+      const undue = evaluateCr001(item, nfe.document);
+      findings.push(...undue.findings);
+      notices.push(...undue.notices);
       if (item.ibsCbs?.details) {
         recalculated.IBS.push(null);
         recalculated.CBS.push(null);
@@ -147,7 +149,7 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     }
   }
 
-  if (!isGroupUndue) {
+  if (!isContentUnchecked) {
     if (!isRegularMisplaced) {
       const cr007 = evaluateCr007(nfe);
       findings.push(...cr007.findings);
