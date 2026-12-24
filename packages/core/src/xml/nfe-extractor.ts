@@ -432,7 +432,7 @@ function extractTotals(infNfe: XmlElementNode): ParsedIbsCbsTotals | null {
       : null,
     creditReversal: extractCreditReversal(ibsCbsTot, ctx),
     simplesTaxes: extractSimplesTotals(ibsCbsTot, ctx),
-    uncheckedGroups: (["gMono", "gTribSN"] as const).filter(
+    uncheckedGroups: (["gMono"] as const).filter(
       (group) => findUniqueChild(ibsCbsTot, group, ctx) !== null,
     ),
     unrecognizedTags: findUnrecognizedTags(ibsCbsTot, "IBSCBSTot"),

@@ -21,6 +21,7 @@ import { NOTICE_ACTIONS } from "./actions.js";
 import { CORE_VERSION } from "./core-version.js";
 import { buildBaseReductionNotice } from "./base-reduction.js";
 import { buildDeferralRateNotice } from "./deferral-refund.js";
+import { evaluateSimplesTotals } from "./simples-totals.js";
 import { summarizeTaxes } from "./tax-summary.js";
 import { isIbsCbsUndue } from "./undue-ibscbs.js";
 import { buildUnrecognizedTagsNotices } from "./unrecognized-tags.js";
@@ -46,7 +47,7 @@ const SPECIAL_GROUP_TAXES: Partial<Record<SpecialIbsCbsGroup, TaxName>> = {
 };
 
 /** Grupo do item que corresponde a cada grupo de total ainda não conferido. */
-const UNCHECKED_TOTAL_GROUPS = { gMono: "gIBSCBSMono", gTribSN: "gTribSN" } as const;
+const UNCHECKED_TOTAL_GROUPS = { gMono: "gIBSCBSMono" } as const;
 
 export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
   const findings: AuditFinding[] = [];
@@ -154,7 +155,9 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     notices.push(
       ...buildUnrecognizedTagsNotices(null, "IBSCBSTot", nfe.totals?.unrecognizedTags ?? []),
     );
-    findings.push(...evaluateCr006(nfe));
+    const simplesTotals = evaluateSimplesTotals(nfe);
+    findings.push(...evaluateCr006(nfe), ...simplesTotals.findings);
+    notices.push(...simplesTotals.notices);
   }
 
   const errorCount = findings.filter((item) => item.severity === "error").length;

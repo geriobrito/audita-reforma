@@ -6,7 +6,7 @@ import { describeRejection } from "./tax-slice.js";
 import type { NtValidation } from "./tax-slice.js";
 
 /** Compara um total com a soma dos itens. Total não informado (null) conta como zero. */
-function compareTotalField(
+export function compareTotalField(
   field: string,
   label: string,
   declaredCents: number | null,
@@ -33,7 +33,7 @@ function compareTotalField(
     expectedCents,
     foundCents,
     differenceCents: diffCents,
-    legalBasis: buildCr006LegalBasis(),
+    legalBasis: buildCr006LegalBasis(validation ?? { rule: "IBSCBSTot" }),
     action: FINDING_ACTIONS.wrongTotal(label, expectedCents, declaredCents === null),
   };
 }
@@ -61,7 +61,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
         message: `Grupo total/IBSCBSTot ausente, embora a nota tenha item com o grupo IBSCBS, mesmo que sem tributação. ${describeRejection({ rejection: "1119", rule: "W34-20" })}`,
         expected: "Grupo <IBSCBSTot> informado",
         found: "ausente",
-        legalBasis: buildCr006LegalBasis(),
+        legalBasis: buildCr006LegalBasis({ rule: "W34-20" }),
         action: FINDING_ACTIONS.missingTotals,
       },
     ];

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { auditNfeXml } from "../src/index.js";
 import type { AuditFinding } from "../src/index.js";
-import { DEFAULT_TOTAL, EMPTY_TOTAL, buildGIbsCbs, buildNfe, buildSimplesTotal } from "./nfe-builder.js";
+import { DEFAULT_TOTAL, EMPTY_TOTAL, buildGIbsCbs, buildNfe } from "./nfe-builder.js";
 import type { NfeOptions } from "./nfe-builder.js";
 
 const TAXED = { cst: "000", cClassTrib: "000001", inner: buildGIbsCbs() };
@@ -104,15 +104,12 @@ describe("CR006 — estorno de crédito (gEstornoCred)", () => {
 });
 
 describe("totais reconhecidos, mas não conferidos", () => {
-  it.each([
-    ["<gMono/>", "gIBSCBSMono"],
-    [buildSimplesTotal(), "gTribSN"],
-  ])("%s sem o grupo em nenhum item gera um aviso no documento", (totalGroup, group) => {
+  it("gMono sem o grupo em nenhum item gera um aviso no documento", () => {
     const { notices } = auditNfeXml(
-      buildNfe({ ...EXEMPT, total: `<IBSCBSTot>${totalGroup}</IBSCBSTot>` }),
+      buildNfe({ ...EXEMPT, total: "<IBSCBSTot><gMono/></IBSCBSTot>" }),
     );
     expect(notices).toHaveLength(1);
-    expect(notices[0]).toMatchObject({ itemNumber: null, group });
+    expect(notices[0]).toMatchObject({ itemNumber: null, group: "gIBSCBSMono" });
   });
 
   it("não repete o aviso quando o item tem o grupo", () => {

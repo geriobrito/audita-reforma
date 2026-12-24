@@ -323,14 +323,29 @@ export function buildCr007LegalBasis(reference?: NominalRateReference): LegalBas
   return applyTableReference(basis, usesRateTable ? { officialTable: "pCBS" } : {});
 }
 
-export function buildCr006LegalBasis(): LegalBasis {
+/** Regra de outra nota técnica que fundamenta o achado, no lugar da NT 2025.002. */
+export interface TotalRuleReference {
+  readonly rule: string;
+  readonly note?: string;
+}
+
+const SIMPLES_TOTAL_RULES = "NT 2026.005 v1.01, regras W59h-10, W59h-20, W59i-10 e W59j-10";
+
+/** Fundamentação da CR006. Sem referência (catálogo de regras), cita as duas notas técnicas. */
+export function buildCr006LegalBasis(reference?: TotalRuleReference): LegalBasis {
+  const totals = "NT 2025.002 v1.61 — Totalização em total/IBSCBSTot";
   return {
     legislation: LC_CONSOLIDATED,
     articles: [
       "LC 214/2025, art. 60, §§ 1º, 3º e 6º",
       "LC 214/2025, art. 341-G, IV e XIII (incluído pela LC 227/2026, art. 174)",
     ],
-    technicalNote: "NT 2025.002 v1.61 — Totalização em total/IBSCBSTot",
+    technicalNote:
+      reference === undefined
+        ? `${totals}; ${SIMPLES_TOTAL_RULES}`
+        : reference.note !== undefined
+          ? `${reference.note}, regra ${reference.rule}`
+          : totals,
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
   };
 }

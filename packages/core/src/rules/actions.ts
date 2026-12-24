@@ -158,6 +158,11 @@ export const FINDING_ACTIONS = {
   wrongTotal: (label: string, expectedCents: number, isMissing: boolean) =>
     `${isMissing ? "Inclua" : "Corrija"} o total ${label}${isMissing ? ", de" : " para"} ${formatCentsBrl(expectedCents)}, soma dos itens. Se algum item mudar, refaça a soma.`,
 
+  missingSimplesTotal: (ibsCents: number, cbsCents: number) =>
+    `Inclua o grupo gTribSN nos totais (IBSCBSTot), com vIBSSN de ${formatCentsBrl(ibsCents)} e vCBSSN de ${formatCentsBrl(cbsCents)}, soma dos itens. Se algum item mudar, refaça a soma.`,
+  undueSimplesTotal:
+    "Confirme se algum item deveria trazer o grupo do Simples Nacional (gTribSN). Se sim, inclua o grupo no item. Se não, retire gTribSN dos totais (IBSCBSTot).",
+
   /** source é null quando a alíquota é zero por o cClassTrib exigir tributação regular. */
   wrongNominalRate: (
     ofTax: string,
@@ -203,6 +208,8 @@ export const NOTICE_ACTIONS = {
   specialGroup: (label: string) => `Confira manualmente os valores de ${label}.`,
   specialGroupTotal: (label: string) =>
     `Confira se algum item deveria trazer ${label} ou se o total foi informado por engano.`,
+  simplesTotals:
+    "Some vIBSSN e vCBSSN dos itens e compare com os totais do Simples Nacional na nota.",
   unrecognizedTags:
     "Confira com o responsável pelo sistema emissor o nome e a posição dessas tags no XML.",
   invalidIssueDate:

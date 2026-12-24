@@ -162,7 +162,7 @@ export interface ParsedIbsCbsTotals {
   /** Conteúdo de gTribSN; ausente ou null quando o grupo não foi informado. */
   readonly simplesTaxes?: ParsedSimplesTotals | null;
   /** Grupos de total presentes que o núcleo reconhece, mas não confere. */
-  readonly uncheckedGroups?: readonly ("gMono" | "gTribSN")[];
+  readonly uncheckedGroups?: readonly "gMono"[];
   /** Tags fora do esquema oficial, com o caminho a partir de IBSCBSTot. */
   readonly unrecognizedTags?: readonly string[];
 }
