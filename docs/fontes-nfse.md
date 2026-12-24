@@ -46,6 +46,17 @@ Três pontos do Ato Conjunto nº 12/2026 pesam na conferência:
 
 A NT 009 v1.02 também descreve campos que **ainda não estão** no leiaute 1.02 em produção: `opSimpNac` = 4, `regApIBSCBSSN`, `gTribSN`, notas de débito e crédito e vínculo de pagamento. O campo `indZFMALC` também não está nos esquemas 1.01 nem 1.02.
 
+Situação do [cronograma das releases da NT 009](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009), conferida em 23/12/2026 (página modificada no mesmo dia):
+
+| Release | Produção restrita | Produção |
+|---|---|---|
+| Release 1 | 20/10/2026, implantada | 08/12/2026, implantada |
+| Release 2 | 24/11/2026, implantada | 08/12/2026, implantada |
+| Release 3 | 07/12/2026, implantada | 08/12/2026, implantada |
+| Release 4 | 24/12/2026, prevista | 24/12/2026, prevista |
+
+A Release 4 traz as mudanças do Simples Nacional. Até ela entrar em produção e ser revisada, Simples e MEI seguem como "não conferido".
+
 ### 3.2 Onde ficam os dados
 
 Espaço de nomes: `http://www.sped.fazenda.gov.br/nfse`. A NFS-e tem um só serviço por nota, sem itens.
@@ -155,6 +166,8 @@ Também há fonte para dois avisos fora do cálculo:
 11. **Regras que dependem da Calculadora oficial.** O Audita não pode consultá-la com dados da nota. As conferências teriam de se apoiar na lei e nas tabelas.
 
 ## 8. Fontes e proveniência
+
+Um robô semanal compara as tabelas desta seção, os comunicados e o cronograma da seção 3.1 com as páginas oficiais. Ele lê este arquivo, por isso as linhas precisam manter o formato. Detalhes em [packages/dados/README.md](../packages/dados/README.md).
 
 Coleta em 22/12/2026. Os arquivos não foram incluídos no repositório. A coluna "Publicação" traz a data do documento ou a do nome do arquivo quando a publicação não foi confirmada.
 
