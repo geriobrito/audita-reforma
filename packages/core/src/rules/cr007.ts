@@ -14,6 +14,8 @@ import { buildCr007LegalBasis, findLegalActTitle } from "./legal-basis.js";
 import { findAccepted2027Rate, findStatutoryRate } from "./legal-rates.js";
 import type { StatutoryRate } from "./legal-rates.js";
 import { POSTPONED_RATES_MESSAGE, isInPostponedPeriod } from "./postponement.js";
+import { createNotice } from "./registry/create.js";
+import type { NoticeId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
@@ -80,7 +82,8 @@ function getValidation(
     return govValidation;
   }
   return rates.tag === "pCBS" && isInPeriod("since2027", issuedAt)
-    ? CBS_VALIDATION_FROM_2027 : rates.validation;
+    ? CBS_VALIDATION_FROM_2027
+    : rates.validation;
 }
 
 const ZERO_FOR_REGULAR_TAXATION: Omit<LegalRate, "isConfirmed"> = {
@@ -294,9 +297,27 @@ function describeAccepted2027Rate(tag: RateTag, issuedAt: IsoDate): string {
     : acceptance;
 }
 
+/** Por que a divergência sem dispensa nem período de aceitação é aviso, e não erro. */
+function findUnconfirmedRateId({ context, legal, document, issuedAt }: RateMismatch): NoticeId {
+  if (legal === ZERO_FOR_INCENTIVIZED_AREA) {
+    return "CR007.zfmCbsRate";
+  }
+  if (context.classTrib?.flags.regularTaxation === true) {
+    return "CR007.regularTaxationRate";
+  }
+  if (context.classTrib?.rateType !== "Padrão") {
+    return "CR007.nonStandardRate";
+  }
+  if (legal.isConfirmed && document.environmentType === "2") {
+    return "CR007.testEnvironmentCbs2027";
+  }
+  return isInPeriod("since2027", issuedAt) ? "CR007.transitionIbsRate" : "CR007.rate2025";
+}
+
 function buildRateNotice(mismatch: RateMismatch): AuditNotice {
   const { context, rates, legal, document, issuedAt } = mismatch;
   const { rejection, rule } = getValidation(rates, document, issuedAt);
+  let id = findUnconfirmedRateId(mismatch);
   let action = NOTICE_ACTIONS.unexpectedRate(
     context.ofTax,
     legal.rateScale4,
@@ -305,33 +326,36 @@ function buildRateNotice(mismatch: RateMismatch): AuditNotice {
   let consequence = `Confira: a SEFAZ pode rejeitar a nota (rejeição ${rejection}, NT 2025.002 v1.62, regra ${rule}).`;
   if (isExemptFromRateValidation(rates.tag, document, issuedAt)) {
     consequence = `A regra ${rule} da NT 2025.002 não se aplica a esta finalidade ou regime.`;
+    id = "CR007.exemptRate";
     action = NOTICE_ACTIONS.exemptRate;
   } else if (document.environmentType === "2" && isInPeriod("testYear", issuedAt)) {
     consequence =
       "A nota é de homologação (tpAmb = 2), ambiente que em 2026 aceita também as alíquotas de 2027.";
+    id = "CR007.testEnvironmentRate";
     action = NOTICE_ACTIONS.testEnvironmentRate(legal.rateScale4);
   } else if (isAccepted2027Rate(mismatch)) {
     consequence = describeAccepted2027Rate(rates.tag, issuedAt);
+    id = "CR007.accepted2027Rate";
     action = NOTICE_ACTIONS.accepted2027Rate(legal.rateScale4);
   } else if (isConcentratedPurchase(document, issuedAt)) {
     consequence += GOV_PURCHASE_EXCEPTION;
+    id = "CR007.govPurchaseRate";
     action = NOTICE_ACTIONS.govPurchaseRate(context.ofTax, legal.rateScale4);
   }
-  return {
-    code: "NOT_CHECKED",
+  return createNotice(id, {
     itemNumber: context.itemNumber,
     group: rates.tag,
     tax: rates.tag === "pCBS" ? "CBS" : "IBS",
     message: `${describeMismatch(mismatch)} ${consequence} ${DECLARED_RATE_USED}`,
     action,
-  };
+  });
 }
 
 /** Por que a nota ficou sem alíquota a comparar. */
 function explainUnknownRate(
   document: ParsedNfeDocumentMeta,
   issuedAt: IsoDate,
-): { readonly reason: string; readonly action: string } {
+): { readonly id: NoticeId; readonly reason: string; readonly action: string } {
   // De 2029 em diante falta a própria alíquota, qualquer que seja o comprador.
   if (
     document.govPurchase !== null &&
@@ -340,11 +364,13 @@ function explainUnknownRate(
   ) {
     return ["5", "6"].includes(document.govPurchase?.entityType ?? "")
       ? {
+          id: "CR007.divergentBuyerRate",
           reason:
             "em compra de consórcio público ou do Comitê Gestor do IBS, a LC 214/2025 (art. 473, §§ 4º e 6º) e a NT 2025.002 (regras UB18-10 e UB37-10) indicam alíquotas diferentes",
           action: NOTICE_ACTIONS.divergentBuyerRate,
         }
       : {
+          id: "CR007.unknownBuyer",
           reason:
             "a nota não informa um ente comprador válido (tpEnteGov), e a alíquota de compra governamental depende dele (LC 214/2025, art. 473)",
           action: NOTICE_ACTIONS.unknownBuyer,
@@ -352,6 +378,7 @@ function explainUnknownRate(
   }
   const year = issuedAt.slice(0, 4);
   return {
+    id: "CR007.unpublishedRate",
     reason: `ainda não há alíquota oficial publicada para comparar com esta nota, emitida em ${year}`,
     action: NOTICE_ACTIONS.unpublishedRate(year),
   };
@@ -391,6 +418,7 @@ function evaluateGovPurchaseReduction(nfe: ParsedNfe, issuedAt: IsoDate): readon
   if (reference === undefined) {
     return [
       buildReductionNotice(
+        "CR007.govReductionUnpublished",
         `${declared} não conferido: o redutor é fixado para cada ano (LC 214/2025, arts. 370 e 472), e ainda não há percentual oficial publicado para comparar com esta nota, emitida em ${year}.`,
         NOTICE_ACTIONS.unpublishedRate(year),
       ),
@@ -402,20 +430,20 @@ function evaluateGovPurchaseReduction(nfe: ParsedNfe, issuedAt: IsoDate): readon
   }
   return [
     buildReductionNotice(
+      "CR007.govReductionMismatch",
       `${declared} diferente do fixado para ${year} (${formatRateScale4Percent(expectedScale4)}: ${findLegalActTitle(reference.sourceId)}, art. 2º).`,
       NOTICE_ACTIONS.govReduction,
     ),
   ];
 }
 
-function buildReductionNotice(reason: string, action: string): AuditNotice {
-  return {
-    code: "NOT_CHECKED",
+function buildReductionNotice(id: NoticeId, reason: string, action: string): AuditNotice {
+  return createNotice(id, {
     itemNumber: null,
     group: "pRedutor",
     message: `${reason} Os valores foram calculados com o redutor informado na nota.`,
     action,
-  };
+  });
 }
 
 /**
@@ -424,14 +452,13 @@ function buildReductionNotice(reason: string, action: string): AuditNotice {
  * (NT 2025.002 v1.62, regra UB56-20, exceção 4) e não há outra.
  */
 function buildExcessCbsNotice(itemNumber: number, declaredScale4: number): AuditNotice {
-  return {
-    code: "NOT_CHECKED",
+  return createNotice("CR007.excessCbs", {
     itemNumber,
     group: "pCBS",
     tax: "CBS",
     message: `Item ${itemNumber}: alíquota nominal da CBS (${formatRateScale4Percent(declaredScale4)}) diferente de zero em gIBSCBS. A nota declara Simples Nacional com excesso de sublimite, sem regime regular (CRT 2), e a NT 2026.005 (item 2.3) manda zerar essa alíquota, porque a CBS vai em gTribSN. Não há rejeição prevista para esse caso. ${DECLARED_RATE_USED}`,
     action: NOTICE_ACTIONS.excessCbsRate,
-  };
+  });
 }
 
 export interface Cr007Evaluation {
@@ -518,28 +545,30 @@ export function evaluateCr007(nfe: ParsedNfe): Cr007Evaluation {
   }
 
   if (unknownTags.size > 0 && isInPostponedPeriod(issuedAt)) {
-    notices.push({
-      code: "NOT_CHECKED",
-      itemNumber: null,
-      group: "pCBS",
-      message: POSTPONED_RATES_MESSAGE,
-      action: NOTICE_ACTIONS.postponedRates,
-    });
+    notices.push(
+      createNotice("CR007.postponedRates", {
+        itemNumber: null,
+        group: "pCBS",
+        message: POSTPONED_RATES_MESSAGE,
+        action: NOTICE_ACTIONS.postponedRates,
+      }),
+    );
   } else if (unknownTags.size > 0) {
     const isCbsUnknown = unknownTags.has("pCBS");
     const isIbsUnknown = unknownTags.has("pIBSUF") || unknownTags.has("pIBSMun");
     const taxes = [isIbsUnknown ? "do IBS" : null, isCbsUnknown ? "da CBS" : null]
       .filter((label) => label !== null)
       .join(" e ");
-    const { reason, action } = explainUnknownRate(nfe.document, issuedAt);
-    notices.push({
-      code: "NOT_CHECKED",
-      itemNumber: null,
-      group: isCbsUnknown ? "pCBS" : "pIBSUF",
-      ...(isCbsUnknown && isIbsUnknown ? {} : { tax: isCbsUnknown ? "CBS" : "IBS" }),
-      message: `Alíquota nominal ${taxes} não conferida: ${reason}. Os valores foram calculados com as alíquotas informadas na nota.`,
-      action,
-    });
+    const { id, reason, action } = explainUnknownRate(nfe.document, issuedAt);
+    notices.push(
+      createNotice(id, {
+        itemNumber: null,
+        group: isCbsUnknown ? "pCBS" : "pIBSUF",
+        ...(isCbsUnknown && isIbsUnknown ? {} : { tax: isCbsUnknown ? "CBS" : "IBS" }),
+        message: `Alíquota nominal ${taxes} não conferida: ${reason}. Os valores foram calculados com as alíquotas informadas na nota.`,
+        action,
+      }),
+    );
   }
   return { findings, notices };
 }

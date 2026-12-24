@@ -1,6 +1,7 @@
 import { formatCentsBrl } from "../money.js";
 import type { AuditNotice, ParsedNfeItem, TaxName } from "../types.js";
 import { NOTICE_ACTIONS } from "./actions.js";
+import { createNotice } from "./registry/create.js";
 
 /**
  * Avisa que a redução da base (gRedBC) do item não foi conferida. O valor depende do valor líquido
@@ -43,12 +44,11 @@ export function buildBaseReductionNotice(
     calculation = ` ${subject} foi recalculado com a redução informada na nota (${amounts.join("; ")}).`;
   }
 
-  return {
-    code: "NOT_CHECKED",
+  return createNotice("NFE.baseReduction", {
     itemNumber: item.itemNumber,
     group: "gRedBC",
     ...(only !== undefined ? { tax: only.name } : {}),
     message: `Item ${item.itemNumber}: redução da base de cálculo (gRedBC)${only !== undefined ? ` ${only.of}` : ""} não conferida. A NT 2025.002 só a admite na venda ou revenda de bens de capital usados, e o valor depende de dados da nota de aquisição (LC 214/2025, arts. 406 e 407).${calculation}`,
     action: NOTICE_ACTIONS.baseReduction(reductions.length > 0),
-  };
+  });
 }

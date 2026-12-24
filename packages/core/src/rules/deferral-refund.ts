@@ -5,6 +5,7 @@ import { calculateDeferralCents, formatCentsBrl, formatRateScale4Percent } from 
 import type { AuditFinding, AuditNotice, ParsedNfeItem, ParsedTaxSlice } from "../types.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { TOLERANCE_CENTS, createSliceFinding, isCbsRecalculated } from "./tax-slice.js";
+import { createNotice } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 import { PERIODS, isInPeriod } from "./registry/periods.js";
@@ -171,8 +172,7 @@ export function buildDeferralRateNotice(item: ParsedNfeItem): AuditNotice | null
     rates.length === 1
       ? `o percentual informado na nota (${rates[0]})`
       : `os percentuais informados na nota (${rates.slice(0, -1).join(", ")} e ${rates.at(-1)})`;
-  return {
-    code: "NOT_CHECKED",
+  return createNotice("NFE.deferralRate", {
     itemNumber: item.itemNumber,
     group: "pDif",
     ...(tax !== null ? { tax } : {}),
@@ -180,7 +180,7 @@ export function buildDeferralRateNotice(item: ParsedNfeItem): AuditNotice | null
     action: NOTICE_ACTIONS.deferralRate(
       classTrib?.cst === cst.code ? classTrib.legalBasis.lc214Article : null,
     ),
-  };
+  });
 }
 
 export interface RefundEvaluation {
@@ -214,14 +214,13 @@ export function evaluateRefund(
     return {
       findings: [],
       notices: [
-        {
-          code: "NOT_CHECKED",
+        createNotice(context.name === "gCBS" ? "CR004.earlierRefund" : "CR005.earlierRefund", {
           itemNumber,
           group: "gDevTrib",
           tax: context.name === "gCBS" ? "CBS" : "IBS",
           message: `Item ${itemNumber}: devolução de tributo (gDevTrib) ${ofTax} não conferida: ${reason}. O valor declarado foi aceito no cálculo do imposto.`,
           action: NOTICE_ACTIONS.earlierRefund,
-        },
+        }),
       ],
       refundCents: refund.refundCents,
     };

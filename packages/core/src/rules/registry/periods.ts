@@ -36,6 +36,15 @@ export const PERIODS = {
     end: "2028-12-31",
     basis: [{ source: "lc214", item: "arts. 344, 347, 372 e 473" }],
   },
+  /** Exercício que a tabela oficial de alíquotas da CBS e a de redutor trazem em número. */
+  cbsTable2027: {
+    start: "2027-01-01",
+    end: "2027-12-31",
+    basis: [
+      { source: "cbsRateTable", item: "linha de 2027" },
+      { source: "senate61", item: "arts. 1º e 2º" },
+    ],
+  },
   /** Fim do ano de teste: alíquotas, redutor e destinação da compra governamental de 2027 em diante. */
   since2027: {
     start: "2027-01-01",

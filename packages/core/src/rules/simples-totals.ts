@@ -4,6 +4,8 @@ import type { AuditFinding, AuditNotice, ParsedNfe, ParsedNfeDocumentMeta } from
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { compareTotalField } from "./cr006.js";
 import { buildCr006LegalBasis } from "./legal-basis.js";
+import { createNotice } from "./registry/create.js";
+import type { NoticeId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
 import { describeRejection } from "./tax-slice.js";
@@ -40,17 +42,16 @@ function dependsOnAnotherInvoice(document: ParsedNfeDocumentMeta): boolean {
   );
 }
 
-function notChecked(reason: string): SimplesTotalsEvaluation {
+function notChecked(id: NoticeId, reason: string): SimplesTotalsEvaluation {
   return {
     findings: [],
     notices: [
-      {
-        code: "NOT_CHECKED",
+      createNotice(id, {
         itemNumber: null,
         group: "gTribSN",
         message: `Totais da nota: o total do Simples Nacional (gTribSN de IBSCBSTot) não foi conferido, porque ${reason}.`,
         action: NOTICE_ACTIONS.simplesTotals,
-      },
+      }),
     ],
   };
 }
@@ -98,16 +99,19 @@ export function evaluateSimplesTotals(nfe: ParsedNfe): SimplesTotalsEvaluation {
   const issuedAt = toCalendarDate(nfe.document.issuedAt);
   if (issuedAt === null) {
     return notChecked(
+      "CR006.simplesTotalsBeforeStart",
       `a nota não tem data de emissão válida, e as rejeições desse total só valem desde 14/12/2026 (${NOTE})`,
     );
   }
   if (!isInPeriod("simplesFields", issuedAt)) {
     return notChecked(
+      "CR006.simplesTotalsBeforeStart",
       `a nota é anterior a 14/12/2026, início em produção dos campos e das rejeições do Simples (${NOTE})`,
     );
   }
   if ((declared === null || items.length === 0) && dependsOnAnotherInvoice(nfe.document)) {
     return notChecked(
+      "CR006.simplesTotalsSourceInvoice",
       "o grupo não aparece ao mesmo tempo nos itens e no total, e, em devolução, retorno por recusa, nota complementar ou nota sem finalidade válida, isso depende da nota de origem",
     );
   }

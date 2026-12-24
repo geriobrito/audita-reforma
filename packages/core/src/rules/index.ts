@@ -21,6 +21,7 @@ import { NOTICE_ACTIONS } from "./actions.js";
 import { CORE_VERSION } from "./core-version.js";
 import { buildBaseReductionNotice } from "./base-reduction.js";
 import { buildDeferralRateNotice } from "./deferral-refund.js";
+import { createNotice } from "./registry/create.js";
 import { evaluateSimplesDocument } from "./simples.js";
 import { isRegularGroupMisplaced } from "./simples-regime.js";
 import { evaluateSimplesTotals } from "./simples-totals.js";
@@ -57,14 +58,15 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
 
   const issuedAt = toCalendarDate(nfe.document.issuedAt);
   if (issuedAt === null) {
-    notices.push({
-      code: "NOT_CHECKED",
-      itemNumber: null,
-      group: "dhEmi",
-      message:
-        "Data de emissão (dhEmi) ausente ou inválida. Sem ela, não foram conferidas a vigência do CST e do cClassTrib nem as demais regras que dependem da data.",
-      action: NOTICE_ACTIONS.invalidIssueDate,
-    });
+    notices.push(
+      createNotice("NFE.invalidIssueDate", {
+        itemNumber: null,
+        group: "dhEmi",
+        message:
+          "Data de emissão (dhEmi) ausente ou inválida. Sem ela, não foram conferidas a vigência do CST e do cClassTrib nem as demais regras que dependem da data.",
+        action: NOTICE_ACTIONS.invalidIssueDate,
+      }),
+    );
   }
 
   // IBSCBS que não deveria estar na nota: a CR001 aponta o grupo (erro no ajuste, aviso no MEI), e
@@ -95,14 +97,15 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
       // gTribSN tem avisos próprios, conforme o regime declarado (evaluateSimplesItem).
       for (const group of item.ibsCbs.specialGroups.filter((name) => name !== "gTribSN")) {
         const tax = SPECIAL_GROUP_TAXES[group];
-        notices.push({
-          code: "NOT_CHECKED",
-          itemNumber: item.itemNumber,
-          group,
-          ...(tax !== undefined ? { tax } : {}),
-          message: `Item ${item.itemNumber}: contém ${SPECIAL_GROUP_LABELS[group]}, ainda não recalculado automaticamente por esta versão do núcleo.`,
-          action: NOTICE_ACTIONS.specialGroup(SPECIAL_GROUP_LABELS[group]),
-        });
+        notices.push(
+          createNotice("NFE.specialGroup", {
+            itemNumber: item.itemNumber,
+            group,
+            ...(tax !== undefined ? { tax } : {}),
+            message: `Item ${item.itemNumber}: contém ${SPECIAL_GROUP_LABELS[group]}, ainda não recalculado automaticamente por esta versão do núcleo.`,
+            action: NOTICE_ACTIONS.specialGroup(SPECIAL_GROUP_LABELS[group]),
+          }),
+        );
       }
       notices.push(
         ...buildUnrecognizedTagsNotices(
@@ -160,13 +163,14 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
       const group = UNCHECKED_TOTAL_GROUPS[totalGroup];
       // Com o grupo no item, o aviso do item já diz que ele não foi recalculado.
       if (!nfe.items.some((item) => item.ibsCbs?.specialGroups.includes(group))) {
-        notices.push({
-          code: "NOT_CHECKED",
-          itemNumber: null,
-          group,
-          message: `Totais da nota: o grupo ${totalGroup} de IBSCBSTot foi informado, mas nenhum item tem ${SPECIAL_GROUP_LABELS[group]}. O total não foi conferido.`,
-          action: NOTICE_ACTIONS.specialGroupTotal(SPECIAL_GROUP_LABELS[group]),
-        });
+        notices.push(
+          createNotice("NFE.monophasicTotal", {
+            itemNumber: null,
+            group,
+            message: `Totais da nota: o grupo ${totalGroup} de IBSCBSTot foi informado, mas nenhum item tem ${SPECIAL_GROUP_LABELS[group]}. O total não foi conferido.`,
+            action: NOTICE_ACTIONS.specialGroupTotal(SPECIAL_GROUP_LABELS[group]),
+          }),
+        );
       }
     }
     notices.push(

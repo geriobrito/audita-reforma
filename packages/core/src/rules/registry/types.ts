@@ -1,5 +1,4 @@
 import type { ValidityPeriod } from "@audita-reforma/dados";
-import type { RuleCode } from "../../types.js";
 import type { FINDING_ACTIONS, NOTICE_ACTIONS } from "../actions.js";
 import type { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "../nfse/actions.js";
 import type { OpenDecisionId } from "./open-decisions.js";
@@ -87,6 +86,13 @@ export interface Calculation {
   readonly tolerance: string;
 }
 
+/**
+ * Datas da nota em que a condição vale: um ou mais períodos, com ou sem a nota sem data válida, ou
+ * qualquer data. "always" inclui a nota sem data, salvo se a data estiver no contexto exigido.
+ */
+export type Span<PeriodName extends string> =
+  readonly [PeriodName | "withoutDate", ...(PeriodName | "withoutDate")[]] | "always";
+
 interface EntryBase<PeriodName extends string> {
   /** O que a condição confere, em uma linha. Uso interno. */
   readonly title: string;
@@ -99,9 +105,9 @@ interface EntryBase<PeriodName extends string> {
   readonly validity: {
     readonly decidedBy: DecidingDate;
     /** Desde quando a fonte sustenta a condição, ou por que não se sabe. */
-    readonly official: readonly PeriodName[] | "always" | { readonly unknown: string };
-    /** O que o código faz hoje. O código só lê estes períodos. */
-    readonly applied: readonly PeriodName[] | "always";
+    readonly official: Span<PeriodName> | { readonly unknown: string };
+    /** Quando o código aponta a condição hoje. */
+    readonly applied: Span<PeriodName>;
   };
   /** Campos ou grupos em que a ocorrência aparece no relatório. */
   readonly fields: readonly [string, ...string[]];
@@ -112,8 +118,8 @@ interface EntryBase<PeriodName extends string> {
   readonly openDecisions?: readonly OpenDecisionId[];
 }
 
+/** O código da regra é o prefixo do id da entrada (por exemplo, "CR001.missingIbsCbs"). */
 export interface FindingEntry<PeriodName extends string> extends EntryBase<PeriodName> {
-  readonly code: RuleCode;
   readonly outcome: "error";
   /** summed: a diferença entra no impacto em reais do lote. */
   readonly impact: "summed" | "notSummed";
@@ -121,8 +127,6 @@ export interface FindingEntry<PeriodName extends string> extends EntryBase<Perio
 }
 
 export interface NoticeEntry<PeriodName extends string> extends EntryBase<PeriodName> {
-  /** Regra a que o aviso pertence; null nos avisos gerais. */
-  readonly code: RuleCode | null;
   /**
    * warning: algo na nota contraria uma orientação oficial, sem base para erro. unchecked: faltou
    * dado ou fonte para concluir. No relatório, os dois saem como NOT_CHECKED.

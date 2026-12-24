@@ -13,6 +13,7 @@ import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { buildCr005LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
+import { createNotice } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import {
   TOLERANCE_CENTS,
@@ -69,14 +70,15 @@ function evaluateIbsItemTotal(
 
   let deductedCents = credPresEntry?.deductsFromTotal === true ? creditCents : 0;
   if (credPresOper !== null && !credPresEntry) {
-    notices.push({
-      code: "NOT_CHECKED",
-      itemNumber,
-      group: "cCredPres",
-      tax: "IBS",
-      message: `Item ${itemNumber}: código de crédito presumido ${quoteCode("cCredPres", credPresOper.code)} não encontrado na tabela oficial. Não é possível saber se vCredPres deve ser deduzido de vIBS; só é apontado erro se o valor não fechar nem com a dedução nem sem ela.`,
-      action: NOTICE_ACTIONS.unknownPresumedCredit,
-    });
+    notices.push(
+      createNotice("CR005.unknownPresumedCredit", {
+        itemNumber,
+        group: "cCredPres",
+        tax: "IBS",
+        message: `Item ${itemNumber}: código de crédito presumido ${quoteCode("cCredPres", credPresOper.code)} não encontrado na tabela oficial. Não é possível saber se vCredPres deve ser deduzido de vIBS; só é apontado erro se o valor não fechar nem com a dedução nem sem ela.`,
+        action: NOTICE_ACTIONS.unknownPresumedCredit,
+      }),
+    );
     const withoutDeduction = Math.abs(details.ibsTotalCents - slicesCents);
     const withDeduction = Math.abs(details.ibsTotalCents - (slicesCents - creditCents));
     deductedCents = withDeduction < withoutDeduction ? creditCents : 0;

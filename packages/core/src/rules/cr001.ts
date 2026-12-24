@@ -14,6 +14,8 @@ import type { GroupRule } from "./group-rules.js";
 import { buildCr001LegalBasis } from "./legal-basis.js";
 import type { RuleTableReference } from "./legal-basis.js";
 import { POSTPONED_OBLIGATION_REASON, isInPostponedPeriod } from "./postponement.js";
+import { createNotice } from "./registry/create.js";
+import type { NoticeId } from "./registry/create.js";
 import { isInPeriod } from "./registry/periods.js";
 import { buildContext, findUnusableTags } from "./requirement-context.js";
 import type { RequirementContext } from "./requirement-context.js";
@@ -39,7 +41,12 @@ type NoticeGroup = "IBSCBS" | GroupRule["group"];
  */
 type Requirement =
   | { readonly kind: "waived" }
-  | { readonly kind: "uncertain"; readonly reason: string; readonly action: string }
+  | {
+      readonly kind: "uncertain";
+      readonly id: NoticeId;
+      readonly reason: string;
+      readonly action: string;
+    }
   | { readonly kind: "required"; readonly issuedAt: IsoDate };
 
 /** Tributos que o optante sem regime regular informa em gTribSN. */
@@ -56,22 +63,20 @@ function isSimplesIssuer({ taxRegimeCode }: RequirementContext): boolean {
 const WAIVED: Requirement = { kind: "waived" };
 const NOTHING: Cr001Evaluation = { findings: [], notices: [] };
 
-function uncertain(reason: string, action: string): Requirement {
-  return { kind: "uncertain", reason, action };
+function uncertain(id: NoticeId, reason: string, action: string): Requirement {
+  return { kind: "uncertain", id, reason, action };
 }
 
 function uncertainByTags(tags: readonly string[]): Requirement {
   return uncertain(
+    "CR001.unusableTags",
     `não é possível saber se o grupo é exigido, porque há dado ausente ou inválido em: ${tags.join(", ")}`,
     NOTICE_ACTIONS.unusableTags(tags),
   );
 }
 
 /** Exigibilidade do grupo IBSCBS. A primeira condição atendida decide. */
-function resolveIbsCbsRequirement(
-  item: ParsedNfeItem,
-  context: RequirementContext,
-): Requirement {
+function resolveIbsCbsRequirement(item: ParsedNfeItem, context: RequirementContext): Requirement {
   const { issuedAt, issuePurpose, taxRegimeCode, creditNoteType, debitNoteType } = context;
 
   // NT 2025.002 v1.62, regra UB12-05: a NF-e de ajuste não pode levar o grupo.
@@ -88,7 +93,11 @@ function resolveIbsCbsRequirement(
     }
     if (isSimplesIssuer(context)) {
       if (context.simplesPeriod === "uncertain") {
-        return uncertain(describeDateConflict(context.document), NOTICE_ACTIONS.simplesDateConflict);
+        return uncertain(
+          "CR001.simplesDateConflict",
+          describeDateConflict(context.document),
+          NOTICE_ACTIONS.simplesDateConflict,
+        );
       }
       if (!isInPeriod("simplesObligation", issuedAt)) {
         return WAIVED;
@@ -105,6 +114,7 @@ function resolveIbsCbsRequirement(
   // ("permanece obrigatório conforme a legislação vigente" desde janeiro de 2026).
   if (!isInPeriod("nfeObligation", issuedAt)) {
     return uncertain(
+      "CR001.divergentObligationStart",
       "entre 01/01/2026 e 02/08/2026 as fontes oficiais divergem sobre a obrigação: o Ato Conjunto RFB/CGIBS nº 4/2026 a inicia em 03/08/2026, e a NT 2025.002 a considera vigente desde janeiro",
       NOTICE_ACTIONS.divergentSources,
     );
@@ -112,6 +122,7 @@ function resolveIbsCbsRequirement(
   // NT 2025.002 v1.62, regra UB12-10, exceção 1.
   if (issuePurpose === "2" || issuePurpose === "4") {
     return uncertain(
+      "CR001.referencedInvoice",
       "em nota complementar ou de devolução, a exigência depende da data de emissão da NF-e referenciada (NT 2025.002, regra UB12-10, exceção 1)",
       NOTICE_ACTIONS.referencedIssueDate,
     );
@@ -119,6 +130,7 @@ function resolveIbsCbsRequirement(
   // NT 2026.005 v1.01: retorno por recusa espelha o item da nota de fornecimento.
   if (creditNoteType === "03" || creditNoteType === "06" || debitNoteType === "09") {
     return uncertain(
+      "CR001.refusalReturn",
       "em retorno por recusa, o grupo deve espelhar o item da NF-e de fornecimento referenciada (NT 2026.005)",
       NOTICE_ACTIONS.mirrorSupplyInvoice,
     );
@@ -127,6 +139,7 @@ function resolveIbsCbsRequirement(
   // A Tabela de Combustíveis Sujeitos à Tributação Monofásica não está em packages/dados.
   if ((item.anpProductCode ?? null) !== null) {
     return uncertain(
+      "CR001.fuelProduct",
       "o item tem código da ANP (cProdANP), e a exigência depende de o combustível estar na tabela oficial de tributação monofásica, que esta versão não consulta",
       NOTICE_ACTIONS.fuelTable,
     );
@@ -137,6 +150,7 @@ function resolveIbsCbsRequirement(
     const cfop = item.cfop ?? null;
     if (cfop === null || !CFOP_CODES.test(cfop)) {
       return uncertain(
+        isImportPostponed ? "CR001.postponedInvalidCfop" : "CR001.invalidCfop",
         isImportPostponed
           ? `sem um CFOP válido, não é possível saber se é importação, cuja obrigação, prevista para 01/01/2027, ${POSTPONED_OBLIGATION_REASON}`
           : "sem um CFOP válido, não é possível saber se é importação, cuja obrigação só começa em 01/01/2027",
@@ -145,6 +159,7 @@ function resolveIbsCbsRequirement(
     }
     if (cfop.startsWith("3")) {
       return uncertain(
+        isImportPostponed ? "CR001.postponedForeignCfop" : "CR001.foreignCfop",
         isImportPostponed
           ? `o CFOP ${cfop} indica entrada do exterior, e a obrigação na importação de bens materiais, prevista para 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 3º), ${POSTPONED_OBLIGATION_REASON}`
           : `o CFOP ${cfop} indica entrada do exterior, e na importação de bens materiais a obrigação só começa em 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 3º)`,
@@ -176,8 +191,7 @@ function resolveGIbsCbsRequirement(
   hasSimplesGroup: boolean,
 ): Requirement {
   const { issuedAt } = context;
-  const isSimplesWithoutRegime =
-    context.taxRegimeCode === "1" && context.ibsCbsRegimeType === null;
+  const isSimplesWithoutRegime = context.taxRegimeCode === "1" && context.ibsCbsRegimeType === null;
 
   // NT 2026.005 v1.01: o Simples sem tpRegimeIBSCBS informa gTribSN no lugar de gIBSCBS.
   if (isSimplesWithoutRegime && hasSimplesGroup) {
@@ -193,6 +207,7 @@ function resolveGIbsCbsRequirement(
   }
   if (mirrorsAnotherInvoice(context)) {
     return uncertain(
+      "CR001.mirroredGroup",
       "a rejeição 1022 não se aplica a devolução, retorno por recusa ou perda em estoque (NT 2025.002, regra UB13-30, exceção 1); confira o item com a nota de origem",
       NOTICE_ACTIONS.mirrorSourceInvoice,
     );
@@ -200,6 +215,7 @@ function resolveGIbsCbsRequirement(
   // NT 2025.002 v1.62, regra UB13-30, exceção 2.
   if (isSimplesWithoutRegime) {
     return uncertain(
+      "CR001.simplesWithoutRegime",
       "a rejeição 1022 não se aplica ao Simples Nacional (CRT=1) sem tpRegimeIBSCBS (NT 2025.002, regra UB13-30, exceção 2); confira se o grupo do Simples (gTribSN) é devido",
       NOTICE_ACTIONS.simplesRegime,
     );
@@ -211,6 +227,7 @@ function resolveGIbsCbsRequirement(
   }
   if (!isInPeriod("lawEffective", issuedAt)) {
     return uncertain(
+      "CR001.optionalIn2025",
       "em 2025 o preenchimento dos campos de IBS/CBS era facultativo (NT 2025.002)",
       NOTICE_ACTIONS.optionalIn2025,
     );
@@ -225,6 +242,7 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
 
   if (mirrorsAnotherInvoice(context)) {
     return uncertain(
+      "CR001.mirroredMonophasic",
       "a rejeição 1116 não se aplica a devolução, retorno por recusa ou perda em estoque (NT 2025.002, regra UB13-40, exceção); confira o item com a nota de origem",
       NOTICE_ACTIONS.mirrorSourceInvoice,
     );
@@ -235,21 +253,28 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
   }
   if (!isInPeriod("monophasicObligation", issuedAt)) {
     return uncertain(
+      "CR001.monophasicBeforeStart",
       "a obrigação de informar a tributação monofásica de combustíveis só começa em 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 2º)",
       NOTICE_ACTIONS.monophasicStart(false),
     );
   }
   if (isSimplesIssuer(context) && context.simplesPeriod === "uncertain") {
-    return uncertain(describeDateConflict(context.document), NOTICE_ACTIONS.simplesDateConflict);
+    return uncertain(
+      "CR001.simplesDateConflict",
+      describeDateConflict(context.document),
+      NOTICE_ACTIONS.simplesDateConflict,
+    );
   }
   if (isSimplesIssuer(context) && !isInPeriod("simplesObligation", issuedAt)) {
     return uncertain(
+      "CR001.monophasicBeforeSimples",
       "para o optante pelo Simples Nacional, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II)",
       NOTICE_ACTIONS.monophasicStart(false),
     );
   }
   if (isInPostponedPeriod(issuedAt)) {
     return uncertain(
+      "CR001.monophasicPostponed",
       `a obrigação de informar a tributação monofásica de combustíveis, prevista para 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 2º), ${POSTPONED_OBLIGATION_REASON}`,
       NOTICE_ACTIONS.monophasicStart(true),
     );
@@ -260,26 +285,24 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
 
 function buildMissingIbsCbsMessage(itemNumber: number, issuedAt: IsoDate): string {
   // O XML não identifica com segurança o emitente que não é contribuinte do ICMS.
-  const nonIcmsCaveat =
-    !isInPeriod("nonIcmsObligation", issuedAt)
-      ? " Ressalva: se o emitente não é contribuinte do ICMS, a obrigação só começa em 01/12/2026."
-      : "";
+  const nonIcmsCaveat = !isInPeriod("nonIcmsObligation", issuedAt)
+    ? " Ressalva: se o emitente não é contribuinte do ICMS, a obrigação só começa em 01/12/2026."
+    : "";
   return `Item ${itemNumber}: grupo IBSCBS ausente no XML da NF-e. Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1115 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a SEFAZ pode autorizar a nota mesmo assim.${nonIcmsCaveat}`;
 }
 
 function toNotice(
   itemNumber: number,
   group: NoticeGroup,
-  { reason, action }: Extract<Requirement, { kind: "uncertain" }>,
+  { id, reason, action }: Extract<Requirement, { kind: "uncertain" }>,
 ): AuditNotice {
   const label = group === "gIBSCBS" ? "subgrupo gIBSCBS" : `grupo ${group}`;
-  return {
-    code: "NOT_CHECKED",
+  return createNotice(id, {
     itemNumber,
     group,
     message: `Item ${itemNumber}: ${label} ausente, mas a exigência não foi conferida: ${reason}.`,
     action,
-  };
+  });
 }
 
 function toEvaluation(
@@ -429,13 +452,12 @@ function evaluateGroupRule(
       return {
         findings: [],
         notices: [
-          {
-            code: "NOT_CHECKED",
+          createNotice("CR001.lossDebitNote", {
             itemNumber,
             group: rule.group,
             message: `Item ${itemNumber}: grupo gEstornoCred informado, embora ${code} não o admita. Não foi apontado como erro porque a rejeição 1172 só passa a valer para nota de débito por perda em estoque em 22/03/2027 (NT 2025.002 v1.60).`,
             action: NOTICE_ACTIONS.lossDebitNote,
-          },
+          }),
         ],
       };
     }

@@ -2,11 +2,19 @@ import type { IsoDate } from "@audita-reforma/dados";
 import type { AuditFinding, AuditNotice, ParsedNfeDocumentMeta } from "../types.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { buildUndueIbsCbsLegalBasis } from "./legal-basis.js";
+import { createNotice } from "./registry/create.js";
+import type { NoticeId } from "./registry/create.js";
 import { isInPeriod } from "./registry/periods.js";
 import { buildContext, findUnusableTags } from "./requirement-context.js";
 import type { RequirementContext } from "./requirement-context.js";
 
 type UndueReason = "adjustment" | "mei";
+
+/** Por que a proibição não pode ser afirmada, e a entrada do registro correspondente. */
+interface Doubt {
+  readonly id: NoticeId;
+  readonly text: string;
+}
 
 /**
  * Situação do grupo IBSCBS informado: admitido, de proibição incerta, de MEI ou indevido.
@@ -16,7 +24,12 @@ type UndueReason = "adjustment" | "mei";
  */
 type UndueStatus =
   | { readonly kind: "allowed" }
-  | { readonly kind: "uncertain"; readonly message: string; readonly action: string }
+  | {
+      readonly kind: "uncertain";
+      readonly id: NoticeId;
+      readonly message: string;
+      readonly action: string;
+    }
   | { readonly kind: "mei"; readonly issuedAt: IsoDate }
   | { readonly kind: "undue"; readonly issuedAt: IsoDate };
 
@@ -27,13 +40,20 @@ const REASON_LABELS: Record<UndueReason, string> = {
 };
 
 /** Motivo pelo qual a proibição não pode ser afirmada, ou null se ela é certa. */
-function findAdjustmentDoubt({ issuedAt }: RequirementContext): string | null {
+function findAdjustmentDoubt({ issuedAt }: RequirementContext): Doubt | null {
+  const id = "CR001.adjustmentBeforeBan";
   if (issuedAt === null) {
-    return "a nota não tem data de emissão válida, e a proibição só foi publicada em 04/12/2026 (NT 2025.002 v1.60, regra UB12-05)";
+    return {
+      id,
+      text: "a nota não tem data de emissão válida, e a proibição só foi publicada em 04/12/2026 (NT 2025.002 v1.60, regra UB12-05)",
+    };
   }
-  return !isInPeriod("adjustmentBan", issuedAt)
-    ? "a nota é anterior à publicação da proibição, em 04/12/2026 (NT 2025.002 v1.60, regra UB12-05)"
-    : null;
+  return isInPeriod("adjustmentBan", issuedAt)
+    ? null
+    : {
+        id,
+        text: "a nota é anterior à publicação da proibição, em 04/12/2026 (NT 2025.002 v1.60, regra UB12-05)",
+      };
 }
 
 /** NT 2026.005 v1.01, item 2.4: nessas notas o grupo espelha o item da nota de fornecimento. */
@@ -47,27 +67,39 @@ function mirrorsSupplyInvoice(context: RequirementContext): boolean {
   );
 }
 
-function findMeiDoubt(context: RequirementContext): string | null {
+function findMeiDoubt(context: RequirementContext): Doubt | null {
   const { issuedAt } = context;
   if (mirrorsSupplyInvoice(context)) {
-    return "em devolução ou retorno por recusa, o grupo deve espelhar o item da nota de fornecimento referenciada (NT 2026.005, item 2.4); confira com a nota de origem";
+    return {
+      id: "CR001.meiMirror",
+      text: "em devolução ou retorno por recusa, o grupo deve espelhar o item da nota de fornecimento referenciada (NT 2026.005, item 2.4); confira com a nota de origem",
+    };
   }
   if (issuedAt === null) {
-    return "a nota não tem data de emissão válida, e a orientação de não informar o grupo só foi publicada em 30/10/2026 (NT 2026.005 v1.00, item 2.3)";
+    return {
+      id: "CR001.meiBeforeGuidance",
+      text: "a nota não tem data de emissão válida, e a orientação de não informar o grupo só foi publicada em 30/10/2026 (NT 2026.005 v1.00, item 2.3)",
+    };
   }
   if (!isInPeriod("meiGuidance", issuedAt)) {
-    return "a nota é anterior à orientação de não informar o grupo, publicada em 30/10/2026 (NT 2026.005 v1.00, item 2.3)";
+    return {
+      id: "CR001.meiBeforeGuidance",
+      text: "a nota é anterior à orientação de não informar o grupo, publicada em 30/10/2026 (NT 2026.005 v1.00, item 2.3)",
+    };
   }
   const purposeTags = findUnusableTags(context).filter((tag) =>
     ["finNFe", "tpNFCredito", "tpNFDebito"].includes(tag),
   );
   return purposeTags.length > 0
-    ? `não é possível saber se é devolução ou retorno por recusa, porque há dado ausente ou inválido em: ${purposeTags.join(", ")}`
+    ? {
+        id: "CR001.meiPurposeUnknown",
+        text: `não é possível saber se é devolução ou retorno por recusa, porque há dado ausente ou inválido em: ${purposeTags.join(", ")}`,
+      }
     : null;
 }
 
 function resolveUndueStatus(context: RequirementContext): UndueStatus {
-  const checks: ReadonlyArray<readonly [UndueReason, string | null]> = [
+  const checks: ReadonlyArray<readonly [UndueReason, Doubt | null]> = [
     ...(context.issuePurpose === "3"
       ? [["adjustment", findAdjustmentDoubt(context)] as const]
       : []),
@@ -82,14 +114,16 @@ function resolveUndueStatus(context: RequirementContext): UndueStatus {
     };
   }
   const [first] = checks;
-  return first === undefined
+  const doubt = first?.[1] ?? null;
+  return first === undefined || doubt === null
     ? ALLOWED
     : {
         kind: "uncertain",
+        id: doubt.id,
         message:
           first[0] === "mei"
-            ? `grupo IBSCBS informado em ${REASON_LABELS.mei}, que em regra não o informa. A presença do grupo não foi conferida: ${first[1] ?? ""}.`
-            : `grupo IBSCBS informado em ${REASON_LABELS.adjustment}, que em regra não o admite. Não foi apontado como erro: ${first[1] ?? ""}.`,
+            ? `grupo IBSCBS informado em ${REASON_LABELS.mei}, que em regra não o informa. A presença do grupo não foi conferida: ${doubt.text}.`
+            : `grupo IBSCBS informado em ${REASON_LABELS.adjustment}, que em regra não o admite. Não foi apontado como erro: ${doubt.text}.`,
         action:
           first[0] === "mei" && mirrorsSupplyInvoice(context)
             ? NOTICE_ACTIONS.mirrorSupplyInvoice
@@ -105,10 +139,9 @@ function explainAdjustment(issuedAt: IsoDate): string {
 }
 
 function explainMei(issuedAt: IsoDate): string {
-  const orientation =
-    isInPeriod("meiWaiver", issuedAt)
-      ? "A Resolução CGSN nº 140/2018 (art. 106, § 1º, V) dispensa o MEI de destacar IBS e CBS, e a NT 2026.005 (item 2.3) diz que ele não deve informar o grupo."
-      : "A NT 2026.005 (item 2.3) diz que o MEI não deve informar o grupo.";
+  const orientation = isInPeriod("meiWaiver", issuedAt)
+    ? "A Resolução CGSN nº 140/2018 (art. 106, § 1º, V) dispensa o MEI de destacar IBS e CBS, e a NT 2026.005 (item 2.3) diz que ele não deve informar o grupo."
+    : "A NT 2026.005 (item 2.3) diz que o MEI não deve informar o grupo.";
   return `${orientation} As notas técnicas não preveem rejeição, por isso a presença do grupo não foi apontada como erro.`;
 }
 
@@ -130,22 +163,23 @@ export function evaluateUndueIbsCbs(
   context: RequirementContext,
 ): { readonly finding: AuditFinding | null; readonly notice: AuditNotice | null } {
   const status = resolveUndueStatus(context);
-  const toNotice = (message: string, action: string): AuditNotice => ({
-    code: "NOT_CHECKED",
-    itemNumber,
-    group: "IBSCBS",
-    message: `Item ${itemNumber}: ${message}`,
-    action,
-  });
+  const toNotice = (id: NoticeId, message: string, action: string): AuditNotice =>
+    createNotice(id, {
+      itemNumber,
+      group: "IBSCBS",
+      message: `Item ${itemNumber}: ${message}`,
+      action,
+    });
   switch (status.kind) {
     case "allowed":
       return { finding: null, notice: null };
     case "uncertain":
-      return { finding: null, notice: toNotice(status.message, status.action) };
+      return { finding: null, notice: toNotice(status.id, status.message, status.action) };
     case "mei":
       return {
         finding: null,
         notice: toNotice(
+          isInPeriod("meiWaiver", status.issuedAt) ? "CR001.meiWaiver" : "CR001.meiGuidance",
           `grupo IBSCBS informado em ${REASON_LABELS.mei}. ${explainMei(status.issuedAt)} O conteúdo do grupo não foi conferido.`,
           NOTICE_ACTIONS.meiIbsCbs,
         ),

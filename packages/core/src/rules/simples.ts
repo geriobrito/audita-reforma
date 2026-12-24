@@ -11,6 +11,8 @@ import type {
 } from "../types.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { buildSimplesGroupLegalBasis } from "./legal-basis.js";
+import { createNotice } from "./registry/create.js";
+import type { NoticeId } from "./registry/create.js";
 import {
   getSimplesModality,
   getSimplesPeriod,
@@ -60,16 +62,17 @@ export interface SimplesEvaluation {
 
 const NOTHING: SimplesEvaluation = { findings: [], notices: [] };
 
-type NoticeDetail = Pick<AuditNotice, "group" | "message" | "action" | "tax">;
+type NoticeDetail = Pick<AuditNotice, "group" | "message" | "action" | "tax"> & {
+  readonly id: NoticeId;
+};
 
 function toNotice(itemNumber: number | null, detail: NoticeDetail): AuditNotice {
-  const { message, ...rest } = detail;
-  return {
-    code: "NOT_CHECKED",
+  const { id, message, ...rest } = detail;
+  return createNotice(id, {
     itemNumber,
     ...rest,
     message: itemNumber === null ? message : `Item ${itemNumber}: ${message}`,
-  };
+  });
 }
 
 const describeModality = (modality: SimplesModality): string => MODALITY_LABELS[modality] ?? "";
@@ -80,6 +83,7 @@ function buildUncheckedValuesNotice(document: ParsedNfeDocumentMeta): NoticeDeta
       ? " Também não há ato que diga como o acordo do STF (ADIs 8.053 e 8.071) se aplica ao Simples em janeiro e fevereiro de 2027."
       : "";
   return {
+    id: "CR001.simplesValues",
     group: "gTribSN",
     message: `percentuais e valores de IBS e CBS no Simples Nacional (gTribSN) não conferidos. Eles dependem da receita dos últimos 12 meses (RBT12), que a nota não traz, e a NT 2026.005 não publica a fórmula do valor.${postponed}`,
     action: NOTICE_ACTIONS.simplesValues,
@@ -100,16 +104,14 @@ function findUnexpectedSimplesGroup(
   return problem === null
     ? null
     : {
+        id: "CR001.unexpectedSimplesGroup",
         group: "gTribSN",
         message: `grupo do Simples Nacional (gTribSN) informado, ${problem}. A NT 2026.005 (item 2.3) manda não informá-lo nesse caso, mas não prevê rejeição. O conteúdo do grupo não foi conferido.`,
         action: NOTICE_ACTIONS.unexpectedSimplesGroup,
       };
 }
 
-function evaluateIbsShare(
-  modality: SimplesModality,
-  hasIbs: boolean,
-): readonly NoticeDetail[] {
+function evaluateIbsShare(modality: SimplesModality, hasIbs: boolean): readonly NoticeDetail[] {
   const expected = EXPECTED_SIMPLES_TAXES[modality];
   if (expected === undefined || expected.hasIbs === hasIbs) {
     return [];
@@ -117,12 +119,14 @@ function evaluateIbsShare(
   return [
     expected.hasIbs
       ? {
+          id: "CR001.simplesIbsMissing",
           group: "gTribSN",
           tax: "IBS",
           message: `grupo gTribSN sem o IBS (gIBSSN). A nota declara ${describeModality(modality)}, e a NT 2026.005 (item 2.3) pede IBS e CBS. Não foi apontado como erro: o esquema trata o IBS como opcional, e a última faixa de receita das tabelas do Simples não tem IBS.`,
           action: NOTICE_ACTIONS.simplesIbsMissing,
         }
       : {
+          id: "CR001.simplesIbsUnexpected",
           group: "gTribSN",
           tax: "IBS",
           message: `grupo gTribSN com o IBS (gIBSSN). A nota declara ${describeModality(modality)}, e a NT 2026.005 (item 2.3) pede só a CBS nesse grupo, porque o IBS vai em gIBSCBS. Não há rejeição prevista.`,
@@ -180,6 +184,12 @@ function evaluateMissingSimplesGroup(
     findings: [],
     notices: [
       toNotice(itemNumber, {
+        id:
+          cst === undefined
+            ? "CR001.simplesUnknownCst"
+            : cst.flags.requiresTaxation
+              ? "CR001.pendingSimplesGroup"
+              : "CR001.simplesUntaxedCst",
         group: "gTribSN",
         message: `grupo do Simples Nacional (gTribSN) ausente, mas a exigência não foi conferida: ${reason}.`,
         action:
@@ -202,6 +212,7 @@ function evaluateActivityCode(
       ? []
       : [
           {
+            id: "CR001.unexpectedActivityCode",
             group: "cAtivSN",
             message: `código de atividade do Simples Nacional (cAtivSN) informado, embora a nota declare ${describeModality(modality)}. A NT 2026.005 (campo I17d) só o prevê para optante ou para opção pendente, mas não prevê rejeição.`,
             action: NOTICE_ACTIONS.unexpectedActivityCode,
@@ -213,6 +224,7 @@ function evaluateActivityCode(
   }
   return [
     {
+      id: "CR001.missingActivityCode",
       group: "cAtivSN",
       message: `código de atividade do Simples Nacional (cAtivSN) ${code === null ? "ausente" : "fora da lista oficial (01, 02, 03, 04 e 90)"}. A nota declara ${describeModality(modality)}, e a NT 2026.005 (item 2.2) manda informá-lo em cada item, mas não prevê rejeição.`,
       action: NOTICE_ACTIONS.missingActivityCode,
@@ -269,6 +281,7 @@ function evaluateRevenueType(
   if (CONFLICTING_MONOPHASIC_CODES.has(entry.code)) {
     return [
       {
+        id: "CR001.divergentSimplesCode",
         group: "cClassTrib",
         message: `uso do ${code} no Simples Nacional não conferido, porque as fontes oficiais divergem: a tabela do IT 2025.002 v1.80 o classifica como incompatível com o Simples (tpRBSN 9), e a NT 2026.005 (item 2.3) prevê a tributação monofásica (CST 620) na nota do optante.`,
         action: NOTICE_ACTIONS.divergentSimplesCode,
@@ -278,6 +291,7 @@ function evaluateRevenueType(
   if (period === "postponed") {
     return [
       {
+        id: "CR001.postponedSimplesCode",
         group: "cClassTrib",
         message: `uso do ${code} no Simples Nacional não conferido: a NF-e do optante só é obrigatória a partir de 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II), e a classificação da tabela oficial para o Simples (tpRBSN) só é conferida desde essa data.`,
         action: NOTICE_ACTIONS.postponedSimplesCode,
@@ -286,6 +300,7 @@ function evaluateRevenueType(
   }
   return [
     {
+      id: "CR001.incompatibleSimplesCode",
       group: "cClassTrib",
       message: `o ${code} (${entry.name}) consta na tabela oficial como fornecimento incompatível com o Simples Nacional (tpRBSN 9, IT 2025.002 v1.80), e a nota declara ${describeModality(modality)}. As notas técnicas não preveem rejeição para esse caso.`,
       action: NOTICE_ACTIONS.incompatibleSimplesCode,
@@ -342,6 +357,7 @@ export function evaluateSimplesItem(
     cst?.flags.requiresTaxation !== false
   ) {
     details.push({
+      id: "CR001.unexpectedRegularGroup",
       group: "gIBSCBS",
       message: `grupo gIBSCBS informado, embora a nota declare ${describeModality(modality)}. A NT 2026.005 (item 2.3) manda não informá-lo nesse caso, mas não prevê rejeição.${missing.findings.length > 0 ? " É o mesmo problema do erro de gTribSN ausente neste item, e não uma segunda divergência." : ""} O conteúdo do grupo não foi conferido e não entra no impacto em reais.`,
       action: NOTICE_ACTIONS.unexpectedRegularGroup,
@@ -361,6 +377,7 @@ export function evaluateSimplesItem(
 
 function buildUncertainDateNotice(document: ParsedNfeDocumentMeta): NoticeDetail {
   return {
+    id: "CR001.simplesUncertainDates",
     group: "dhEmi",
     message: `Grupos do Simples Nacional não conferidos: ${describeDateConflict(document)}.`,
     action: NOTICE_ACTIONS.simplesDateConflict,
@@ -378,6 +395,7 @@ export function describeDateConflict(document: ParsedNfeDocumentMeta): string {
 }
 
 const HYBRID_BASE: NoticeDetail = {
+  id: "CR001.hybridBase",
   group: "vBC",
   message:
     "Base de cálculo e opção pelo regime regular não conferidas: a nota declara Simples Nacional com regime regular de IBS e CBS (tpRegimeIBSCBS 1). Não há orientação oficial sobre o efeito, na base, do ICMS pago dentro do Simples, e a opção não é consultada no cadastro.",
@@ -385,6 +403,7 @@ const HYBRID_BASE: NoticeDetail = {
 };
 
 const INCONSISTENT_REGIME: NoticeDetail = {
+  id: "CR001.inconsistentRegime",
   group: "tpRegimeIBSCBS",
   message:
     "Grupos do Simples Nacional não conferidos: o tipo de regime (tpRegimeIBSCBS) não combina com o CRT declarado na nota ou está fora da lista oficial. Pela NT 2026.005 (item 2.1), 1 vale só com CRT 1 ou 2, e 2, 3 e 4, só com CRT 3. Não há rejeição prevista.",
@@ -392,6 +411,7 @@ const INCONSISTENT_REGIME: NoticeDetail = {
 };
 
 const NOT_ORDINARY_SUPPLY: NoticeDetail = {
+  id: "CR001.simplesSourceInvoice",
   group: "gTribSN",
   message:
     "Grupos do Simples Nacional não conferidos contra o regime do emitente: a tabela da NT 2026.005 (item 2.3) trata do fornecimento em nota normal. Devolução e retorno por recusa espelham a nota de origem (item 2.4), e nota complementar, de crédito ou de débito, ou sem finalidade válida, não tem regra própria nela.",
