@@ -94,6 +94,8 @@ export const NT_RULES = {
   "UB66-10": nt2025("1064"),
   "UB67-10": nt2025("1069"),
   // Totais
+  /** Citada em "O que fazer" do IBSCBS indevido: totais sem nenhum item com o grupo. */
+  "W34-10": nt2025("1118"),
   "W34-20": nt2025("1119"),
   "W38-10": nt2025("1077"),
   "W39-10": nt2025("1078"),
