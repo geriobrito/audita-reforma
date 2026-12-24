@@ -10,6 +10,9 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ### Para quem confere notas
 
+- **Alíquota de 2027 em nota de 2026 agora é aviso:** antes era erro. A lei fixa 0,1% de IBS e 0,9% de CBS para 2026, mas a Nota Técnica 2025.002 v1.62, de 24/12/2026, manda a SEFAZ aceitar até 28/02/2027 as alíquotas dos dois anos (IBS de 0,05% estadual e 0,05% municipal e CBS de 10,4%). Alíquota que não é de nenhum dos dois anos continua erro.
+- **CBS errada em nota a partir de 01/03/2027 agora é erro:** antes era aviso. A tabela oficial de 24/12/2026 confirmou os 10,4% de 2027, que já eram usados na conferência. O IBS de 2027 e a compra governamental continuam como aviso.
+- **Janeiro e fevereiro de 2027:** a alíquota continua sem comparação, e o aviso passa a dizer que a SEFAZ aceita as dos dois anos.
 - **Tabela oficial de cClassTrib atualizada:** a ferramenta passa a usar a versão 1.80, publicada em 23/12/2026. Antes, uma nota correta com código novo podia receber o erro "não existe na tabela oficial".
 - **Nove códigos novos:** `200057`, `200058`, `200059`, `410038`, `410039`, `510002`, `550030`, `550031` e `820010`. O `510002` é só da DUIMP, e continua sendo erro na NF-e.
 - **Códigos do Renaval na NF-e:** `550024` e `550025` passam a ser aceitos na NF-e, como na tabela nova.
@@ -19,6 +22,14 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 - `packages/dados`: `CST` e `cClassTrib` do **IT 2025.002 v1.80** (18 CSTs, sem mudança de conteúdo, e 182 classificações tributárias). Mudam os `sourceId` das duas tabelas e a versão citada nas mensagens, nas ações e na base legal.
 - `packages/dados`: o `200015` deixa de ser permitido na NFC-e (`documents.nfce`). A ferramenta não confere NFC-e, então isso só afeta quem usa o pacote.
+- **`CR007`**: a alíquota de 2027 em nota emitida até 31/12/2026 sai de `findings` e vai para `notices` (`NOT_CHECKED`). A nota sem outro erro passa de `divergencias` a `nao_conferido`, e o código de saída da CLI, de `1` a `0`. Não alcança os códigos de tributação regular, em que a alíquota do item deve ser zero.
+- **`CR007`**: a CBS divergente em nota de 01/03 a 31/12/2027 faz o caminho contrário, de `notices` para `findings`, porque a tabela oficial passou a trazer o número. Ficam como aviso a compra governamental, a nota de homologação e o que a NT dispensa.
+- **NT 2025.002 v1.62** no lugar da v1.61 nas mensagens, na base legal e nos links.
+- `packages/dados`: alíquotas da CBS do **IT 2026.002 v2.00**. A linha de 2027 passa de `rateBps: null` a `1040`, e `CbsRateEntry` ganha `legalBasis` e `sourceUpdatedAt`, colunas novas da planilha. Muda o `sourceId` da tabela.
+
+### Adicionado
+
+- `packages/dados`: tabela do redutor de compras governamentais da CBS (**IT 2026.005 v1.00**), com `GOV_PURCHASE_REDUCTION_ENTRIES` e `findGovPurchaseReduction()`. Traz 39,7% para 2027, igual à Resolução do Senado Federal nº 61/2026, que a regra continua usando. O manifesto passa a ter cinco tabelas, e `OfficialTableName` ganha `"pRedutor"`: trate o valor novo em `switch` exaustivo.
 
 ## [0.4.0] — 2026-12-24
 
