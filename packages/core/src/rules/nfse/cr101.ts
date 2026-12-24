@@ -3,6 +3,8 @@ import type { AuditFinding, AuditNotice, ParsedNfse, ParsedNfseContent } from ".
 import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "./actions.js";
 import { buildCr101LegalBasis } from "./legal-basis.js";
 import type { NfseLayout } from "./legal-basis.js";
+import { createNfseNotice } from "./notices.js";
+import type { NfseNoticeReason } from "./notices.js";
 
 /** Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III, "d": serviços da lista da LC 116/2003. */
 const LISTED_SERVICES_MANDATORY_DATE = "2026-10-01";
@@ -29,16 +31,12 @@ const INTERMEDIATION_ITEM = "10";
 /** Item 99 da lista nacional: operações fora da lista da LC 116/2003. */
 const UNLISTED_ITEM = "99";
 
-interface Uncertainty {
-  readonly reason: string;
-  readonly action: string;
-}
-
 /** Por que a exigência do destaque é incerta; null quando ela é certa. A primeira condição decide. */
-function findUncertainty(nfse: ParsedNfse): Uncertainty | null {
+function findUncertainty(nfse: ParsedNfse): NfseNoticeReason | null {
   const { document, serviceCode, hasIntermediary } = nfse;
   if ((document.competenceDate ?? "") < LISTED_SERVICES_MANDATORY_DATE) {
     return {
+      id: "beforeMandatoryDate",
       reason:
         "a competência é anterior a 01/10/2026, quando a obrigação começa para os serviços da lista da LC 116/2003 (Ato Conjunto RFB/CGIBS nº 4/2026)",
       action: NFSE_NOTICE_ACTIONS.beforeMandatoryDate,
@@ -46,13 +44,15 @@ function findUncertainty(nfse: ParsedNfse): Uncertainty | null {
   }
   if (document.environmentType !== "1") {
     return {
-      reason: "a nota não é do ambiente de produção (tpAmb)",
+      id: "testEnvironment",
+      reason: "a nota não indica o ambiente de produção no campo tpAmb",
       action: NFSE_NOTICE_ACTIONS.testEnvironment,
     };
   }
   if (serviceCode === null || !/^[0-9]{6}$/.test(serviceCode)) {
     return {
-      reason: "o código de tributação nacional (cTribNac) está ausente ou é inválido",
+      id: "invalidServiceCode",
+      reason: "o código de tributação nacional está ausente ou é inválido",
       action: NFSE_NOTICE_ACTIONS.invalidServiceCode,
     };
   }
@@ -61,12 +61,14 @@ function findUncertainty(nfse: ParsedNfse): Uncertainty | null {
   const laterSubitem = LATER_SUBITEMS[subitem];
   if (laterSubitem !== undefined) {
     return {
+      id: "laterService",
       reason: `no subitem ${laterSubitem} da LC 116/2003, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 7/2026)`,
       action: NFSE_NOTICE_ACTIONS.laterService,
     };
   }
   if (item === UNLISTED_ITEM) {
     return {
+      id: "laterService",
       reason:
         "a operação está fora da lista da LC 116/2003, e a obrigação dela só começa em 01/01/2027 (Ato Conjunto RFB/CGIBS nº 7/2026)",
       action: NFSE_NOTICE_ACTIONS.laterService,
@@ -75,18 +77,21 @@ function findUncertainty(nfse: ParsedNfse): Uncertainty | null {
   const regimeSubitem = SPECIFIC_REGIME_SUBITEMS[subitem];
   if (item === BANKING_ITEM || regimeSubitem !== undefined) {
     return {
+      id: "specificRegime",
       reason: `o ${regimeSubitem !== undefined ? `subitem ${regimeSubitem}` : "item 15"} da LC 116/2003 pode ser de regime específico registrado na DeRE (Ato Conjunto RFB/CGIBS nº 12/2026, arts. 161 a 163)`,
       action: NFSE_NOTICE_ACTIONS.specificRegime,
     };
   }
   if (hasIntermediary || item === INTERMEDIATION_ITEM) {
     return {
+      id: "digitalPlatform",
       reason: `${hasIntermediary ? "a nota informa um intermediário" : "o serviço é de intermediação (item 10 da LC 116/2003)"}, e, se houver plataforma digital, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 7/2026)`,
       action: NFSE_NOTICE_ACTIONS.digitalPlatform,
     };
   }
   if (document.issuer?.taxIdType !== "CNPJ") {
     return {
+      id: "individualIssuer",
       reason:
         "a nota não traz um CNPJ válido do emitente, e a pessoa física pode ser nanoempreendedora, que não é contribuinte do IBS e da CBS (LC 214/2025, art. 26, IV)",
       action: NFSE_NOTICE_ACTIONS.individualIssuer,
@@ -137,13 +142,11 @@ export function evaluateCr101(
     return {
       findings: [],
       notices: [
-        {
-          code: "NOT_CHECKED",
-          itemNumber: null,
+        createNfseNotice({
+          ...uncertainty,
           group: "IBSCBS",
-          message: `${capitalize(label)}. A exigência não foi conferida: ${uncertainty.reason}.`,
-          action: uncertainty.action,
-        },
+          before: `${capitalize(label)}. A exigência não foi conferida: `,
+        }),
       ],
     };
   }

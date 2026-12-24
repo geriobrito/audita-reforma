@@ -45,7 +45,7 @@ describe("@audita-reforma/web — base legal com link", () => {
   });
 
   it("citação sem endereço estável continua como texto", () => {
-    const text = "LC 227/2026, art. 174; LC 214/2025, art. 373; NT 2026.011 v1.00; ADIs 8.053 e 8.071";
+    const text = "LC 123/2006, art. 18; LC 214/2025, art. 373; NT 2026.011 v1.00; ADIs 8.053 e 8.071";
     expect(renderText(text)).toBe(text);
   });
 
