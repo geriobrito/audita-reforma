@@ -196,6 +196,8 @@ São 173 códigos. "cClassTrib incompatível com o Simples" e "`tpRBSN` = 9" sã
 | Monofásicos em conflito | 620001 a 620005 | **Fora da conferência.** A tabela os marca como incompatíveis, mas a NT 2026.005 (item 2.3) prevê o CST 620 na nota do Simples. A nota recebe um aviso que explica o conflito. |
 | Não admitidos na NF-e | Os outros 20 | Já são erro da `CR003`, em qualquer regime |
 
+**Atualização de 24/12/2026.** `packages/dados` passou para o IT 2025.002 v1.80, publicado em 23/12/2026, com 182 códigos. Os 33 códigos com `tpRBSN` 9 são os mesmos, e nenhum código que já existia mudou de `tpRBSN`. As quantidades acima são as da v1.71.
+
 ## 5. Calendário
 
 São três coisas diferentes: a obrigação de emitir, a cobrança e a penalidade.
@@ -378,7 +380,7 @@ Primeira etapa, só NF-e. É erro o que a lei, o ato conjunto, a resolução do 
 | Grupo a mais, `gIBSSN` a mais ou a menos, `tpRegimeIBSCBS` que não combina com o CRT | Aviso | 01/03/2027 | NT 2026.005, itens 2.1 e 2.3 |
 | CBS diferente de zero em `gIBSCBS` no excesso de sublimite (CR007) | Aviso | 01/03/2027 | NT 2026.005, item 2.3 |
 | `cAtivSN` ausente, fora da lista ou informado no regime normal | Aviso | 01/03/2027 | NT 2026.005, item 2.2, e esquema PL_010i v1.03 |
-| cClassTrib incompatível (`tpRBSN` = 9), sem os monofásicos | Aviso | 01/03/2027 | IT 2025.002 v1.71 |
+| cClassTrib incompatível (`tpRBSN` = 9), sem os monofásicos | Aviso | 01/03/2027 | IT 2025.002 v1.80 |
 | Base de cálculo e opção do híbrido | Aviso | 01/01/2027 | Sem orientação oficial (seção 8, item 3) |
 | MEI com `IBSCBS` | Aviso | 30/10/2026 | NT 2026.005, item 2.3; desde 01/01/2027, Resolução CGSN nº 140, art. 106, § 1º, V |
 
@@ -526,6 +528,7 @@ Base: `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=`.
 | Esquemas PL_010i v1.03 (atual) | 21/12/2026 | `2ZYbFrRFKL8=` | 74.518 | `dcc86a2234395c6bb8ef8d45ca78adadc41bc384893c96dbf6100bafa134ce61` |
 | Esquemas PL_010h v1.03 (com o evento 412140) | 13/11/2026 | `YhWikFoTxUo=` | 52.038 | `bcbf6b277f79a6983d69016dfe0430f09b8a191997a4706a24938acddc18dc81` |
 | IT 2025.002 v1.71 (cClassTrib e `tpRBSN`) | 30/10/2026 | `Lt6DZCZap0g=` | 167.016 | `d104ce4df4d2fd8ea6329ce794d8d8ce03855f3adc1692b99f5446d87c4c71f8` |
+| IT 2025.002 v1.80 (cClassTrib e `tpRBSN`) | 23/12/2026 | `twJ9haV4jgE=` | 127.898 | `7b6808ad24ef7fb97731cfac012cf12d486a4da4190e44269313b2ba0c4e017c` |
 
 ### NFS-e
 

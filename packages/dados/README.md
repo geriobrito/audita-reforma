@@ -40,12 +40,12 @@ console.log(getManifest().entries.map((e) => `${e.table}: ${e.documentVersion}`)
 
 | Tabela | Arquivo oficial | Versão | Publicação | Registros | URL oficial | SHA-256 (`sourceSha256`) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cst` | `Tabela IT 2025.002 v.1.71 - cClassTrib.xlsx` (aba `CST 2026-09-01`) | `IT 2025.002 v1.71` | `2026-10-30` | `18` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=Lt6DZCZap0g=` | `d104ce4df4d2fd8ea6329ce794d8d8ce03855f3adc1692b99f5446d87c4c71f8` |
-| `cClassTrib` | `Tabela IT 2025.002 v.1.71 - cClassTrib.xlsx` (aba `cClass 2026-09-01`) | `IT 2025.002 v1.71` | `2026-10-30` | `173` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=Lt6DZCZap0g=` | `d104ce4df4d2fd8ea6329ce794d8d8ce03855f3adc1692b99f5446d87c4c71f8` |
+| `cst` | `IT 2025.002 v.1.80 - cClassTrib.xlsx` (aba `CST 2026-09-01`) | `IT 2025.002 v1.80` | `2026-12-23` | `18` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=twJ9haV4jgE=` | `7b6808ad24ef7fb97731cfac012cf12d486a4da4190e44269313b2ba0c4e017c` |
+| `cClassTrib` | `IT 2025.002 v.1.80 - cClassTrib.xlsx` (aba `cClass 2026-12-01`) | `IT 2025.002 v1.80` | `2026-12-23` | `182` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=twJ9haV4jgE=` | `7b6808ad24ef7fb97731cfac012cf12d486a4da4190e44269313b2ba0c4e017c` |
 | `cCredPres` | `IT 2025.002 v.1.70 - cCredPres.xlsx` (aba `cCredPres`) | `IT 2025.002 v1.70` | `2026-10-01` | `13` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=2fJ9V18v0U8=` | `5afee01483e532b342700f8c2786f95ba6cf91a4e23ceccfbeb34bf1afef9ee1` |
 | `pCBS` | `IT 2026.002 v.1.00 - Aliquotas da CBS.xlsx` (aba `Planilha1`) | `IT 2026.002 v1.00` | `2026-05-12` | `2` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=LRksVAMl7nQ=` | `33f17aa3322de841c7cb7bd469a2785d34cea34fadd0571e18bd8f7c88872f3b` |
 
-Verificação cruzada: os 18 CSTs e 173 cClassTribs coincidem integralmente com o Portal DF-e / Conformidade Fácil SVRS (`https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria`).
+Verificação cruzada: na v1.71, os 18 CSTs e 173 cClassTribs coincidiam integralmente com o Portal DF-e / Conformidade Fácil SVRS (`https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria`). Em 24/12/2026, esse portal ainda não trazia os 9 códigos novos da v1.80: o Informe Técnico dá aos autorizadores até 04/01/2027 para carregá-la.
 
 ### O que a tabela de alíquotas da CBS traz
 
@@ -70,7 +70,7 @@ As datas `start` (`dIniVig` / `dIniVigCBS` / `dIniVigIBS`) e `end` (`dFimVig` / 
 - `start` é **inclusivo**: o código é válido a partir dessa data (`isoDate >= start`). Se `null`, não há restrição inicial.
 - `end` é **inclusivo**: representa o último dia de vigência (`isoDate <= end`). A partir do dia seguinte (`isoDate > end`), a vigência está encerrada. Se `null`, não há data de término definida.
 
-**Caso real na v1.71 (`220001`–`220003`)**: esses três códigos de incorporação imobiliária possuem `start: "2026-01-01"` e `end: "2026-01-01"` na planilha oficial. Com intervalo fechado `[start, end]`:
+**Caso real na v1.80 (`220001`–`220003`)**: esses três códigos de incorporação imobiliária possuem `start: "2026-01-01"` e `end: "2026-01-01"` na planilha oficial. Com intervalo fechado `[start, end]`:
 - `"2025-12-31"` → `false`
 - `"2026-01-01"` → `true`
 - `"2026-01-02"` → `false`

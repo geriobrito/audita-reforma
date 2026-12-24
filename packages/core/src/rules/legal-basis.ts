@@ -104,7 +104,7 @@ export function buildCr002LegalBasis(): LegalBasis {
       "LC 214/2025, art. 60, caput, §§ 3º e 6º",
       "LC 214/2025, art. 341-G, IV e XIII (incluído pela LC 227/2026, art. 174)",
     ],
-    technicalNote: "NT 2025.002 v1.61 e IT 2025.002 v1.71 — Tabela CST IBS/CBS",
+    technicalNote: "NT 2025.002 v1.61 e IT 2025.002 v1.80 — Tabela CST IBS/CBS",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
     ...(officialTable ? { officialTable } : {}),
   };
@@ -122,7 +122,7 @@ export function buildCr003LegalBasis(specificArticle?: string | null): LegalBasi
   return {
     legislation: LC_CONSOLIDATED,
     articles,
-    technicalNote: "NT 2025.002 v1.61 e IT 2025.002 v1.71 — Tabela cClassTrib IBS/CBS",
+    technicalNote: "NT 2025.002 v1.61 e IT 2025.002 v1.80 — Tabela cClassTrib IBS/CBS",
     schemaProvenance: NFE_SCHEMA_PROVENANCE,
     ...(officialTable ? { officialTable } : {}),
   };

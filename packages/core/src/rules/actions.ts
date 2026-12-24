@@ -12,7 +12,7 @@ import { formatCentsBrl, formatRateScale4Percent } from "../money.js";
 export const ACTION_GUIDANCE =
   '"O que fazer" parte só dos dados da nota e não substitui a análise do contador. Se a nota já foi autorizada, confirme antes qual forma de correção é permitida. Depois de corrigir, confira a nota de novo.';
 
-const OFFICIAL_TABLE = "tabela oficial (IT 2025.002 v1.71)";
+const OFFICIAL_TABLE = "tabela oficial (IT 2025.002 v1.80)";
 const MAX_LISTED_CODES = 3;
 
 export type CodeName = "CST" | "cClassTrib";

@@ -67,4 +67,29 @@ describe("CR003 — cClassTrib permitido na NF-e", () => {
       expect(findings.some(isModelFinding), entry.code).toBe(!entry.documents.nfe);
     }
   });
+
+  it.each([
+    // Incluídos na versão 1.80 da tabela, com vigência desde 01/01/2026.
+    "200057", "200058", "200059", "410038", "410039", "550030", "550031", "820010",
+    // Só passaram a valer na NF-e na versão 1.80.
+    "550024", "550025",
+  ])("aceita o %s na NF-e, como na tabela do IT 2025.002 v1.80", (cClassTrib) => {
+    const xml = buildNfe({ cst: cClassTrib.slice(0, 3), cClassTrib });
+    const { findings } = auditNfeXml(xml);
+    expect(findings.filter(({ ruleCode }) => ruleCode === "CR003")).toEqual([]);
+  });
+
+  it("código que não está na tabela continua erro de inexistente", () => {
+    const { findings } = auditNfeXml(buildNfe({ cst: "410", cClassTrib: "410998" }));
+    const cr003 = findings.filter(({ ruleCode }) => ruleCode === "CR003");
+    expect(cr003).toHaveLength(1);
+    expect(cr003[0]?.message).toContain('cClassTrib "410998" não existe na tabela oficial');
+  });
+
+  it("510002, só da DUIMP, existe na tabela e não é permitido na NF-e", () => {
+    const { findings } = auditNfeXml(buildNfe({ cst: "510", cClassTrib: "510002" }));
+    const cr003 = findings.filter(({ ruleCode }) => ruleCode === "CR003");
+    expect(cr003).toHaveLength(1);
+    expect(cr003.every(isModelFinding)).toBe(true);
+  });
 });

@@ -44,7 +44,7 @@ export function evaluateCr002(
         itemNumber: item.itemNumber,
         field: "IBSCBS.CST",
         message: `Item ${item.itemNumber}: CST ${quoteCode("CST", cst)} não existe na tabela oficial de IBS/CBS.`,
-        expected: "CST constante da tabela oficial (IT 2025.002 v1.71)",
+        expected: "CST constante da tabela oficial (IT 2025.002 v1.80)",
         found: describeCode("CST", cst),
         legalBasis: buildCr002LegalBasis(),
         action: FINDING_ACTIONS.chooseCst(classTrib),

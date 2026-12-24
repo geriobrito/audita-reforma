@@ -118,7 +118,7 @@ Vale para nota do **regime regular** (`opSimpNac` = 1), nos leiautes 1.01 e 1.02
 |---|---|---|
 | Falta do grupo IBSCBS desde 01/10/2026, serviço da alínea "d" | Atos nº 4 e nº 7; art. 60 da LC 214 | Excluir os subitens 1.03, 1.05, 1.09 e 16.01. Plataforma digital não é identificável com segurança no arquivo. |
 | CST e cClassTrib existem, combinam e estão vigentes | IT 2025.002, já em `packages/dados` | Usar `dCompet`. |
-| cClassTrib permitido na NFS-e | IT 2025.002, coluna da NFS-e (73 dos 173 códigos) | Dois códigos divergem do Anexo VIII (seção 7, item 7). |
+| cClassTrib permitido na NFS-e | IT 2025.002, coluna da NFS-e (73 dos 182 códigos) | Dois códigos divergem do Anexo VIII (seção 7, item 7). |
 | Alíquotas de 2026: 0,10 / 0,00 / 0,90 | LC 214, arts. 343 e 346 | Estender até 28/02/2027 conforme o acordo. |
 | Percentual de redução conforme o cClassTrib | IT 2025.002 e LC 214, art. 348, III, "a" | Compra governamental altera a alíquota. |
 | Alíquota efetiva em 2026 | Anexo I (E1577, E1549 e E1554) | Todas as reduções da tabela cabem em duas casas com as alíquotas de 2026. |

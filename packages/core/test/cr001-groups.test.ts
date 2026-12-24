@@ -55,7 +55,7 @@ describe("CR001 — grupo exigido pelo código e ausente", () => {
 
   it("cita a tabela e o artigo do código que exige o grupo", () => {
     const [byCst] = auditGroups({ cst: "800", cClassTrib: "800001" }).findings;
-    expect(byCst?.legalBasis.officialTable?.sourceId).toBe("nfe-it-2025-002-v1.71-cst");
+    expect(byCst?.legalBasis.officialTable?.sourceId).toBe("nfe-it-2025-002-v1.80-cst");
     const [byClass] = auditGroups({ cst: "410", cClassTrib: "410030" }).findings;
     expect(byClass?.legalBasis.officialTable?.sourceId).toContain("cclasstrib");
     expect(byClass?.legalBasis.articles.join(" ")).toContain("Art. 47, § 6º");

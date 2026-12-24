@@ -1,4 +1,4 @@
-// Tabela cClassTrib IBS/CBS — IT 2025.002 v1.71
+// Tabela cClassTrib IBS/CBS — IT 2025.002 v1.80
 // Arquivo gerado por packages/dados/scripts/import-official-tables.mjs — não editar manualmente.
 import type { ClassTribEntry } from "../types.js";
 
@@ -55,7 +55,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "000002",
@@ -109,7 +109,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "000003",
@@ -163,7 +163,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "000004",
@@ -217,7 +217,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "000005",
@@ -271,13 +271,13 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "000006",
     "cst": "000",
     "name": "Situações tributadas integralmente pelo IBS e CBS realizadas por autônomo",
-    "description": "Situações tributadas integralmente pelo IBS e CBS.realizadas por autônomo",
+    "description": "Situações tributadas integralmente pelo IBS e CBS realizadas por autônomo",
     "rateType": "Padrão",
     "reductionIbsBps": 0,
     "reductionCbsBps": 0,
@@ -324,8 +324,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "010001",
@@ -379,7 +379,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "010002",
@@ -433,7 +433,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "011001",
@@ -487,7 +487,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "011002",
@@ -541,7 +541,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "011003",
@@ -595,7 +595,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "011004",
@@ -649,7 +649,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "011005",
@@ -703,7 +703,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200001",
@@ -757,7 +757,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200002",
@@ -811,7 +811,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200003",
@@ -865,7 +865,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200004",
@@ -919,7 +919,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200005",
@@ -973,7 +973,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200006",
@@ -1027,7 +1027,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200007",
@@ -1081,7 +1081,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200008",
@@ -1135,7 +1135,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200009",
@@ -1189,7 +1189,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200010",
@@ -1243,7 +1243,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200011",
@@ -1297,7 +1297,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200012",
@@ -1351,7 +1351,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200013",
@@ -1405,7 +1405,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200014",
@@ -1459,13 +1459,13 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200015",
     "cst": "200",
-    "name": "Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais ou pessoas com deficiência",
-    "description": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por motoristas profissionais que exerçam, comprovadamente, em automóvel de sua propriedade, atividade de condutor autônomo de passageiros, na condição de titular de autorização, permissão ou concessão do poder público, e que destinem o automóvel à utilização na categoria de aluguel (táxi), ou por pessoas com deficiência física, visual, auditiva, deficiência mental severa ou profunda, transtorno do espectro autista, com prejuízos na comunicação social e em padrões restritos ou repetitivos de comportamento de nível moderado ou grave, nos termos da legislação relativa à matéria, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "name": "Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais",
+    "description": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por motoristas profissionais que exerçam, comprovadamente, em automóvel de sua propriedade, atividade de condutor autônomo de passageiros, na condição de titular de autorização, permissão ou concessão do poder público, e que destinem o automóvel à utilização na categoria de aluguel (táxi), observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
     "rateType": "Padrão",
     "reductionIbsBps": 10000,
     "reductionCbsBps": 10000,
@@ -1480,17 +1480,17 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "creditReversal": false
     },
     "legalBasis": {
-      "lc214Article": "Art. 149",
-      "lc214Text": "Art. 149. Ficam reduzidas a zero as alíquotas do IBS e da CBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por:",
-      "cbsRegulation": "Art. 225. Ficam reduzidas a zero as alíquotas da CBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, quatro portas, inclusive a de acesso ao bagageiro, quando adquiridos por:",
-      "ibsRegulation": "Art. 225. Ficam reduzidas a zero as alíquotas do IBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por:",
+      "lc214Article": "Art. 149, I",
+      "lc214Text": "Art. 149. Ficam reduzidas a zero as alíquotas do IBS e da CBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por:\r\nI - motoristas profissionais que exerçam, comprovadamente, em automóvel de sua propriedade, atividade de condutor autônomo de passageiros, na condição de titular de autorização, permissão ou concessão do poder público, e que destinem o automóvel à utilização na categoria de aluguel (táxi);",
+      "cbsRegulation": "Art. 225. Ficam reduzidas a zero as alíquotas da CBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, quatro portas, inclusive a de acesso ao bagageiro, quando adquiridos por:\r\nI - motoristas profissionais que exerçam, comprovadamente, em automóvel de sua propriedade, atividade de condutor autônomo de passageiros, na condição de titular de autorização, permissão ou concessão do poder público, e que destinem o automóvel à utilização na categoria de aluguel (táxi);",
+      "ibsRegulation": "Art. 225. Ficam reduzidas a zero as alíquotas do IBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por:\r\nI - motoristas profissionais que exerçam, comprovadamente, em automóvel de sua propriedade, atividade de condutor autônomo de passageiros, na condição de titular de autorização, permissão ou concessão do poder público, e que destinem o automóvel à utilização na categoria de aluguel (táxi);",
       "annex": null,
       "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149"
     },
     "documents": {
       "nfeAbi": false,
       "nfe": true,
-      "nfce": true,
+      "nfce": false,
       "cte": false,
       "cteos": false,
       "bpe": false,
@@ -1512,8 +1512,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200016",
@@ -1567,7 +1567,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200017",
@@ -1621,7 +1621,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200018",
@@ -1675,7 +1675,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200019",
@@ -1729,7 +1729,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200020",
@@ -1783,7 +1783,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200021",
@@ -1837,7 +1837,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200022",
@@ -1891,7 +1891,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200023",
@@ -1945,7 +1945,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200024",
@@ -1999,7 +1999,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200025",
@@ -2053,7 +2053,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200026",
@@ -2107,7 +2107,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200027",
@@ -2161,7 +2161,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200028",
@@ -2215,7 +2215,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200029",
@@ -2269,7 +2269,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200030",
@@ -2323,7 +2323,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200031",
@@ -2377,7 +2377,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200032",
@@ -2421,7 +2421,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "nfag": false,
       "nfgas": false,
       "dere": false,
-      "dir": true,
+      "dir": false,
       "duimp": true
     },
     "simplesNacionalGrossRevenueType": 1,
@@ -2430,8 +2430,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200033",
@@ -2485,7 +2485,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200034",
@@ -2539,7 +2539,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200035",
@@ -2593,7 +2593,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200036",
@@ -2647,7 +2647,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200037",
@@ -2701,7 +2701,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200038",
@@ -2755,7 +2755,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200039",
@@ -2809,7 +2809,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200040",
@@ -2863,7 +2863,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200041",
@@ -2917,7 +2917,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200042",
@@ -2971,7 +2971,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200043",
@@ -3025,7 +3025,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200044",
@@ -3079,7 +3079,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200045",
@@ -3133,7 +3133,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200046",
@@ -3187,7 +3187,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200047",
@@ -3241,7 +3241,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200048",
@@ -3295,7 +3295,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200049",
@@ -3349,7 +3349,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200050",
@@ -3403,7 +3403,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200051",
@@ -3457,7 +3457,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200052",
@@ -3511,7 +3511,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200053",
@@ -3565,7 +3565,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200054",
@@ -3619,7 +3619,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200055",
@@ -3673,7 +3673,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "200056",
@@ -3727,7 +3727,169 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
+  },
+  {
+    "code": "200057",
+    "cst": "200",
+    "name": "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com deficiência física, visual ou auditiva",
+    "description": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por pessoas com deficiência física, visual ou auditiva, com aplicação de alíquota zero sobre todo o preço de venda, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "rateType": "Padrão",
+    "reductionIbsBps": 10000,
+    "reductionCbsBps": 10000,
+    "flags": {
+      "regularTaxation": false,
+      "presumedCredit": false,
+      "baseReduction": false,
+      "monophasicStandard": false,
+      "monophasicRetention": false,
+      "monophasicRetained": false,
+      "biofuelDifference": false,
+      "creditReversal": false
+    },
+    "legalBasis": {
+      "lc214Article": "Art. 149, II, a",
+      "lc214Text": "Art. 149. Ficam reduzidas a zero as alíquotas do IBS e da CBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por:\r\nII - pessoas com:\r\na) deficiência física, visual ou auditiva;",
+      "cbsRegulation": "Art. 225. Ficam reduzidas a zero as alíquotas da CBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, quatro portas, inclusive a de acesso ao bagageiro, quando adquiridos por: \r\nII - pessoas com:\r\na) deficiência física, visual ou auditiva;\r\n",
+      "ibsRegulation": "Art. 225. Ficam reduzidas a zero as alíquotas do IBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por:\r\nII - pessoas com:\r\na) deficiência física, visual ou auditiva;",
+      "annex": null,
+      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149"
+    },
+    "documents": {
+      "nfeAbi": false,
+      "nfe": true,
+      "nfce": false,
+      "cte": false,
+      "cteos": false,
+      "bpe": false,
+      "bpeta": false,
+      "bpetm": false,
+      "nf3e": false,
+      "nfse": false,
+      "nfseVia": false,
+      "nfcom": false,
+      "nfag": false,
+      "nfgas": false,
+      "dere": false,
+      "dir": false,
+      "duimp": false
+    },
+    "simplesNacionalGrossRevenueType": 1,
+    "donationType": 0,
+    "validity": {
+      "start": "2026-01-01",
+      "end": null
+    },
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
+  },
+  {
+    "code": "200058",
+    "cst": "200",
+    "name": "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com deficiência mental severa ou profunda",
+    "description": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por pessoas com deficiência mental severa ou profunda, com aplicação de alíquota zero sobre todo o preço de venda, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "rateType": "Padrão",
+    "reductionIbsBps": 10000,
+    "reductionCbsBps": 10000,
+    "flags": {
+      "regularTaxation": false,
+      "presumedCredit": false,
+      "baseReduction": false,
+      "monophasicStandard": false,
+      "monophasicRetention": false,
+      "monophasicRetained": false,
+      "biofuelDifference": false,
+      "creditReversal": false
+    },
+    "legalBasis": {
+      "lc214Article": "Art. 149, II, b",
+      "lc214Text": "Art. 149. Ficam reduzidas a zero as alíquotas do IBS e da CBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por:\r\nII - pessoas com:\r\nb) deficiência mental severa ou profunda;",
+      "cbsRegulation": "Art. 225. Ficam reduzidas a zero as alíquotas da CBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, quatro portas, inclusive a de acesso ao bagageiro, quando adquiridos por: \r\nII - pessoas com:\r\nb) deficiência mental severa ou profunda; \r\n",
+      "ibsRegulation": "Art. 225. Ficam reduzidas a zero as alíquotas do IBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por:\r\nII - pessoas com:\r\nb) deficiência mental severa ou profunda;",
+      "annex": null,
+      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149"
+    },
+    "documents": {
+      "nfeAbi": false,
+      "nfe": true,
+      "nfce": false,
+      "cte": false,
+      "cteos": false,
+      "bpe": false,
+      "bpeta": false,
+      "bpetm": false,
+      "nf3e": false,
+      "nfse": false,
+      "nfseVia": false,
+      "nfcom": false,
+      "nfag": false,
+      "nfgas": false,
+      "dere": false,
+      "dir": false,
+      "duimp": false
+    },
+    "simplesNacionalGrossRevenueType": 1,
+    "donationType": 0,
+    "validity": {
+      "start": "2026-01-01",
+      "end": null
+    },
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
+  },
+  {
+    "code": "200059",
+    "cst": "200",
+    "name": "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com transtorno do espectro autista",
+    "description": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por pessoas com transtorno do espectro autista, com aplicação de alíquota zero sobre todo o preço de venda, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "rateType": "Padrão",
+    "reductionIbsBps": 10000,
+    "reductionCbsBps": 10000,
+    "flags": {
+      "regularTaxation": false,
+      "presumedCredit": false,
+      "baseReduction": false,
+      "monophasicStandard": false,
+      "monophasicRetention": false,
+      "monophasicRetained": false,
+      "biofuelDifference": false,
+      "creditReversal": false
+    },
+    "legalBasis": {
+      "lc214Article": "Art. 149, II, c",
+      "lc214Text": "Art. 149. Ficam reduzidas a zero as alíquotas do IBS e da CBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por:\r\nII - pessoas com:\r\nc) transtorno do espectro autista, com prejuízos na comunicação social e em padrões restritos ou repetitivos de comportamento de nível moderado ou grave, nos termos da legislação relativa à matéria.",
+      "cbsRegulation": "Art. 225. Ficam reduzidas a zero as alíquotas da CBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, quatro portas, inclusive a de acesso ao bagageiro, quando adquiridos por:\r\nII - pessoas com:\r\nc) transtorno do espectro autista, com prejuízos na comunicação social e em padrões restritos ou repetitivos de comportamento de nível moderado ou grave, nos termos da legislação relativa à matéria.\r\n",
+      "ibsRegulation": "Art. 225. Ficam reduzidas a zero as alíquotas do IBS incidentes sobre a venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por:\r\nII - pessoas com:\r\nc) transtorno do espectro autista, com prejuízos na comunicação social e em padrões restritos ou repetitivos de comportamento de nível moderado ou grave, nos termos da legislação relativa à matéria.",
+      "annex": null,
+      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149"
+    },
+    "documents": {
+      "nfeAbi": false,
+      "nfe": true,
+      "nfce": false,
+      "cte": false,
+      "cteos": false,
+      "bpe": false,
+      "bpeta": false,
+      "bpetm": false,
+      "nf3e": false,
+      "nfse": false,
+      "nfseVia": false,
+      "nfcom": false,
+      "nfag": false,
+      "nfgas": false,
+      "dere": false,
+      "dir": false,
+      "duimp": false
+    },
+    "simplesNacionalGrossRevenueType": 1,
+    "donationType": 0,
+    "validity": {
+      "start": "2026-01-01",
+      "end": null
+    },
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "220001",
@@ -3781,7 +3943,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": "2026-01-01"
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "220002",
@@ -3835,7 +3997,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": "2026-01-01"
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "220003",
@@ -3889,7 +4051,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": "2026-01-01"
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "221001",
@@ -3943,7 +4105,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "221002",
@@ -3997,7 +4159,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "221003",
@@ -4051,7 +4213,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "221004",
@@ -4105,7 +4267,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "222001",
@@ -4159,7 +4321,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "400001",
@@ -4213,7 +4375,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "400002",
@@ -4267,7 +4429,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "400003",
@@ -4321,7 +4483,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "400004",
@@ -4375,7 +4537,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410001",
@@ -4429,7 +4591,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410002",
@@ -4483,7 +4645,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410003",
@@ -4537,7 +4699,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-08",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410004",
@@ -4591,7 +4753,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410005",
@@ -4645,7 +4807,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410006",
@@ -4699,7 +4861,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410007",
@@ -4753,7 +4915,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410008",
@@ -4807,7 +4969,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410009",
@@ -4861,7 +5023,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410010",
@@ -4915,7 +5077,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410011",
@@ -4969,7 +5131,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410012",
@@ -4991,7 +5153,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
     },
     "legalBasis": {
       "lc214Article": "Art. 26, § 2º, II",
-      "lc214Text": "Art. 26. Não são contribuintes do IBS e da CBS, ressalvado o disposto no\r\n inciso II do § 1º do art. 156-A da Constituição Federal:\r\n I – condomínio edilício;\r\n § 2º Em relação ao condomínio edilício de que trata o inciso I do caput deste artigo:\r\nI - caso exerça a opção pelo regime regular, nos termos do § 1º deste artigo, o IBS e a CBS incidirão sobre todas as taxas e demais valores cobrados pelo condomínio dos seus condôminos e de terceiros; e \r\n II – caso não exerça a opção pelo regime regular e desde que as taxas e demais valores condominiais cobrados de seus condôminos representem menos de 80% (oitenta por cento) da receita total do condomínio:\r\n a) ficará sujeito à incidência do IBS e da CBS sobre as operações com bens e com serviços que realizar de acordo com o disposto no inciso I do caput do art. 21 desta Lei Complementar; e\r\n b) apropriará créditos na proporção da receita decorrente das operações tributadas na forma da alínea “a” deste inciso, em relação à receita total do condomínio.",
+      "lc214Text": "Art. 26. Não são contribuintes do IBS e da CBS, ressalvado o disposto no inciso II do § 1º do art. 156-A da Constituição Federal:\r\n I – condomínio edilício;\r\n § 2º Em relação ao condomínio edilício de que trata o inciso I do caput deste artigo:\r\nI - caso exerça a opção pelo regime regular, nos termos do § 1º deste artigo, o IBS e a CBS incidirão sobre todas as taxas e demais valores cobrados pelo condomínio dos seus condôminos e de terceiros; e \r\n II – caso não exerça a opção pelo regime regular e desde que as taxas e demais valores condominiais cobrados de seus condôminos representem menos de 80% (oitenta por cento) da receita total do condomínio:\r\n a) ficará sujeito à incidência do IBS e da CBS sobre as operações com bens e com serviços que realizar de acordo com o disposto no inciso I do caput do art. 21 desta Lei Complementar; e\r\n b) apropriará créditos na proporção da receita decorrente das operações tributadas na forma da alínea “a” deste inciso, em relação à receita total do condomínio.",
       "cbsRegulation": "Art. 25. Não são contribuintes da CBS, ressalvado o disposto no art. 19, caput inciso III:\r\nI - o condomínio edilício;\r\n§ 4º Em relação ao condomínio edilício de que trata o inciso I do caput:\r\nI - caso exerça a opção pelo regime regular, nos termos do § 1º, a CBS incidirá sobre todas as taxas e demais valores cobrados pelo condomínio dos seus condôminos e de terceiros; e\r\nII - caso não exerça a opção pelo regime regular e desde que as taxas e demais valores condominiais cobrados de seus condôminos representem menos de 80% (oitenta por cento) da receita total do condomínio:\r\na) ficará sujeito à incidência da CBS sobre as operações com bens e com serviços que realizar de acordo com o disposto no art. 19, caput, inciso I; e\r\nb) apropriará créditos na proporção da receita decorrente das operações tributadas na forma da alínea “a”, em relação à receita total do condomínio.",
       "ibsRegulation": "Art. 25. Não são contribuintes do IBS, ressalvado o disposto no inciso III do art. 19: \r\nI - o condomínio edilício;\r\n§ 4º Em relação ao condomínio edilício de que trata o inciso I do caput deste artigo:\r\nI - caso exerça a opção pelo regime regular, nos termos do § 1º, o IBS incidirá sobre todas as taxas e demais valores cobrados pelo condomínio dos seus condôminos e de terceiros; e\r\nII - caso não exerça a opção pelo regime regular e desde que as taxas e demais valores condominiais cobrados de seus condôminos representem menos de 80% (oitenta por cento) da receita total do condomínio:\r\na) ficará sujeito à incidência do IBS sobre as operações com bens e com serviços que realizar de acordo com o disposto no inciso I do caput do art. 19; e\r\nb) apropriará créditos na proporção da receita decorrente das operações tributadas na forma da alínea “a”, em relação à receita total do condomínio.",
       "annex": null,
@@ -5023,7 +5185,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410013",
@@ -5077,7 +5239,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410014",
@@ -5131,7 +5293,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410015",
@@ -5185,7 +5347,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410016",
@@ -5239,7 +5401,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410017",
@@ -5293,7 +5455,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410018",
@@ -5347,7 +5509,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410019",
@@ -5401,7 +5563,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410020",
@@ -5455,7 +5617,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410021",
@@ -5509,7 +5671,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410022",
@@ -5563,7 +5725,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410023",
@@ -5617,7 +5779,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410024",
@@ -5671,7 +5833,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410025",
@@ -5725,7 +5887,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410026",
@@ -5748,7 +5910,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
     "legalBasis": {
       "lc214Article": "Art. 6º, § 2º II",
       "lc214Text": "Art. 6º O IBS e a CBS não incidem sobre:\r\n VIII - doações sem contraprestação em benefício do doador;\r\n § 2º Caso as doações de que trata o inciso VIII do caput deste artigo tenham por objeto bens ou serviços que tenham permitido a apropriação de créditos pelo doador, inclusive na produção:\r\n II - por opção do contribuinte, os créditos serão anulados.",
-      "cbsRegulation": "Art. 6º A CBS não incide sobre:\r\nVIII - doações sem contraprestação em benefício do doador;\r\n§ 2º Caso as doações de que trata o inciso VIII do caput tenham por objeto bens ou serviços que tenham permitido a apropriação de créditos pelo doador, inclusive na produção:\r\nII - por opção do contribuinte, os créditos serão anulados.\r\n§ 4º Compreende-se na não incidência prevista no inciso VIII do caputa amostra grátis, assim considerado o bem ou serviço, de diminuto ou nenhum valor comercial, que constitui objeto da atividade econômica do fornecedor e que, atendidos os requisitos estabelecidos em ato conjunto da Secretaria Especial da Receita Federal do Brasil do Ministério da Fazenda - RFB e do Comitê Gestor do Imposto sobre Bens e Serviços - CGIBS, observe os seguintes critérios:\r\nI - no caso de bem material, seja fornecido em quantidade necessária para dar conhecimento de sua natureza e qualidade; e\r\nII - no caso de serviço e de bem imaterial, seja fornecido em período pré-determinado\r\nnecessário para dar conhecimento de sua natureza e qualidade pelo prazo máximo trinta e um dias corridos.",
+      "cbsRegulation": "Art. 6º A CBS não incide sobre:\r\nVIII - doações sem contraprestação em benefício do doador;\r\n§ 2º Caso as doações de que trata o inciso VIII do caput tenham por objeto bens ou serviços que tenham permitido a apropriação de créditos pelo doador, inclusive na produção:\r\nII - por opção do contribuinte, os créditos serão anulados.\r\n§ 4º Compreende-se na não incidência prevista no inciso VIII do caput a amostra grátis, assim considerado o bem ou serviço, de diminuto ou nenhum valor comercial, que constitui objeto da atividade econômica do fornecedor e que, atendidos os requisitos estabelecidos em ato conjunto da Secretaria Especial da Receita Federal do Brasil do Ministério da Fazenda - RFB e do Comitê Gestor do Imposto sobre Bens e Serviços - CGIBS, observe os seguintes critérios:\r\nI - no caso de bem material, seja fornecido em quantidade necessária para dar conhecimento de sua natureza e qualidade; e\r\nII - no caso de serviço e de bem imaterial, seja fornecido em período pré-determinado\r\nnecessário para dar conhecimento de sua natureza e qualidade pelo prazo máximo trinta e um dias corridos.",
       "ibsRegulation": "Art. 6º O IBS não incide sobre:\r\nVIII - doações sem contraprestação em benefício do doador;\r\n§ 2º Caso as doações de que trata o inciso VIII do caput deste artigo tenham por objeto bens ou serviços que tenham permitido a apropriação de créditos pelo doador, inclusive na produção:\r\nII - por opção do contribuinte, os créditos serão anulados.\r\n§ 4º Compreende-se na não incidência prevista no inciso VIII do caput deste artigo a amostra grátis, assim considerado o bem ou serviço, de diminuto ou nenhum valor comercial, que constitui objeto da atividade econômica do fornecedor e que, atendidos os requisitos estabelecidos em ato conjunto da RFB e do CGIBS, observe os seguintes critérios:\r\nI - no caso de bem material, seja fornecido em quantidade necessária para dar conhecimento de sua natureza e qualidade; e\r\nII - no caso de serviço e de bem imaterial, seja fornecido em período predeterminado necessário para dar conhecimento de sua natureza e qualidade pelo prazo máximo de 31 (trinta e um) dias corridos.",
       "annex": null,
       "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art6"
@@ -5778,8 +5940,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-08",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410027",
@@ -5833,7 +5995,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410028",
@@ -5887,7 +6049,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410029",
@@ -5927,7 +6089,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "nf3e": false,
       "nfse": false,
       "nfseVia": false,
-      "nfcom": false,
+      "nfcom": true,
       "nfag": false,
       "nfgas": false,
       "dere": false,
@@ -5940,13 +6102,13 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410030",
     "cst": "410",
-    "name": "Estorno de crédito por perecimento, deteriorização, roubo, furto ou extravio.",
+    "name": "Estorno de crédito por perecimento, deterioração, roubo, furto ou extravio.",
     "description": "Estorno de crédito apropriado de bens adquiridos e venham a perecer, deteriorar-se ou ser objeto de roubo, furto ou extravio, observado o art. 47 da Lei Complementar nº 214, de 2025.",
     "rateType": "Sem alíquota",
     "reductionIbsBps": 0,
@@ -5994,8 +6156,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410031",
@@ -6049,7 +6211,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410032",
@@ -6103,7 +6265,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410033",
@@ -6157,7 +6319,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410034",
@@ -6211,7 +6373,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410035",
@@ -6265,7 +6427,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410036",
@@ -6319,7 +6481,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410037",
@@ -6341,9 +6503,9 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
     },
     "legalBasis": {
       "lc214Article": "Art. 66, I,III e VII",
-      "lc214Text": "Art. 66. Não constituem fatos geradores do IBS e da CBS sobre a importação os bens materiais:\r\nI - que retornem ao País nas seguintes hipóteses:\r\na) enviados em consignação e não vendidos no prazo autorizado;\r\nb) devolvidos por motivo de defeito técnico, para reparo ou para substituição;\r\nc) por motivo de modificações na sistemática de importação por parte do país importador;\r\nd) por motivo de guerra ou de calamidade pública; ou\r\ne) por outros fatores alheios à vontade do exportador;\r\nIII - que sejam idênticos, em igual quantidade e valor, e que se destinem à reposição de outros anteriormente importados que se tenham revelado, após sua liberação pela autoridade aduaneira, defeituosos ou imprestáveis para o fim a que se destinavam, nos termos do regulamento;e regulam a atividade pesqueira;\r\nVII - aos quais tenha sido aplicado o regime de exportação temporária;",
+      "lc214Text": "Art. 66. Não constituem fatos geradores do IBS e da CBS sobre a importação os bens materiais:\r\nI - que retornem ao País nas seguintes hipóteses:\r\na) enviados em consignação e não vendidos no prazo autorizado;\r\nb) devolvidos por motivo de defeito técnico, para reparo ou para substituição;\r\nc) por motivo de modificações na sistemática de importação por parte do país importador;\r\nd) por motivo de guerra ou de calamidade pública; ou\r\ne) por outros fatores alheios à vontade do exportador;\r\nIII - que sejam idênticos, em igual quantidade e valor, e que se destinem à reposição de outros anteriormente importados que se tenham revelado, após sua liberação pela autoridade aduaneira, defeituosos ou imprestáveis para o fim a que se destinavam, nos termos do regulamento;\r\nVII - aos quais tenha sido aplicado o regime de exportação temporária;",
       "cbsRegulation": "Art. 76. Não constituem fatos geradores da CBS sobre a importação os bens materiais: \r\nI - que retornem ao País, ao respectivo exportador, nas seguintes hipóteses:\r\na) enviados em consignação e não vendidos no prazo autorizado;\r\nb) devolvidos por motivo de defeito técnico, para reparo ou para substituição;\r\nc) por motivo de modificações na sistemática de importação por parte do País importador;\r\nd) por motivo de guerra ou de calamidade pública; ou\r\ne) por outros fatores alheios à vontade do exportador;\r\nIII - que sejam idênticos, em igual quantidade e valor, e que se destinem à reposição de outros anteriormente importados que se tenham revelado, após sua liberação pela autoridade aduaneira, defeituosos ou imprestáveis para o fim a que se destinavam;\r\nVII - aos quais tenha sido aplicado o regime de exportação temporária;",
-      "ibsRegulation": "Art. 76. Não constituem fatos geradores do IBS sobre a importação os bens materiais: I - que retornem ao País, ao respectivo exportador, nas seguintes hipóteses:\r\na) enviados em consignação e não vendidos no prazo autorizado;\r\nb) devolvidos por motivo de defeito técnico, para reparo ou para substituição;\r\nc) por motivo de modificações na sistemática de importação por parte do país importador;\r\nd) por motivo de guerra ou de calamidade pública; ou\r\ne) por outros fatores alheios à vontade do exportador;\r\nou comprovado de expedição e que sejam redestinados ou devolvidos para o exterior;\r\nIII - que sejam idênticos, em igual quantidade e valor, e que se destinem à reposição de outros anteriormente importados que se tenham revelado, após sua liberação pela autoridade aduaneira, defeituosos ou imprestáveis para o fim a que se destinavam;\r\nVII - aos quais tenha sido aplicado o regime de exportação temporária;",
+      "ibsRegulation": "Art. 76. Não constituem fatos geradores do IBS sobre a importação os bens materiais: \r\nI - que retornem ao País, ao respectivo exportador, nas seguintes hipóteses:\r\na) enviados em consignação e não vendidos no prazo autorizado;\r\nb) devolvidos por motivo de defeito técnico, para reparo ou para substituição;\r\nc) por motivo de modificações na sistemática de importação por parte do país importador;\r\nd) por motivo de guerra ou de calamidade pública; ou\r\ne) por outros fatores alheios à vontade do exportador;\r\nIII - que sejam idênticos, em igual quantidade e valor, e que se destinem à reposição de outros anteriormente importados que se tenham revelado, após sua liberação pela autoridade aduaneira, defeituosos ou imprestáveis para o fim a que se destinavam;\r\nVII - aos quais tenha sido aplicado o regime de exportação temporária;",
       "annex": null,
       "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art66"
     },
@@ -6372,8 +6534,116 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
+  },
+  {
+    "code": "410038",
+    "cst": "410",
+    "name": "Incorporação do bem ao ativo imobilizado pelo fabricante",
+    "description": "Incorporação do bem ao ativo imobilizado pelo fabricante, observado o art. 412 da Lei Complementar nº 214, de 2025.",
+    "rateType": "Sem alíquota",
+    "reductionIbsBps": 0,
+    "reductionCbsBps": 0,
+    "flags": {
+      "regularTaxation": false,
+      "presumedCredit": false,
+      "baseReduction": false,
+      "monophasicStandard": false,
+      "monophasicRetention": false,
+      "monophasicRetained": false,
+      "biofuelDifference": false,
+      "creditReversal": false
+    },
+    "legalBasis": {
+      "lc214Article": "Art. 412, IV",
+      "lc214Text": "Art. 412. Considera-se ocorrido o fato gerador do Imposto Seletivo no momento:\r\nIV - da incorporação do bem ao ativo imobilizado pelo fabricante;",
+      "cbsRegulation": null,
+      "ibsRegulation": null,
+      "annex": null,
+      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art412"
+    },
+    "documents": {
+      "nfeAbi": false,
+      "nfe": true,
+      "nfce": false,
+      "cte": false,
+      "cteos": false,
+      "bpe": false,
+      "bpeta": false,
+      "bpetm": false,
+      "nf3e": false,
+      "nfse": false,
+      "nfseVia": false,
+      "nfcom": false,
+      "nfag": false,
+      "nfgas": false,
+      "dere": false,
+      "dir": false,
+      "duimp": false
+    },
+    "simplesNacionalGrossRevenueType": 0,
+    "donationType": 0,
+    "validity": {
+      "start": "2026-01-01",
+      "end": null
+    },
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
+  },
+  {
+    "code": "410039",
+    "cst": "410",
+    "name": "Extração de bem mineral",
+    "description": "Extração de bem mineral, observado o art. 412 da Lei Complementar nº 214, de 2025.",
+    "rateType": "Sem alíquota",
+    "reductionIbsBps": 0,
+    "reductionCbsBps": 0,
+    "flags": {
+      "regularTaxation": false,
+      "presumedCredit": false,
+      "baseReduction": false,
+      "monophasicStandard": false,
+      "monophasicRetention": false,
+      "monophasicRetained": false,
+      "biofuelDifference": false,
+      "creditReversal": false
+    },
+    "legalBasis": {
+      "lc214Article": "Art. 412, V",
+      "lc214Text": "Art. 412. Considera-se ocorrido o fato gerador do Imposto Seletivo no momento:\r\nV - da extração de bem mineral;",
+      "cbsRegulation": null,
+      "ibsRegulation": null,
+      "annex": null,
+      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art412"
+    },
+    "documents": {
+      "nfeAbi": false,
+      "nfe": true,
+      "nfce": false,
+      "cte": false,
+      "cteos": false,
+      "bpe": false,
+      "bpeta": false,
+      "bpetm": false,
+      "nf3e": false,
+      "nfse": false,
+      "nfseVia": false,
+      "nfcom": false,
+      "nfag": false,
+      "nfgas": false,
+      "dere": false,
+      "dir": false,
+      "duimp": false
+    },
+    "simplesNacionalGrossRevenueType": 0,
+    "donationType": 0,
+    "validity": {
+      "start": "2026-01-01",
+      "end": null
+    },
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "410999",
@@ -6427,7 +6697,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-08",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "510001",
@@ -6481,7 +6751,61 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
+  },
+  {
+    "code": "510002",
+    "cst": "510",
+    "name": "Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas (Anexo IX) - DUIMP",
+    "description": "Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas, observado o art. 138 da Lei Complementar nº 214, de 2025.",
+    "rateType": "Sem alíquota",
+    "reductionIbsBps": 0,
+    "reductionCbsBps": 0,
+    "flags": {
+      "regularTaxation": false,
+      "presumedCredit": false,
+      "baseReduction": false,
+      "monophasicStandard": false,
+      "monophasicRetention": false,
+      "monophasicRetained": false,
+      "biofuelDifference": false,
+      "creditReversal": false
+    },
+    "legalBasis": {
+      "lc214Article": "Art. 138, § 2º",
+      "lc214Text": "Art. 138. Ficam reduzidas em 60% (sessenta por cento) as alíquotas do IBS e da CBS incidentes sobre o fornecimento dos insumos agropecuários e aquícolas relacionados no Anexo IX desta Lei Complementar, com a especificação das respectivas classificações da NCM/SH e da NBS. \r\n § 2º Fica diferido o recolhimento do IBS e da CBS incidentes nas seguintes operações com insumos agropecuários e aquícolas de que trata o caput:",
+      "cbsRegulation": "Art. 214. Fica diferido o recolhimento da CBS nas seguintes operações com insumos agropecuários e aquícolas mencionados no art. 213: ",
+      "ibsRegulation": "Art. 214. Fica diferido o recolhimento do IBS nas seguintes operações com insumos agropecuários e aquícolas mencionados no art. 213:",
+      "annex": "9",
+      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art138"
+    },
+    "documents": {
+      "nfeAbi": false,
+      "nfe": false,
+      "nfce": false,
+      "cte": false,
+      "cteos": false,
+      "bpe": false,
+      "bpeta": false,
+      "bpetm": false,
+      "nf3e": false,
+      "nfse": false,
+      "nfseVia": false,
+      "nfcom": false,
+      "nfag": false,
+      "nfgas": false,
+      "dere": false,
+      "dir": false,
+      "duimp": true
+    },
+    "simplesNacionalGrossRevenueType": 1,
+    "donationType": 0,
+    "validity": {
+      "start": "2026-01-01",
+      "end": null
+    },
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "515001",
@@ -6526,7 +6850,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "nfgas": false,
       "dere": false,
       "dir": false,
-      "duimp": true
+      "duimp": false
     },
     "simplesNacionalGrossRevenueType": 1,
     "donationType": 0,
@@ -6534,8 +6858,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550001",
@@ -6589,7 +6913,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550002",
@@ -6643,7 +6967,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550003",
@@ -6697,7 +7021,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550004",
@@ -6751,7 +7075,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550005",
@@ -6805,7 +7129,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550006",
@@ -6859,7 +7183,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550007",
@@ -6913,7 +7237,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550008",
@@ -6967,7 +7291,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550009",
@@ -7021,7 +7345,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550010",
@@ -7075,7 +7399,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550011",
@@ -7099,7 +7423,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "lc214Article": "Art. 93, IV e\r\nArt. 93, § 4º",
       "lc214Text": "Art. 93. Observada a disciplina estabelecida na legislação aduaneira, fica suspenso o pagamento do IBS e da CBS nas seguintes operações: \r\nIV - importação ou aquisição no mercado interno de matérias-primas, produtos intermediários e materiais de embalagem para ser utilizados integralmente no processo produtivo de produto final a ser fornecido a empresa que o destine às atividades a que se refere o inciso I deste caput (Repetro-Industrialização);\r\n§ 4º Fica também suspenso o pagamento do IBS e da CBS na importação ou na aquisição de bens no mercado interno por empresa denominada fabricante intermediário para a industrialização de produto intermediário a ser fornecido a empresa que o utilize no processo produtivo de que trata o inciso IV do caput deste artigo.",
       "cbsRegulation": "Art. 164. Observada a disciplina estabelecida na legislação aduaneira, fica suspenso o pagamento da CBS enquanto os bens materiais estiverem submetidos ao Regime Aduaneiro Especial Aplicável ao Setor de Petróleo e Gás – Repetro, nas seguintes operações: \r\nIV - importação ou aquisição no mercado interno de matérias-primas, produtos intermediários e materiais de embalagem para serem utilizados integralmente no processo produtivo de produto final a ser fornecido a empresa que o destine às atividades a que se refere o inciso I do caput (Repetro-Industrialização);",
-      "ibsRegulation": "Art. 164. Observada a disciplina estabelecida na legislação aduaneira, fica suspenso o pagamento do IBS enquanto os bens materiais estiverem submetidos ao Regime Aduaneiro Especial Aplicável ao Setor de Petróleo e Gás (Repetro), nas seguintes operações:\r\nIV - importação ou aquisição no mercado interno de matérias-primas, produtos intermediários e materiais de embalagem para serem utilizados integralmente no processo produtivo de produto final a ser fornecido a empresa que o destine às atividades a que se refere o inciso I do caput deste artigo (RepetroIndustrialização);",
+      "ibsRegulation": "Art. 164. Observada a disciplina estabelecida na legislação aduaneira, fica suspenso o pagamento do IBS enquanto os bens materiais estiverem submetidos ao Regime Aduaneiro Especial Aplicável ao Setor de Petróleo e Gás (Repetro), nas seguintes operações:\r\nIV - importação ou aquisição no mercado interno de matérias-primas, produtos intermediários e materiais de embalagem para serem utilizados integralmente no processo produtivo de produto final a ser fornecido a empresa que o destine às atividades a que se refere o inciso I do caput deste artigo (Repetro-Industrialização);",
       "annex": "81643",
       "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art93"
     },
@@ -7128,8 +7452,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550012",
@@ -7183,7 +7507,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550013",
@@ -7237,7 +7561,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550014",
@@ -7291,7 +7615,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550015",
@@ -7345,7 +7669,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550016",
@@ -7399,7 +7723,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550017",
@@ -7453,7 +7777,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550018",
@@ -7507,7 +7831,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550019",
@@ -7561,7 +7885,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550020",
@@ -7615,7 +7939,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550021",
@@ -7669,7 +7993,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550022",
@@ -7723,7 +8047,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550023",
@@ -7777,13 +8101,13 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550024",
     "cst": "550",
     "name": "Regime Tributário para Incentivo à Atividade Naval - Renaval (Art. 107, II)",
-    "description": "Importações e nas aquisições no mercado interno de máquinas, equipamentos e veículos destinados a utilização nas atividades de que trata o inciso IIIdo art. 107 efetuadas para incorporação a seu ativo imobilizado, observado o art. 107 da Lei Complementar nº 214, de 2025.",
+    "description": "Importações e nas aquisições no mercado interno de máquinas, equipamentos e veículos destinados a utilização nas atividades de que trata o inciso III do art. 107 efetuadas para incorporação a seu ativo imobilizado, observado o art. 107 da Lei Complementar nº 214, de 2025.",
     "rateType": "Sem alíquota",
     "reductionIbsBps": 0,
     "reductionCbsBps": 0,
@@ -7807,7 +8131,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
     },
     "documents": {
       "nfeAbi": false,
-      "nfe": false,
+      "nfe": true,
       "nfce": false,
       "cte": false,
       "cteos": false,
@@ -7830,8 +8154,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550025",
@@ -7861,7 +8185,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
     },
     "documents": {
       "nfeAbi": false,
-      "nfe": false,
+      "nfe": true,
       "nfce": false,
       "cte": false,
       "cteos": false,
@@ -7884,8 +8208,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550026",
@@ -7908,7 +8232,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
     "legalBasis": {
       "lc214Article": "Art. 89, § 3º, II",
       "lc214Text": "Art. 89.\r\n§ 3º O disposto no caput deste artigo não se aplica:\r\nII - até a data estabelecida pelo art. 92-A do Ato das Disposições Constitucionais Transitórias, aos bens importados temporariamente e para utilização econômica por empresas que se enquadrem nas disposições do Decreto-Lei nº 288, de 28 de fevereiro de 1967, durante o período de sua permanência na Zona Franca de Manaus, os quais serão submetidos ao regime de admissão temporária com suspensão total do pagamento dos tributos.",
-      "cbsRegulation": "Art. 160.\r\n§ 3º O disposto nocaputnão se aplica:\r\nII - até a data estabelecida pelo art. 92-A do Ato das Disposições Constitucionais Transitórias, aos bens importados temporariamente e para utilização econômica por empresas que se enquadrem nas disposições do Decreto-Lei nº 288, de 28 de fevereiro de 1967, durante o período de sua permanência na Zona Franca de Manaus, os quais serão submetidos ao regime de admissão temporária com suspensão total do pagamento dos tributos.",
+      "cbsRegulation": "Art. 160.\r\n§ 3º O disposto no caput não se aplica:\r\nII - até a data estabelecida pelo art. 92-A do Ato das Disposições Constitucionais Transitórias, aos bens importados temporariamente e para utilização econômica por empresas que se enquadrem nas disposições do Decreto-Lei nº 288, de 28 de fevereiro de 1967, durante o período de sua permanência na Zona Franca de Manaus, os quais serão submetidos ao regime de admissão temporária com suspensão total do pagamento dos tributos.",
       "ibsRegulation": "Art. 160.\r\n§ 3º O disposto no caput deste artigo não se aplica:\r\nII - até a data estabelecida pelo art. 92-A do Ato das Disposições Constitucionais Transitórias, aos bens importados temporariamente e para utilização econômica por empresas que se enquadrem nas disposições do Decreto-Lei nº 288, de 28 de fevereiro de 1967, durante o período de sua permanência na Zona Franca de Manaus, os quais serão submetidos ao regime de admissão temporária com suspensão total do pagamento dos tributos.",
       "annex": null,
       "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art89"
@@ -7938,8 +8262,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550027",
@@ -7993,7 +8317,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550028",
@@ -8047,7 +8371,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "550029",
@@ -8073,7 +8397,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "cbsRegulation": "Art. 182. Aplica-se o tratamento estabelecido nos art. 179 e art. 180 às aquisições de máquinas, de aparelhos, de instrumentos, de equipamentos, de matérias-primas, de produtos intermediários e de materiais de embalagem realizadas entre empresas autorizadas a operar em zonas de processamento de exportação.",
       "ibsRegulation": "Art. 182. Aplica-se o tratamento estabelecido nos arts. 179 e 180 às aquisições de máquinas, de aparelhos, de instrumentos, de equipamentos, de matérias-primas, de produtos intermediários e de materiais de embalagem realizadas entre empresas autorizadas a operar em zonas de processamento de exportação. ",
       "annex": null,
-      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art99"
+      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art102"
     },
     "documents": {
       "nfeAbi": false,
@@ -8100,8 +8424,116 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
+  },
+  {
+    "code": "550030",
+    "cst": "550",
+    "name": "Regimes de Permanência Temporária para utilização econômica com pagamento proporcional",
+    "description": "Regimes de Permanência Temporária para utilização econômica com pagamento proporcional, observado o art. 89 da Lei Complementar nº 214, de 2025.",
+    "rateType": "Sem alíquota",
+    "reductionIbsBps": 0,
+    "reductionCbsBps": 0,
+    "flags": {
+      "regularTaxation": true,
+      "presumedCredit": false,
+      "baseReduction": false,
+      "monophasicStandard": false,
+      "monophasicRetention": false,
+      "monophasicRetained": false,
+      "biofuelDifference": false,
+      "creditReversal": false
+    },
+    "legalBasis": {
+      "lc214Article": "Art. 89",
+      "lc214Text": "Art. 89. No caso de bens admitidos temporariamente no País para utilização econômica, a suspensão do pagamento do IBS e da CBS será parcial, devendo ser pagos o IBS e a CBS proporcionalmente ao tempo de permanência dos bens no País\r\n",
+      "cbsRegulation": "Art. 160. No caso de bens admitidos em regime aduaneiro especial de admissão temporária para utilização econômica, a suspensão do pagamento da CBS será parcial, devendo ser paga a CBS proporcionalmente ao tempo de permanência dos bens no País.",
+      "ibsRegulation": "Art. 160. No caso de bens admitidos em regime aduaneiro especial de admissão temporária para utilização econômica, a suspensão do pagamento do IBS será parcial, devendo ser pago o IBS proporcionalmente ao tempo de permanência dos bens no País.",
+      "annex": null,
+      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art89"
+    },
+    "documents": {
+      "nfeAbi": false,
+      "nfe": true,
+      "nfce": false,
+      "cte": false,
+      "cteos": false,
+      "bpe": false,
+      "bpeta": false,
+      "bpetm": false,
+      "nf3e": false,
+      "nfse": false,
+      "nfseVia": false,
+      "nfcom": false,
+      "nfag": false,
+      "nfgas": false,
+      "dere": false,
+      "dir": false,
+      "duimp": true
+    },
+    "simplesNacionalGrossRevenueType": 0,
+    "donationType": 0,
+    "validity": {
+      "start": "2026-01-01",
+      "end": null
+    },
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
+  },
+  {
+    "code": "550031",
+    "cst": "550",
+    "name": "Regimes de Permanência Temporária de aeronaves, seus componentes e motores, com dispensa de pagamento",
+    "description": "Regimes de Permanência Temporária de aeronaves, seus componentes e motores, com dispensa de pagamento, observado o art. 89 da Lei Complementar nº 214, de 2025.",
+    "rateType": "Sem alíquota",
+    "reductionIbsBps": 0,
+    "reductionCbsBps": 0,
+    "flags": {
+      "regularTaxation": true,
+      "presumedCredit": false,
+      "baseReduction": false,
+      "monophasicStandard": false,
+      "monophasicRetention": false,
+      "monophasicRetained": false,
+      "biofuelDifference": false,
+      "creditReversal": false
+    },
+    "legalBasis": {
+      "lc214Article": "Art. 89, § 4º",
+      "lc214Text": "Art. 89. No caso de bens admitidos temporariamente no País para utilização econômica, a suspensão do pagamento do IBS e da CBS será parcial, devendo ser pagos o IBS e a CBS proporcionalmente ao tempo de permanência dos bens no País\r\n§ 4º Na hipótese de a importação temporária de aeronaves, seus componentes e motores, ser realizada por contribuinte do regime regular do IBS e da CBS mediante contrato de arrendamento mercantil: \r\nI - será dispensado o pagamento do IBS e da CBS; e",
+      "cbsRegulation": "Art. 160. No caso de bens admitidos em regime aduaneiro especial de admissão temporária para utilização econômica, a suspensão do pagamento da CBS será parcial, devendo ser paga a CBS proporcionalmente ao tempo de permanência dos bens no País.\r\n§ 4º Na hipótese de a importação temporária de aeronaves, seus componentes e motores, ser realizada por contribuinte do regime regular da CBS mediante contrato de arrendamento mercantil:\r\nI - será dispensado o pagamento da CBS na importação do bem; e",
+      "ibsRegulation": "Art. 160. No caso de bens admitidos em regime aduaneiro especial de admissão temporária para utilização econômica, a suspensão do pagamento do IBS será parcial, devendo ser pago o IBS proporcionalmente ao tempo de permanência dos bens no País.\r\n§ 4º Na hipótese de a importação temporária de aeronaves, seus componentes e motores, ser realizada por contribuinte do regime regular do IBS mediante contrato de arrendamento mercantil:\r\nI - será dispensado o pagamento do IBS na importação do bem; e",
+      "annex": null,
+      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art89"
+    },
+    "documents": {
+      "nfeAbi": false,
+      "nfe": true,
+      "nfce": false,
+      "cte": false,
+      "cteos": false,
+      "bpe": false,
+      "bpeta": false,
+      "bpetm": false,
+      "nf3e": false,
+      "nfse": false,
+      "nfseVia": false,
+      "nfcom": false,
+      "nfag": false,
+      "nfgas": false,
+      "dere": false,
+      "dir": false,
+      "duimp": true
+    },
+    "simplesNacionalGrossRevenueType": 0,
+    "donationType": 0,
+    "validity": {
+      "start": "2026-01-01",
+      "end": null
+    },
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "620001",
@@ -8155,7 +8587,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "620002",
@@ -8209,7 +8641,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "620003",
@@ -8263,7 +8695,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "620004",
@@ -8317,7 +8749,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "620005",
@@ -8371,7 +8803,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "620006",
@@ -8425,13 +8857,13 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "620007",
     "cst": "620",
-    "name": "Perecimento, deteriorização, roubo, furto ou extravio no regime monofásico",
-    "description": "Perecimento, deteriorização, roubo, furto ou extravio no regime monofásico sem estorno de crédito, observado o art. 47 da Lei Complementar nº 214, de 2025.",
+    "name": "Perecimento, deterioração, roubo, furto ou extravio no regime monofásico",
+    "description": "Perecimento, deterioração, roubo, furto ou extravio no regime monofásico sem estorno de crédito, observado o art. 47 da Lei Complementar nº 214, de 2025.",
     "rateType": "Sem alíquota",
     "reductionIbsBps": 0,
     "reductionCbsBps": 0,
@@ -8478,8 +8910,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "800001",
@@ -8533,7 +8965,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "800002",
@@ -8587,7 +9019,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "810001",
@@ -8611,7 +9043,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "lc214Article": "Art. 450, § 1º",
       "lc214Text": "Art. 450. São concedidos à indústria incentivada na Zona Franca de Manaus créditos presumidos de IBS e de CBS relativos à operação que destine ao território nacional, inclusive para a própria Zona Franca de Manaus, bem material produzido pela própria indústria incentivada na referida área nos termos do projeto econômico aprovado, exceto em relação às operações previstas no art. 448 desta Lei Complementar.\r\n§ 1º O crédito presumido de IBS de que trata o caput será calculado mediante a aplicação dos seguintes percentuais sobre o saldo devedor do IBS no período de apuração:",
       "cbsRegulation": null,
-      "ibsRegulation": "Art. 521. Ficam concedidos à indústria incentivada na Zona Franca de Manaus créditos presumidos de IBS relativos à operação que destine ao território nacional, inclusive para a própria Zona Franca de Manaus, bem material produzido pela própria indústria incentivada na referida área, nos termos do projeto técnicoeconômico aprovado, exceto em relação às operações previstas no art. 519.\r\n§ 1º O crédito presumido de IBS de que trata o caput deste artigo será calculado mediante a aplicação dos seguintes percentuais sobre o saldo devedor do IBS no período de apuração:",
+      "ibsRegulation": "Art. 521. Ficam concedidos à indústria incentivada na Zona Franca de Manaus créditos presumidos de IBS relativos à operação que destine ao território nacional, inclusive para a própria Zona Franca de Manaus, bem material produzido pela própria indústria incentivada na referida área, nos termos do projeto técnico-econômico aprovado, exceto em relação às operações previstas no art. 519.\r\n§ 1º O crédito presumido de IBS de que trata o caput deste artigo será calculado mediante a aplicação dos seguintes percentuais sobre o saldo devedor do IBS no período de apuração:",
       "annex": null,
       "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art450"
     },
@@ -8640,8 +9072,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "811001",
@@ -8695,7 +9127,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "811002",
@@ -8749,7 +9181,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "811003",
@@ -8803,7 +9235,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "820001",
@@ -8857,13 +9289,13 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "820002",
     "cst": "820",
     "name": "Documento com informações de fornecimento de serviços de planos de assistência funerária",
-    "description": "Documento com informações de fornecimento de serviços de planos de assinstência funerária, mas com tributação realizada por outro meio, observado o art. 236 da Lei Complementar nº 214, de 2025.",
+    "description": "Documento com informações de fornecimento de serviços de planos de assistência funerária, mas com tributação realizada por outro meio, observado o art. 236 da Lei Complementar nº 214, de 2025.",
     "rateType": "Sem alíquota",
     "reductionIbsBps": 0,
     "reductionCbsBps": 0,
@@ -8910,14 +9342,14 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "820003",
     "cst": "820",
     "name": "Documento com informações de fornecimento de serviços de planos de assistência à saúde de animais domésticos",
-    "description": "Documento com informações de fornecimento de serviços de planos de assinstência à saúde de animais domésticos, mas com tributação realizada por outro meio, observado o art. 243 da Lei Complementar nº 214, de 2025.",
+    "description": "Documento com informações de fornecimento de serviços de planos de assistência à saúde de animais domésticos, mas com tributação realizada por outro meio, observado o art. 243 da Lei Complementar nº 214, de 2025.",
     "rateType": "Sem alíquota",
     "reductionIbsBps": 0,
     "reductionCbsBps": 0,
@@ -8964,14 +9396,14 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "820004",
     "cst": "820",
-    "name": "Documento com informações de prestação de serviços de consursos de prognósticos",
-    "description": "Documento com informações de prestação de serviços de consursos de prognósticos, mas com tributação realizada por outro meio, observado o art. 248 da Lei Complementar nº 214, de 2025.",
+    "name": "Documento com informações de prestação de serviços de concursos de prognósticos",
+    "description": "Documento com informações de prestação de serviços de concursos de prognósticos, mas com tributação realizada por outro meio, observado o art. 248 da Lei Complementar nº 214, de 2025.",
     "rateType": "Sem alíquota",
     "reductionIbsBps": 0,
     "reductionCbsBps": 0,
@@ -9018,8 +9450,8 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "820005",
@@ -9073,7 +9505,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "820006",
@@ -9127,7 +9559,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "820007",
@@ -9181,7 +9613,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "820008",
@@ -9235,7 +9667,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "820009",
@@ -9289,13 +9721,67 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "end": null
     },
     "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
+  },
+  {
+    "code": "820010",
+    "cst": "820",
+    "name": "Contranota para registro da aquisição de bens e serviços de produtor rural contribuinte",
+    "description": "Contranota para registro da aquisição de bens e serviços de produtor rural contribuinte, com tributação declarada no documento fiscal do fornecedor, observado o art. 60 da Lei Complementar nº 214, de 2025.",
+    "rateType": "Sem alíquota",
+    "reductionIbsBps": 0,
+    "reductionCbsBps": 0,
+    "flags": {
+      "regularTaxation": false,
+      "presumedCredit": false,
+      "baseReduction": false,
+      "monophasicStandard": false,
+      "monophasicRetention": false,
+      "monophasicRetained": false,
+      "biofuelDifference": false,
+      "creditReversal": false
+    },
+    "legalBasis": {
+      "lc214Article": "Art. 60",
+      "lc214Text": "Art. 60. O sujeito passivo do IBS e da CBS, ao realizar operações com bens ou com serviços, inclusive exportações, e importações, deverá emitir documento fiscal eletrônico.\r\n§ 2º A obrigação de emissão de documentos fiscais eletrônicos aplica-se inclusive:\r\nIII - a outras hipóteses previstas no regulamento.",
+      "cbsRegulation": "Art. 112. O sujeito passivo da CBS, ao realizar operações com bens ou serviços, inclusive exportações e importações, deverá emitir documento fiscal eletrônico, nos termos de ato conjunto da RFB e do CGIBS, que definirá as respectivas datas de início de obrigatoriedade de emissão.",
+      "ibsRegulation": "Art. 112. O sujeito passivo do IBS, ao realizar operações com bens ou serviços, inclusive exportações e importações, deverá emitir documento fiscal eletrônico, nos termos de ato conjunto da RFB e do CGIBS, que definirá as respectivas datas de início de obrigatoriedade de emissão.",
+      "annex": null,
+      "legislationUrl": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art60"
+    },
+    "documents": {
+      "nfeAbi": false,
+      "nfe": true,
+      "nfce": false,
+      "cte": false,
+      "cteos": false,
+      "bpe": false,
+      "bpeta": false,
+      "bpetm": false,
+      "nf3e": false,
+      "nfse": false,
+      "nfseVia": false,
+      "nfcom": false,
+      "nfag": false,
+      "nfgas": false,
+      "dere": false,
+      "dir": false,
+      "duimp": false
+    },
+    "simplesNacionalGrossRevenueType": 0,
+    "donationType": 0,
+    "validity": {
+      "start": "2026-01-01",
+      "end": null
+    },
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   },
   {
     "code": "830001",
     "cst": "830",
     "name": "Documento com exclusão da BC da CBS e do IBS de energia elétrica fornecida pela distribuidora à UC",
-    "description": "Documento com exclusão da base de cálculo da CBS e do IBS refrente à energia elétrica fornecida pela distribuidora à unidade consumidora, conforme Art 28, parágrafos 3° e 4°.",
+    "description": "Documento com exclusão da base de cálculo da CBS e do IBS referente à energia elétrica fornecida pela distribuidora à unidade consumidora, conforme Art. 28, parágrafos 3° e 4°.",
     "rateType": "Sem alíquota",
     "reductionIbsBps": 0,
     "reductionCbsBps": 0,
@@ -9342,7 +9828,7 @@ export const CLASS_TRIB_ENTRIES: readonly ClassTribEntry[] = [
       "start": "2026-01-01",
       "end": null
     },
-    "sourceUpdatedAt": "2026-10-01",
-    "sourceId": "nfe-it-2025-002-v1.71-cclasstrib"
+    "sourceUpdatedAt": "2026-12-01",
+    "sourceId": "nfe-it-2025-002-v1.80-cclasstrib"
   }
 ];

@@ -9,7 +9,7 @@ import type { NfseLayout } from "./legal-basis.js";
 
 type DeclaredCodes = Pick<ParsedNfseDeclaration, "cst" | "cClassTrib">;
 
-const TABLE = "IT 2025.002 v1.71";
+const TABLE = "IT 2025.002 v1.80";
 const MAX_LISTED_CODES = 3;
 
 /** cClassTrib que o CST admite na NFS-e, quando são poucos o bastante para listar. */

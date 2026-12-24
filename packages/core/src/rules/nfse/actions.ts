@@ -5,7 +5,7 @@ import type { CodeName } from "../actions.js";
 
 /** "O que fazer" dos achados e avisos da NFS-e, com os mesmos critérios dos da NF-e. */
 
-const OFFICIAL_TABLE = "tabela oficial (IT 2025.002 v1.71)";
+const OFFICIAL_TABLE = "tabela oficial (IT 2025.002 v1.80)";
 
 function describeAdmitted(admitted: readonly string[]): string {
   return admitted.length === 1

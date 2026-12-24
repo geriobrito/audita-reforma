@@ -49,7 +49,7 @@ describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas
 
     expect(cr002).toHaveLength(1);
     expect(cr002[0]?.found).toBe("999");
-    expect(cr002[0]?.legalBasis.officialTable?.sourceId).toBe("nfe-it-2025-002-v1.71-cst");
+    expect(cr002[0]?.legalBasis.officialTable?.sourceId).toBe("nfe-it-2025-002-v1.80-cst");
     expect(cr002[0]?.legalBasis.schemaProvenance).toEqual(NFE_SCHEMA_PROVENANCE);
   });
 
