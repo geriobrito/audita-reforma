@@ -2,20 +2,9 @@ import type { IsoDate } from "@audita-reforma/dados";
 import type { AuditFinding, AuditNotice, ParsedNfeDocumentMeta } from "../types.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { buildUndueIbsCbsLegalBasis } from "./legal-basis.js";
+import { isInPeriod } from "./registry/periods.js";
 import { buildContext, findUnusableTags } from "./requirement-context.js";
 import type { RequirementContext } from "./requirement-context.js";
-
-/** Publicação da NT 2025.002 v1.60, que criou a regra UB12-05 (NF-e de ajuste). */
-const ADJUSTMENT_BAN_DATE = "2026-12-04";
-/** Publicação da NT 2026.005 v1.00, item 2.3 (MEI). */
-const MEI_BAN_DATE = "2026-10-30";
-/** Efeitos do art. 106, § 1º, V, da Resolução CGSN nº 140 (redação da Resolução CGSN nº 190). */
-const MEI_WAIVER_DATE = "2027-01-01";
-/**
- * Produção da rejeição 1307 no cronograma da NT 2025.002 v1.62. A própria regra UB12-05 diz
- * "implementação futura para produção", sem data.
- */
-const REJECTION_1307_SCHEDULED_DATE = "2027-04-26";
 
 type UndueReason = "adjustment" | "mei";
 
@@ -42,7 +31,7 @@ function findAdjustmentDoubt({ issuedAt }: RequirementContext): string | null {
   if (issuedAt === null) {
     return "a nota não tem data de emissão válida, e a proibição só foi publicada em 04/12/2026 (NT 2025.002 v1.60, regra UB12-05)";
   }
-  return issuedAt < ADJUSTMENT_BAN_DATE
+  return !isInPeriod("adjustmentBan", issuedAt)
     ? "a nota é anterior à publicação da proibição, em 04/12/2026 (NT 2025.002 v1.60, regra UB12-05)"
     : null;
 }
@@ -66,7 +55,7 @@ function findMeiDoubt(context: RequirementContext): string | null {
   if (issuedAt === null) {
     return "a nota não tem data de emissão válida, e a orientação de não informar o grupo só foi publicada em 30/10/2026 (NT 2026.005 v1.00, item 2.3)";
   }
-  if (issuedAt < MEI_BAN_DATE) {
+  if (!isInPeriod("meiGuidance", issuedAt)) {
     return "a nota é anterior à orientação de não informar o grupo, publicada em 30/10/2026 (NT 2026.005 v1.00, item 2.3)";
   }
   const purposeTags = findUnusableTags(context).filter((tag) =>
@@ -110,14 +99,14 @@ function resolveUndueStatus(context: RequirementContext): UndueStatus {
 
 function explainAdjustment(issuedAt: IsoDate): string {
   const rule = "A NT 2025.002 (regra UB12-05) trata o grupo como indevido na NF-e de ajuste.";
-  return issuedAt < REJECTION_1307_SCHEDULED_DATE
+  return !isInPeriod("ntApril2027", issuedAt)
     ? `${rule} A rejeição 1307 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a presença do grupo, sozinha, não impede a autorização da nota.`
     : `${rule} A NT 2025.002 v1.62 se contradiz sobre a rejeição 1307: o cronograma prevê produção em 26/04/2027, mas a regra diz "implementação futura para produção". Confirme no Portal da NF-e se ela já está ativa.`;
 }
 
 function explainMei(issuedAt: IsoDate): string {
   const orientation =
-    issuedAt >= MEI_WAIVER_DATE
+    isInPeriod("meiWaiver", issuedAt)
       ? "A Resolução CGSN nº 140/2018 (art. 106, § 1º, V) dispensa o MEI de destacar IBS e CBS, e a NT 2026.005 (item 2.3) diz que ele não deve informar o grupo."
       : "A NT 2026.005 (item 2.3) diz que o MEI não deve informar o grupo.";
   return `${orientation} As notas técnicas não preveem rejeição, por isso a presença do grupo não foi apontada como erro.`;

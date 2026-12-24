@@ -1,13 +1,12 @@
 import { findCst } from "@audita-reforma/dados";
 import type { AuditFinding, AuditNotice, ParsedNfse, ParsedNfseContent } from "../../types.js";
+import { isInPeriod } from "../registry/periods.js";
 import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "./actions.js";
 import { buildCr101LegalBasis } from "./legal-basis.js";
 import type { NfseLayout } from "./legal-basis.js";
 import { createNfseNotice } from "./notices.js";
 import type { NfseNoticeReason } from "./notices.js";
 
-/** Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III, "d": serviços da lista da LC 116/2003. */
-const LISTED_SERVICES_MANDATORY_DATE = "2026-10-01";
 /** Alíneas "b" e "c", na redação do Ato Conjunto nº 7/2026: obrigação a partir de 01/03/2027. */
 const LATER_SUBITEMS: Readonly<Record<string, string>> = {
   "0103": "1.03",
@@ -34,7 +33,7 @@ const UNLISTED_ITEM = "99";
 /** Por que a exigência do destaque é incerta; null quando ela é certa. A primeira condição decide. */
 function findUncertainty(nfse: ParsedNfse): NfseNoticeReason | null {
   const { document, serviceCode, hasIntermediary } = nfse;
-  if ((document.competenceDate ?? "") < LISTED_SERVICES_MANDATORY_DATE) {
+  if (!isInPeriod("nfseListedServices", document.competenceDate ?? null)) {
     return {
       id: "beforeMandatoryDate",
       reason:

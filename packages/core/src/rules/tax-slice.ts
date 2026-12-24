@@ -14,21 +14,14 @@ import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr004LegalBasis, buildCr005LegalBasis } from "./legal-basis.js";
 import type { RuleTableReference, TaxLegalReference } from "./legal-basis.js";
 import { findStatutoryRate } from "./legal-rates.js";
+import { DEFAULT_NOTE } from "./registry/nt-rules.js";
+import type { NtValidation } from "./registry/nt-rules.js";
+import { isInPeriod } from "./registry/periods.js";
 
 /** Tolerância da NT 2025.002 para valores recalculados: R$ 0,01 a mais ou a menos. */
 export const TOLERANCE_CENTS = 1;
 
 export type TaxSliceName = "gIBSUF" | "gIBSMun" | "gCBS";
-
-const DEFAULT_NOTE = "NT 2025.002 v1.62";
-
-/** Regra de validação da nota técnica e código da rejeição correspondente. */
-export interface NtValidation {
-  readonly rejection: string;
-  readonly rule: string;
-  /** Nota técnica da regra (padrão: NT 2025.002 v1.62). */
-  readonly note?: string;
-}
 
 const SLICE_LABELS: Record<TaxSliceName, string> = {
   gIBSUF: "do IBS UF",
@@ -80,8 +73,8 @@ function buildLegalFacts(
   // 2027, a alíquota segue os arts. 372 e 473, conferidos pela CR007.
   const isRateSetByLaw =
     issuedAt !== null &&
-    issuedAt >= "2026-01-01" &&
-    !(govPurchase !== null && issuedAt >= "2027-01-01") &&
+    isInPeriod("lawEffective", issuedAt) &&
+    !(govPurchase !== null && isInPeriod("since2027", issuedAt)) &&
     classTrib?.flags.regularTaxation !== true;
   const statutory = isRateSetByLaw ? findStatutoryRate(name, issuedAt) : null;
   const reduction = slice?.reduction ?? null;

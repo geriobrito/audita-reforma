@@ -1,12 +1,9 @@
 import { formatIsoDateBr } from "../../calendar-date.js";
 import type { AuditNotice, NfseNoticeGroup, ParsedNfse } from "../../types.js";
+import { PERIODS, isInPeriod } from "../registry/periods.js";
 import { NFSE_NOTICE_ACTIONS } from "./actions.js";
 import { createNfseNotice } from "./notices.js";
 import type { NfseNoticeReason } from "./notices.js";
-
-/** LC 214/2025, arts. 343 e 346: alíquotas dos fatos geradores de 2026. */
-const FIRST_COMPETENCE = "2026-01-01";
-const LAST_COMPETENCE = "2026-12-31";
 
 /**
  * cClassTrib cuja nota não é conferida: a tabela da NF-e reserva os planos funerários e de animais
@@ -60,7 +57,8 @@ function findCompetenceReason({ document }: ParsedNfse): OutOfScopeReason | null
       action: NFSE_NOTICE_ACTIONS.invalidCompetence,
     };
   }
-  if (competence < FIRST_COMPETENCE) {
+  // As alíquotas conferidas são as dos fatos geradores de 2026.
+  if (competence < PERIODS.testYear.start) {
     return {
       id: "competenceBefore2026",
       group,
@@ -68,7 +66,7 @@ function findCompetenceReason({ document }: ParsedNfse): OutOfScopeReason | null
       action: NFSE_NOTICE_ACTIONS.outOfPeriod,
     };
   }
-  return competence <= LAST_COMPETENCE
+  return isInPeriod("testYear", competence)
     ? null
     : {
         id: "competenceAfter2026",

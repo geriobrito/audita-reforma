@@ -2,6 +2,7 @@ import { getManifest } from "@audita-reforma/dados";
 import type { IsoDate, OfficialTableName } from "@audita-reforma/dados";
 import type { LegalBasis, OfficialTableProvenance, SchemaProvenance } from "../types.js";
 import { isInPostponedPeriod } from "./postponement.js";
+import { isInPeriod } from "./registry/periods.js";
 import { SOURCES } from "./registry/sources.js";
 
 /**
@@ -54,7 +55,7 @@ export function buildCr001LegalBasis(
     "LC 214/2025, art. 341-G, IV e XIII (incluído pela LC 227/2026, art. 174)",
     "Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, I e §§ 1º a 4º (§ 1º com redação do Ato Conjunto RFB/CGIBS nº 7/2026)",
   ];
-  if (issuedAt === undefined || issuedAt.startsWith("2026-")) {
+  if (issuedAt === undefined || isInPeriod("testYear", issuedAt)) {
     articles.push(
       "LC 214/2025, art. 348, §§ 3º e 4º (fatos geradores de 2026: em caso de auto de infração, intimação para suprir a omissão em 60 dias; atendê-la extingue a penalidade)",
     );
@@ -208,7 +209,7 @@ const DEDUCTED_CREDIT_ARTICLES: Readonly<Record<string, string>> = {
 function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): readonly string[] {
   const { nominalRateArticle, deductedCreditArticle, differenceCents } = reference;
   const issuedAt = reference.issuedAt ?? null;
-  const year = issuedAt?.slice(0, 4) ?? "";
+  const isTestYear = isInPeriod("testYear", issuedAt);
   // No bimestre adiado não se citam as regras de 2027 (arts. 344, 347 e 472) nem a multa.
   const isPostponed = issuedAt !== null && isInPostponedPeriod(issuedAt);
   const articles: string[] = [];
@@ -218,13 +219,13 @@ function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): read
   }
   if (reference.hasReduction) {
     articles.push(TAX_ARTICLES.reduction);
-    if (year === "2026") {
+    if (isTestYear) {
       articles.push(TAX_ARTICLES.reduction2026);
-    } else if (!isPostponed && (year === "2027" || year === "2028")) {
+    } else if (!isPostponed && isInPeriod("transitionYears", issuedAt)) {
       articles.push(tax === "IBS" ? TAX_ARTICLES.ibsReduction2027 : TAX_ARTICLES.cbsReduction2027);
     }
   }
-  if (reference.hasGovReduction && !isPostponed && year >= "2027") {
+  if (reference.hasGovReduction && !isPostponed && isInPeriod("since2027", issuedAt)) {
     articles.push(TAX_ARTICLES.govReduction);
   }
   if (deductedCreditArticle) {
@@ -237,11 +238,11 @@ function listTaxArticles(tax: "IBS" | "CBS", reference: TaxLegalReference): read
     articles.push(TAX_ARTICLES.buyerCredit);
   }
   articles.push(TAX_ARTICLES.declaration);
-  if (differenceCents !== undefined && year === "2026") {
+  if (differenceCents !== undefined && isTestYear) {
     articles.push(TAX_ARTICLES.waiver2026);
   }
   // Os primeiros fatos geradores são de 2026: não há tributo a declarar em nota anterior.
-  const isBeforeTax = year !== "" && year < "2026";
+  const isBeforeTax = issuedAt !== null && !isInPeriod("lawEffective", issuedAt);
   if (differenceCents !== undefined && differenceCents < 0 && !isBeforeTax && !isPostponed) {
     articles.push(TAX_ARTICLES.penalty);
   }

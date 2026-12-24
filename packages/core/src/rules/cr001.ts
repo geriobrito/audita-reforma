@@ -14,10 +14,11 @@ import type { GroupRule } from "./group-rules.js";
 import { buildCr001LegalBasis } from "./legal-basis.js";
 import type { RuleTableReference } from "./legal-basis.js";
 import { POSTPONED_OBLIGATION_REASON, isInPostponedPeriod } from "./postponement.js";
+import { isInPeriod } from "./registry/periods.js";
 import { buildContext, findUnusableTags } from "./requirement-context.js";
 import type { RequirementContext } from "./requirement-context.js";
 import { describeDateConflict, evaluateSimplesItem } from "./simples.js";
-import { SIMPLES_MANDATORY_DATE, getSimplesModality } from "./simples-regime.js";
+import { getSimplesModality } from "./simples-regime.js";
 import type { SimplesModality } from "./simples-regime.js";
 import { describeRejection } from "./tax-slice.js";
 import { evaluateUndueIbsCbs, isIbsCbsContentUnchecked } from "./undue-ibscbs.js";
@@ -26,22 +27,6 @@ export interface Cr001Evaluation {
   readonly findings: readonly AuditFinding[];
   readonly notices: readonly AuditNotice[];
 }
-
-/** LC 214/2025, art. 544, VI: os demais dispositivos produzem efeitos a partir desta data. */
-const LAW_EFFECTIVE_DATE = "2026-01-01";
-/** Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, I: início da obrigatoriedade da NF-e, modelo 55. */
-const NFE_MANDATORY_DATE = "2026-08-03";
-/** Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 4º: sujeito passivo não contribuinte do ICMS. */
-const NON_ICMS_MANDATORY_DATE = "2026-12-01";
-/** Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 3º c/c inciso XIV: importação de bens materiais. */
-const IMPORT_MANDATORY_DATE = "2027-01-01";
-/** Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 2º: tributação monofásica de combustíveis. */
-const MONOPHASIC_MANDATORY_DATE = "2027-01-01";
-/**
- * NT 2025.002 v1.60, cronograma: nesta data a regra UB116-10 perde, em produção, a exceção da
- * nota de débito por perda em estoque (tpNFDebito=07).
- */
-const REVERSAL_EXCEPTION_END_DATE = "2027-03-22";
 
 /** Primeiro dígito do CFOP no esquema oficial (PL_010i v1.03, leiauteNFe_v4.00.xsd). */
 const CFOP_CODES = /^[123567]\d{3}$/;
@@ -98,14 +83,14 @@ function resolveIbsCbsRequirement(
     return WAIVED;
   }
   if (issuedAt !== null) {
-    if (issuedAt < LAW_EFFECTIVE_DATE) {
+    if (!isInPeriod("lawEffective", issuedAt)) {
       return WAIVED;
     }
     if (isSimplesIssuer(context)) {
       if (context.simplesPeriod === "uncertain") {
         return uncertain(describeDateConflict(context.document), NOTICE_ACTIONS.simplesDateConflict);
       }
-      if (issuedAt < SIMPLES_MANDATORY_DATE) {
+      if (!isInPeriod("simplesObligation", issuedAt)) {
         return WAIVED;
       }
     }
@@ -118,7 +103,7 @@ function resolveIbsCbsRequirement(
 
   // Ato Conjunto nº 4/2026 (obrigatória desde 03/08/2026) x cronograma da NT 2025.002
   // ("permanece obrigatório conforme a legislação vigente" desde janeiro de 2026).
-  if (issuedAt < NFE_MANDATORY_DATE) {
+  if (!isInPeriod("nfeObligation", issuedAt)) {
     return uncertain(
       "entre 01/01/2026 e 02/08/2026 as fontes oficiais divergem sobre a obrigação: o Ato Conjunto RFB/CGIBS nº 4/2026 a inicia em 03/08/2026, e a NT 2025.002 a considera vigente desde janeiro",
       NOTICE_ACTIONS.divergentSources,
@@ -148,7 +133,7 @@ function resolveIbsCbsRequirement(
   }
   // CFOP 3xxx são entradas do exterior; o grupo inclui casos que não são importação.
   const isImportPostponed = isInPostponedPeriod(issuedAt);
-  if (issuedAt < IMPORT_MANDATORY_DATE || isImportPostponed) {
+  if (!isInPeriod("importObligation", issuedAt) || isImportPostponed) {
     const cfop = item.cfop ?? null;
     if (cfop === null || !CFOP_CODES.test(cfop)) {
       return uncertain(
@@ -224,7 +209,7 @@ function resolveGIbsCbsRequirement(
   if (issuedAt === null || unusableTags.length > 0) {
     return uncertainByTags(unusableTags);
   }
-  if (issuedAt < LAW_EFFECTIVE_DATE) {
+  if (!isInPeriod("lawEffective", issuedAt)) {
     return uncertain(
       "em 2025 o preenchimento dos campos de IBS/CBS era facultativo (NT 2025.002)",
       NOTICE_ACTIONS.optionalIn2025,
@@ -248,7 +233,7 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
   if (issuedAt === null || unusableTags.length > 0) {
     return uncertainByTags(unusableTags);
   }
-  if (issuedAt < MONOPHASIC_MANDATORY_DATE) {
+  if (!isInPeriod("monophasicObligation", issuedAt)) {
     return uncertain(
       "a obrigação de informar a tributação monofásica de combustíveis só começa em 01/01/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 2º)",
       NOTICE_ACTIONS.monophasicStart(false),
@@ -257,7 +242,7 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
   if (isSimplesIssuer(context) && context.simplesPeriod === "uncertain") {
     return uncertain(describeDateConflict(context.document), NOTICE_ACTIONS.simplesDateConflict);
   }
-  if (isSimplesIssuer(context) && issuedAt < SIMPLES_MANDATORY_DATE) {
+  if (isSimplesIssuer(context) && !isInPeriod("simplesObligation", issuedAt)) {
     return uncertain(
       "para o optante pelo Simples Nacional, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II)",
       NOTICE_ACTIONS.monophasicStart(false),
@@ -276,7 +261,7 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
 function buildMissingIbsCbsMessage(itemNumber: number, issuedAt: IsoDate): string {
   // O XML não identifica com segurança o emitente que não é contribuinte do ICMS.
   const nonIcmsCaveat =
-    issuedAt < NON_ICMS_MANDATORY_DATE
+    !isInPeriod("nonIcmsObligation", issuedAt)
       ? " Ressalva: se o emitente não é contribuinte do ICMS, a obrigação só começa em 01/12/2026."
       : "";
   return `Item ${itemNumber}: grupo IBSCBS ausente no XML da NF-e. Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1115 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a SEFAZ pode autorizar a nota mesmo assim.${nonIcmsCaveat}`;
@@ -436,11 +421,10 @@ function evaluateGroupRule(
   };
 
   if (isPresent) {
-    const { issuedAt } = context;
     if (
       rule.group === "gEstornoCred" &&
       context.debitNoteType === "07" &&
-      (issuedAt === null || issuedAt < REVERSAL_EXCEPTION_END_DATE)
+      !isInPeriod("lossNoteReversal", context.issuedAt)
     ) {
       return {
         findings: [],
@@ -560,7 +544,7 @@ export function evaluateCr001(
         found: "ausente",
         legalBasis: buildCr001LegalBasis(issuedAt),
         action: FINDING_ACTIONS.missingIbsCbs(
-          issuedAt < NON_ICMS_MANDATORY_DATE,
+          !isInPeriod("nonIcmsObligation", issuedAt),
           MISSING_SIMPLES_TAXES[getSimplesModality(document)] ?? null,
         ),
       }),

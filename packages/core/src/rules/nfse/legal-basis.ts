@@ -8,6 +8,7 @@ import {
   buildCr007LegalBasis,
 } from "../legal-basis.js";
 import type { TaxLegalReference } from "../legal-basis.js";
+import { PERIODS } from "../registry/periods.js";
 import { SOURCES } from "../registry/sources.js";
 
 export type NfseLayout = NonNullable<ParsedNfse["layout"]>;
@@ -94,7 +95,7 @@ export function buildCr104LegalBasis(reference?: NfseTaxReference): LegalBasis {
   return reference === undefined
     ? adaptToNfse(
         buildCr004LegalBasis({
-          issuedAt: "2026-12-31",
+          issuedAt: PERIODS.testYear.end,
           nominalRateArticle: "art. 346",
           hasReduction: true,
           differenceCents: -1,
@@ -113,7 +114,7 @@ export function buildCr105LegalBasis(reference?: NfseTaxReference): LegalBasis {
   return reference === undefined
     ? adaptToNfse(
         buildCr005LegalBasis({
-          issuedAt: "2026-12-31",
+          issuedAt: PERIODS.testYear.end,
           nominalRateArticle: "art. 343",
           hasReduction: true,
           differenceCents: -1,

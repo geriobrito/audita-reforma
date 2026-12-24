@@ -4,24 +4,18 @@ import type { AuditFinding, AuditNotice, ParsedNfe, ParsedNfeDocumentMeta } from
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { compareTotalField } from "./cr006.js";
 import { buildCr006LegalBasis } from "./legal-basis.js";
+import { ntRule } from "./registry/nt-rules.js";
+import { isInPeriod } from "./registry/periods.js";
 import { describeRejection } from "./tax-slice.js";
-import type { NtValidation } from "./tax-slice.js";
-
-/**
- * Produção dos campos do Simples Nacional na NF-e: NT 2026.005 v1.01, "Histórico de Alterações /
- * Cronograma" (a v1.00 previa 16/11/2026). As rejeições 1275, 1276, 1277 e 1284 conferem esses
- * campos e não valem antes deles. Aqui conta a emissão, e não o fato gerador: a rejeição atua na
- * autorização, que não é anterior à emissão.
- */
-export const SIMPLES_FIELDS_PRODUCTION_DATE = "2026-12-14";
 
 const NOTE = "NT 2026.005 v1.01";
+/** Só valem desde a produção dos campos do Simples (período simplesFields). */
 const VALIDATIONS = {
-  missing: { rejection: "1275", rule: "W59h-10", note: NOTE },
-  notAllowed: { rejection: "1276", rule: "W59h-20", note: NOTE },
-  ibs: { rejection: "1277", rule: "W59i-10", note: NOTE },
-  cbs: { rejection: "1284", rule: "W59j-10", note: NOTE },
-} as const satisfies Record<string, NtValidation>;
+  missing: ntRule("W59h-10"),
+  notAllowed: ntRule("W59h-20"),
+  ibs: ntRule("W59i-10"),
+  cbs: ntRule("W59j-10"),
+} as const;
 
 const FIELD = "IBSCBSTot.gTribSN";
 
@@ -107,7 +101,7 @@ export function evaluateSimplesTotals(nfe: ParsedNfe): SimplesTotalsEvaluation {
       `a nota não tem data de emissão válida, e as rejeições desse total só valem desde 14/12/2026 (${NOTE})`,
     );
   }
-  if (issuedAt < SIMPLES_FIELDS_PRODUCTION_DATE) {
+  if (!isInPeriod("simplesFields", issuedAt)) {
     return notChecked(
       `a nota é anterior a 14/12/2026, início em produção dos campos e das rejeições do Simples (${NOTE})`,
     );

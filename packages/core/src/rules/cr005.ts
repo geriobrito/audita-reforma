@@ -13,6 +13,7 @@ import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { evaluateDeferral, evaluateRefund } from "./deferral-refund.js";
 import { buildCr005LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
+import { ntRule } from "./registry/nt-rules.js";
 import {
   TOLERANCE_CENTS,
   buildTaxSliceContext,
@@ -46,7 +47,7 @@ function findLawArticleNumber(reference: string | null | undefined): string | nu
 }
 
 /** NT 2025.002 v1.62: vIBS é a soma exata das parcelas declaradas. */
-const IBS_TOTAL_VALIDATION = { rejection: "1150", rule: "UB54a-10" } as const;
+const IBS_TOTAL_VALIDATION = ntRule("UB54a-10");
 
 /**
  * Confere vIBS contra vIBSUF + vIBSMun declarados na nota, sem tolerância, menos vCredPres quando

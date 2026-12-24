@@ -4,6 +4,7 @@ import type { AuditFinding, ParsedNfeItem } from "../types.js";
 import { describeCode, quoteCode } from "../xml/official-format.js";
 import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr003LegalBasis } from "./legal-basis.js";
+import { ntRule } from "./registry/nt-rules.js";
 import { describeRejection } from "./tax-slice.js";
 
 /**
@@ -78,7 +79,7 @@ export function evaluateCr003(
       severity: "error",
       itemNumber: item.itemNumber,
       field: "IBSCBS.cClassTrib",
-      message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) não é permitido na NF-e (modelo 55), segundo a tabela oficial. ${describeRejection({ rejection: "1025", rule: "UB14-25" })}`,
+      message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) não é permitido na NF-e (modelo 55), segundo a tabela oficial. ${describeRejection(ntRule("UB14-25"))}`,
       expected: "cClassTrib permitido na NF-e (modelo 55)",
       found: cClassTrib,
       legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),

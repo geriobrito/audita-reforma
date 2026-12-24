@@ -3,7 +3,8 @@ import type { AuditFinding, ParsedNfe } from "../types.js";
 import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr006LegalBasis } from "./legal-basis.js";
 import { describeRejection } from "./tax-slice.js";
-import type { NtValidation } from "./tax-slice.js";
+import { ntRule } from "./registry/nt-rules.js";
+import type { NtValidation } from "./registry/nt-rules.js";
 
 /** Compara um total com a soma dos itens. Total não informado (null) conta como zero. */
 export function compareTotalField(
@@ -58,7 +59,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
         severity: "error",
         itemNumber: null,
         field: "IBSCBSTot",
-        message: `Grupo total/IBSCBSTot ausente, embora a nota tenha item com o grupo IBSCBS, mesmo que sem tributação. ${describeRejection({ rejection: "1119", rule: "W34-20" })}`,
+        message: `Grupo total/IBSCBSTot ausente, embora a nota tenha item com o grupo IBSCBS, mesmo que sem tributação. ${describeRejection(ntRule("W34-20"))}`,
         expected: "Grupo <IBSCBSTot> informado",
         found: "ausente",
         legalBasis: buildCr006LegalBasis({ rule: "W34-20" }),
@@ -173,14 +174,14 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
       "de estorno de crédito do IBS (vIBSEstCred)",
       totals.creditReversal?.ibsCents ?? null,
       sumIbsReversal,
-      { rejection: "1176", rule: "W59f-10" },
+      ntRule("W59f-10"),
     ),
     compareTotalField(
       "IBSCBSTot.gEstornoCred.vCBSEstCred",
       "de estorno de crédito da CBS (vCBSEstCred)",
       totals.creditReversal?.cbsCents ?? null,
       sumCbsReversal,
-      { rejection: "1177", rule: "W59g-10" },
+      ntRule("W59g-10"),
     ),
   );
 
