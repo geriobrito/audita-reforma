@@ -68,9 +68,10 @@ const SCENARIOS: ReadonlyArray<{
     notices: [],
   },
   {
+    // IBS de 2027 em nota de 15/12/2026: aceito até 28/02/2027 (NT 2025.002 v1.62).
     fixture: "nfe-cr007-ibs-divergente",
-    findings: ["CR007 IBSCBS.gIBSCBS.gIBSUF.pIBSUF", "CR007 IBSCBS.gIBSCBS.gIBSMun.pIBSMun"],
-    notices: [],
+    findings: [],
+    notices: ["pIBSUF", "pIBSMun"],
   },
   {
     fixture: "nfe-cr007-homologacao-aliquotas-2027",

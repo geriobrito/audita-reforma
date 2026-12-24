@@ -171,13 +171,13 @@ describe("Simples Nacional — limites do calendário", () => {
       [["~pCBS"], ["~pCBS (nota)"], ["~pCBS (nota)"], [MISSING, "~pIBSUF", "~pIBSMun"]],
     ],
     ["pendente sem gTribSN", PENDING, FULL, [
-      ["CR007 IBSCBS.gIBSCBS.gIBSUF.pIBSUF", "CR007 IBSCBS.gIBSCBS.gIBSMun.pIBSMun", "CR007 IBSCBS.gIBSCBS.gCBS.pCBS"],
+      ["~pIBSUF", "~pIBSMun", "~pCBS"],
       ["~pCBS (nota)"],
       ["~pCBS (nota)"],
       ["~gTribSN"],
     ]],
     ["híbrido", HYBRID, FULL, [
-      ["CR007 IBSCBS.gIBSCBS.gIBSUF.pIBSUF", "CR007 IBSCBS.gIBSCBS.gIBSMun.pIBSMun", "CR007 IBSCBS.gIBSCBS.gCBS.pCBS"],
+      ["~pIBSUF", "~pIBSMun", "~pCBS"],
       ["~pCBS (nota)", "~vBC (nota)"],
       ["~pCBS (nota)", "~vBC (nota)"],
       ["~vBC (nota)"],

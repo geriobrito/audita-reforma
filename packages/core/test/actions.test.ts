@@ -560,6 +560,12 @@ describe("o que fazer — avisos de valor, alíquota e dado não conferido", () 
       "Confira se o teste usou de propósito a alíquota de 2027. Em produção, a prevista para 2026 é 0,9000%.",
     ],
     [
+      "alíquota de 2027 em nota de 2026",
+      nfe({}, { cbsRate: "10.4000" }),
+      "pCBS",
+      "Confira se o emitente usou de propósito a alíquota de 2027. A prevista para a data desta nota é 0,9000%.",
+    ],
+    [
       "bimestre adiado",
       nfe({ issuedAt: at("2027-01-15") }),
       "pCBS",

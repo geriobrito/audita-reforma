@@ -285,6 +285,8 @@ export const NOTICE_ACTIONS = {
   exemptRate: "Compare a alíquota com a da nota de origem ou com o regime do emitente.",
   testEnvironmentRate: (expectedScale4: number) =>
     `Confira se o teste usou de propósito a alíquota de 2027. Em produção, a prevista para 2026 é ${formatRateScale4Percent(expectedScale4)}.`,
+  accepted2027Rate: (expectedScale4: number) =>
+    `Confira se o emitente usou de propósito a alíquota de 2027. A prevista para a data desta nota é ${formatRateScale4Percent(expectedScale4)}.`,
   postponedRates:
     "Acompanhe a decisão do STF e o ato da Receita Federal e do CGIBS. Depois, confira a alíquota da nota.",
   unpublishedRate: (year: string) =>

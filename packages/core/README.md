@@ -104,7 +104,7 @@ A conferência usa o regime que a nota declara (`CRT` e `tpRegimeIBSCBS`) e não
 | Emissão | IBS (UF + Município) | CBS | Divergência |
 | --- | --- | --- | --- |
 | 2025 | 0,1% + 0% (NT 2025.002) | 0,9% (NT 2025.002) | aviso |
-| 2026 | 0,1% + 0% (LC 214/2025, art. 343) | 0,9% (art. 346 e tabela do IT 2026.002) | **erro** |
+| 2026 | 0,1% + 0% (LC 214/2025, art. 343) | 0,9% (art. 346 e tabela do IT 2026.002) | **erro**, ou aviso se for a alíquota de 2027 |
 | 01/01 a 28/02/2027 | não conferida | não conferida | aviso único |
 | 01/03 a 31/12/2027 | 0,05% + 0,05% (art. 344) | 10,4%: referência de 10,5% da Resolução do Senado Federal nº 61/2026 menos 0,1 ponto percentual (art. 347), confirmados na tabela do IT 2026.002 v2.00 | aviso no IBS e **erro** na CBS |
 | 2028 | 0,05% + 0,05% (art. 344) | não conferida: aguarda resolução do Senado | aviso |
@@ -112,7 +112,11 @@ A conferência usa o regime que a nota declara (`CRT` e `tpRegimeIBSCBS`) e não
 
 Na CBS, a divergência é erro nos anos em que a tabela oficial (IT 2026.002) traz a alíquota em número: 2026 e, desde a v2.00, de 24/12/2026, também 2027.
 
-Mesmo nesses casos, a divergência é aviso quando a nota é de homologação (`tpAmb` = 2), quando a NT dispensa a finalidade ou o regime dessa conferência (regras UB18-10, UB37-10, UB56-10 e UB56-20) ou quando a tabela oficial traz o `cClassTrib` como "Sem alíquota". Nos códigos de tributação regular, a alíquota do item deve ser zero.
+**Alíquota de 2027 em nota de 2026.** A lei fixa 0,1% de IBS e 0,9% de CBS para 2026, mas a NT 2025.002 v1.62, de 24/12/2026, manda aceitar em produção, até 28/02/2027, tanto as alíquotas de 2026 quanto as de 2027: IBS estadual de 0,1% ou 0,05%, IBS municipal de 0% ou 0,05% e CBS de 0,9% ou 10,4%. Por isso, cada uma dessas alíquotas de 2027 gera aviso, e não erro. Uma alíquota que não é de nenhum dos dois anos continua erro.
+
+A aceitação está na Observação 1 do cronograma, na exceção 4 das regras UB18-10 e UB37-10 e na exceção 7 da UB56-20. A UB56-10, própria da CBS de 2025 e 2026, não foi reescrita e ainda pede 0,9%. O aviso da CBS diz isso.
+
+Mesmo nos casos de erro, a divergência é aviso quando a nota é de homologação (`tpAmb` = 2), quando a NT dispensa a finalidade ou o regime dessa conferência (regras UB18-10, UB37-10, UB56-10 e UB56-20) ou quando a tabela oficial traz o `cClassTrib` como "Sem alíquota". Nos códigos de tributação regular, a alíquota do item deve ser zero, e a de 2027 não é aceita.
 
 **Compra governamental, de 01/03/2027 a 31/12/2028** (arts. 372 e 473; NT, regras UB18-20, UB37-20 e UB56-20):
 

@@ -37,6 +37,15 @@ const IBS_TRANSITION: DatedRate = {
   validity: TRANSITION_PERIOD,
 };
 
+/**
+ * NT 2025.002 v1.62 (24/12/2026): em nota emitida até esta data, a SEFAZ aceita as alíquotas de
+ * 2026 e as de 2027. Fontes: Observação 1 do cronograma; regras UB18-10 e UB37-10, exceção 4; e
+ * UB56-20, exceção 7. A UB56-10, da CBS de 2026, não foi reescrita e ainda pede 0,9%.
+ */
+const LAST_DAY_ACCEPTING_2027_RATES: IsoDate = "2027-02-28";
+/** Primeiro dia em que as alíquotas de 2027 são comparadas. */
+const FIRST_DAY_WITH_2027_RATES: IsoDate = "2027-03-01";
+
 /** Art. 347: a CBS é a alíquota de referência reduzida em 0,1 ponto percentual. */
 const CBS_TRANSITION_DISCOUNT_SCALE4 = 1_000;
 
@@ -81,4 +90,11 @@ export function findStatutoryRate(name: TaxSliceName, issuedAt: IsoDate): Statut
   return officialBps === null
     ? { ...rate, isConfirmed: false }
     : { ...rate, rateScale4: bpsToScale4(officialBps), isConfirmed: true };
+}
+
+/** Alíquota de 2027 que a NT manda aceitar na data, ou null fora do período de aceitação. */
+export function findAccepted2027Rate(name: TaxSliceName, issuedAt: IsoDate): number | null {
+  return issuedAt <= LAST_DAY_ACCEPTING_2027_RATES
+    ? (findStatutoryRate(name, FIRST_DAY_WITH_2027_RATES)?.rateScale4 ?? null)
+    : null;
 }
