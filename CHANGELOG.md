@@ -8,7 +8,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ## [Não publicado]
 
-## [0.4.0] — 2026-12-23
+## [0.4.0] — 2026-12-24
 
 ### Para quem confere notas
 
