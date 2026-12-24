@@ -1,11 +1,17 @@
 import type { ClassTribEntry, CstEntry } from "@audita-reforma/dados";
-import type { SpecialIbsCbsGroup } from "../types.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 
 /** Grupo que o CST ou o cClassTrib exige ou proíbe: não há meio-termo nas tabelas oficiais. */
 interface GroupRuleBase {
-  readonly group: SpecialIbsCbsGroup | "gIBSCBS";
+  readonly group:
+    | "gIBSCBS"
+    | "gIBSCBSMono"
+    | "gTransfCred"
+    | "gAjusteCompet"
+    | "gCredPresIBSZFM"
+    | "gTribRegular"
+    | "gEstornoCred";
   readonly parent: "IBSCBS" | "IBSCBS.gIBSCBS";
   readonly purpose: string;
   /** Grupo exigido e ausente. */

@@ -45,6 +45,7 @@ export const WINDOWS = {
   beforeMonophasic: before("monophasicObligation"),
   /** Combustível do optante pelo Simples: a obrigação dele começa depois. */
   monophasicToSimples: between("monophasicObligation", "simplesObligation"),
+  afterPostponement: after("postponement"),
   beforeLossNoteReversal: before("lossNoteReversal"),
   beforeAdjustmentBan: before("adjustmentBan"),
   beforeMeiGuidance: before("meiGuidance"),

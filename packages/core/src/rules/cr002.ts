@@ -4,6 +4,7 @@ import type { AuditFinding, ParsedNfeItem } from "../types.js";
 import { describeCode, quoteCode } from "../xml/official-format.js";
 import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr002LegalBasis } from "./legal-basis.js";
+import { createFinding } from "./registry/create.js";
 
 /**
  * CR002 — Verifica se o CST informado existe na tabela oficial de @audita-reforma/dados
@@ -21,9 +22,7 @@ export function evaluateCr002(
   const classTrib = cClassTrib !== null ? findClassTrib(cClassTrib) : undefined;
   if (cst === null) {
     return [
-      {
-        ruleCode: "CR002",
-        severity: "error",
+      createFinding("CR002.missing", {
         itemNumber: item.itemNumber,
         field: "IBSCBS.CST",
         message: `Item ${item.itemNumber}: campo CST ausente dentro do grupo IBSCBS.`,
@@ -31,16 +30,14 @@ export function evaluateCr002(
         found: "ausente",
         legalBasis: buildCr002LegalBasis(),
         action: FINDING_ACTIONS.chooseCst(classTrib),
-      },
+      }),
     ];
   }
 
   const cstEntry = findCst(cst);
   if (!cstEntry) {
     return [
-      {
-        ruleCode: "CR002",
-        severity: "error",
+      createFinding("CR002.unknown", {
         itemNumber: item.itemNumber,
         field: "IBSCBS.CST",
         message: `Item ${item.itemNumber}: CST ${quoteCode("CST", cst)} não existe na tabela oficial de IBS/CBS.`,
@@ -48,7 +45,7 @@ export function evaluateCr002(
         found: describeCode("CST", cst),
         legalBasis: buildCr002LegalBasis(),
         action: FINDING_ACTIONS.chooseCst(classTrib),
-      },
+      }),
     ];
   }
 
@@ -56,9 +53,7 @@ export function evaluateCr002(
     const startLabel = cstEntry.validity.start ?? "sem início";
     const endLabel = cstEntry.validity.end ?? "sem término";
     return [
-      {
-        ruleCode: "CR002",
-        severity: "error",
+      createFinding("CR002.expired", {
         itemNumber: item.itemNumber,
         field: "IBSCBS.CST",
         message: `Item ${item.itemNumber}: CST "${cst}" estava fora de vigência na data de emissão ${issuedAt} (vigência oficial: ${startLabel} a ${endLabel}).`,
@@ -66,7 +61,7 @@ export function evaluateCr002(
         found: `${cst} (vigência ${startLabel} a ${endLabel})`,
         legalBasis: buildCr002LegalBasis(),
         action: FINDING_ACTIONS.outOfValidity("CST", issuedAt),
-      },
+      }),
     ];
   }
 

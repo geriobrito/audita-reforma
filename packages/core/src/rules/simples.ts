@@ -11,7 +11,7 @@ import type {
 } from "../types.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { buildSimplesGroupLegalBasis } from "./legal-basis.js";
-import { createNotice } from "./registry/create.js";
+import { createFinding, createNotice } from "./registry/create.js";
 import type { NoticeId } from "./registry/create.js";
 import {
   getSimplesModality,
@@ -146,9 +146,7 @@ function buildMissingGroupFinding(
     modality === "pure" && hasRegularGroup
       ? " A nota trouxe gIBSCBS no lugar dele: é o mesmo problema, detalhado em um aviso do item."
       : "";
-  return {
-    ruleCode: "CR001",
-    severity: "error",
+  return createFinding("CR001.missing.gTribSN", {
     itemNumber,
     field: "IBSCBS.gTribSN",
     message: `Item ${itemNumber}: grupo do Simples Nacional (gTribSN) ausente. A nota declara ${describeModality(modality)}, e o CST ${cst.code} (${cst.description}) exige tributação. Contraria a legislação: desde 01/03/2027, a NF-e do optante informa percentuais e valores de ${taxes} no Simples.${misplaced} As notas técnicas não preveem rejeição para essa falta, por isso a SEFAZ pode autorizar a nota mesmo assim.`,
@@ -156,7 +154,7 @@ function buildMissingGroupFinding(
     found: "ausente",
     legalBasis: buildSimplesGroupLegalBasis(),
     action: FINDING_ACTIONS.missingSimplesGroup(taxes, modality === "pure" && hasRegularGroup),
-  };
+  });
 }
 
 function evaluateMissingSimplesGroup(

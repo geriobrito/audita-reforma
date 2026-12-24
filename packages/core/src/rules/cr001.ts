@@ -14,8 +14,8 @@ import type { GroupRule } from "./group-rules.js";
 import { buildCr001LegalBasis } from "./legal-basis.js";
 import type { RuleTableReference } from "./legal-basis.js";
 import { POSTPONED_OBLIGATION_REASON, isInPostponedPeriod } from "./postponement.js";
-import { createNotice } from "./registry/create.js";
-import type { NoticeId } from "./registry/create.js";
+import { createFinding, createNotice } from "./registry/create.js";
+import type { FindingId, NoticeId } from "./registry/create.js";
 import { isInPeriod } from "./registry/periods.js";
 import { buildContext, findUnusableTags } from "./requirement-context.js";
 import type { RequirementContext } from "./requirement-context.js";
@@ -377,6 +377,7 @@ function isGroupPresent(ibsCbs: ParsedIbsCbsGroup, group: GroupRule["group"]): b
 }
 
 function createGroupFinding(
+  id: FindingId,
   itemNumber: number,
   context: RequirementContext,
   detail: {
@@ -389,9 +390,7 @@ function createGroupFinding(
   },
 ): AuditFinding {
   const tag = `<${detail.field.split(".").at(-1)}>`;
-  return {
-    ruleCode: "CR001",
-    severity: "error",
+  return createFinding(id, {
     itemNumber,
     field: detail.field,
     message: `Item ${itemNumber}: ${detail.problem} ${detail.consequence}`,
@@ -399,7 +398,7 @@ function createGroupFinding(
     found: detail.isMissing ? "ausente" : "informado",
     legalBasis: buildCr001LegalBasis(context.issuedAt ?? undefined, detail.reference),
     action: detail.action,
-  };
+  });
 }
 
 function resolveGroupRequirement(
@@ -463,7 +462,7 @@ function evaluateGroupRule(
     }
     return {
       findings: [
-        createGroupFinding(itemNumber, context, {
+        createGroupFinding(`CR001.undue.${rule.group}`, itemNumber, context, {
           field,
           problem: `grupo ${rule.group} (${rule.purpose}) informado, embora ${code} não o admita.`,
           consequence: describeRejection(rule.notAllowed),
@@ -476,7 +475,7 @@ function evaluateGroupRule(
     };
   }
 
-  const finding = createGroupFinding(itemNumber, context, {
+  const finding = createGroupFinding(`CR001.missing.${rule.group}`, itemNumber, context, {
     field,
     problem: `grupo ${rule.group} (${rule.purpose}) ausente, embora ${code} o exija.`,
     consequence:
@@ -506,7 +505,7 @@ function evaluateGovPurchaseGroup(
 
   if (isPresent && !isGovPurchase) {
     return [
-      createGroupFinding(itemNumber, context, {
+      createGroupFinding("CR001.undue.gTribCompraGov", itemNumber, context, {
         field,
         problem:
           "grupo gTribCompraGov informado, embora a nota não indique compra governamental (gCompraGov).",
@@ -523,7 +522,7 @@ function evaluateGovPurchaseGroup(
     codes?.cst.flags.requiresTaxation === true
   ) {
     return [
-      createGroupFinding(itemNumber, context, {
+      createGroupFinding("CR001.missing.gTribCompraGov", itemNumber, context, {
         field,
         problem:
           "grupo gTribCompraGov ausente, embora a nota indique compra governamental (gCompraGov).",
@@ -552,24 +551,22 @@ export function evaluateCr001(
   const context = buildContext(document);
 
   if (!ibsCbs) {
-    return toEvaluation(
-      resolveIbsCbsRequirement(item, context),
-      itemNumber,
-      "IBSCBS",
-      (issuedAt) => ({
-        ruleCode: "CR001",
-        severity: "error",
-        itemNumber,
-        field: "IBSCBS",
-        message: buildMissingIbsCbsMessage(itemNumber, issuedAt),
-        expected: "Grupo <IBSCBS> preenchido",
-        found: "ausente",
-        legalBasis: buildCr001LegalBasis(issuedAt),
-        action: FINDING_ACTIONS.missingIbsCbs(
-          !isInPeriod("nonIcmsObligation", issuedAt),
-          MISSING_SIMPLES_TAXES[getSimplesModality(document)] ?? null,
-        ),
-      }),
+    return toEvaluation(resolveIbsCbsRequirement(item, context), itemNumber, "IBSCBS", (issuedAt) =>
+      createFinding(
+        isSimplesIssuer(context) ? "CR001.missingIbsCbsSimples" : "CR001.missingIbsCbs",
+        {
+          itemNumber,
+          field: "IBSCBS",
+          message: buildMissingIbsCbsMessage(itemNumber, issuedAt),
+          expected: "Grupo <IBSCBS> preenchido",
+          found: "ausente",
+          legalBasis: buildCr001LegalBasis(issuedAt),
+          action: FINDING_ACTIONS.missingIbsCbs(
+            !isInPeriod("nonIcmsObligation", issuedAt),
+            MISSING_SIMPLES_TAXES[getSimplesModality(document)] ?? null,
+          ),
+        },
+      ),
     );
   }
 

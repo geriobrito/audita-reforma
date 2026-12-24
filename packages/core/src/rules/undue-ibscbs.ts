@@ -2,7 +2,7 @@ import type { IsoDate } from "@audita-reforma/dados";
 import type { AuditFinding, AuditNotice, ParsedNfeDocumentMeta } from "../types.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { buildUndueIbsCbsLegalBasis } from "./legal-basis.js";
-import { createNotice } from "./registry/create.js";
+import { createFinding, createNotice } from "./registry/create.js";
 import type { NoticeId } from "./registry/create.js";
 import { isInPeriod } from "./registry/periods.js";
 import { buildContext, findUnusableTags } from "./requirement-context.js";
@@ -186,9 +186,7 @@ export function evaluateUndueIbsCbs(
       };
     case "undue":
       return {
-        finding: {
-          ruleCode: "CR001",
-          severity: "error",
+        finding: createFinding("CR001.undueIbsCbs", {
           itemNumber,
           field: "IBSCBS",
           message: `Item ${itemNumber}: grupo IBSCBS informado indevidamente em ${REASON_LABELS.adjustment}. Contraria a legislação. ${explainAdjustment(status.issuedAt)} O conteúdo do grupo não foi conferido.`,
@@ -196,7 +194,7 @@ export function evaluateUndueIbsCbs(
           found: "informado",
           legalBasis: buildUndueIbsCbsLegalBasis(),
           action: FINDING_ACTIONS.undueIbsCbs,
-        },
+        }),
         notice: null,
       };
   }

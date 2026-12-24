@@ -4,6 +4,7 @@ import type { AuditFinding, ParsedNfeItem } from "../types.js";
 import { describeCode, quoteCode } from "../xml/official-format.js";
 import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr003LegalBasis } from "./legal-basis.js";
+import { createFinding } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import { describeRejection } from "./tax-slice.js";
 
@@ -22,9 +23,7 @@ export function evaluateCr003(
   const { cst, cClassTrib } = item.ibsCbs;
   if (cClassTrib === null) {
     return [
-      {
-        ruleCode: "CR003",
-        severity: "error",
+      createFinding("CR003.missing", {
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
         message: `Item ${item.itemNumber}: campo cClassTrib ausente dentro do grupo IBSCBS.`,
@@ -32,16 +31,14 @@ export function evaluateCr003(
         found: "ausente",
         legalBasis: buildCr003LegalBasis(),
         action: FINDING_ACTIONS.chooseClassTrib(cst, issuedAt),
-      },
+      }),
     ];
   }
 
   const classEntry = findClassTrib(cClassTrib);
   if (!classEntry) {
     return [
-      {
-        ruleCode: "CR003",
-        severity: "error",
+      createFinding("CR003.unknown", {
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
         message: `Item ${item.itemNumber}: cClassTrib ${quoteCode("cClassTrib", cClassTrib)} não existe na tabela oficial de IBS/CBS.`,
@@ -49,58 +46,58 @@ export function evaluateCr003(
         found: describeCode("cClassTrib", cClassTrib),
         legalBasis: buildCr003LegalBasis(),
         action: FINDING_ACTIONS.chooseClassTrib(cst, issuedAt),
-      },
+      }),
     ];
   }
 
   const findings: AuditFinding[] = [];
 
   if (cst !== null && classEntry.cst !== cst) {
-    findings.push({
-      ruleCode: "CR003",
-      severity: "error",
-      itemNumber: item.itemNumber,
-      field: "IBSCBS.cClassTrib",
-      message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) pertence ao CST "${classEntry.cst}", mas o item informa CST ${quoteCode("CST", cst)}.`,
-      expected: `CST ${classEntry.cst} para cClassTrib ${cClassTrib}`,
-      found: `CST ${describeCode("CST", cst)}`,
-      legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
-      action: FINDING_ACTIONS.resolveCodeMismatch(
-        classEntry,
-        findCst(cst)?.code ?? null,
-        issuedAt,
-      ),
-    });
+    findings.push(
+      createFinding("CR003.otherCst", {
+        itemNumber: item.itemNumber,
+        field: "IBSCBS.cClassTrib",
+        message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) pertence ao CST "${classEntry.cst}", mas o item informa CST ${quoteCode("CST", cst)}.`,
+        expected: `CST ${classEntry.cst} para cClassTrib ${cClassTrib}`,
+        found: `CST ${describeCode("CST", cst)}`,
+        legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
+        action: FINDING_ACTIONS.resolveCodeMismatch(
+          classEntry,
+          findCst(cst)?.code ?? null,
+          issuedAt,
+        ),
+      }),
+    );
   }
 
   if (!classEntry.documents.nfe) {
-    findings.push({
-      ruleCode: "CR003",
-      severity: "error",
-      itemNumber: item.itemNumber,
-      field: "IBSCBS.cClassTrib",
-      message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) não é permitido na NF-e (modelo 55), segundo a tabela oficial. ${describeRejection(ntRule("UB14-25"))}`,
-      expected: "cClassTrib permitido na NF-e (modelo 55)",
-      found: cClassTrib,
-      legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
-      action: FINDING_ACTIONS.classTribNotInNfe,
-    });
+    findings.push(
+      createFinding("CR003.notInNfe", {
+        itemNumber: item.itemNumber,
+        field: "IBSCBS.cClassTrib",
+        message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) não é permitido na NF-e (modelo 55), segundo a tabela oficial. ${describeRejection(ntRule("UB14-25"))}`,
+        expected: "cClassTrib permitido na NF-e (modelo 55)",
+        found: cClassTrib,
+        legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
+        action: FINDING_ACTIONS.classTribNotInNfe,
+      }),
+    );
   }
 
   if (issuedAt !== null && !isValidAtDate(classEntry.validity, issuedAt)) {
     const startLabel = classEntry.validity.start ?? "sem início";
     const endLabel = classEntry.validity.end ?? "sem término";
-    findings.push({
-      ruleCode: "CR003",
-      severity: "error",
-      itemNumber: item.itemNumber,
-      field: "IBSCBS.cClassTrib",
-      message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" estava fora de vigência na data de emissão ${issuedAt} (vigência oficial: ${startLabel} a ${endLabel}).`,
-      expected: `cClassTrib vigente em ${issuedAt}`,
-      found: `${cClassTrib} (vigência ${startLabel} a ${endLabel})`,
-      legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
-      action: FINDING_ACTIONS.outOfValidity("cClassTrib", issuedAt),
-    });
+    findings.push(
+      createFinding("CR003.expired", {
+        itemNumber: item.itemNumber,
+        field: "IBSCBS.cClassTrib",
+        message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" estava fora de vigência na data de emissão ${issuedAt} (vigência oficial: ${startLabel} a ${endLabel}).`,
+        expected: `cClassTrib vigente em ${issuedAt}`,
+        found: `${cClassTrib} (vigência ${startLabel} a ${endLabel})`,
+        legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
+        action: FINDING_ACTIONS.outOfValidity("cClassTrib", issuedAt),
+      }),
+    );
   }
 
   return findings;

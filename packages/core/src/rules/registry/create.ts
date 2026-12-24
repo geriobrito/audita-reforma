@@ -1,4 +1,5 @@
-import type { AuditFinding, AuditNotice } from "../../types.js";
+import type { AuditFinding, AuditNotice, RuleCode } from "../../types.js";
+import type { NfeFindingId } from "./nfe-findings.js";
 import type { NfeNoticeId } from "./nfe-notices.js";
 
 /**
@@ -6,11 +7,22 @@ import type { NfeNoticeId } from "./nfe-notices.js";
  * só como tipo, para não pesar no pacote do site.
  */
 
+export type FindingId = NfeFindingId;
 export type NoticeId = NfeNoticeId;
-export type RuleEntryId = NoticeId;
+export type RuleEntryId = FindingId | NoticeId;
 
 /** Entrada que gerou cada ocorrência. Interno: o id não sai no relatório. */
 const entryIds = new WeakMap<AuditFinding | AuditNotice, RuleEntryId>();
+
+export function createFinding(
+  id: FindingId,
+  detail: Omit<AuditFinding, "ruleCode" | "severity">,
+): AuditFinding {
+  const ruleCode = id.slice(0, id.indexOf(".")) as RuleCode;
+  const finding: AuditFinding = { ruleCode, severity: "error", ...detail };
+  entryIds.set(finding, id);
+  return finding;
+}
 
 export function createNotice(id: NoticeId, detail: Omit<AuditNotice, "code">): AuditNotice {
   const notice: AuditNotice = { code: "NOT_CHECKED", ...detail };
