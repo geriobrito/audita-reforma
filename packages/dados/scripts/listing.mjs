@@ -12,7 +12,7 @@ const IBS_CBS_TITLE = /\b(?:IBS|CBS)\b/;
 
 const NAMED_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " " };
 
-function decodeEntities(text) {
+export function decodeEntities(text) {
   return text.replace(/&(?:#(\d{1,7})|([a-z]{2,6}));/gi, (entity, decimal, name) => {
     if (decimal === undefined) {
       return NAMED_ENTITIES[name.toLowerCase()] ?? entity;
@@ -23,7 +23,7 @@ function decodeEntities(text) {
 }
 
 /** Texto da página em uma linha, sem marcação HTML nem caracteres com efeito em Markdown. */
-function toPlainTitle(html) {
+export function toPlainTitle(html) {
   return decodeEntities(html.replace(/<[^<>]*>/g, " "))
     .replace(/[`<>[\]|@\\*_#]/g, " ")
     .replace(/\s+/g, " ")

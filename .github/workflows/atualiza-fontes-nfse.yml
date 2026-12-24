@@ -1,0 +1,65 @@
+name: Fontes oficiais da NFS-e
+
+on:
+  schedule:
+    # Segunda-feira às 08:00 no horário de Cuiabá (UTC-4) = 12:00 UTC, como o robô da NF-e
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atualiza-fontes-nfse
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Conferir fontes oficiais (somente leitura)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      report: ${{ steps.check.outputs.report }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Comparar as páginas oficiais com docs/fontes-nfse.md
+        id: check
+        run: node packages/dados/scripts/check-nfse.mjs
+
+  notify:
+    name: Atualizar as issues do robô
+    needs: check
+    # Só escreve em issues a partir da main. Roda também quando a verificação falha, para avisar.
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Abrir, atualizar ou fechar as issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          REPORT: ${{ needs.check.outputs.report }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node packages/dados/scripts/notify-nfse.mjs
