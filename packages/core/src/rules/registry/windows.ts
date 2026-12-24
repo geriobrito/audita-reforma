@@ -59,6 +59,9 @@ export const WINDOWS = {
   cbsRates2027: through("rates2027", "cbsTable2027"),
   afterCbsTable: after("cbsTable2027"),
   ibsRatesTransition: through("rates2027", "transitionYears"),
+  /** NFS-e: a conferência cobre só a competência de 2026. */
+  beforeNfseObligation: between("testYear", "nfseListedServices"),
+  nfseCheckedObligation: through("nfseListedServices", "testYear"),
 } as const satisfies Record<string, ValidityPeriod>;
 
 export type WindowId = keyof typeof WINDOWS;

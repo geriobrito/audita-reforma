@@ -17,6 +17,9 @@ import type {
 } from "../../types.js";
 import type { TaxLegalReference } from "../legal-basis.js";
 import { findStatutoryRate } from "../legal-rates.js";
+import { createFinding } from "../registry/create.js";
+import type { FindingId } from "../registry/create.js";
+import type { NfseSliceCondition } from "../registry/nfse-findings.js";
 import { TOLERANCE_CENTS } from "../tax-slice.js";
 import type { TaxSliceName } from "../tax-slice.js";
 import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "./actions.js";
@@ -36,14 +39,7 @@ interface SliceFields {
   readonly effectiveTag: string;
   readonly valuePath: string;
   readonly valueTag: string;
-  readonly rules: {
-    readonly nominal: string;
-    readonly undueReduction: string;
-    readonly missingReduction: string;
-    readonly wrongReduction: string;
-    readonly effective: string;
-    readonly value: string;
-  };
+  readonly rules: Readonly<Record<NfseSliceCondition | "nominal", string>>;
 }
 
 const CBS_FIELDS: SliceFields = {
@@ -61,7 +57,7 @@ const CBS_FIELDS: SliceFields = {
     undueReduction: "E1550",
     missingReduction: "E1551",
     wrongReduction: "E1553",
-    effective: "E1554",
+    wrongEffectiveRate: "E1554",
     value: "E1582",
   },
 };
@@ -82,7 +78,7 @@ const IBS_FIELDS: readonly SliceFields[] = [
       undueReduction: "E1540",
       missingReduction: "E1541",
       wrongReduction: "E1557",
-      effective: "E1577",
+      wrongEffectiveRate: "E1577",
       value: "E1568",
     },
   },
@@ -101,7 +97,7 @@ const IBS_FIELDS: readonly SliceFields[] = [
       undueReduction: "E1545",
       missingReduction: "E1546",
       wrongReduction: "E1548",
-      effective: "E1549",
+      wrongEffectiveRate: "E1549",
       value: "E1572",
     },
   },
@@ -146,26 +142,28 @@ function findOfficialReduction({ codes: { cst, classTrib }, fields }: SliceConte
     : 0;
 }
 
+function getFindingId(name: TaxSliceName, condition: NfseSliceCondition): FindingId {
+  return name === "gCBS" ? `CR104.gCBS.${condition}` : `CR105.${name}.${condition}`;
+}
+
 function createTaxFinding(
   context: SliceContext,
-  rule: string,
+  condition: NfseSliceCondition,
   legal: TaxLegalReference,
   detail: Pick<AuditFinding, "field" | "message" | "expected" | "found" | "action"> &
     Partial<Pick<AuditFinding, "expectedCents" | "foundCents" | "differenceCents">>,
 ): AuditFinding {
-  const isCbs = context.fields.name === "gCBS";
+  const { name, rules } = context.fields;
   const reference = {
     layout: context.layout,
-    rule,
+    rule: rules[condition],
     legal: { issuedAt: context.competence, ...legal },
   };
-  return {
-    ruleCode: isCbs ? "CR104" : "CR105",
-    severity: "error",
+  return createFinding(getFindingId(name, condition), {
     itemNumber: null,
-    legalBasis: isCbs ? buildCr104LegalBasis(reference) : buildCr105LegalBasis(reference),
+    legalBasis: name === "gCBS" ? buildCr104LegalBasis(reference) : buildCr105LegalBasis(reference),
     ...detail,
-  };
+  });
 }
 
 function findNominalArticle({ fields, slice, competence }: SliceContext): string | null {
@@ -197,7 +195,7 @@ function evaluateReduction(
     const code = classTrib?.code ?? "";
     if (cst.flags.rateReduction && declaredScale4 === null) {
       findings.push(
-        createTaxFinding(context, rules.missingReduction, tableReference, {
+        createTaxFinding(context, "missingReduction", tableReference, {
           field,
           message: `Redução de alíquota ${ofTax} ausente, embora o cClassTrib ${code} tenha redução de ${official}. ${describeAnnexRule(rules.missingReduction)}`,
           expected: official,
@@ -207,7 +205,7 @@ function evaluateReduction(
       );
     } else if (!cst.flags.rateReduction && (declaredScale4 ?? 0) > 0) {
       findings.push(
-        createTaxFinding(context, rules.undueReduction, tableReference, {
+        createTaxFinding(context, "undueReduction", tableReference, {
           field,
           message: `Redução de alíquota ${ofTax} informada, embora o CST ${cst.code} (${cst.description}) não admita redução. ${describeAnnexRule(rules.undueReduction)}`,
           expected: "Sem redução",
@@ -217,7 +215,7 @@ function evaluateReduction(
       );
     } else if (cst.flags.rateReduction && declaredScale4 !== officialScale4) {
       findings.push(
-        createTaxFinding(context, rules.wrongReduction, tableReference, {
+        createTaxFinding(context, "wrongReduction", tableReference, {
           field,
           message: `Redução de alíquota ${ofTax} (${formatRateScale4Percent(declaredScale4 ?? 0)}) diverge da prevista na tabela oficial para o cClassTrib ${code} (${official}). ${describeAnnexRule(rules.wrongReduction)}`,
           expected: official,
@@ -242,14 +240,14 @@ function evaluateReduction(
     findings.push(
       createTaxFinding(
         context,
-        rules.effective,
+        "wrongEffectiveRate",
         {
           nominalRateArticle: findNominalArticle(context),
           hasReduction: (declaredScale4 ?? officialScale4 ?? 0) > 0,
         },
         {
           field: `${ratesPath}.${effectiveTag}`,
-          message: `Alíquota efetiva ${ofTax} (${found}) diverge da recalculada (${expected}). ${describeAnnexRule(rules.effective)}`,
+          message: `Alíquota efetiva ${ofTax} (${found}) diverge da recalculada (${expected}). ${describeAnnexRule(rules.wrongEffectiveRate)}`,
           expected,
           found,
           action: NFSE_FINDING_ACTIONS.wrongEffectiveRate(ofTax, effectiveTag, expectedScale4),
@@ -296,7 +294,7 @@ function evaluateValue(
     findings: [
       createTaxFinding(
         context,
-        rules.value,
+        "value",
         {
           nominalRateArticle: findNominalArticle(context),
           hasReduction: reductionScale4 > 0,
@@ -341,9 +339,7 @@ function evaluateNominalRate(
   const calculation = "O valor do imposto foi calculado com a alíquota informada na nota.";
   if (classTrib.rateType === "Padrão" && environmentType === "1") {
     return {
-      finding: {
-        ruleCode: "CR107",
-        severity: "error",
+      finding: createFinding(`CR107.${nominalTag}`, {
         itemNumber: null,
         field: `${ratesPath}.${nominalTag}`,
         message: `${mismatch}. ${describeAnnexRule(rules.nominal)} ${calculation}`,
@@ -356,7 +352,7 @@ function evaluateNominalRate(
           rule: rules.nominal,
         }),
         action: NFSE_FINDING_ACTIONS.wrongNominalRate(ofTax, nominalTag, statutory.rateScale4),
-      },
+      }),
     };
   }
   const reason =

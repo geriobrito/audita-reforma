@@ -1,11 +1,13 @@
 import { formatCentsBrl, sumCentsSafe } from "../../money.js";
 import type { AuditFinding, ParsedNfseContent } from "../../types.js";
+import { createFinding } from "../registry/create.js";
 import { TOLERANCE_CENTS } from "../tax-slice.js";
 import { NFSE_FINDING_ACTIONS } from "./actions.js";
 import { buildCr106LegalBasis } from "./legal-basis.js";
 import type { NfseLayout } from "./legal-basis.js";
 
 function createTotalFinding(
+  id: "CR106.vIBSTot" | "CR106.vTotNF",
   layout: NfseLayout,
   rule: string,
   field: string,
@@ -15,9 +17,7 @@ function createTotalFinding(
 ): AuditFinding {
   const expected = formatCentsBrl(cents.expected);
   const found = formatCentsBrl(cents.found);
-  return {
-    ruleCode: "CR106",
-    severity: "error",
+  return createFinding(id, {
     itemNumber: null,
     field,
     message: `${describe(found, expected)} O Anexo I da NFS-e prevê rejeição (regra ${rule}).`,
@@ -28,7 +28,7 @@ function createTotalFinding(
     differenceCents: cents.found - cents.expected,
     legalBasis: buildCr106LegalBasis(layout, `regra ${rule}`),
     action,
-  };
+  });
 }
 
 /**
@@ -46,6 +46,7 @@ export function evaluateCr106(
     if (Math.abs(found - expected) > TOLERANCE_CENTS) {
       findings.push(
         createTotalFinding(
+          "CR106.vIBSTot",
           layout,
           "E1556",
           "IBSCBS.totCIBS.gIBS.vIBSTot",
@@ -60,6 +61,7 @@ export function evaluateCr106(
   if (totalCents !== null && totalCents !== amounts.netCents) {
     findings.push(
       createTotalFinding(
+        "CR106.vTotNF",
         layout,
         "E1555",
         "IBSCBS.totCIBS.vTotNF",

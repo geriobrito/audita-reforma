@@ -42,7 +42,7 @@ export const OPEN_DECISIONS = {
   },
   G6: {
     question:
-      "CST ou cClassTrib ausente ou fora de vigência deve continuar erro? A lei e o leiaute exigem o código, e a tabela oficial traz a vigência, mas nenhuma regra de rejeição própria foi identificada.",
+      "CST ou cClassTrib ausente ou fora de vigência deve continuar erro? A lei e o leiaute exigem o código, e a tabela oficial traz a vigência, mas nenhuma regra de rejeição própria foi identificada. Na NFS-e, o mesmo vale para o CST inexistente.",
     currentBehavior: "Erro.",
     covers: ["missingAuthority", "validity"],
   },

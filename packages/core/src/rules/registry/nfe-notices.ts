@@ -758,7 +758,12 @@ const RATE_NOTICES = {
     title: "Alíquota diferente em código que a tabela não classifica como padrão",
     regimes: REGIMES.taxed,
     requiredContext: ["dhEmi", "cClassTrib"],
-    sources: [from("classTribTable", "coluna J, tipo de alíquota"), ...IBS_RATE_RULES],
+    sources: [
+      from("classTribTable", "coluna J, tipo de alíquota"),
+      ...IBS_RATE_RULES,
+      nt("UB56-10"),
+      nt("UB56-20"),
+    ],
     validity: {
       decidedBy: "dhEmi",
       official: ["testRates", "transitionYears"],

@@ -1,5 +1,6 @@
 import { findCst } from "@audita-reforma/dados";
 import type { AuditFinding, AuditNotice, ParsedNfse, ParsedNfseContent } from "../../types.js";
+import { createFinding } from "../registry/create.js";
 import { isInPeriod } from "../registry/periods.js";
 import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "./actions.js";
 import { buildCr101LegalBasis } from "./legal-basis.js";
@@ -151,9 +152,7 @@ export function evaluateCr101(
   }
   return {
     findings: [
-      {
-        ruleCode: "CR101",
-        severity: "error",
+      createFinding("CR101.missingIbsCbs", {
         itemNumber: null,
         field: "IBSCBS",
         message: `${capitalize(label)}. Contraria a legislação: para este serviço, o destaque é obrigatório desde 01/10/2026, pela data de competência. A nota pode ter sido autorizada mesmo assim: em 2026, a falta do grupo não gera rejeição, mas deixa a nota em desconformidade.`,
@@ -161,7 +160,7 @@ export function evaluateCr101(
         found: missing === "group" ? "ausente" : "sem os valores",
         legalBasis: buildCr101LegalBasis(layout),
         action: NFSE_FINDING_ACTIONS.missingIbsCbs,
-      },
+      }),
     ],
     notices: [],
   };

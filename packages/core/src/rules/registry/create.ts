@@ -1,14 +1,16 @@
 import type { AuditFinding, AuditNotice, RuleCode } from "../../types.js";
 import type { NfeFindingId } from "./nfe-findings.js";
 import type { NfeNoticeId } from "./nfe-notices.js";
+import type { NfseFindingId } from "./nfse-findings.js";
+import type { NfseNoticeId } from "./nfse-notices.js";
 
 /**
  * Únicos construtores de achados e avisos: exigem o id de uma entrada do registro. O registro entra
  * só como tipo, para não pesar no pacote do site.
  */
 
-export type FindingId = NfeFindingId;
-export type NoticeId = NfeNoticeId;
+export type FindingId = NfeFindingId | NfseFindingId;
+export type NoticeId = NfeNoticeId | NfseNoticeId;
 export type RuleEntryId = FindingId | NoticeId;
 
 /** Entrada que gerou cada ocorrência. Interno: o id não sai no relatório. */
