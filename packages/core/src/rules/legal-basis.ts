@@ -2,6 +2,7 @@ import { getManifest } from "@audita-reforma/dados";
 import type { IsoDate, OfficialTableName } from "@audita-reforma/dados";
 import type { LegalBasis, OfficialTableProvenance, SchemaProvenance } from "../types.js";
 import { isInPostponedPeriod } from "./postponement.js";
+import { SOURCES } from "./registry/sources.js";
 
 /**
  * Proveniência do esquema XML oficial da NF-e consultado para o parser e as regras do núcleo.
@@ -9,8 +10,8 @@ import { isInPostponedPeriod } from "./postponement.js";
 export const NFE_SCHEMA_PROVENANCE: SchemaProvenance = {
   packageVersion: "PL_010i v1.03 (NT 2025.002 v1.60 / NT 2026.011 v1.00)",
   publishedAt: "2026-12-21",
-  sourceUrl: "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=2ZYbFrRFKL8=",
-  sha256: "dcc86a2234395c6bb8ef8d45ca78adadc41bc384893c96dbf6100bafa134ce61",
+  sourceUrl: SOURCES.nfeSchema.url,
+  sha256: SOURCES.nfeSchema.sha256,
 };
 
 export const LC_CONSOLIDATED =

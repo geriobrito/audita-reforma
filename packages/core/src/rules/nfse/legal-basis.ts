@@ -8,25 +8,23 @@ import {
   buildCr007LegalBasis,
 } from "../legal-basis.js";
 import type { TaxLegalReference } from "../legal-basis.js";
+import { SOURCES } from "../registry/sources.js";
 
 export type NfseLayout = NonNullable<ParsedNfse["layout"]>;
-
-const NFSE_FILES =
-  "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual";
 
 /** Esquemas oficiais da NFS-e nacional, com o hash registrado em docs/fontes-nfse.md. */
 export const NFSE_SCHEMA_PROVENANCE: Readonly<Record<NfseLayout, SchemaProvenance>> = {
   "1.01": {
     packageVersion: "Esquemas XSD da NFS-e nacional v1.01",
     publishedAt: "2026-02-09",
-    sourceUrl: `${NFSE_FILES}/esquemas-xsd-v1.01-20260209.zip/@@download/file`,
-    sha256: "e7935cbd9470527c6cc32984c1b2263e614183bf0139ce2733eaaed2de9a8072",
+    sourceUrl: SOURCES.nfseSchema101.url,
+    sha256: SOURCES.nfseSchema101.sha256,
   },
   "1.02": {
     packageVersion: "Esquemas XSD da NFS-e nacional v1.02",
     publishedAt: "2026-12-08",
-    sourceUrl: `${NFSE_FILES}/esquemas-xsd-v1.02-20261208.zip/@@download/file`,
-    sha256: "1674752917cda3f7d7ba318c4550e2dd9a1c5af93009680f24f42616db4529e3",
+    sourceUrl: SOURCES.nfseSchema102.url,
+    sha256: SOURCES.nfseSchema102.sha256,
   },
 };
 
