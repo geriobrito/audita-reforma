@@ -43,13 +43,17 @@ console.log(getManifest().entries.map((e) => `${e.table}: ${e.documentVersion}`)
 | `cst` | `IT 2025.002 v.1.80 - cClassTrib.xlsx` (aba `CST 2026-09-01`) | `IT 2025.002 v1.80` | `2026-12-23` | `18` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=twJ9haV4jgE=` | `7b6808ad24ef7fb97731cfac012cf12d486a4da4190e44269313b2ba0c4e017c` |
 | `cClassTrib` | `IT 2025.002 v.1.80 - cClassTrib.xlsx` (aba `cClass 2026-12-01`) | `IT 2025.002 v1.80` | `2026-12-23` | `182` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=twJ9haV4jgE=` | `7b6808ad24ef7fb97731cfac012cf12d486a4da4190e44269313b2ba0c4e017c` |
 | `cCredPres` | `IT 2025.002 v.1.70 - cCredPres.xlsx` (aba `cCredPres`) | `IT 2025.002 v1.70` | `2026-10-01` | `13` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=2fJ9V18v0U8=` | `5afee01483e532b342700f8c2786f95ba6cf91a4e23ceccfbeb34bf1afef9ee1` |
-| `pCBS` | `IT 2026.002 v.1.00 - Aliquotas da CBS.xlsx` (aba `Planilha1`) | `IT 2026.002 v1.00` | `2026-05-12` | `2` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=LRksVAMl7nQ=` | `33f17aa3322de841c7cb7bd469a2785d34cea34fadd0571e18bd8f7c88872f3b` |
+| `pCBS` | `IT 2026.002 v.2.00 - Aliquotas da CBS.xlsx` (aba `Planilha1`) | `IT 2026.002 v2.00` | `2026-12-24` | `2` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=bCVPiKuPsfA=` | `f27db0f330cb1aff747b52e49a434a7429dc18b3f650b4c1c401b02b4bbc1765` |
+| `pRedutor` | `IT 2026.005 v.1.00 - Redutor de Compras Governamentais para CBS.xlsx` (aba `Planilha1`) | `IT 2026.005 v1.00` | `2026-12-24` | `1` | `https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=mrOJwZZAufQ=` | `fa085c32eead3827c1b46fb0676a954bffa5d3c43ad393ae2f1fc8007d7bde1e` |
 
 Verificação cruzada: na v1.71, os 18 CSTs e 173 cClassTribs coincidiam integralmente com o Portal DF-e / Conformidade Fácil SVRS (`https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria`). Em 24/12/2026, esse portal ainda não trazia os 9 códigos novos da v1.80: o Informe Técnico dá aos autorizadores até 04/01/2027 para carregá-la.
 
-### O que a tabela de alíquotas da CBS traz
+### O que as tabelas da CBS por ano trazem
 
-São duas linhas: 2026 com 0,9% e 2027 com o texto "aguarda legislação". Ela não traz IBS, 2028 nem compra governamental. `findCbsRate(data)` devolve a linha do ano, e `rateBps` é `null` quando a tabela não traz número. Um teste compara a tabela com o cálculo da lei (referência do Senado menos 0,1 ponto) e falha se um dia divergirem.
+- **Alíquota (`pCBS`):** 0,9% em 2026 e 10,4% em 2027. Não traz IBS nem 2028. O Informe Técnico ressalva que os 10,4% não valem para os combustíveis do regime específico (LC 214/2025, arts. 172 a 180); a planilha não traz essa ressalva. `findCbsRate(data)` devolve a linha do ano, e `rateBps` é `null` quando a tabela não traz número.
+- **Redutor de compra governamental (`pRedutor`):** 39,7% em 2027. A planilha só informa o ano de início. O pacote encerra a vigência em 31/12 do mesmo ano, porque o redutor é fixado por exercício (arts. 370 e 472). `findGovPurchaseReduction(data)` devolve a linha do ano.
+
+Testes comparam as duas tabelas com a Resolução do Senado Federal (na alíquota, a referência menos 0,1 ponto) e falham se um dia divergirem.
 
 ## Atos transcritos do Diário Oficial
 
@@ -77,8 +81,8 @@ As datas `start` (`dIniVig` / `dIniVigCBS` / `dIniVigIBS`) e `end` (`dFimVig` / 
 
 ## Representação de percentuais (sem float)
 
-- `reductionIbsBps`, `reductionCbsBps`, `cbsFixedRateBps`, `ibsFixedRateBps`, `rateBps`, `referenceRateBps` e `govPurchaseReductionBps` usam **pontos-base inteiros (`bps`)** de `0` a `10000`, onde `100 bps = 1%` (`60% = 6000`, `7% = 700`, `7,5% = 750`, `100% = 10000`).
-- Na tabela de alíquotas da CBS, `rateText` preserva o texto bruto da célula oficial.
+- `reductionIbsBps`, `reductionCbsBps`, `cbsFixedRateBps`, `ibsFixedRateBps`, `rateBps`, `reductionBps`, `referenceRateBps` e `govPurchaseReductionBps` usam **pontos-base inteiros (`bps`)** de `0` a `10000`, onde `100 bps = 1%` (`60% = 6000`, `7% = 700`, `7,5% = 750`, `100% = 10000`).
+- Nas tabelas da CBS por ano, `rateText` e `reductionText` preservam o texto bruto da célula oficial.
 - Em `cCredPres`, `cbsRateRule` e `ibsRateRule` preservam sempre o valor bruto vindo da célula oficial; `cbsFixedRateBps` e `ibsFixedRateBps` só são preenchidos quando a célula traz uma alíquota fixa numérica única e inequívoca (normalizando artefatos binários de float do Excel como `7.0000000000000007E-2` → `700` e `7.4999999999999997E-2` → `750`).
 
 ## Algoritmo exato do `datasetSha256`
@@ -86,8 +90,8 @@ As datas `start` (`dIniVig` / `dIniVigCBS` / `dIniVigIBS`) e `end` (`dFimVig` / 
 Cada entrada do manifesto (`DATA_MANIFEST.entries`) traz dois hashes SHA-256 em hexadecimal minúsculo (64 caracteres):
 
 1. **`sourceSha256`**: SHA-256 dos bytes exatos do arquivo `.xlsx` original baixado do Portal Nacional da NF-e.
-2. **`datasetSha256`**: SHA-256 da serialização JSON canônica da respectiva lista gerada (`CST_ENTRIES`, `CLASS_TRIB_ENTRIES`, `CRED_PRES_ENTRIES` ou `CBS_RATE_ENTRIES`), calculado conforme as regras abaixo:
-   - **Ordenação da lista**: os registros já são ordenados crescentemente por `code` ou, em `CBS_RATE_ENTRIES`, por `year` (`localeCompare` padrão em dígitos ASCII, equivalente à ordem lexicográfica crescente). A ordem dos arrays não é alterada durante a serialização.
+2. **`datasetSha256`**: SHA-256 da serialização JSON canônica da respectiva lista gerada (`CST_ENTRIES`, `CLASS_TRIB_ENTRIES`, `CRED_PRES_ENTRIES`, `CBS_RATE_ENTRIES` ou `GOV_PURCHASE_REDUCTION_ENTRIES`), calculado conforme as regras abaixo:
+   - **Ordenação da lista**: os registros já são ordenados crescentemente por `code` ou, em `CBS_RATE_ENTRIES` e `GOV_PURCHASE_REDUCTION_ENTRIES`, por `year` (`localeCompare` padrão em dígitos ASCII, equivalente à ordem lexicográfica crescente). A ordem dos arrays não é alterada durante a serialização.
    - **Ordenação recursiva de chaves**: para todo objeto (em qualquer nível de profundidade), as propriedades com valor diferente de `undefined` têm suas chaves ordenadas lexicograficamente por code units UTF-16 (`Array.prototype.sort()` sem locale — equivalente a ordem ASCII para todas as chaves do schema).
    - **Separadores**: JSON compacto produzido por `JSON.stringify` sem espaços nem quebras de linha adicionais (equivalente a `separators=(",", ":")` e `ensure_ascii=False` em Python).
    - **Codificação**: UTF-8 sem BOM.

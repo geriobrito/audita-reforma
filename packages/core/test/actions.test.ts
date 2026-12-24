@@ -528,9 +528,9 @@ describe("o que fazer — avisos de valor, alíquota e dado não conferido", () 
     ],
     [
       "alíquota diferente da prevista",
-      nfe({ issuedAt: at("2027-06-15") }, { ...RATES_2027, cbsRate: "9.0000" }),
-      "pCBS",
-      "Confira por que a alíquota da CBS não é 10,4000%, a prevista na legislação.",
+      nfe({ issuedAt: at("2027-06-15") }, { ...RATES_2027, ibsUfRate: "0.1000" }),
+      "pIBSUF",
+      "Confira por que a alíquota do IBS UF não é 0,0500%, a prevista na legislação.",
     ],
     [
       "alíquota diferente da que a NT prevê",

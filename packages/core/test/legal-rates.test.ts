@@ -47,7 +47,9 @@ describe("alíquotas fixadas em lei, por intervalo de datas", () => {
     ["2025-12-31", false, false],
     ["2026-01-01", true, true],
     ["2026-12-31", true, true],
-    ["2027-03-01", false, false],
+    ["2027-03-01", false, true],
+    ["2027-12-31", false, true],
+    ["2028-01-01", false, undefined],
   ])("%s: alíquota confirmada para erro", (issuedAt, ibs, cbs) => {
     expect(findStatutoryRate("gIBSUF", issuedAt)?.isConfirmed).toBe(ibs);
     expect(findStatutoryRate("gIBSMun", issuedAt)?.isConfirmed).toBe(ibs);

@@ -66,6 +66,7 @@ function readCurrentSnapshot() {
       cClassTrib: readGeneratedJson("cclasstrib.ts"),
       cCredPres: readGeneratedJson("ccredpres.ts"),
       pCBS: readGeneratedJson("cbs-rates.ts"),
+      pRedutor: readGeneratedJson("gov-purchase-reductions.ts"),
     },
   };
 }

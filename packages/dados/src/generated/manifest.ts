@@ -51,19 +51,34 @@ export const DATA_MANIFEST: TableManifest = {
       "recordCount": 13
     },
     {
-      "id": "nfe-it-2026-002-v1.00-pcbs",
+      "id": "nfe-it-2026-002-v2.00-pcbs",
       "table": "pCBS",
       "source": "Portal Nacional da NF-e — Informe Técnico 2026.002",
-      "sourceUrl": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=LRksVAMl7nQ=",
-      "documentVersion": "IT 2026.002 v1.00",
-      "publishedAt": "2026-05-12",
+      "sourceUrl": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=bCVPiKuPsfA=",
+      "documentVersion": "IT 2026.002 v2.00",
+      "publishedAt": "2026-12-24",
       "collectedAt": "2026-12-24",
-      "filename": "IT 2026.002 v.1.00 - Aliquotas da CBS.xlsx",
+      "filename": "IT 2026.002 v.2.00 - Aliquotas da CBS.xlsx",
       "sheetName": "Planilha1",
-      "sizeBytes": 10109,
-      "sourceSha256": "33f17aa3322de841c7cb7bd469a2785d34cea34fadd0571e18bd8f7c88872f3b",
-      "datasetSha256": "0f853ba3610ade24d65a8b276ad1fe831196e2edad985bfcf9dd6f04f3d9ea7f",
+      "sizeBytes": 10496,
+      "sourceSha256": "f27db0f330cb1aff747b52e49a434a7429dc18b3f650b4c1c401b02b4bbc1765",
+      "datasetSha256": "2441ed0c0d7cf8ad810a703484d263fe122ed5be62f425f0e15a7aa597c7ab28",
       "recordCount": 2
+    },
+    {
+      "id": "nfe-it-2026-005-v1.00-predutor",
+      "table": "pRedutor",
+      "source": "Portal Nacional da NF-e — Informe Técnico 2026.005",
+      "sourceUrl": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=mrOJwZZAufQ=",
+      "documentVersion": "IT 2026.005 v1.00",
+      "publishedAt": "2026-12-24",
+      "collectedAt": "2026-12-24",
+      "filename": "IT 2026.005 v.1.00 - Redutor de Compras Governamentais para CBS.xlsx",
+      "sheetName": "Planilha1",
+      "sizeBytes": 11199,
+      "sourceSha256": "fa085c32eead3827c1b46fb0676a954bffa5d3c43ad393ae2f1fc8007d7bde1e",
+      "datasetSha256": "193d617dca38cd96ddede1cb48440ab1d3e93e45d278ee7df4ebe203463fce24",
+      "recordCount": 1
     }
   ]
 };

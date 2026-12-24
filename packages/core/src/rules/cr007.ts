@@ -412,7 +412,8 @@ export interface Cr007Evaluation {
 
 /**
  * CR007 — Compara as alíquotas nominais (pIBSUF, pIBSMun e pCBS) com a lei e com a tabela oficial
- * de alíquotas da CBS (IT 2026.002). A divergência é erro nas notas de 2026 e aviso nas demais. O
+ * de alíquotas da CBS (IT 2026.002). A divergência é erro nas notas de 2026 e, na CBS, também de
+ * 01/03 a 31/12/2027, porque a tabela traz o número. Nas demais, é aviso. O
  * que não tem valor oficial a comparar gera um único aviso por nota.
  */
 export function evaluateCr007(nfe: ParsedNfe): Cr007Evaluation {

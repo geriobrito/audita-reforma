@@ -42,13 +42,28 @@ export const OFFICIAL_WORKBOOKS = [
     key: "cbsRateWorkbook",
     source: "Portal Nacional da NF-e — Informe Técnico 2026.002",
     sourceUrl:
-      "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=LRksVAMl7nQ=",
-    documentVersion: "IT 2026.002 v1.00",
-    publishedAt: "2026-05-12",
-    filename: "IT 2026.002 v.1.00 - Aliquotas da CBS.xlsx",
+      "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=bCVPiKuPsfA=",
+    documentVersion: "IT 2026.002 v2.00",
+    publishedAt: "2026-12-24",
+    filename: "IT 2026.002 v.2.00 - Aliquotas da CBS.xlsx",
     tables: {
       pCBS: {
-        id: "nfe-it-2026-002-v1.00-pcbs",
+        id: "nfe-it-2026-002-v2.00-pcbs",
+        sheetName: "Planilha1",
+      },
+    },
+  },
+  {
+    key: "govReductionWorkbook",
+    source: "Portal Nacional da NF-e — Informe Técnico 2026.005",
+    sourceUrl:
+      "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=mrOJwZZAufQ=",
+    documentVersion: "IT 2026.005 v1.00",
+    publishedAt: "2026-12-24",
+    filename: "IT 2026.005 v.1.00 - Redutor de Compras Governamentais para CBS.xlsx",
+    tables: {
+      pRedutor: {
+        id: "nfe-it-2026-005-v1.00-predutor",
         sheetName: "Planilha1",
       },
     },

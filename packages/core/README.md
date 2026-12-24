@@ -61,7 +61,7 @@ console.log(buildCr001LegalBasis().articles);
 | `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
 | `CR005` | IBS da UF e do Município: as mesmas conferências da `CR004` (`gDevTrib` proibido a partir de 03/08/2026) e recálculo de `vIBSUF` e `vIBSMun`, incluindo compra governamental. `vIBS` é conferido contra `vIBSUF + vIBSMun` declarados no item, menos `vCredPres` quando `indDeduzCredPres = 1` (rejeição 1150). |
 | `CR006` | Presença de `total/IBSCBSTot` quando algum item tem `IBSCBS` e totalizadores, inclusive o estorno de crédito, comparados à soma exata dos itens. Total ausente conta como zero; só `vBCIBSCBS` é opcional. Desde 14/12/2026, inclui o total do Simples Nacional (`gTribSN`, rejeições 1275, 1276, 1277 e 1284). |
-| `CR007` | Alíquotas nominais (`pIBSUF`, `pIBSMun` e `pCBS`) comparadas com a lei e com a tabela oficial de alíquotas da CBS. É erro nas notas de 2026 e aviso nas demais; veja a tabela abaixo. |
+| `CR007` | Alíquotas nominais (`pIBSUF`, `pIBSMun` e `pCBS`) comparadas com a lei e com a tabela oficial de alíquotas da CBS. É erro nas notas de 2026 e, na CBS, também de 01/03 a 31/12/2027. Nas demais, é aviso; veja a tabela abaixo. |
 
 Os valores recalculados têm tolerância de R$ 0,01. O `vIBS` do item e os totais da `CR006` são somas de valores declarados e são comparados sem tolerância.
 
@@ -106,13 +106,13 @@ A conferência usa o regime que a nota declara (`CRT` e `tpRegimeIBSCBS`) e não
 | 2025 | 0,1% + 0% (NT 2025.002) | 0,9% (NT 2025.002) | aviso |
 | 2026 | 0,1% + 0% (LC 214/2025, art. 343) | 0,9% (art. 346 e tabela do IT 2026.002) | **erro** |
 | 01/01 a 28/02/2027 | não conferida | não conferida | aviso único |
-| 01/03 a 31/12/2027 | 0,05% + 0,05% (art. 344) | 10,4%: referência de 10,5% da Resolução do Senado Federal nº 61/2026 menos 0,1 ponto percentual (art. 347) | aviso |
+| 01/03 a 31/12/2027 | 0,05% + 0,05% (art. 344) | 10,4%: referência de 10,5% da Resolução do Senado Federal nº 61/2026 menos 0,1 ponto percentual (art. 347), confirmados na tabela do IT 2026.002 v2.00 | aviso no IBS e **erro** na CBS |
 | 2028 | 0,05% + 0,05% (art. 344) | não conferida: aguarda resolução do Senado | aviso |
 | 2029 em diante | não conferida | não conferida | aviso único |
 
-A tabela oficial de alíquotas da CBS (IT 2026.002 v1.00) traz 2027 como "aguarda legislação". Quando ela trouxer o número, a divergência da CBS de 2027 passa a ser erro sem mudança na regra.
+Na CBS, a divergência é erro nos anos em que a tabela oficial (IT 2026.002) traz a alíquota em número: 2026 e, desde a v2.00, de 24/12/2026, também 2027.
 
-Mesmo em 2026, a divergência é aviso quando a nota é de homologação (`tpAmb` = 2), quando a NT dispensa a finalidade ou o regime dessa conferência (regras UB18-10, UB37-10 e UB56-10) ou quando a tabela oficial traz o `cClassTrib` como "Sem alíquota". Nos códigos de tributação regular, a alíquota do item deve ser zero.
+Mesmo nesses casos, a divergência é aviso quando a nota é de homologação (`tpAmb` = 2), quando a NT dispensa a finalidade ou o regime dessa conferência (regras UB18-10, UB37-10, UB56-10 e UB56-20) ou quando a tabela oficial traz o `cClassTrib` como "Sem alíquota". Nos códigos de tributação regular, a alíquota do item deve ser zero.
 
 **Compra governamental, de 01/03/2027 a 31/12/2028** (arts. 372 e 473; NT, regras UB18-20, UB37-20 e UB56-20):
 

@@ -13,7 +13,8 @@ export interface StatutoryRate {
   readonly act?: string;
   /**
    * true quando a divergência é erro: alíquota em número na lei para 2026 (IBS) ou na tabela
-   * oficial de alíquotas (CBS). A de 2027 em diante segue como aviso até a tabela confirmá-la.
+   * oficial de alíquotas (CBS). O IBS de 2027 em diante e o ano da CBS sem número na tabela seguem
+   * como aviso.
    */
   readonly isConfirmed: boolean;
 }

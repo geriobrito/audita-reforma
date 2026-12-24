@@ -11,7 +11,7 @@ export interface ValidityPeriod {
   readonly end: IsoDate | null;
 }
 
-export type OfficialTableName = "cst" | "cClassTrib" | "cCredPres" | "pCBS";
+export type OfficialTableName = "cst" | "cClassTrib" | "cCredPres" | "pCBS" | "pRedutor";
 
 export interface DataManifestEntry {
   readonly id: string;
@@ -63,6 +63,23 @@ export interface CbsRateEntry extends SourcedRecord {
   readonly rateBps: number | null;
   /** Texto oficial bruto da célula "Alíquota". */
   readonly rateText: string;
+  /** Texto oficial da coluna "Base Legal", ou null se a célula vier vazia. */
+  readonly legalBasis: string | null;
+  /** Coluna "Data de atualização", ou null se a célula vier vazia. */
+  readonly sourceUpdatedAt: IsoDate | null;
+  readonly validity: ValidityPeriod;
+}
+
+/** Linha da tabela oficial do redutor de compras governamentais da CBS (IT 2026.005), uma por ano. */
+export interface GovPurchaseReductionEntry extends SourcedRecord {
+  readonly year: number;
+  /** Redutor em pontos-base inteiros (3970 = 39,7%), ou null se a tabela não traz número. */
+  readonly reductionBps: number | null;
+  /** Texto oficial bruto da célula "Redutor para compras governamentais". */
+  readonly reductionText: string;
+  readonly legalBasis: string | null;
+  readonly sourceUpdatedAt: IsoDate | null;
+  /** O ano de início, até 31/12: o redutor é fixado por exercício (LC 214/2025, arts. 370 e 472). */
   readonly validity: ValidityPeriod;
 }
 

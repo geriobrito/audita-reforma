@@ -77,9 +77,10 @@ describe("links da base legal", () => {
     expect(linksOf("Tabela x (IT 2025.002 v1.80)")).toEqual([
       ["IT 2025.002 v1.80", `${PORTAL}twJ9haV4jgE=`],
     ]);
-    expect(linksOf("IT 2025.002 v1.70 e IT 2026.002 v1.00")).toEqual([
+    expect(linksOf("IT 2025.002 v1.70, IT 2026.002 v2.00 e IT 2026.005 v1.00")).toEqual([
       ["IT 2025.002 v1.70", `${PORTAL}2fJ9V18v0U8=`],
-      ["IT 2026.002 v1.00", `${PORTAL}LRksVAMl7nQ=`],
+      ["IT 2026.002 v2.00", `${PORTAL}bCVPiKuPsfA=`],
+      ["IT 2026.005 v1.00", `${PORTAL}mrOJwZZAufQ=`],
     ]);
     expect(linksOf("Ato Conjunto RFB/CGIBS nº 4/2026 e Ato Conjunto nº 7/2026")).toEqual([
       ["Ato Conjunto RFB/CGIBS nº 4/2026", `${PORTAL}esD6zF5PwcE=`],

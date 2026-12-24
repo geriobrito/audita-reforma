@@ -172,7 +172,7 @@ describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas
             <gIBSUF><pIBSUF>1.0000</pIBSUF><vIBSUF>1.00</vIBSUF></gIBSUF>
             <gIBSMun><pIBSMun>0.5000</pIBSMun><vIBSMun>0.50</vIBSMun></gIBSMun>
             <vIBS>1.20</vIBS>
-            <gCBS><pCBS>0.9000</pCBS><vCBS>0.90</vCBS></gCBS>
+            <gCBS><pCBS>10.4000</pCBS><vCBS>10.40</vCBS></gCBS>
           </gIBSCBS>
           <gCredPresOper>
             <vBCCredPres>100.00</vBCCredPres>
@@ -190,7 +190,7 @@ describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas
           <gIBSMun><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vIBSMun>0.50</vIBSMun></gIBSMun>
           <vIBS>1.20</vIBS><vCredPres>0.30</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus>
         </gIBS>
-        <gCBS><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vCBS>0.90</vCBS><vCredPres>0.00</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus></gCBS>
+        <gCBS><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vCBS>10.40</vCBS><vCredPres>0.00</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus></gCBS>
       </IBSCBSTot>
     </total>
   </infNFe>

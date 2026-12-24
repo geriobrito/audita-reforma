@@ -8,6 +8,7 @@ import {
   parseClassTribRows,
   parseCredPresRows,
   parseCstRows,
+  parseGovPurchaseReductionRows,
   sha256Buffer,
   sha256Canonical,
 } from "./parsers.mjs";
@@ -134,9 +135,11 @@ async function main() {
   const classTrib = await loadWorkbook("classTribWorkbook", options.fromDir);
   const credPresBook = await loadWorkbook("credPresWorkbook", options.fromDir);
   const cbsRateBook = await loadWorkbook("cbsRateWorkbook", options.fromDir);
+  const govReductionBook = await loadWorkbook("govReductionWorkbook", options.fromDir);
   const classTribSpec = classTrib.spec;
   const credPresSpec = credPresBook.spec;
   const cbsRateSpec = cbsRateBook.spec;
+  const govReductionSpec = govReductionBook.spec;
 
   const csts = parseCstRows(...readTable(classTrib, "cst"));
   const cstByCode = new Map(csts.map((entry) => [entry.code, entry]));
@@ -144,6 +147,7 @@ async function main() {
   const classTribs = parseClassTribRows(classTribRows, cstByCode, classTribId);
   const credPres = parseCredPresRows(...readTable(credPresBook, "cCredPres"));
   const cbsRates = parseCbsRateRows(...readTable(cbsRateBook, "pCBS"));
+  const govReductions = parseGovPurchaseReductionRows(...readTable(govReductionBook, "pRedutor"));
 
   const manifest = {
     schemaVersion: 2,
@@ -152,6 +156,7 @@ async function main() {
       buildManifestEntry(classTrib, "cClassTrib", classTribs, effectiveCollectedAt),
       buildManifestEntry(credPresBook, "cCredPres", credPres, effectiveCollectedAt),
       buildManifestEntry(cbsRateBook, "pCBS", cbsRates, effectiveCollectedAt),
+      buildManifestEntry(govReductionBook, "pRedutor", govReductions, effectiveCollectedAt),
     ],
   };
 
@@ -206,6 +211,16 @@ async function main() {
         cbsRates,
       ),
     ],
+    [
+      path.join(GENERATED_DIR, "gov-purchase-reductions.ts"),
+      renderGeneratedFile(
+        `Tabela do redutor de compras governamentais da CBS — ${govReductionSpec.documentVersion}`,
+        ['import type { GovPurchaseReductionEntry } from "../types.js";'],
+        "GOV_PURCHASE_REDUCTION_ENTRIES",
+        "readonly GovPurchaseReductionEntry[]",
+        govReductions,
+      ),
+    ],
   ]);
 
   if (options.verify) {
@@ -230,7 +245,7 @@ async function main() {
     }
 
     console.log(
-      `Verificação OK: ${csts.length} CSTs, ${classTribs.length} cClassTribs, ${credPres.length} cCredPres e ${cbsRates.length} anos de alíquota da CBS conferem byte a byte com as fontes oficiais.`,
+      `Verificação OK: ${csts.length} CSTs, ${classTribs.length} cClassTribs, ${credPres.length} cCredPres, ${cbsRates.length} anos de alíquota da CBS e ${govReductions.length} de redutor de compra governamental conferem byte a byte com as fontes oficiais.`,
     );
     return;
   }
@@ -241,9 +256,14 @@ async function main() {
   }
 
   console.log(
-    `Importação concluída: ${csts.length} CSTs, ${classTribs.length} cClassTribs (${classTribSpec.documentVersion}), ${credPres.length} cCredPres (${credPresSpec.documentVersion}) e ${cbsRates.length} anos de alíquota da CBS (${cbsRateSpec.documentVersion}).`,
+    `Importação concluída: ${csts.length} CSTs, ${classTribs.length} cClassTribs (${classTribSpec.documentVersion}), ${credPres.length} cCredPres (${credPresSpec.documentVersion}), ${cbsRates.length} anos de alíquota da CBS (${cbsRateSpec.documentVersion}) e ${govReductions.length} de redutor de compra governamental (${govReductionSpec.documentVersion}).`,
   );
-  for (const { spec, sourceSha256 } of [classTrib, credPresBook, cbsRateBook]) {
+  for (const { spec, sourceSha256 } of [
+    classTrib,
+    credPresBook,
+    cbsRateBook,
+    govReductionBook,
+  ]) {
     console.log(`  ${spec.filename} SHA-256: ${sourceSha256}`);
   }
 }

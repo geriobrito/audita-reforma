@@ -170,15 +170,17 @@ export function parseExcelFractionCellToBps(cell, context = "alíquota fixa") {
 const PENDING_RATE_TEXT = "aguarda legislação";
 
 /**
- * Tabela de alíquotas da CBS (colunas "Ano" e "Alíquota"). O ano que a tabela traz sem número
- * ("aguarda legislação") fica com `rateBps: null`; qualquer outro formato interrompe a importação.
+ * Tabelas da CBS com uma linha por ano (colunas A a D: ano, percentual, base legal e data de
+ * atualização). O ano que a tabela traz sem número ("aguarda legislação") fica com `bps: null`;
+ * qualquer outro formato interrompe a importação.
  */
-export function parseCbsRateRows(rows, sourceId) {
-  const headerIndex = rows.findIndex(
-    (row) => rawCell(row, "A").trim() === "Ano" && rawCell(row, "B").trim() === "Alíquota",
+function parseYearlyCbsRows(rows, { tableName, headers }) {
+  const columns = ["A", "B", "C", "D"];
+  const headerIndex = rows.findIndex((row) =>
+    columns.every((col, index) => rawCell(row, col).trim() === headers[index]),
   );
   if (headerIndex === -1) {
-    throw new Error('Cabeçalho "Ano | Alíquota" não encontrado na tabela de alíquotas da CBS.');
+    throw new Error(`Cabeçalho "${headers.join(" | ")}" não encontrado na ${tableName}.`);
   }
 
   const entries = [];
@@ -189,34 +191,77 @@ export function parseCbsRateRows(rows, sourceId) {
     }
     const year = rawCell(row, "A").trim();
     if (!/^20\d{2}$/.test(year)) {
-      throw new Error(`Ano inválido na tabela de alíquotas da CBS: "${year}"`);
+      throw new Error(`Ano inválido na ${tableName}: "${year}"`);
     }
-    const ctx = `alíquota da CBS de ${year}`;
-    if (filledColumns.some((col) => col !== "A" && col !== "B")) {
-      throw new Error(`Coluna inesperada na linha de ${ctx}.`);
+    const ctx = `${tableName}, ${year}`;
+    if (filledColumns.some((col) => !columns.includes(col))) {
+      throw new Error(`Coluna inesperada (${ctx}).`);
     }
     if (entries.some((entry) => entry.year === Number(year))) {
-      throw new Error(`Ano repetido na tabela de alíquotas da CBS: ${year}`);
+      throw new Error(`Ano repetido na ${tableName}: ${year}`);
     }
-    const rateText = preserveRequiredText(row, "B", ctx);
-    const rateBps = parseExcelFractionCellToBps(row.B, ctx);
-    if (rateBps === null && rateText.trim().toLowerCase() !== PENDING_RATE_TEXT) {
-      throw new Error(`Alíquota não reconhecida "${rateText}" (${ctx}).`);
+    const text = preserveRequiredText(row, "B", ctx);
+    const bps = parseExcelFractionCellToBps(row.B, ctx);
+    if (bps === null && text.trim().toLowerCase() !== PENDING_RATE_TEXT) {
+      throw new Error(`Percentual não reconhecido "${text}" (${ctx}).`);
     }
     entries.push({
       year: Number(year),
-      rateBps,
-      rateText,
+      bps,
+      text,
+      legalBasis: preserveOptionalText(row, "C"),
+      sourceUpdatedAt: parseExcelDate(rawCell(row, "D")),
       validity: { start: `${year}-01-01`, end: `${year}-12-31` },
-      sourceId,
     });
   }
 
   if (entries.length === 0) {
-    throw new Error("Tabela de alíquotas da CBS sem nenhum ano.");
+    throw new Error(`Nenhum ano na ${tableName}.`);
   }
   entries.sort((a, b) => a.year - b.year);
   return entries;
+}
+
+/** Tabela de alíquotas da CBS (IT 2026.002). */
+export function parseCbsRateRows(rows, sourceId) {
+  return parseYearlyCbsRows(rows, {
+    tableName: "tabela de alíquotas da CBS",
+    headers: [
+      "Ano",
+      "Alíquota a ser informada nos Documentos Fiscais",
+      "Base Legal",
+      "Data de atualização",
+    ],
+  }).map(({ year, bps, text, ...rest }) => ({
+    year,
+    rateBps: bps,
+    rateText: text,
+    ...rest,
+    sourceId,
+  }));
+}
+
+/**
+ * Tabela do redutor de compras governamentais da CBS (IT 2026.005). A planilha só traz o ano de
+ * início. A vigência termina no próprio ano porque o redutor é fixado por exercício (LC 214/2025,
+ * arts. 370 e 472): sem linha para o ano, não se usa a de outro.
+ */
+export function parseGovPurchaseReductionRows(rows, sourceId) {
+  return parseYearlyCbsRows(rows, {
+    tableName: "tabela do redutor de compras governamentais da CBS",
+    headers: [
+      "Data de início",
+      "Redutor para compras governamentais",
+      "Base legal",
+      "Data de atualização",
+    ],
+  }).map(({ year, bps, text, ...rest }) => ({
+    year,
+    reductionBps: bps,
+    reductionText: text,
+    ...rest,
+    sourceId,
+  }));
 }
 
 export function parseCstRows(rows, sourceId) {
