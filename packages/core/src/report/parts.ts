@@ -51,21 +51,43 @@ function buildBasisKey(ruleCode: RuleCode, basis: LegalBasis): string {
   ].join("\n");
 }
 
+/** Mesmo critério de buildBasisKey, sem montar o texto da chave. */
+function isSameBasis(a: LegalBasis, b: LegalBasis): boolean {
+  return (
+    a.articles.length === b.articles.length &&
+    a.articles.every((article, index) => article === b.articles[index]) &&
+    a.legislation === b.legislation &&
+    a.technicalNote === b.technicalNote &&
+    a.schemaProvenance.sha256 === b.schemaProvenance.sha256 &&
+    a.officialTable?.sourceId === b.officialTable?.sourceId &&
+    a.officialTable?.sourceSha256 === b.officialTable?.sourceSha256
+  );
+}
+
 /** Dá um código a cada fundamentação distinta, para o relatório trazer o texto uma única vez. */
 export function createLegalBasisRegistry(): LegalBasisRegistry {
   const entries = new Map<string, LegalBasisEntry>();
   const countByRule = new Map<RuleCode, number>();
+  /** Última de cada regra: os achados seguidos quase sempre repetem a fundamentação. */
+  const lastByRule = new Map<RuleCode, LegalBasisEntry>();
   return {
     register: (ruleCode, basis) => {
+      const last = lastByRule.get(ruleCode);
+      if (last && isSameBasis(last.basis, basis)) {
+        return last.id;
+      }
       const key = buildBasisKey(ruleCode, basis);
       const existing = entries.get(key);
       if (existing) {
+        lastByRule.set(ruleCode, existing);
         return existing.id;
       }
       const order = (countByRule.get(ruleCode) ?? 0) + 1;
       countByRule.set(ruleCode, order);
       const id = `${ruleCode}-${order}`;
-      entries.set(key, { id, basis, summary: formatLegalBasisSummary(basis) });
+      const entry = { id, basis, summary: formatLegalBasisSummary(basis) };
+      entries.set(key, entry);
+      lastByRule.set(ruleCode, entry);
       return id;
     },
     entries: () => [...entries.values()],
