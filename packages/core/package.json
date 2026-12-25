@@ -1,6 +1,6 @@
 {
   "name": "@audita-reforma/core",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Motor puro de conferência fiscal de NF-e (modelo 55) e NFS-e nacional para IBS e CBS da Reforma Tributária",
   "type": "module",
   "license": "MIT",
@@ -48,7 +48,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@audita-reforma/dados": "0.4.1"
+    "@audita-reforma/dados": "0.5.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

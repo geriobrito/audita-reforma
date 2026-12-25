@@ -6,6 +6,34 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 A seção "Para quem confere notas" abre cada versão e alimenta a página Novidades do site. Ela aceita só uma lista simples, com texto, **negrito** e `código`.
 
+## [0.5.0] — 2026-12-25
+
+### Para quem confere notas
+
+- **Divergências agrupadas por causa:** um problema que atinge vários campos agora aparece uma vez só. A falta da redução de alíquota, por exemplo, podia gerar cinco divergências soltas no IBS e na CBS. Agora é uma causa, com os cinco campos dentro dela.
+- **O que cada causa mostra:** o item da nota, a diferença em reais, quando ela entra na soma, e, em cada campo, o que se esperava, o que veio na nota, a base legal e o que fazer. Problemas sem relação conhecida ficam em causas separadas.
+- **"A regra aceita", no CST e no cClassTrib:** esse rótulo substitui "Esperado". A tabela oficial diz quais códigos são aceitos, mas não qual é o certo para a sua operação.
+- **O resultado das notas não muda:** as regras, os valores, a situação e o número de divergências são os mesmos da 0.4.1. Quem já conferiu com ela não precisa conferir de novo.
+- **Planilha CSV:** ganha a coluna `causa`, no fim. Linhas da mesma nota com o mesmo número são um problema só.
+
+### Mudanças incompatíveis
+
+Só para quem lê os relatórios em outro sistema. Nenhuma função ou tipo exportado pelos pacotes foi removido ou alterado.
+
+- **Relatório CSV**: ganha a coluna `causa`, no fim. As posições das outras não mudam, mas um sistema que exige número fixo de colunas precisa de ajuste.
+- **Relatório em texto da CLI**: as divergências passam a vir agrupadas por causa, com outro recuo, e o rótulo "Esperado" vira "A regra aceita" em CST e cClassTrib. Para ler o resultado por programa, use o JSON ou o CSV. Os códigos de saída não mudam.
+
+### Adicionado
+
+- **Achados por causa** no site, na CLI, no JSON e no CSV. Só se juntam ocorrências do mesmo item (na NFS-e, da mesma nota) com relação registrada, e cada uma aparece uma única vez.
+- **JSON do relatório**: `causes` em cada nota, com as posições dos achados e dos avisos e a parte da causa no impacto, e `expectedKind` em cada achado (`value` ou `criterion`). O `schemaVersion` continua 2.
+- **`@audita-reforma/core`**: `groupByCause()`, `getExpectedKind()`, `describeFindingComparison()` e `describeCauseImpact()`, com os tipos `FindingCause`, `InvoiceCauses`, `ExpectedKind` e `FindingComparison`.
+- **Registro único de regras**, interno: cada condição que gera erro ou aviso tem uma entrada com a fonte oficial, ou o motivo de não haver uma, e a vigência. Os testes conferem o registro contra o relatório. Nenhum achado, aviso ou texto mudou com ele. O passo a passo para incluir uma regra está em `docs/registro-de-regras.md`.
+
+### Alterado
+
+- **Detalhe da nota no site**: a lista de causas vem antes dos cartões de IBS e CBS. Os cartões mantêm a situação, os valores e os avisos próprios e apontam para a lista, sem repetir as divergências.
+
 ## [0.4.1] — 2026-12-24
 
 ### Para quem confere notas
