@@ -4,6 +4,7 @@ import {
   describeBatchImpact,
   describeCauseImpact,
   describeFindingComparison,
+  describeRejection,
   groupByCause,
   isOtherDocumentError,
   joinInParts,
@@ -67,6 +68,9 @@ function* generateCauseLines(
     const { expectedLabel, expected, found, difference } = describeFindingComparison(finding);
     yield `      - [${finding.ruleCode}] Campo: ${finding.field}`;
     yield `        Mensagem: ${finding.message}`;
+    if (finding.rejection !== undefined) {
+      yield `        Rejeição prevista: ${describeRejection(finding.rejection)}`;
+    }
     yield `        ${expectedLabel}: ${expected} | Encontrado: ${found} | Diferença: ${difference}`;
     yield `        O que fazer: ${finding.action}`;
     yield `        Fundamentação: ${registry.register(finding.ruleCode, finding.legalBasis)}`;
