@@ -12,6 +12,7 @@ const HOSTS = [
   "normasinternet2.receita.fazenda.gov.br",
   "legis.senado.leg.br",
   "www.gov.br",
+  "www.cgibs.gov.br",
 ];
 
 describe("registro: fontes oficiais", () => {

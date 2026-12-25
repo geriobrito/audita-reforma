@@ -112,7 +112,7 @@ describe("Simples Nacional — grupos por regime declarado, desde 01/03/2027", (
     expect(finding?.message).toContain("A nota declara Simples Nacional sem regime regular");
     expect(finding?.message).not.toContain("Seria rejeitada");
     const basis = finding?.legalBasis.articles.join(" ") ?? "";
-    expect(basis).toContain("Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II");
+    expect(basis).toContain("Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º (redação do Ato Conjunto RFB/CGIBS nº 27/2026");
     expect(basis).toContain("Resolução CGSN nº 140/2018, art. 59, § 4º");
     expect(finding?.legalBasis.technicalNote).toBe("NT 2026.005 v1.01, item 2.3");
 
@@ -223,6 +223,15 @@ describe("Simples Nacional — datas em lados diferentes de 01/03/2027", () => {
     const missing = auditNfeXml(xml.replace(/<IBSCBS>.*<\/IBSCBS>/, ""));
     expect(summarize(missing)).toEqual(["~IBSCBS"]);
     expect(missing.notices[0]?.message).toContain("fato gerador");
+  });
+
+  it("no regime regular, não diz que 01/03/2027 é o início da obrigação", () => {
+    const options = { issuedAt: at("2027-03-01"), ide: moved("2027-02-28") };
+    const messageOf = (emit: string) =>
+      audit(emit, FULL, options).notices.find(({ group }) => group === "dhEmi")?.message;
+    expect(messageOf(HYBRID)).toContain("a partir de quando a exigência é certa");
+    expect(messageOf(HYBRID)).not.toContain("início da obrigação");
+    expect(messageOf(PURE)).toContain("início da obrigação da NF-e do Simples Nacional");
   });
 
   it("vale também para gIBSCBSMono do optante", () => {

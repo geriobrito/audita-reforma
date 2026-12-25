@@ -53,7 +53,7 @@ export function buildCr001LegalBasis(
   const articles = [
     "LC 214/2025, art. 60, caput, §§ 2º, 3º e 6º",
     "LC 214/2025, art. 341-G, IV e XIII (incluído pela LC 227/2026, art. 174)",
-    "Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, I e §§ 1º a 4º (§ 1º com redação do Ato Conjunto RFB/CGIBS nº 7/2026)",
+    "Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, I e §§ 1º a 4º (§ 1º com redação do Ato Conjunto RFB/CGIBS nº 27/2026)",
   ];
   if (issuedAt === undefined || isInPeriod("testYear", issuedAt)) {
     articles.push(
@@ -89,7 +89,7 @@ export function buildSimplesGroupLegalBasis(): LegalBasis {
     legislation: LC_CONSOLIDATED,
     articles: [
       "LC 214/2025, art. 60, §§ 3º e 6º (forma, conteúdo e idoneidade do documento fiscal eletrônico)",
-      "Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II (redação do Ato Conjunto RFB/CGIBS nº 7/2026: NF-e do optante pelo Simples Nacional desde 01/03/2027)",
+      "Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º (redação do Ato Conjunto RFB/CGIBS nº 27/2026: NF-e do optante pelo Simples Nacional sem regime regular de IBS e CBS desde 01/03/2027)",
       "Resolução CGSN nº 140/2018, art. 59, § 4º (a nota do optante informa os percentuais e os valores do crédito de IBS e CBS)",
       "LC 123/2006, art. 23, § 2º (a nota do optante informa a alíquota do crédito)",
     ],

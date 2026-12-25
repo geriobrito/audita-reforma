@@ -30,6 +30,18 @@ const BANKING_ITEM = "15";
 const INTERMEDIATION_ITEM = "10";
 /** Item 99 da lista nacional: operações fora da lista da LC 116/2003. */
 const UNLISTED_ITEM = "99";
+/**
+ * Subitens do item 99 com data certa (NT 007 da NFS-e): 99.02 é a alínea "e" (bens imateriais), e 99.04,
+ * a "g" (locação de bens móveis). Imóveis (99.03) e condomínio (99.05) ficam fora da conferência, em
+ * scope.ts.
+ */
+const POSTPONED_UNLISTED_SUBITEMS: ReadonlySet<string> = new Set(["9902", "9904"]);
+/**
+ * O 99.01 é o código residual, da alínea "h". Como o Anexo B em produção ainda não lista os outros, ele
+ * pode trazer também operação das alíneas "e" a "g": o aviso cita as duas datas.
+ */
+const UNLISTED_START =
+  "só começa em 2027: em 01/03/2027 para bens imateriais, locações e condomínio (Ato Conjunto RFB/CGIBS nº 27/2026) e em 01/01/2027 para os demais serviços (Ato Conjunto RFB/CGIBS nº 7/2026)";
 
 /** Por que a exigência do destaque é incerta; null quando ela é certa. A primeira condição decide. */
 function findUncertainty(nfse: ParsedNfse): NfseNoticeReason | null {
@@ -69,8 +81,7 @@ function findUncertainty(nfse: ParsedNfse): NfseNoticeReason | null {
   if (item === UNLISTED_ITEM) {
     return {
       id: "laterService",
-      reason:
-        "a operação está fora da lista da LC 116/2003, e a obrigação dela só começa em 01/01/2027 (Ato Conjunto RFB/CGIBS nº 7/2026)",
+      reason: `a operação está fora da lista da LC 116/2003, e a obrigação dela ${POSTPONED_UNLISTED_SUBITEMS.has(subitem) ? "só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 27/2026)" : UNLISTED_START}`,
       action: NFSE_NOTICE_ACTIONS.laterService,
     };
   }

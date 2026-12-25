@@ -622,8 +622,8 @@ describe("robô da NFS-e: estado registrado e workflow", () => {
 
   const registry = parseRegistry(fs.readFileSync(REGISTRY_PATH, "utf8"));
 
-  it("lê de docs/fontes-nfse.md os 23 documentos, as 4 releases e os 5 comunicados", () => {
-    expect(registry.documents).toHaveLength(23);
+  it("lê de docs/fontes-nfse.md os 24 documentos, as 4 releases e os 5 comunicados", () => {
+    expect(registry.documents).toHaveLength(24);
     expect(registry.releases.map(({ release }) => release)).toEqual([1, 2, 3, 4]);
     expect(registry.notices).toHaveLength(5);
   });

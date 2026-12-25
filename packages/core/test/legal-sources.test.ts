@@ -89,6 +89,12 @@ describe("links da base legal", () => {
     expect(linksOf("Ato Conjunto RFB/CGIBS nº 12/2026, arts. 36 a 38")).toEqual([
       ["Ato Conjunto RFB/CGIBS nº 12/2026", `${PORTAL}twppWb2SCpo=`],
     ]);
+    expect(linksOf("Ato Conjunto RFB/CGIBS nº 27/2026")).toEqual([
+      [
+        "Ato Conjunto RFB/CGIBS nº 27/2026",
+        "https://www.cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf",
+      ],
+    ]);
     expect(linksOf("subitem 1.03 da LC 116/2003 (incluído pela LC 227/2026, art. 174)")).toEqual([
       ["LC 116/2003", "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm"],
       ["LC 227/2026", "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm#art174"],

@@ -91,6 +91,7 @@ A conferência usa o regime que a nota declara (`CRT` e `tpRegimeIBSCBS`) e não
 | `cAtivSN` ausente, fora da lista oficial ou informado no regime normal | aviso | 01/03/2027 |
 | `cClassTrib` incompatível com o Simples (`tpRBSN` 9 na tabela oficial) | aviso | 01/03/2027 (em janeiro e fevereiro de 2027, não conferido) |
 | Base de cálculo e opção do híbrido (`CRT` 1 ou 2 com `tpRegimeIBSCBS` 1) | aviso | 01/01/2027 |
+| Falta de `IBSCBS` na nota do híbrido (`CR001`): o adiamento do Simples não o cita, e o efeito do acordo do STF não está esclarecido | aviso; **erro** desde 01/03/2027 | 01/01/2027 |
 | `IBSCBS` em nota de MEI (`CRT` 4) | aviso | 30/10/2026 |
 
 - **Percentuais e valores de `gTribSN`** não são recalculados: dependem da receita dos últimos 12 meses, que a nota não traz. Toda nota com o grupo recebe aviso.

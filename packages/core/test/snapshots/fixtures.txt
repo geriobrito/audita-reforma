@@ -2,18 +2,18 @@ nfe-aliquota-nominal-divergente.xml | 28b571fe599b | CR007 IBSCBS.gIBSCBS.gCBS.p
 nfe-calendario-compra-governamental-marco-2027.xml | 88db37341a3f | ~gTribCompraGov
 nfe-calendario-compra-governamental-redutor-divergente.xml | ae94d61e6fcf | ~gTribCompraGov, ~pRedutor
 nfe-calendario-importacao-janeiro-2027.xml | 0b1ce0da3038 | ~IBSCBS
-nfe-calendario-importacao-marco-2027.xml | 5c85bd602b2e | CR001 IBSCBS
-nfe-calendario-monofasica-marco-2027.xml | 35dcb4c24d3a | CR001 IBSCBS.gIBSCBSMono
+nfe-calendario-importacao-marco-2027.xml | 5caa53c2a447 | CR001 IBSCBS
+nfe-calendario-monofasica-marco-2027.xml | 278155047da6 | CR001 IBSCBS.gIBSCBSMono
 nfe-calendario-tributada-janeiro-2027.xml | 2b5075d2b04a | ~pCBS
 nfe-calendario-tributada-marco-2027.xml | bc3993366530 | ok
 nfe-compra-governamental-com-reducao.xml | d5155fbc76f2 | ~gTribCompraGov
 nfe-compra-governamental-reducao-zerada.xml | a465a045999b | CR004 IBSCBS.gIBSCBS.gCBS.gRed.pRedAliq, CR004 IBSCBS.gIBSCBS.gCBS.vCBS, CR005 IBSCBS.gIBSCBS.gIBSUF.gRed.pRedAliq, CR005 IBSCBS.gIBSCBS.gIBSUF.vIBSUF, CR005 IBSCBS.gIBSCBS.gIBSMun.gRed.pRedAliq, ~gTribCompraGov
 nfe-compra-governamental-sem-reducao.xml | cdbd40fb6443 | ~gTribCompraGov
 nfe-cr001-ajuste-com-ibscbs.xml | 6edf03e53d6c | CR001 IBSCBS
-nfe-cr001-ajuste-competencia-sem-grupo.xml | 750657dd4ce0 | CR001 IBSCBS.gAjusteCompet
+nfe-cr001-ajuste-competencia-sem-grupo.xml | a0537a865467 | CR001 IBSCBS.gAjusteCompet
 nfe-cr001-ajuste-sem-ibscbs.xml | 2b7f13a96386 | ok
 nfe-cr001-combustivel-sem-ibscbs.xml | 7669a352d10f | ~IBSCBS
-nfe-cr001-credito-presumido-zfm-sem-grupo.xml | 5f4c5d80721c | CR001 IBSCBS.gCredPresIBSZFM
+nfe-cr001-credito-presumido-zfm-sem-grupo.xml | abcc083d1508 | CR001 IBSCBS.gCredPresIBSZFM
 nfe-cr001-devolucao-sem-gibscbs.xml | 042f29b18c37 | ~gIBSCBS
 nfe-cr001-emissao-2025-sem-ibscbs.xml | adca4af43d7a | ok
 nfe-cr001-importacao-sem-ibscbs.xml | 237ec1124897 | ~IBSCBS
@@ -21,12 +21,12 @@ nfe-cr001-mei-com-ibscbs.xml | a11713ce575d | ~IBSCBS
 nfe-cr001-mei-devolucao-com-ibscbs.xml | 1b4895f343f6 | ~IBSCBS
 nfe-cr001-mei-sem-ibscbs.xml | 908eba03cc9a | ok
 nfe-cr001-monofasica-sem-grupo.xml | cb0265e975a0 | ~gIBSCBSMono
-nfe-cr001-nao-tributada-com-gibscbs.xml | 3f4c8104e61d | CR001 IBSCBS.gIBSCBS
-nfe-cr001-sem-ibscbs.xml | e457403178c7 | CR001 IBSCBS
+nfe-cr001-nao-tributada-com-gibscbs.xml | deb14f0f4d16 | CR001 IBSCBS.gIBSCBS
+nfe-cr001-sem-ibscbs.xml | 23a1917242d7 | CR001 IBSCBS
 nfe-cr001-simples-2026-sem-ibscbs.xml | 5e21a779f917 | ok
-nfe-cr001-simples-2027-sem-gibscbs.xml | 2b4777384f96 | CR001 IBSCBS.gTribSN, ~cAtivSN
-nfe-cr001-transferencia-credito-sem-grupo.xml | 4cf01ea07642 | CR001 IBSCBS.gTransfCred
-nfe-cr001-tributacao-regular-sem-grupo.xml | 251196e09306 | CR001 IBSCBS.gIBSCBS.gTribRegular
+nfe-cr001-simples-2027-sem-gibscbs.xml | 853727cc0ddb | CR001 IBSCBS.gTribSN, ~cAtivSN
+nfe-cr001-transferencia-credito-sem-grupo.xml | 63606c8ee153 | CR001 IBSCBS.gTransfCred
+nfe-cr001-tributacao-regular-sem-grupo.xml | 980d786da81c | CR001 IBSCBS.gIBSCBS.gTribRegular
 nfe-cr002-cst-invalido.xml | a01f9c3276bb | CR002 IBSCBS.CST, CR003 IBSCBS.cClassTrib
 nfe-cr003-cclasstrib-incompativel.xml | 276c208a8ccc | CR003 IBSCBS.cClassTrib, CR003 IBSCBS.cClassTrib
 nfe-cr003-modelo-nao-permitido.xml | 48995a37513e | CR003 IBSCBS.cClassTrib
@@ -54,12 +54,12 @@ nfe-reducao-ausente.xml | c05172c1298d | CR004 IBSCBS.gIBSCBS.gCBS.gRed, CR004 I
 nfe-reducao-base-informada.xml | 0fcd7cde89d3 | ~gRedBC
 nfe-reducao-divergente.xml | aeb3b3f4df6b | CR004 IBSCBS.gIBSCBS.gCBS.gRed.pRedAliq, CR004 IBSCBS.gIBSCBS.gCBS.vCBS, CR005 IBSCBS.gIBSCBS.gIBSUF.gRed.pRedAliq, CR005 IBSCBS.gIBSCBS.gIBSUF.vIBSUF, CR005 IBSCBS.gIBSCBS.gIBSMun.gRed.pRedAliq
 nfe-reducao-indevida.xml | a129c5ae1751 | CR004 IBSCBS.gIBSCBS.gCBS.gRed, CR004 IBSCBS.gIBSCBS.gCBS.vCBS, CR005 IBSCBS.gIBSCBS.gIBSUF.gRed, CR005 IBSCBS.gIBSCBS.gIBSUF.vIBSUF, CR005 IBSCBS.gIBSCBS.gIBSMun.gRed
-nfe-simples-datas-em-conflito.xml | ce1b29b8c9e9 | ~dhEmi
+nfe-simples-datas-em-conflito.xml | 2a45362bb64a | ~dhEmi
 nfe-simples-excesso-sublimite-cbs-cheia.xml | 928733d52897 | ~gTribSN, ~pCBS
 nfe-simples-excesso-sublimite.xml | d328b7c58d8e | ~gTribSN
 nfe-simples-hibrido.xml | 71146c12db63 | ~vBC
 nfe-simples-pendente-sem-gtribsn.xml | 78915170076a | ~gTribSN
-nfe-simples-puro-com-regime-regular.xml | 031480de9133 | CR001 IBSCBS.gTribSN, ~gIBSCBS
+nfe-simples-puro-com-regime-regular.xml | d23e76e40fec | CR001 IBSCBS.gTribSN, ~gIBSCBS
 nfe-simples-puro.xml | da26cf902e52 | ~gTribSN
 nfe-simples-total-divergente.xml | 382e5fe2ad94 | CR006 IBSCBSTot.gTribSN.vIBSSN, CR006 IBSCBSTot.gTribSN.vCBSSN, ~gTribSN
 nfe-valida.xml | 948eae45aebd | ok
@@ -67,7 +67,7 @@ nfse-ajuste-de-base.xml | db6b82ff82af | ~vBC
 nfse-avulsa.xml | cfd37f5a60f3 | ~cStat
 nfse-competencia-2027.xml | a71cab7ceb39 | ~dCompet
 nfse-compra-governamental.xml | d4215e8b1c38 | ~tpEnteGov
-nfse-cr101-sem-destaque.xml | ae62feb1264a | CR101 IBSCBS
+nfse-cr101-sem-destaque.xml | 2ec33cc64c41 | CR101 IBSCBS
 nfse-cr102-cst-inexistente.xml | 7a234702db38 | CR102 IBSCBS.CST, CR103 IBSCBS.cClassTrib
 nfse-cr103-nao-permitido-na-nfse.xml | 6f5f44b5a8ef | CR103 IBSCBS.cClassTrib
 nfse-cr104-cbs-divergente.xml | afcc68475f44 | CR104 IBSCBS.totCIBS.gCBS.vCBS
@@ -93,5 +93,5 @@ nfse-transcrita.xml | 5573d6dea220 | ~tpEmis
 nfse-tributacao-regular.xml | c15e26d949d4 | ~gTribRegular
 nfse-valida-1.01.xml | ffaca07a822f | ok
 nfse-valida-1.02.xml | 9235cf392822 | ok
-lote em JSON | f8497c93e38c
-lote em CSV | 4cf46dc4574a
+lote em JSON | dcb48ccc9dc1
+lote em CSV | ec94b7def33d

@@ -6,6 +6,21 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 A seção "Para quem confere notas" abre cada versão e alimenta a página Novidades do site. Ela aceita só uma lista simples, com texto, **negrito** e `código`.
 
+## [Não publicado]
+
+### Para quem confere notas
+
+- **Novo adiamento da emissão:** o Ato Conjunto RFB/CGIBS nº 27, de 22/12/2026, passou para 01/03/2027 o início do destaque na NFS-e de bens imateriais, condomínio e locações. Na falta do destaque, os avisos de bens imateriais e de locação de bens móveis já mostram a nova data.
+- **Simples Nacional:** a nota de quem não optou pelo regime regular de IBS e CBS só é exigida com o destaque desde 01/03/2027. Na NF-e, a data já era essa. Mudou a base legal citada.
+- **Simples com regime regular de IBS e CBS:** o adiamento não cita essas empresas. A NF-e delas sem o grupo `IBSCBS`, emitida em janeiro ou fevereiro de 2027, agora recebe um aviso, porque nenhum ato esclarece se o grupo já é exigido. Antes, a nota passava sem apontamento.
+
+### Alterado
+
+- **CR001**: falta de `IBSCBS` com `CRT` 1 ou 2 e `tpRegimeIBSCBS` 1, de 01/01 a 28/02/2027, gera aviso `NOT_CHECKED`. Os avisos da tributação monofásica, do `cClassTrib` e das datas em conflito não citam mais o adiamento do Simples para essas notas.
+- **CR101**: nos códigos 99.02 e 99.04, o aviso cita 01/03/2027. No 99.01, que é residual, cita as duas datas: 01/03/2027 e 01/01/2027.
+- **Base legal**: a CR001 e a CR101 citam o Ato Conjunto RFB/CGIBS nº 27/2026, com link para o arquivo oficial do CGIBS. `OFFICIAL_SOURCE_HOSTS` passa a incluir `www.cgibs.gov.br`.
+- **Documentação**: calendário e proveniência atualizados em `docs/fontes-nfse.md` e `docs/fontes-simples.md`.
+
 ## [0.5.0] — 2026-12-25
 
 ### Para quem confere notas

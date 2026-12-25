@@ -76,6 +76,7 @@ export const NFE_NOTICE_SCENARIOS: ScenarioFile<NfeNoticeId> = {
   "CR001.foreignCfop": nfeWithoutGroup({ cfop: "3102" }),
   "CR001.postponedInvalidCfop": nfeWithoutGroup({ cfop: "9999" }),
   "CR001.postponedForeignCfop": nfeWithoutGroup({ cfop: "3102" }),
+  "CR001.hybridPostponed": nfeWithoutGroup({ emit: HYBRID }),
   "CR001.mirroredGroup": nfe({ ...TAXED, ide: purpose("4") }),
   "CR001.simplesWithoutRegime": nfe({ ...TAXED, emit: PURE }),
   "CR001.optionalIn2025": nfe(TAXED),

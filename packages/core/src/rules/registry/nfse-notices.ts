@@ -210,7 +210,10 @@ const REQUIREMENT_NOTICES = {
   "NFSE.laterService": uncertainRequirement({
     title: "Falta do destaque em serviço com obrigação a partir de 2027",
     requiredContext: ["cTribNac"],
-    sources: [from("jointAct7", 'nova redação do art. 1º, III, "b", "c" e "e" a "h", do Ato nº 4')],
+    sources: [
+      from("jointAct7", 'nova redação do art. 1º, III, "b", "c" e "h", do Ato nº 4'),
+      from("jointAct27", 'nova redação do art. 1º, III, "e" a "g", do Ato nº 4'),
+    ],
     action: "laterService",
   }),
   "NFSE.specificRegime": uncertainRequirement({

@@ -26,6 +26,7 @@ export const OFFICIAL_SOURCE_HOSTS: readonly string[] = [
   "www.nfe.fazenda.gov.br",
   "legis.senado.leg.br",
   "www.gov.br",
+  "www.cgibs.gov.br",
 ];
 
 /** Página que lista cada documento da NFS-e citado. Os arquivos não viram link. */
@@ -69,11 +70,15 @@ const LETTERED_ARTICLE_ANCHORS: ReadonlySet<string> = new Set([
 const TECHNICAL_NOTES: Readonly<Record<string, { readonly version: string; readonly url: string }>> =
   { "2025.002": SOURCES.nt2025002, "2026.005": SOURCES.nt2026005 };
 
-/** Atos Conjuntos RFB/CGIBS de 2026, na publicação do DOU que o Portal da NF-e distribui. */
+/**
+ * Atos Conjuntos RFB/CGIBS de 2026, na publicação do DOU que o Portal da NF-e distribui. O nº 27 ainda
+ * não está lá e aponta para o arquivo do CGIBS.
+ */
 const JOINT_ACTS: Readonly<Record<string, string>> = {
   "4": SOURCES.jointAct4.url,
   "7": SOURCES.jointAct7.url,
   "12": SOURCES.jointAct12.url,
+  "27": SOURCES.jointAct27.url,
 };
 
 const ARTICLE = String.raw`\d{1,3}[º°]?(?:-[A-Z])?(?![\dA-Za-z]|-[A-Za-z])`;

@@ -1,14 +1,16 @@
 # NFS-e nacional: levantamento de fontes
 
-Situação em 22/12/2026. Este documento só levanta fontes. Nenhuma regra foi implementada.
+Situação em 22/12/2026. Este documento só levanta fontes.
+
+**Atualização de 25/12/2026:** o Ato Conjunto RFB/CGIBS nº 27, de 22/12/2026, adiou para 01/03/2027 parte das datas de início da emissão. Mudaram as seções 1, 4, 6, 7 e 8. O restante segue como em 22/12/2026.
 
 ## 1. Conclusões
 
 1. Há fonte oficial para conferir a NFS-e do regime regular emitida a partir de 01/01/2026: alíquotas, CST, cClassTrib, base e valores.
-2. O destaque é exigido desde **01/10/2026** para os serviços da lista da LC 116/2003 em geral. Os demais casos começam em 01/01/2027 ou 01/03/2027 (seção 4).
+2. O destaque é exigido desde **01/10/2026** para os serviços da lista da LC 116/2003 em geral. Quase todos os demais casos começam em 01/03/2027. Só os "outros serviços" da alínea "h" continuam em 01/01/2027 (seção 4).
 3. Para o Simples Nacional, a conferência de valores não tem base suficiente: o leiaute em produção não tem campo para o IBS e a CBS apurados pelo Simples.
 4. Há dois leiautes em produção ao mesmo tempo, 1.01 e 1.02, com campos em lugares diferentes. É preciso ler os dois.
-5. O acordo do STF adia a cobrança e as alíquotas de 2027 para 01/03/2027. Ele não trata das datas de emissão da NFS-e, e nenhum ato oficial localizado esclarece esse ponto.
+5. O acordo do STF adia a cobrança e as alíquotas de 2027 para 01/03/2027. Ele não trata das datas de emissão da NFS-e. O Ato Conjunto nº 27/2026 mudou parte delas, mas não cita o acordo.
 
 ## 2. Base legal
 
@@ -81,18 +83,31 @@ No 1.02, a regra E0855 rejeita a nota sem IBS/CBS com competência a partir de 0
 
 ## 4. Calendário
 
-Fonte: Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III e § 1º, na redação do Ato Conjunto nº 7/2026. As datas valem para fatos geradores a partir delas.
+Fonte: Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III e § 1º, na redação dos Atos Conjuntos nº 7/2026 e nº 27/2026. As datas valem para fatos geradores a partir delas.
 
-| Alínea | Operação | Regime regular | Simples Nacional |
-|---|---|---|---|
-| a | Plataformas digitais e serviços que intermedeiam | 01/03/2027 | 01/03/2027 |
-| b | Subitens 1.03, 1.05 e 1.09 da LC 116 | 01/03/2027 | 01/03/2027 |
-| c | Subitem 16.01 (transporte municipal) | 01/03/2027 | 01/03/2027 |
-| d | Demais serviços da lista da LC 116 | **01/10/2026** | 01/01/2027 |
-| e | Bens imateriais fora da lista e sem ICMS | 01/01/2027 | 01/01/2027 |
-| f | Taxas e outras receitas de condomínio | 01/01/2027 | 01/01/2027 |
-| g | Locação de bens móveis e imóveis, cessão e arrendamento | 01/01/2027 | 01/01/2027 |
-| h | Outros serviços | 01/01/2027 | 01/01/2027 |
+| Alínea | Operação | Regime regular | Simples sem regime regular | Redação |
+|---|---|---|---|---|
+| a | Plataformas digitais e serviços que intermedeiam | 01/03/2027 | 01/03/2027 | Ato nº 7 |
+| b | Subitens 1.03, 1.05 e 1.09 da LC 116 | 01/03/2027 | 01/03/2027 | Ato nº 7 |
+| c | Subitem 16.01 (transporte municipal) | 01/03/2027 | 01/03/2027 | Ato nº 7 |
+| d | Demais serviços da lista da LC 116 | **01/10/2026** | **01/03/2027** | Ato nº 4 |
+| e | Bens imateriais fora da lista e sem ICMS | **01/03/2027** | **01/03/2027** | Ato nº 27 |
+| f | Taxas e outras receitas de condomínio | **01/03/2027** | **01/03/2027** | Ato nº 27 |
+| g | Locação de bens móveis; locação, cessão onerosa e arrendamento de imóveis | **01/03/2027** | **01/03/2027** | Ato nº 27 |
+| h | Outros serviços | 01/01/2027 | **01/03/2027** | Ato nº 7 |
+
+A coluna "Redação" vale para o regime regular. No Simples, a data vem do § 1º, na redação do Ato nº 27.
+
+### O que o Ato Conjunto nº 27/2026 mudou
+
+- **Publicação e vigência:** Diário Oficial da União de 23/12/2026, edição 241-C, Seção 1 - Extra C, página 4, e site do CGIBS no mesmo dia. Vigora desde a publicação (art. 2º).
+- **Alíneas "e", "f" e "g":** de 01/01/2027 para 01/03/2027.
+- **Alínea "h":** não foi citada. Continua em 01/01/2027, na redação do Ato nº 7.
+- **Simples (§ 1º):** o adiamento para 01/03/2027 alcança os optantes "não optantes pelo regime regular da CBS e do IBS", em todos os documentos do artigo. O texto novo não traz mais os incisos I e II do Ato nº 7, que separavam 01/01/2027 e 01/03/2027.
+- **Simples com regime regular:** saiu do § 1º. Pelo texto, segue a coluna do regime regular desde que a opção produza efeito, a partir de 01/01/2027. Nenhum ato diz como o acordo do STF se aplica a ele em janeiro e fevereiro de 2027.
+- **MEI:** não é citado.
+
+O item 99 da lista nacional separa parte dessas alíneas: 99.02 (bens imateriais), 99.03 (imóveis), 99.04 (bens móveis) e 99.05 (condomínio). O 99.01 é residual (NT 007, item 3.a). O Anexo B em produção, porém, só lista o 99.01.01. Por isso, uma nota com 99.01 não prova que a operação é da alínea "h".
 
 ### Efeito do acordo do STF (ADIs 8.053 e 8.071)
 
@@ -107,7 +122,7 @@ O acordo foi homologado em 21/12/2026, com eficácia imediata, e o referendo do 
 **Leitura proposta, a confirmar:**
 
 - Em janeiro e fevereiro de 2027, o regime regular segue com IBS 0,1% estadual e CBS 0,9%, como já é feito na NF-e.
-- As datas de 01/01/2027 do Ato nº 7 continuam escritas, mas não se sabe se serão exigidas antes de março.
+- A data de 01/01/2027 continua escrita só para a alínea "h" no regime regular. Não se sabe se será exigida antes de março.
 - O leiaute muda duas fórmulas em 01/01/2027: a da base deixa de descontar PIS e COFINS, e a do total passa a somar IBS e CBS. Pelo acordo, isso deveria ocorrer só em 01/03/2027. No caso da base, a LC 214 mantém a exclusão até 2032.
 
 ## 5. O que dá para conferir com fonte
@@ -116,7 +131,7 @@ Vale para nota do **regime regular** (`opSimpNac` = 1), nos leiautes 1.01 e 1.02
 
 | Conferência | Fonte | Cuidado |
 |---|---|---|
-| Falta do grupo IBSCBS desde 01/10/2026, serviço da alínea "d" | Atos nº 4 e nº 7; art. 60 da LC 214 | Excluir os subitens 1.03, 1.05, 1.09 e 16.01. Plataforma digital não é identificável com segurança no arquivo. |
+| Falta do grupo IBSCBS desde 01/10/2026, serviço da alínea "d" | Atos nº 4, nº 7 e nº 27; art. 60 da LC 214 | Excluir os subitens 1.03, 1.05, 1.09 e 16.01. Plataforma digital não é identificável com segurança no arquivo. |
 | CST e cClassTrib existem, combinam e estão vigentes | IT 2025.002, já em `packages/dados` | Usar `dCompet`. |
 | cClassTrib permitido na NFS-e | IT 2025.002, coluna da NFS-e (73 dos 182 códigos) | Dois códigos divergem do Anexo VIII (seção 7, item 7). |
 | Alíquotas de 2026: 0,10 / 0,00 / 0,90 | LC 214, arts. 343 e 346 | Estender até 28/02/2027 conforme o acordo. |
@@ -139,7 +154,7 @@ Também há fonte para dois avisos fora do cálculo:
 |---|---|
 | Valores de ME/EPP do Simples | O leiaute em produção não tem o grupo do Simples (`gTribSN`), e o optante pelo regime regular não é identificável com segurança. |
 | MEI | Recolhe valor fixo mensal. Não há fonte que diga como destacar por nota. |
-| Falta do grupo em operação com início em 01/01/2027, em janeiro e fevereiro de 2027 | Efeito do acordo do STF sobre a emissão não esclarecido. |
+| Falta do grupo em janeiro e fevereiro de 2027, na alínea "h" ou no Simples com regime regular | Efeito do acordo do STF sobre a emissão não esclarecido. |
 | Base com ajustes, repasses ou reembolsos | Depende de documentos de terceiros (Ato nº 12, arts. 36 a 38). |
 | Base com PIS e COFINS retidos | A NT 007 relata preenchimento errado desses campos, o que reduz a base indevidamente. |
 | Imóveis (99.03) e condomínio (99.05) | Redutores e regime próprio não aparecem por completo na nota. |
@@ -154,11 +169,11 @@ Também há fonte para dois avisos fora do cálculo:
 ## 7. Dúvidas em aberto
 
 1. **Rejeição (E0855).** O leiaute 1.02 manda rejeitar; os comunicados dizem que não. Qual regra roda em produção? E a partir de 01/01/2027?
-2. **Emissão em janeiro e fevereiro de 2027.** As alíneas "e" a "h" e o Simples começam mesmo em 01/01/2027, com o regime de 2026 mantido?
+2. **Emissão em janeiro e fevereiro de 2027.** **Respondida em parte pelo Ato nº 27:** as alíneas "e" a "g" e o Simples sem regime regular começam em 01/03/2027. Falta saber se a alínea "h" e o Simples com regime regular são exigidos antes disso, com o regime de 2026 mantido.
 3. **Fórmulas de 01/01/2027.** A base e o total do leiaute serão ajustados para 01/03/2027?
 4. **PIS e COFINS na base.** A LC 214 manda excluir até 2032, mas o leiaute para de descontar em 2027. Em janeiro e fevereiro essas contribuições ainda existem.
 5. **Simples a partir de 2027.** Onde informar IBS e CBS se o grupo do Simples não está em produção? Vale o mesmo para quem optou pelo regime regular.
-6. **MEI.** A data do Simples no Ato nº 7 alcança o MEI? O art. 41 da LC 214 trata os dois separadamente.
+6. **MEI.** A data do Simples no Ato nº 4, na redação do nº 27, alcança o MEI? O art. 41 da LC 214 trata os dois separadamente.
 7. **Planos funerários e de animais.** O Anexo VIII indica para NFS-e os códigos 011001 e 011005, que a tabela da NF-e reserva à DeRE. O Ato nº 12, art. 26, III, manda alguns emitentes, como os do Simples, usar NFS-e nesses regimes. Qual tabela prevalece?
 8. **Arredondamento em 2027.** Com IBS de 0,05%, as reduções de 30%, 50% e 70% dão 0,035%, 0,025% e 0,015%, e o campo só aceita duas casas. Não há critério publicado nos documentos lidos.
 9. **Fim do leiaute 1.01.** Sem data.
@@ -186,6 +201,9 @@ Base B: `https://www.cgibs.gov.br/upload/arquivos/`.
 | Ato Técnico Conjunto nº 7/2026 (NT 009 v1.01) | 01/10/2026 | B: `202610/01120218-nfse-e-nfsevia-atc-rfb-sufis-cgibs-diretoria-executiva-n-7-de-28-de-setembro-de-2026.pdf` | 899.323 | `95f2427ac7f5dc81997a600850e6ac0fda4521006ccbafe70779f24f65c9ab57` |
 | Ato Técnico Conjunto nº 13/2026 (NT 009 v1.02 e Anexo VI v1.04.02) | 02/12/2026 | B: `202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf` | 972.055 | `6c4d7e4ac76bda0abb8310f6fdd27deb2d18557d17ef30e65a33312ab9a50852` |
 | Ato Técnico Conjunto nº 15/2026 (NT 008 v1.03) | 15/12/2026 | B: `202612/11072359-ato-tecnico-conjunto-n-15-nfse-vf.pdf` | 962.698 | `c3d03773236c51f98947ea8deb2677826b0ef3895f0dce605a384edd02284a01` |
+| Ato Conjunto nº 27/2026 | 23/12/2026 | B: `202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf` | 369.704 | `5f6c71e0ef0fc5740e5d5e34fc5feb6bdc30a0e47eb2ec138d6fc37e0aac38ea` |
+
+O Ato Conjunto nº 27/2026 foi conferido em 25/12/2026. O texto do arquivo é o mesmo da [publicação no Diário Oficial da União](https://www.in.gov.br/web/dou/-/ato-conjunto-rfb/cgibs-n-27-de-22-de-dezembro-de-2026-752399106). Os avisos e achados apontam para o arquivo do CGIBS, porque não foi localizada cópia no Portal da NF-e.
 
 Nos avisos e achados, o link do Ato Conjunto nº 12/2026 abre a cópia do Portal da NF-e (`https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=twppWb2SCpo=`, 1.005.171 bytes, SHA-256 `76f8abbe6a8333fbdf1daa49a073c06f3aa2114180e0183c402adf188e97d137`), conferida em 23/12/2026.
 
@@ -234,6 +252,6 @@ Página de notícia pode mudar sem aviso, por isso não tem hash aqui. Para vira
 
 - O art. 112 dos regulamentos (Decreto nº 12.955/2026 e Resolução CGIBS nº 6/2026) foi visto só pelas remissões dos atos, não no texto próprio.
 - A resolução do CGSN sobre o emissor nacional foi vista só pelo comunicado do portal.
-- Os Atos Conjuntos nº 19 a 23, publicados em 22/12/2026, foram checados pela ementa e por busca de termos. Nenhum muda o calendário da NFS-e.
+- Os Atos Conjuntos nº 19 a 23, publicados em 22/12/2026, foram checados pela ementa e por busca de termos. Nenhum muda o calendário da NFS-e. O nº 27, publicado no dia seguinte, muda (seção 4).
 - O texto do acordo do STF foi lido em cópia PDF sem data preenchida (212.653 bytes, SHA-256 `4c097d40354788b598cca0a9b0d5dde9fb56962efe51e7a41a3551dcb6006c6f`). O endereço oficial da cópia ainda precisa ser registrado.
 - A leitura do acordo do STF é técnica e não substitui parecer jurídico.

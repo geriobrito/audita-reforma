@@ -33,6 +33,7 @@ export const NFSE_NOTICE_OPTIONS: Record<NfseNoticeName, readonly NfseOptions[]>
   laterService: [
     { ...MISSING, serviceCode: "010301" },
     { ...MISSING, serviceCode: "990101" },
+    { ...MISSING, serviceCode: "990201" },
   ],
   specificRegime: [
     { ...MISSING, serviceCode: "150101" },

@@ -2,7 +2,7 @@ import type { OfficialSource } from "./types.js";
 
 /**
  * Fontes oficiais usadas pelas regras, cada uma uma vez. Os links do relatório saem daqui, por
- * legal-sources.ts. Todos os endereços foram abertos em 24/12/2026.
+ * legal-sources.ts. Os endereços foram abertos em 24/12/2026, salvo indicação em `consultedAt`.
  */
 
 const PLANALTO = "https://www.planalto.gov.br/ccivil_03/leis/lcp";
@@ -64,7 +64,7 @@ export const SOURCES = {
   jointAct4: {
     title: "Ato Conjunto RFB/CGIBS nº 4/2026",
     kind: "jointAct",
-    version: "com o Ato Conjunto RFB/CGIBS nº 7/2026",
+    version: "com os Atos Conjuntos RFB/CGIBS nº 7 e nº 27, de 2026",
     url: portalFile("esD6zF5PwcE="),
     sha256: "64ab779b13ad3df47530bf9a77a07cd42402ebd5b2cff5ede403b0169c0f7b99",
     consultedAt: CONSULTED_AT,
@@ -84,6 +84,18 @@ export const SOURCES = {
     url: portalFile("twppWb2SCpo="),
     sha256: "76f8abbe6a8333fbdf1daa49a073c06f3aa2114180e0183c402adf188e97d137",
     consultedAt: CONSULTED_AT,
+  },
+  /**
+   * Publicado no DOU de 23/12/2026 (edição 241-C, Seção 1 - Extra C, página 4), com o mesmo texto deste
+   * arquivo do CGIBS.
+   */
+  jointAct27: {
+    title: "Ato Conjunto RFB/CGIBS nº 27/2026",
+    kind: "jointAct",
+    version: null,
+    url: "https://www.cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf",
+    sha256: "5f6c71e0ef0fc5740e5d5e34fc5feb6bdc30a0e47eb2ec138d6fc37e0aac38ea",
+    consultedAt: "2026-12-25",
   },
   /** Texto integral no Senado. O manifesto de packages/dados guarda o PDF do DOU, com o hash. */
   senate61: {

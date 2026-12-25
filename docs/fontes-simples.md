@@ -2,6 +2,8 @@
 
 Situação das fontes em 23/12/2026. Este documento levanta as fontes e desenha o escopo. A primeira etapa, da NF-e, já está no núcleo: a seção 7.1 diz o que ela confere.
 
+**Atualização de 25/12/2026:** o Ato Conjunto RFB/CGIBS nº 27, de 22/12/2026, mudou o início da emissão para o optante. Mudaram as seções 1, 5.1, 6.5, 6.7, 7 e 8.
+
 Documentos cobertos: NF-e modelo 55 e NFS-e do padrão nacional. Complementa [fontes-nfse.md](fontes-nfse.md).
 
 Nomes usados aqui:
@@ -16,7 +18,7 @@ Nomes usados aqui:
 1. **A NF-e já tem campos próprios para o Simples.** Eles estão no esquema atual e têm produção marcada para 14/12/2026. Dá para conferir a estrutura da nota.
 2. **A NFS-e ainda não tem.** Os campos estão na NT 009, mas não nos esquemas nem no Anexo I publicados em dezembro. A Release 4, que os traz, está prevista para 24/12/2026 e constava como "em desenvolvimento" em 18/12/2026.
 3. **O percentual do Simples não pode ser recalculado só com o XML.** Ele depende da receita dos últimos 12 meses (RBT12) e, em alguns serviços, da folha de salários.
-4. **A NF-e do Simples só é obrigatória a partir de 01/03/2027**, e a NFS-e, em geral, a partir de 01/01/2027. As datas valem por fato gerador (seção 5).
+4. **A NF-e e a NFS-e do optante sem regime regular só são obrigatórias a partir de 01/03/2027.** O optante com regime regular ficou fora desse adiamento (seção 5.1). As datas valem por fato gerador.
 5. **O MEI está dispensado de destacar IBS e CBS** e não gera crédito para quem compra. A falta do grupo nunca é erro.
 6. **Janeiro e fevereiro de 2027 ficam sem conferência de valores.** O acordo do STF mantém o regime de 2026 e não diz como fica a nota do Simples.
 7. **A tabela oficial já em uso no projeto traz a coluna `tpRBSN`.** Ela aponta 33 cClassTrib incompatíveis com o Simples e permite uma conferência com fonte fechada.
@@ -204,21 +206,21 @@ São três coisas diferentes: a obrigação de emitir, a cobrança e a penalidad
 
 ### 5.1 Obrigação de emitir
 
-Fonte: Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, na redação do nº 7/2026. A data que conta é a do **fato gerador**.
+Fonte: Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, na redação do nº 27/2026, publicado e em vigor desde 23/12/2026. A data que conta é a do **fato gerador** (art. 1º, caput).
 
-| Documento do optante pelo Simples | Início |
-|---|---|
-| NFS-e, alíneas "d" a "h" (serviços em geral, bens imateriais, condomínio, locação e outros) | **01/01/2027** |
-| NFS-e, alíneas "a" a "c" (plataformas digitais; subitens 1.03, 1.05 e 1.09; subitem 16.01) | **01/03/2027** |
-| NF-e modelo 55 | **01/03/2027** |
+| Situação do optante | NF-e modelo 55 | NFS-e |
+|---|---|---|
+| Sem regime regular de IBS e CBS (puro ou com excesso de sublimite) | **01/03/2027** | **01/03/2027**, em todas as alíneas |
+| Com regime regular (híbrido) | Fora do § 1º: pelo texto, segue a data geral | Fora do § 1º: pelo texto, segue a data de cada alínea |
 
-- O texto original do Ato nº 4 previa 01/01/2027 para todos. O Ato nº 7 mudou.
+- O texto original do Ato nº 4 previa 01/01/2027 para todos os optantes. O Ato nº 7 separou 01/01/2027 (NFS-e, alíneas "d" a "h") e 01/03/2027 (demais casos). O Ato nº 27 unificou em 01/03/2027 e limitou o adiamento a quem não optou pelo regime regular.
+- **Híbrido em janeiro e fevereiro de 2027:** a opção só produz efeito a partir de 01/01/2027, e as datas gerais já teriam começado (NF-e em 03/08/2026; NFS-e dos serviços da lista em 01/10/2026). O acordo do STF, porém, mantém o regime de 2026 até 28/02/2027, e nenhum ato diz como ele se aplica a esse optante. A exigência fica sem resposta certa.
 - O Ato fala em "optantes pelo Simples Nacional" e não cita o MEI. Para o MEI, vale a dispensa de destaque do CGSN.
 - Isso não afeta a obrigação que já existe de emitir nota para ICMS e ISS.
 - Desde 01/11/2026, a ME e a EPP do Simples usam o emissor nacional da NFS-e (Resolução CGSN nº 191).
 - Na NF-e, o arquivo não prova a data do fato gerador. O projeto usa a data de emissão. Na NFS-e, usa a competência.
 
-**Desencontro de datas:** o CGSN manda informar o crédito na nota desde 01/01/2027 (art. 59, § 4º). O Ato nº 7 só exige a NF-e do Simples em 01/03/2027.
+**Desencontro de datas:** o CGSN manda informar o crédito na nota desde 01/01/2027 (art. 59, § 4º). O Ato nº 4, na redação do nº 27, só exige a nota do optante sem regime regular em 01/03/2027.
 
 ### 5.2 Cobrança
 
@@ -317,7 +319,7 @@ Dados que o sistema não tem: RBT12, folha de salários, receita no mercado inte
 
 | Ponto | Diferença |
 |---|---|
-| Início da obrigação | Datas do Simples (seção 5.1), não as do regime regular |
+| Início da obrigação | O adiamento do Simples para 01/03/2027 não o alcança (seção 5.1). Em janeiro e fevereiro de 2027, a exigência não está esclarecida |
 | Código da atividade | Obrigatório na nota do híbrido |
 | `gTribSN` | Não informar |
 | Base de cálculo | O ICMS e o ISS são pagos no DAS e podem não estar destacados. Não foi localizada orientação sobre quanto excluir da base. |
@@ -339,11 +341,11 @@ Dados que o sistema não tem: RBT12, folha de salários, receita no mercado inte
 | Situação da nota do Simples puro | Janeiro e fevereiro | Desde 01/03/2027 |
 |---|---|---|
 | NF-e sem destaque | Sem apontamento: a obrigação não começou | **Erro** |
-| NFS-e sem destaque | Não conferido | Erro, depois que os campos existirem em produção |
+| NFS-e sem destaque | Sem apontamento: a obrigação não começou | Erro, depois que os campos existirem em produção |
 | Destaque zerado | Não conferido | Aviso, salvo caso em que o zero é previsto (`tpRBSN` diferente de 1 na NFS-e; IBS em compra da União) |
 | Destaque cheio | Não conferido no valor. Dá para conferir soma e estrutura. | Conferir estrutura e soma. Percentual não conferido. |
 
-A NFS-e sem destaque fica em "não conferido" porque a data de 01/01/2027 continua escrita, mas o efeito do acordo e a chegada dos campos não estão esclarecidos.
+A NFS-e do Simples continua toda fora da conferência nesta versão. A tabela é o desenho para quando os campos existirem em produção. No híbrido, a falta do destaque em janeiro e fevereiro é aviso, porque a exigência não está esclarecida (seção 5.1).
 
 ### 6.8 O que já é barrado na autorização?
 
@@ -371,7 +373,8 @@ Primeira etapa, só NF-e. É erro o que a lei, o ato conjunto, a resolução do 
 
 | Conferência | Resultado | Início | Fonte |
 |---|---|---|---|
-| Falta do `IBSCBS` na nota do optante (CR001) | Erro | 01/03/2027 | Ato Conjunto nº 4/2026, art. 1º, § 1º, II (redação do nº 7/2026) |
+| Falta do `IBSCBS` na nota do optante (CR001) | Erro | 01/03/2027 | Ato Conjunto nº 4/2026, art. 1º, § 1º (redação do nº 27/2026) e, no híbrido, art. 1º, I |
+| Falta do `IBSCBS` na nota do híbrido (CR001) | Aviso | 01/01 a 28/02/2027 | O mesmo ato e o acordo do STF (seção 5.1) |
 | Falta do `gTribSN` no Simples puro ou com excesso de sublimite, com CST que exige tributação (CR001) | Erro | 01/03/2027 | O mesmo ato; Resolução CGSN nº 140, art. 59, § 4º |
 | Total `gTribSN` ausente, indevido ou diferente da soma dos itens (CR006) | Erro | 14/12/2026 | NT 2026.005 v1.01, regras W59h-10, W59h-20, W59i-10 e W59j-10 (rejeições 1275, 1276, 1277 e 1284) |
 | Total `gTribSN` em nota anterior a 14/12/2026 | Aviso | – | NT 2026.005 v1.01, cronograma |
@@ -398,8 +401,8 @@ Limites desta etapa:
 | Modalidade | Documento | Até 31/12/2026 | 01/01 a 28/02/2027 | Desde 01/03/2027 |
 |---|---|---|---|---|
 | Simples puro | NF-e | Parcial: falta não é erro | **Parcial:** só estrutura e soma | **Parcial:** presença, estrutura, código e soma. Percentual e valor do item não conferidos. |
-| Simples puro | NFS-e | Não conferido: sem campo | Não conferido: campos e STF | **Parcial**, após a Release 4: presença, base e valor. Percentual não conferido. |
-| Híbrido | NF-e | Não se aplica | Não conferido: alíquota sem fonte | **Conferir** como regular. Base com aviso. |
+| Simples puro | NFS-e | Não conferido: sem campo | Não conferido: campos. Falta não é erro | **Parcial**, após a Release 4: presença, base e valor. Percentual não conferido. |
+| Híbrido | NF-e | Não se aplica | Não conferido: alíquota sem fonte. Falta do grupo é aviso | **Conferir** como regular. Base com aviso. |
 | Híbrido | NFS-e | Não se aplica | Não conferido | **Conferir** após a Release 4. Base com aviso. |
 | Excesso de sublimite | NF-e | Parcial: falta não é erro | Parcial: só estrutura e soma | **Parcial:** IBS regular e CBS zero conferidos. Percentual da CBS no Simples, não. |
 | Excesso de sublimite | NFS-e | Não conferido | Não conferido | Parcial, após a Release 4 |
@@ -441,7 +444,7 @@ Opção para depois, e só como aviso: informar quando o percentual estiver fora
 
 - **Tabela substituída:** os Anexos I a V da Resolução nº 190 não chegaram a valer, nem o Anexo V da nº 196.
 - **Consolidado atrasado:** o Planalto não mostra a redação de 2027 da LC 123, e a base da Receita ainda não incorporou a nº 199.
-- **Data sem o STF:** normas e notas técnicas ainda citam 01/01/2027.
+- **Data desatualizada:** normas e notas técnicas ainda citam 01/01/2027, sem o acordo do STF e sem o Ato nº 27.
 - **Campo fora de produção:** a NT 009 e a NT 008 (DANFSe) já descrevem campos que o esquema da NFS-e não aceita.
 - **Casas decimais:** a NF-e aceita quatro e a NFS-e prevê duas. O IBS de 0,0068% não cabe em duas casas. Comparar uma nota com a outra daria erro falso.
 - **Dois limites diferentes:** `regApTribSN` trata dos tributos federais e do ISS, e `regApIBSCBSSN`, do IBS e da CBS.
@@ -452,13 +455,13 @@ Opção para depois, e só como aviso: informar quando o percentual estiver fora
 
 ## 8. O que ficou sem fonte oficial
 
-1. Como fica a nota do Simples em janeiro e fevereiro de 2027, com o acordo do STF.
+1. Como fica a nota do Simples em janeiro e fevereiro de 2027, com o acordo do STF: os valores, em geral, e, no híbrido, também a exigência.
 2. A fórmula do valor de IBS e CBS do Simples na NF-e.
 3. A base de cálculo do híbrido, quanto a ICMS e ISS pagos no DAS.
 4. O arredondamento de percentuais menores que 0,01% na NFS-e.
 5. A data de produção do evento 412140.
 6. Os códigos de rejeição da NFS-e para os campos do Simples ("EXXX").
-7. Se a data do Ato nº 7 para o "optante pelo Simples" alcança o MEI.
+7. Se a data do Ato nº 4, na redação do nº 27, para o optante pelo Simples alcança o MEI.
 8. O uso do CST 620 por optante, diante do `tpRBSN` = 9.
 
 ## 9. Fontes e proveniência
@@ -508,7 +511,7 @@ Os valores fixos do MEI estão no Anexo XIII da Resolução nº 190 (ato 152832,
 
 ### Atos conjuntos e STF
 
-Os Atos Conjuntos nº 4, nº 7 e nº 12/2026 e o Ato Técnico Conjunto nº 13/2026 já estão em [fontes-nfse.md](fontes-nfse.md#8-fontes-e-proveniência), com endereço e hash. Base: `https://www.cgibs.gov.br/upload/arquivos/`.
+Os Atos Conjuntos nº 4, nº 7, nº 12 e nº 27/2026 e o Ato Técnico Conjunto nº 13/2026 já estão em [fontes-nfse.md](fontes-nfse.md#8-fontes-e-proveniência), com endereço e hash. Base: `https://www.cgibs.gov.br/upload/arquivos/`.
 
 | Documento | Data | Endereço | Bytes | SHA-256 |
 |---|---|---|---|---|

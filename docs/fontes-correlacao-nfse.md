@@ -197,7 +197,7 @@ Dos 789 pares com código único, 267 apontam código que depende de requisito, 
 | Início da emissão | O **Ato Conjunto nº 27/2026** passou para 01/03/2027 as alíneas "e" (bens imateriais), "f" (condomínio) e "g" (locações) e o Simples não optante pelo regime regular | Falta de grupo antes disso não é erro. A alínea "h" (outros serviços) não foi citada e segue em 01/01/2027 |
 | Competência a partir de 2027 | O Audita confere NFS-e com competência até 31/12/2026 | A Fase 4 não amplia esse limite |
 
-O Ato nº 27 é posterior ao levantamento de [fontes-nfse.md](fontes-nfse.md) e responde em parte à dúvida 2 da seção 7 dele. Aquele documento precisa ser atualizado em pull request próprio.
+O Ato nº 27 é posterior ao levantamento de [fontes-nfse.md](fontes-nfse.md) e responde em parte à dúvida 2 da seção 7 dele. Aquele documento já traz a nova redação, com a proveniência.
 
 ## 7. O que o sistema já rejeita
 
@@ -267,7 +267,7 @@ Só se o Anexo VIII, ou outra tabela, for ratificado por ato conjunto ou virar r
 
 | Etapa | Conteúdo | Depende de |
 |---|---|---|
-| 0 | Atualizar `fontes-nfse.md` com o Ato nº 27, em PR próprio | Aprovação do mantenedor |
+| 0 | Atualizar `fontes-nfse.md` com o Ato nº 27, em PR próprio | Feita em 25/12/2026 |
 | 1 | Pacote de dados com as listas de NBS da LC 214 | Decisões C1 e C2 |
 | 2 | Leitura de `cNBS`, sem regra nova | Etapa 1 |
 | 3 | Regra F1 e F2, com entrada no registro de regras | Etapas 1 e 2 |
@@ -375,7 +375,7 @@ Isso exige liberar `www.planalto.gov.br/ccivil_03/`, `www.gov.br/mdic/` e as lis
 | C5 | Qual tabela de cIndOp vale? | **A união dos Anexos C e VII**, só para código inexistente, até haver data oficial de produção |
 | C6 | Apontar redução possivelmente não aplicada? | **Depois**, só nas 17 NBS da seção 4.3, como aviso e sem valor em reais |
 | C7 | Ampliar o robô para Planalto, MDIC e atos do CGIBS? | **Sim**, em PR próprio, junto com o pacote de dados ou antes dele |
-| C8 | Atualizar `fontes-nfse.md` com o Ato nº 27? | **Sim, já**, em PR próprio |
+| C8 | Atualizar `fontes-nfse.md` com o Ato nº 27? | **Aprovada e feita** em 25/12/2026, em PR próprio |
 | C9 | Informar as contradições ao canal oficial do Anexo VIII? | **Sim**, se o mantenedor quiser. O portal pede sugestões por e-mail |
 
 C1 a C4 definem a primeira entrega.

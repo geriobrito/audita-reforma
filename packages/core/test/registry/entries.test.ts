@@ -127,6 +127,7 @@ describe("registro: regras gerais", () => {
       "NFE.monophasicTotal",
       "NFE.deferralRate",
       "CR001.fuelProduct",
+      "CR001.hybridPostponed",
       "CR001.simplesValues",
       "CR001.simplesUntaxedCst",
       "CR001.hybridBase",

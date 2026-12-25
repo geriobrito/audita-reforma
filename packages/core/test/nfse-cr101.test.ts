@@ -45,6 +45,32 @@ describe("CR101 — falta do destaque na NFS-e", () => {
     expect(result.notices).toHaveLength(notices);
   });
 
+  it.each([
+    ["serviço da lista", "170101", ["CR101", "~dCompet", "~dCompet", "~dCompet"]],
+    ["outros serviços (99.01)", "990101", ["~IBSCBS", "~dCompet", "~dCompet", "~dCompet"]],
+    ["bens imateriais (99.02)", "990201", ["~IBSCBS", "~dCompet", "~dCompet", "~dCompet"]],
+    [
+      "imóveis (99.03)",
+      "990301",
+      ["~cTribNac", "~dCompet, ~cTribNac", "~dCompet, ~cTribNac", "~dCompet, ~cTribNac"],
+    ],
+    ["bens móveis (99.04)", "990401", ["~IBSCBS", "~dCompet", "~dCompet", "~dCompet"]],
+    [
+      "condomínio (99.05)",
+      "990501",
+      ["~cTribNac", "~dCompet, ~cTribNac", "~dCompet, ~cTribNac", "~dCompet, ~cTribNac"],
+    ],
+  ])("%s em 31/12/2026, 01/01, 28/02 e 01/03/2027", (_label, serviceCode, expected) => {
+    const outcomes = ["2026-12-31", "2027-01-01", "2027-02-28", "2027-03-01"].map((competence) => {
+      const { findings, notices } = audit({ serviceCode, competence });
+      return [
+        ...findings.map(({ ruleCode }) => ruleCode),
+        ...notices.map(({ group }) => `~${group}`),
+      ].join(", ");
+    });
+    expect(outcomes).toEqual(expected);
+  });
+
   it("usa a competência, e não a data de emissão", () => {
     const issuedAt = "2026-10-05T09:00:00-04:00";
     expect(audit({ competence: "2026-09-30", issuedAt }).findings).toEqual([]);
@@ -57,7 +83,18 @@ describe("CR101 — falta do destaque na NFS-e", () => {
     ["subitem 1.05", { serviceCode: "010501" }, "01/03/2027"],
     ["subitem 1.09", { serviceCode: "010901" }, "01/03/2027"],
     ["subitem 16.01", { serviceCode: "160101" }, "01/03/2027"],
-    ["fora da lista", { serviceCode: "990101" }, "01/01/2027"],
+    ["outros serviços (99.01)", { serviceCode: "990101" }, "em 01/01/2027 para os demais serviços"],
+    [
+      "bens imateriais (99.02)",
+      { serviceCode: "990201" },
+      "só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 27/2026)",
+    ],
+    [
+      "bens móveis (99.04)",
+      { serviceCode: "990401" },
+      "só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 27/2026)",
+    ],
+    ["subitem 99 desconhecido", { serviceCode: "999901" }, "só começa em 2027"],
     ["serviço bancário", { serviceCode: "150101" }, "DeRE"],
     ["plano de saúde", { serviceCode: "042201" }, "DeRE"],
     ["loteria", { serviceCode: "190101" }, "DeRE"],
