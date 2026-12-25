@@ -25,6 +25,8 @@ export interface NfseOptions {
   readonly competence?: string | null;
   readonly issuedAt?: string;
   readonly serviceCode?: string;
+  /** NBS com nove dígitos; sem valor, a nota sai sem a tag. */
+  readonly nbs?: string;
   readonly issuerName?: string;
   readonly intermediary?: boolean;
   readonly cst?: string | null;
@@ -190,7 +192,7 @@ export function buildNfse(options: NfseOptions = {}): string {
       ? "<interm><CNPJ>00000000000353</CNPJ><xNome>INTERMEDIARIO SINTETICO LTDA</xNome></interm>"
       : "") +
     `<serv><locPrest><cLocPrestacao>${CITY}</cLocPrestacao></locPrest><cServ>` +
-    `<cTribNac>${options.serviceCode ?? "170101"}</cTribNac><xDescServ>Serviço sintético</xDescServ></cServ></serv>` +
+    `<cTribNac>${options.serviceCode ?? "170101"}</cTribNac><xDescServ>Serviço sintético</xDescServ>${tag("cNBS", options.nbs)}</cServ></serv>` +
     `<valores><vServPrest><vServ>${service}</vServ></vServPrest>` +
     (options.unconditionalDiscount !== undefined
       ? `<vDescCondIncond><vDescIncond>${options.unconditionalDiscount}</vDescIncond></vDescCondIncond>`

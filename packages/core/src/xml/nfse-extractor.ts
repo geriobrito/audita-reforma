@@ -25,6 +25,7 @@ import {
   readCnpj,
   readCpf,
   readDpsSeries,
+  readNbsCode,
   readNfseAccessKey,
   readNfseNumber,
 } from "./official-format.js";
@@ -381,6 +382,8 @@ export function extractNfse(root: XmlElementNode): ParsedNfse {
   const calculated = findUniqueChild(infNfse, "IBSCBS", "infNFSe");
   const layout = readLayout(root);
   const calculatedTotals = findPath(calculated, ["totCIBS"], CALCULATED);
+  const service = findPath(infDps, ["serv", "cServ"], DPS);
+  const serviceContext = `${DPS}/serv/cServ`;
 
   return {
     document: {
@@ -409,11 +412,8 @@ export function extractNfse(root: XmlElementNode): ParsedNfse {
       { node: infDps, context: DPS },
       { node: declared, context: DECLARED },
     ]),
-    serviceCode: readText(
-      findPath(infDps, ["serv", "cServ"], DPS),
-      "cTribNac",
-      `${DPS}/serv/cServ`,
-    ),
+    serviceCode: readText(service, "cTribNac", serviceContext),
+    nbsCode: readNbsCode(readText(service, "cNBS", serviceContext)),
     hasIntermediary: findUniqueChild(infDps, "interm", DPS) !== null,
     isGovPurchase:
       readText(declared, "tpEnteGov", DECLARED) !== null ||

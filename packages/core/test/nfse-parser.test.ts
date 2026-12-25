@@ -13,6 +13,30 @@ function errorCode(xml: string): string | null {
   }
 }
 
+describe("NBS da NFS-e", () => {
+  it.each(["1.01", "1.02"] as const)("lê cNBS no leiaute %s", (layout) => {
+    expect(parseNfseXml(buildNfse({ layout, nbs: "123011100" })).nbsCode).toBe("123011100");
+  });
+
+  it.each([
+    ["ausente", undefined],
+    ["vazia", ""],
+    ["com pontos", "1.2301.11.00"],
+    ["com menos dígitos", "12301110"],
+    ["com mais dígitos", "1230111000"],
+    ["com texto hostil", "&lt;img src=x&gt;"],
+  ])("NBS %s não é lida", (_name, nbs) => {
+    const options: NfseOptions = nbs === undefined ? {} : { nbs };
+    expect(parseNfseXml(buildNfse(options)).nbsCode).toBeNull();
+  });
+
+  it("recusa a tag repetida", () => {
+    const xml = buildNfse({ nbs: "123011100" });
+    const tag = "<cNBS>123011100</cNBS>";
+    expect(errorCode(xml.replace(tag, tag + tag))).toBe("XML_DUPLICATE_TAG");
+  });
+});
+
 describe("leitura da NFS-e nacional", () => {
   it.each(["1.01", "1.02"] as const)("lê os mesmos dados no leiaute %s", (layout) => {
     const nfse = parseNfseXml(buildNfse({ layout, ...REDUCED_60 }));

@@ -311,6 +311,8 @@ export interface ParsedNfse {
   readonly purpose: string | null;
   /** Código de tributação nacional (cTribNac): item, subitem e desdobro. */
   readonly serviceCode: string | null;
+  /** NBS do serviço (cNBS), com nove dígitos; null quando ausente ou fora do formato oficial. */
+  readonly nbsCode?: string | null;
   readonly hasIntermediary: boolean;
   readonly isGovPurchase: boolean;
   /** null quando o leiaute não é conhecido. */
