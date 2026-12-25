@@ -1,4 +1,6 @@
 import type { AuditFinding, AuditNotice } from "../types.js";
+import { getExpectedKind, indexCauses } from "./causes.js";
+import type { IndexedCause } from "./causes.js";
 import { formatBigIntCentsBrl, formatTaxId } from "./format-helpers.js";
 import { createLegalBasisRegistry, joinInParts } from "./parts.js";
 import type { LegalBasisRegistry } from "./parts.js";
@@ -105,6 +107,7 @@ function buildJsonFinding(finding: AuditFinding, registry: LegalBasisRegistry): 
     itemNumber: finding.itemNumber,
     field: finding.field,
     expected: finding.expected,
+    expectedKind: getExpectedKind(finding),
     found: finding.found,
     ...(expectedCents !== undefined ? { expectedCents } : {}),
     ...(foundCents !== undefined ? { foundCents } : {}),
@@ -119,6 +122,28 @@ function buildJsonFinding(finding: AuditFinding, registry: LegalBasisRegistry): 
 
 function buildJsonNotice({ code, itemNumber, group, message, action }: AuditNotice): object {
   return { code, itemNumber, group, message, action };
+}
+
+/** Causa da nota, com a posição (a partir de 0) dos achados e avisos dela em cada lista. */
+function buildJsonCause({ cause, findingIndexes, noticeIndexes }: IndexedCause): object {
+  const { number, title, itemNumber, severity, impact } = cause;
+  return {
+    number,
+    title,
+    itemNumber,
+    severity,
+    findingIndexes,
+    noticeIndexes,
+    impact:
+      impact !== null
+        ? {
+            ibsDifferenceCents: serializeExactCents(impact.ibsDifferenceCents),
+            ibsAbsoluteDifferenceCents: serializeExactCents(impact.ibsAbsoluteDifferenceCents),
+            cbsDifferenceCents: serializeExactCents(impact.cbsDifferenceCents),
+            cbsAbsoluteDifferenceCents: serializeExactCents(impact.cbsAbsoluteDifferenceCents),
+          }
+        : null,
+  };
 }
 
 /** Lista JSON com um elemento por linha. */
@@ -148,6 +173,8 @@ function* generateJsonPieces(report: BatchAuditReport): Generator<string, void, 
     yield* generateJsonList(invoice.findings, (finding) => buildJsonFinding(finding, registry));
     yield ',"notices":';
     yield* generateJsonList(invoice.notices, buildJsonNotice);
+    yield ',"causes":';
+    yield* generateJsonList(indexCauses(invoice), buildJsonCause);
     yield "}";
   }
   const legalBases = Object.fromEntries(

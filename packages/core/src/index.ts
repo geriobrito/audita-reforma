@@ -119,6 +119,18 @@ export {
 } from "./report/batch.js";
 export type { BatchCollector, ItemTaxDifferences } from "./report/batch.js";
 export {
+  describeCauseImpact,
+  describeFindingComparison,
+  getExpectedKind,
+  groupByCause,
+} from "./report/causes.js";
+export type {
+  ExpectedKind,
+  FindingCause,
+  FindingComparison,
+  InvoiceCauses,
+} from "./report/causes.js";
+export {
   escapeCsvCell,
   formatReportAsCsv,
   generateReportCsv,

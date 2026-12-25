@@ -5,10 +5,12 @@ import {
   formatIssuedAtPtBr,
   getFindingScope,
   getNoticeScope,
+  groupByCause,
   isOtherDocumentError,
 } from "@audita-reforma/core";
 import type { BatchInvoiceReport, OccurrenceScope, TaxName } from "@audita-reforma/core";
-import { FindingList, NoticeList } from "./FindingList";
+import { CauseList } from "./CauseList";
+import { NoticeList } from "./FindingList";
 import { InvoiceStatusHeader } from "./InvoiceStatusHeader";
 import { TaxCard } from "./TaxCard";
 
@@ -17,7 +19,7 @@ interface InvoiceDetailPanelProps {
   readonly occurrenceLimit: number;
 }
 
-/** Ocorrência do cálculo de um tributo só: aparece no cartão dele. */
+/** Aviso do cálculo de um tributo só: aparece no cartão dele. */
 function belongsToCard({ tax, isDocumentWide }: OccurrenceScope, target: TaxName): boolean {
   return !isDocumentWide && tax === target;
 }
@@ -47,8 +49,9 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
 
   const { findings, notices, taxes } = invoice;
   const isNfse = invoice.documentType === "NFS-e";
-  const documentFindings = findings.filter((finding) => getFindingScope(finding).isDocumentWide);
-  const documentNotices = notices.filter((notice) => getNoticeScope(notice).isDocumentWide);
+  // O aviso ligado a uma causa aparece nela; os outros, no cartão do tributo ou na nota inteira.
+  const { causes, otherNotices } = groupByCause(invoice);
+  const documentNotices = otherNotices.filter((notice) => getNoticeScope(notice).isDocumentWide);
 
   return (
     <div className="detail-panel">
@@ -63,18 +66,7 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
         <p className="omission-note">{describeDuplicateInvoice(invoice.duplicateOf)}</p>
       )}
 
-      {documentFindings.length > 0 && (
-        <div className="detail-block">
-          <h3 className="detail-panel__title">
-            Divergências da nota inteira ({documentFindings.length})
-          </h3>
-          <p className="detail-panel__notice-hint">
-            {isNfse ? "Códigos, grupo, base ou total" : "Códigos, grupos ou totais"} da nota. Contam no
-            status dos tributos que atingem.
-          </p>
-          <FindingList findings={documentFindings} />
-        </div>
-      )}
+      {causes.length > 0 && <CauseList causes={causes} invoice={invoice} />}
 
       <div className="tax-cards">
         {taxes.map((summary) => (
@@ -82,12 +74,11 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
             key={summary.tax}
             summary={summary}
             hasItems={!isNfse}
-            findings={findings.filter((item) => belongsToCard(getFindingScope(item), summary.tax))}
-            notices={notices.filter((item) => belongsToCard(getNoticeScope(item), summary.tax))}
+            notices={otherNotices.filter((item) => belongsToCard(getNoticeScope(item), summary.tax))}
             reportedDifferenceCents={
               summary.tax === "IBS" ? invoice.ibsDifferenceCents : invoice.cbsDifferenceCents
             }
-            hasDocumentFinding={documentFindings.some((item) =>
+            hasFinding={findings.some((item) =>
               reaches(getFindingScope(item), summary.tax),
             )}
             hasDocumentNotice={documentNotices.some((item) =>

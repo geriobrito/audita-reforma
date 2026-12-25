@@ -1,4 +1,4 @@
-import { formatBigIntCentsBrl, formatLegalBasisSummary } from "@audita-reforma/core";
+import { describeFindingComparison, formatLegalBasisSummary } from "@audita-reforma/core";
 import type { AuditFinding, AuditNotice } from "@audita-reforma/core";
 import { LegalText } from "./LegalText";
 
@@ -10,11 +10,27 @@ function ActionLine({ action }: { readonly action: string }) {
   );
 }
 
-/** Onde está o achado sem número de item: nos totais da NF-e ou na NFS-e, que não tem itens. */
-function describeWholeDocument({ ruleCode }: AuditFinding): string {
-  return ruleCode.startsWith("CR1") ? "NFS-e" : "Total";
+/** Esperado, encontrado e diferença de um campo. */
+function FindingValues({ finding }: { readonly finding: AuditFinding }) {
+  const { expectedLabel, expected, found, difference } = describeFindingComparison(finding);
+  const rows = [
+    [expectedLabel, expected],
+    ["Encontrado", found],
+    ["Diferença", difference],
+  ] as const;
+  return (
+    <dl className="finding__values">
+      {rows.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }
 
+/** Campos de uma causa. O item e a gravidade ficam no título dela. */
 export function FindingList({ findings }: { readonly findings: readonly AuditFinding[] }) {
   return (
     <ul className="finding-list">
@@ -25,32 +41,9 @@ export function FindingList({ findings }: { readonly findings: readonly AuditFin
         >
           <p className="finding__head">
             <span className="code-pill code-pill--error">{finding.ruleCode}</span>
-            <span className="finding__item">
-              {finding.itemNumber !== null
-                ? `Item ${finding.itemNumber}`
-                : describeWholeDocument(finding)}
-            </span>
             <code className="finding__field">{finding.field}</code>
-            <span className="severity-tag">{finding.severity === "error" ? "erro" : "alerta"}</span>
           </p>
-          <dl className="finding__values">
-            <div>
-              <dt>Esperado</dt>
-              <dd>{finding.expected ?? "-"}</dd>
-            </div>
-            <div>
-              <dt>Encontrado</dt>
-              <dd>{finding.found ?? "-"}</dd>
-            </div>
-            <div>
-              <dt>Diferença</dt>
-              <dd>
-                {finding.differenceCents !== undefined
-                  ? formatBigIntCentsBrl(finding.differenceCents, { showPositiveSign: true })
-                  : "-"}
-              </dd>
-            </div>
-          </dl>
+          <FindingValues finding={finding} />
           <p className="finding-message">{finding.message}</p>
           <ActionLine action={finding.action} />
           <p className="finding-basis">

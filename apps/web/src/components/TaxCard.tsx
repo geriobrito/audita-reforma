@@ -1,24 +1,23 @@
 import { formatBigIntCentsBrl, formatRateScale4Percent } from "@audita-reforma/core";
 import type {
-  AuditFinding,
   AuditNotice,
   TaxRateSummary,
   TaxStatus,
   TaxSummary,
 } from "@audita-reforma/core";
-import { FindingList, NoticeList } from "./FindingList";
+import { NoticeList } from "./FindingList";
 
 interface TaxCardProps {
   readonly summary: TaxSummary;
   /** A NFS-e não tem itens. */
   readonly hasItems: boolean;
-  /** Achados e avisos só deste tributo. */
-  readonly findings: readonly AuditFinding[];
+  /** Avisos só deste tributo, sem ligação com uma causa. */
   readonly notices: readonly AuditNotice[];
   /** Soma das diferenças acima da tolerância, já apontadas nos achados. */
   readonly reportedDifferenceCents: bigint;
-  /** Há achado ou aviso da nota inteira que atinge este tributo. */
-  readonly hasDocumentFinding: boolean;
+  /** Há achado que atinge este tributo; o detalhe fica na lista de causas. */
+  readonly hasFinding: boolean;
+  /** Há aviso da nota inteira que atinge este tributo. */
   readonly hasDocumentNotice: boolean;
 }
 
@@ -125,14 +124,13 @@ function TaxValues({ summary }: { readonly summary: TaxSummary }) {
   );
 }
 
-/** Situação, valores e ocorrências de um tributo na nota. */
+/** Situação, valores e avisos de um tributo na nota. As divergências ficam na lista de causas. */
 export function TaxCard({
   summary,
   hasItems,
-  findings,
   notices,
   reportedDifferenceCents,
-  hasDocumentFinding,
+  hasFinding,
   hasDocumentNotice,
 }: TaxCardProps) {
   const { tax, status, itemCount } = summary;
@@ -161,9 +159,9 @@ export function TaxCard({
       {status === "conforme" && (
         <p className="tax-card__note">Nenhuma divergência {phrases.inTax}.</p>
       )}
-      {hasDocumentFinding && (
+      {hasFinding && (
         <p className="tax-card__note">
-          Há divergência da nota inteira que atinge {phrases.theTax}: veja acima.
+          Há divergência que atinge {phrases.theTax}: veja as causas acima.
         </p>
       )}
       {hasDocumentNotice && (
@@ -172,12 +170,6 @@ export function TaxCard({
         </p>
       )}
 
-      {findings.length > 0 && (
-        <div className="tax-card__block">
-          <h4 className="tax-card__subtitle">Divergências ({findings.length})</h4>
-          <FindingList findings={findings} />
-        </div>
-      )}
       {notices.length > 0 && (
         <div className="tax-card__block detail-block--notices">
           <h4 className="tax-card__subtitle detail-panel__title--notice">

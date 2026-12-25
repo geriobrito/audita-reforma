@@ -1,4 +1,5 @@
 import type { AuditFinding, AuditNotice } from "../types.js";
+import { indexCauses } from "./causes.js";
 import {
   describeDuplicateInvoice,
   describeInvoiceOmission,
@@ -34,19 +35,26 @@ const DUPLICATE_COLUMN = "repetida_de";
 const ACTION_COLUMN = "o_que_fazer";
 /** Sempre no fim: as posições das anteriores não mudam para quem importa o arquivo. */
 const DOCUMENT_COLUMNS = ["tipo_documento", "data_competencia"] as const;
+/** Número da causa na nota: linhas com o mesmo arquivo e a mesma causa são um problema só. */
+const CAUSE_COLUMN = "causa";
 const CSV_HEADERS = [
   ...INVOICE_COLUMNS,
   ...OCCURRENCE_COLUMNS,
   DUPLICATE_COLUMN,
   ACTION_COLUMN,
   ...DOCUMENT_COLUMNS,
+  CAUSE_COLUMN,
 ] as const;
 
 type CsvColumn = (typeof CSV_HEADERS)[number];
 type CsvRecord = Partial<Record<CsvColumn, string>>;
 
 /** Colunas que trazem número inteiro gerado pelo núcleo; todas as outras são texto. */
-const NUMERIC_COLUMNS: ReadonlySet<CsvColumn> = new Set(["item", "diferenca_centavos"]);
+const NUMERIC_COLUMNS: ReadonlySet<CsvColumn> = new Set([
+  "item",
+  "diferenca_centavos",
+  CAUSE_COLUMN,
+]);
 
 const FORMULA_TRIGGER_REGEX = /^[=+\-@\t\r\n]/;
 
@@ -84,9 +92,9 @@ function formatCsvCells(columns: readonly CsvColumn[], record: CsvRecord): strin
 function createRowFormatter(invoice: CsvRecord): (occurrence: CsvRecord) => string {
   const prefix = formatCsvCells(INVOICE_COLUMNS, invoice);
   const duplicate = formatCsvCells([DUPLICATE_COLUMN], invoice);
-  const suffix = formatCsvCells(DOCUMENT_COLUMNS, invoice).slice(0, -1);
+  const suffix = formatCsvCells(DOCUMENT_COLUMNS, invoice);
   return (occurrence) =>
-    `${prefix}${formatCsvCells(OCCURRENCE_COLUMNS, occurrence)}${duplicate}${formatCsvCells([ACTION_COLUMN], occurrence)}${suffix}\r\n`;
+    `${prefix}${formatCsvCells(OCCURRENCE_COLUMNS, occurrence)}${duplicate}${formatCsvCells([ACTION_COLUMN], occurrence)}${suffix}${occurrence[CAUSE_COLUMN] ?? ""}\r\n`;
 }
 
 function buildInvoiceColumns(invoice: BatchInvoiceReport): CsvRecord {
@@ -170,13 +178,21 @@ function* generateCsvRows(
       });
       continue;
     }
-    for (const finding of invoice.findings) {
-      yield row(
-        buildFindingColumns(finding, registry.register(finding.ruleCode, finding.legalBasis)),
-      );
+    const causeByFinding = new Map<number, string>();
+    const causeByNotice = new Map<number, string>();
+    for (const { cause, findingIndexes, noticeIndexes } of indexCauses(invoice)) {
+      findingIndexes.forEach((index) => causeByFinding.set(index, String(cause.number)));
+      noticeIndexes.forEach((index) => causeByNotice.set(index, String(cause.number)));
     }
-    for (const notice of invoice.notices) {
-      yield row(buildNoticeColumns(notice));
+    for (const [index, finding] of invoice.findings.entries()) {
+      const legalBasisId = registry.register(finding.ruleCode, finding.legalBasis);
+      yield row({
+        ...buildFindingColumns(finding, legalBasisId),
+        causa: causeByFinding.get(index) ?? "",
+      });
+    }
+    for (const [index, notice] of invoice.notices.entries()) {
+      yield row({ ...buildNoticeColumns(notice), causa: causeByNotice.get(index) ?? "" });
     }
     if (invoice.omittedOccurrences > 0) {
       yield row({

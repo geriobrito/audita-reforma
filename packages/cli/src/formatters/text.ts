@@ -2,16 +2,18 @@ import {
   ACTION_GUIDANCE,
   createLegalBasisRegistry,
   describeBatchImpact,
+  describeCauseImpact,
+  describeFindingComparison,
+  groupByCause,
   isOtherDocumentError,
   joinInParts,
 } from "@audita-reforma/core";
-import type { LegalBasisRegistry } from "@audita-reforma/core";
+import type { FindingCause, LegalBasisRegistry } from "@audita-reforma/core";
 import type { BatchAuditReport, BatchInvoiceReport } from "../types.js";
 import {
   describeBatchOmission,
   describeDuplicateInvoice,
   describeInvoiceOmission,
-  formatBigIntCentsBrl,
   formatIssuedAtPtBr,
   formatStatusLabel,
   formatTaxId,
@@ -40,6 +42,30 @@ function describePlace(
   return documentType === "NFS-e" ? "NFS-e" : wholeDocument;
 }
 
+/** Uma causa, com todos os campos que ela atinge e o que ficou sem conferir por causa dela. */
+function* generateCauseLines(
+  cause: FindingCause,
+  invoice: BatchInvoiceReport,
+  registry: LegalBasisRegistry,
+): Generator<string, void, undefined> {
+  const title = cause.title !== null ? ` — ${cause.title}` : "";
+  const place = describePlace(cause.itemNumber, invoice.documentType, "Total da NF-e");
+  yield `    Causa ${cause.number}${title} | ${place} | ${cause.severity === "error" ? "erro" : "alerta"}`;
+  yield `      ${describeCauseImpact(cause, invoice.omittedOccurrences)}`;
+  for (const finding of cause.findings) {
+    const { expectedLabel, expected, found, difference } = describeFindingComparison(finding);
+    yield `      - [${finding.ruleCode}] Campo: ${finding.field}`;
+    yield `        Mensagem: ${finding.message}`;
+    yield `        ${expectedLabel}: ${expected} | Encontrado: ${found} | Diferença: ${difference}`;
+    yield `        O que fazer: ${finding.action}`;
+    yield `        Fundamentação: ${registry.register(finding.ruleCode, finding.legalBasis)}`;
+  }
+  for (const notice of cause.notices) {
+    yield `      - [${notice.code}] Não conferido (${notice.group}): ${notice.message}`;
+    yield `        O que fazer: ${notice.action}`;
+  }
+}
+
 function* generateInvoiceLines(
   invoice: BatchInvoiceReport,
   occurrenceLimit: number,
@@ -63,28 +89,23 @@ function* generateInvoiceLines(
     return;
   }
 
-  if (invoice.findings.length > 0) {
-    yield `  Divergências (${invoice.findingsCount}):`;
-    for (const finding of invoice.findings) {
-      const itemLabel = describePlace(finding.itemNumber, invoice.documentType, "Total da NF-e");
-      const sevLabel = finding.severity === "error" ? "erro" : "alerta";
-      yield `    - [${finding.ruleCode}] (${sevLabel}) ${itemLabel} | Campo: ${finding.field}`;
-      yield `      Mensagem: ${finding.message}`;
-      if (finding.expected !== null || finding.found !== null) {
-        const diffPart =
-          finding.differenceCents !== undefined
-            ? ` | Diferença: ${formatBigIntCentsBrl(finding.differenceCents, { showPositiveSign: true })}`
-            : "";
-        yield `      Esperado: ${finding.expected ?? "-"} | Encontrado: ${finding.found ?? "-"}${diffPart}`;
-      }
-      yield `      O que fazer: ${finding.action}`;
-      yield `      Fundamentação: ${registry.register(finding.ruleCode, finding.legalBasis)}`;
+  const { causes, otherNotices } = groupByCause(invoice);
+  if (causes.length > 0) {
+    // Com o detalhe cortado, o número de causas da nota inteira não é conhecido.
+    const causeCount =
+      invoice.omittedOccurrences > 0
+        ? ""
+        : `, em ${causes.length} ${causes.length === 1 ? "causa" : "causas"}`;
+    yield `  Divergências (${invoice.findingsCount})${causeCount}:`;
+    for (const cause of causes) {
+      yield* generateCauseLines(cause, invoice, registry);
     }
   }
 
-  if (invoice.notices.length > 0) {
-    yield `  Avisos — não conferido (${invoice.noticesCount}):`;
-    for (const notice of invoice.notices) {
+  if (otherNotices.length > 0) {
+    const linkedCount = invoice.notices.length - otherNotices.length;
+    yield `  Avisos — não conferido (${invoice.noticesCount - linkedCount}):`;
+    for (const notice of otherNotices) {
       const itemLabel = describePlace(notice.itemNumber, invoice.documentType, "Documento");
       yield `    - [${notice.code}] ${itemLabel} (${notice.group}): ${notice.message}`;
       yield `      O que fazer: ${notice.action}`;

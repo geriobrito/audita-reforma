@@ -116,20 +116,32 @@ O recálculo usa a base e a alíquota informadas na nota. Diferenças em `vDif`,
 
 ## Formato dos relatórios
 
+As divergências vêm agrupadas por causa: a mesma falha em vários campos do item, como a falta da redução de alíquota na CBS e no IBS, é uma causa só, com todos os campos e o valor do imposto que ela muda. Problemas sem relação conhecida ficam em causas separadas. O número de divergências continua sendo o de achados.
+
 Cada achado e cada aviso traz uma linha "O que fazer": a correção, no achado, ou o que conferir, no aviso. O texto parte só dos dados da nota e não substitui a análise do contador. Exemplo:
 
 ```text
-    - [CR004] (erro) Item 1 | Campo: IBSCBS.gIBSCBS.gCBS.vCBS
-      Mensagem: Item 1: valor da CBS (R$ 1,50) diverge do recalculado (R$ 0,90) em R$ 0,60, acima da tolerância de R$ 0,01.
-      Esperado: R$ 0,90 | Encontrado: R$ 1,50 | Diferença: +R$ 0,60
-      O que fazer: Confira a base e a alíquota do item. Se estiverem certas, corrija o valor da CBS (vCBS) para R$ 0,90.
-      Fundamentação: CR004-1
+  Divergências (2), em 1 causa:
+    Causa 1 — Diferimento não admitido pelo CST | Item 1 | erro
+      Diferença entre o destacado e o recalculado: CBS -R$ 9,00
+      - [CR004] Campo: IBSCBS.gIBSCBS.gCBS.gDif
+        (mensagem, valores, o que fazer e fundamentação deste campo)
+      - [CR004] Campo: IBSCBS.gIBSCBS.gCBS.vCBS
+        Mensagem: Item 1: valor da CBS (R$ 0,00) diverge do recalculado (R$ 9,00) em R$ 9,00, acima da tolerância de R$ 0,01.
+        Esperado: R$ 9,00 | Encontrado: R$ 0,00 | Diferença: -R$ 9,00
+        O que fazer: Confira a base e a alíquota do item. Se estiverem certas, corrija o valor da CBS (vCBS) para R$ 9,00.
+        Fundamentação: CR004-2
 ```
+
+- **"A regra aceita"** aparece no lugar de "Esperado" em CST e cClassTrib (`CR002`, `CR003`, `CR102` e `CR103`): a tabela oficial diz o que é aceito, mas não qual código a operação deveria ter.
+- **"Não se aplica"** na diferença: o campo não tem diferença em reais, como grupo ausente, código ou percentual.
+- **Aviso dentro da causa**: o que ficou sem conferir por causa daquela divergência. Os outros avisos vêm depois.
+- A soma das causas é o impacto da nota. Se a nota tiver ocorrências sem detalhe, por causa do limite do lote, a diferença por causa não é mostrada.
 
 A fundamentação legal de cada achado aparece como código (ex.: `CR004-1`), e o texto completo vem uma única vez, no fim do relatório.
 
-- **CSV**: todo campo textual vem entre aspas. A coluna `tipo_registro` diz o que a linha traz: `divergencia`, `aviso`, `ok`, `erro`, `nota_repetida`, `detalhes_omitidos` ou `fundamentacao` (a legenda, no fim do arquivo). A coluna `repetida_de` traz o primeiro arquivo com a mesma chave: para somar na planilha sem duplicar, filtre as linhas em que ela está vazia. A coluna `o_que_fazer` só vem preenchida em `divergencia` e `aviso`. As duas últimas, `tipo_documento` (`NF-e` ou `NFS-e`) e `data_competencia` (só na NFS-e), identificam o documento.
-- **JSON** (`schemaVersion: 2`): cada achado traz `legalBasisId`, e o objeto `legalBases` traz o texto e a proveniência de cada código. Achados e avisos trazem o que fazer em `action`. `document.type` e `document.competenceDate` trazem o tipo e a competência.
+- **CSV**: todo campo textual vem entre aspas. A coluna `tipo_registro` diz o que a linha traz: `divergencia`, `aviso`, `ok`, `erro`, `nota_repetida`, `detalhes_omitidos` ou `fundamentacao` (a legenda, no fim do arquivo). A coluna `repetida_de` traz o primeiro arquivo com a mesma chave: para somar na planilha sem duplicar, filtre as linhas em que ela está vazia. A coluna `o_que_fazer` só vem preenchida em `divergencia` e `aviso`. `tipo_documento` (`NF-e` ou `NFS-e`) e `data_competencia` (só na NFS-e) identificam o documento. A última, `causa`, traz o número da causa na nota: linhas do mesmo arquivo com o mesmo número são um problema só. Coluna nova entra sempre no fim.
+- **JSON** (`schemaVersion: 2`): cada achado traz `legalBasisId`, e o objeto `legalBases` traz o texto e a proveniência de cada código. Achados e avisos trazem o que fazer em `action`. `document.type` e `document.competenceDate` trazem o tipo e a competência. `causes` agrupa os achados da nota: `findingIndexes` e `noticeIndexes` são as posições, a partir de 0, em `findings` e `notices`, e `impact` é a parte da causa na soma da nota, ou `null` quando ela não entra na soma ou quando há ocorrências omitidas. Em cada achado, `expectedKind` diz se `expected` é um valor (`value`) ou só o que a regra aceita (`criterion`).
 
 Com `--saida`, o relatório é gravado em um arquivo temporário (`.parcial`) na mesma pasta e só substitui o anterior quando termina.
 
