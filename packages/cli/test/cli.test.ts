@@ -121,6 +121,43 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout).toContain("se o emitente não é contribuinte do ICMS");
   });
 
+  const runFixture = (name: string): string =>
+    invokeCliInMemory(["conferir", path.join(FIXTURES_DIR, name)], { cwd: REPO_ROOT }).stdout;
+
+  it("junta os achados da mesma causa, com o impacto dela uma única vez", () => {
+    const stdout = runFixture("nfe-reducao-ausente.xml");
+    expect(stdout).toContain(
+      [
+        "  Divergências (5), em 1 causa:",
+        "    Causa 1 — Redução de alíquota ausente | Item 1 | erro",
+        "      Diferença entre o destacado e o recalculado: IBS +R$ 1,20 | CBS +R$ 10,80 | Total +R$ 12,00",
+        "      - [CR004] Campo: IBSCBS.gIBSCBS.gCBS.gRed",
+        "",
+      ].join("\n"),
+    );
+    expect(stdout.match(/^ {6}- \[CR00[45]\] Campo: /gm)).toHaveLength(5);
+    expect(stdout).toContain(
+      "        Esperado: R$ 7,20 | Encontrado: R$ 18,00 | Diferença: +R$ 10,80\n",
+    );
+    expect(stdout).toContain("| Encontrado: ausente | Diferença: não se aplica\n");
+  });
+
+  it("separa causas sem relação e não apresenta critério como valor esperado", () => {
+    const stdout = runFixture("nfe-cr003-cclasstrib-incompativel.xml");
+    expect(stdout).toContain("  Divergências (2), em 2 causas:\n    Causa 1 | Item 1 | erro\n");
+    expect(stdout).toContain("    Causa 2 | Item 2 | erro\n");
+    expect(stdout.match(/^ {8}A regra aceita: /gm)).toHaveLength(2);
+    expect(stdout).not.toContain("Esperado:");
+    expect(stdout).toContain("Esta causa não entra na soma do impacto em reais.");
+  });
+
+  it("mostra o aviso ligado dentro da causa, uma única vez", () => {
+    const stdout = runFixture("nfe-simples-puro-com-regime-regular.xml");
+    expect(stdout.match(/\[NOT_CHECKED\]/g)).toHaveLength(1);
+    expect(stdout).toContain("      - [NOT_CHECKED] Não conferido (gIBSCBS): Item 1:");
+    expect(stdout).not.toContain("Avisos — não conferido");
+  });
+
   it("traz o que fazer em cada achado e aviso, e a orientação geral uma única vez", () => {
     const run = (...args: string[]) =>
       invokeCliInMemory(["conferir", FIXTURES_DIR, ...args], { cwd: REPO_ROOT }).stdout;
@@ -132,8 +169,10 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
       [...findings, ...notices].map(({ action }) => action),
     );
     expect(actions.length).toBeGreaterThan(50);
-    // Mesma ordem e mesmo texto do núcleo, um por ocorrência.
-    expect([...stdout.matchAll(/^ {6}O que fazer: (.*)$/gm)].map((line) => line[1])).toEqual(actions);
+    // Mesma ordem e mesmo texto do núcleo, um por ocorrência: o do achado fica dentro da causa.
+    expect([...stdout.matchAll(/^ {6,8}O que fazer: (.*)$/gm)].map((line) => line[1])).toEqual(
+      actions,
+    );
     expect(stdout.split(ACTION_GUIDANCE)).toHaveLength(2);
     expect(stdout.indexOf(ACTION_GUIDANCE)).toBeLessThan(stdout.indexOf("RESUMO FINAL"));
   });
@@ -144,7 +183,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     const wrong = run("nfse-cr101-sem-destaque");
     expect(wrong.exitCode).toBe(1);
     expect(wrong.stdout).toContain("  Competência     : 05/10/2026\n");
-    expect(wrong.stdout).toContain("[CR101] (erro) NFS-e | Campo: IBSCBS\n");
+    expect(wrong.stdout).toContain("Causa 1 | NFS-e | erro\n");
     expect(wrong.stdout).not.toContain("Total da NF-e");
 
     const notChecked = run("nfse-simples-nacional");
@@ -164,7 +203,8 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     fs.writeFileSync(path.join(dir, "a-nfce.xml"), nfce, "utf8");
     fs.writeFileSync(path.join(dir, "b-cte.xml"), cte, "utf8");
     fs.writeFileSync(path.join(dir, "c-ruim.xml"), "<NFe>", "utf8");
-    const scope = "O Audita Reforma confere só NF-e, modelo 55, e NFS-e do padrão nacional, e não conferiu este arquivo.";
+    const scope =
+      "O Audita Reforma confere só NF-e, modelo 55, e NFS-e do padrão nacional, e não conferiu este arquivo.";
 
     const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir });
     expect(exitCode).toBe(1);
@@ -217,7 +257,12 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(exitCode).toBe(1);
 
     const report = JSON.parse(stdout) as {
-      summary: { totalInvoices: number; okCount: number; errorCount: number; divergentCount: number };
+      summary: {
+        totalInvoices: number;
+        okCount: number;
+        errorCount: number;
+        divergentCount: number;
+      };
       invoices: Array<{ file: string; status: string; error: { code: string } | null }>;
     };
 
@@ -416,12 +461,7 @@ describe("@audita-reforma/cli — nota repetida e limite de ocorrências", () =>
   }
 
   it.each<[string, string, string, readonly string[]]>([
-    [
-      "limpo",
-      "nfe-valida.xml",
-      "Nenhuma divergência de valor encontrada.",
-      [],
-    ],
+    ["limpo", "nfe-valida.xml", "Nenhuma divergência de valor encontrada.", []],
     [
       "só com não conferida",
       "nfe-cr007-compra-estado-2028.xml",
@@ -451,7 +491,9 @@ describe("@audita-reforma/cli — nota repetida e limite de ocorrências", () =>
     const dir = createBatchDir();
     const text = invokeCliInMemory(["conferir", dir], { cwd: dir });
     expect(text.exitCode).toBe(1);
-    expect(text.stdout).toContain("Nota repetida   : Chave de acesso repetida: já consta em a.xml.");
+    expect(text.stdout).toContain(
+      "Nota repetida   : Chave de acesso repetida: já consta em a.xml.",
+    );
     expect(text.stdout).toContain("Com divergências   : 2");
     expect(text.stdout).toContain("Repetidas          : 1");
     expect(text.stdout).toMatch(/ {4}CBS {4}\+R\$ 0,60 {3}R\$ 0,60\n/);
@@ -460,15 +502,22 @@ describe("@audita-reforma/cli — nota repetida e limite de ocorrências", () =>
     const saved = invokeCliInMemory(["conferir", dir, "--saida", "r.json"], { cwd: dir });
     expect(saved.stdout).toContain("Repetidas: 1");
     expect(saved.stdout).toMatch(/^ {2}CBS {4}\+R\$ 0,60 {3}R\$ 0,60$/m);
-    expect(saved.stdout).toContain("\nNa soma líquida, as notas destacaram R$ 0,60 a mais que o recalculado.\n");
+    expect(saved.stdout).toContain(
+      "\nNa soma líquida, as notas destacaram R$ 0,60 a mais que o recalculado.\n",
+    );
   });
 
   it("avisa os detalhes omitidos e mantém contadores, somas e código de saída", () => {
     const dir = createBatchDir();
-    const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir, maxOccurrences: 0 });
+    const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], {
+      cwd: dir,
+      maxOccurrences: 0,
+    });
     expect(exitCode).toBe(1);
     expect(stdout).toContain("Com divergências   : 2");
-    expect(stdout).toContain("Na soma líquida, as notas destacaram R$ 0,60 a mais que o recalculado.");
+    expect(stdout).toContain(
+      "Na soma líquida, as notas destacaram R$ 0,60 a mais que o recalculado.",
+    );
     expect(stdout.match(/Detalhes omitidos: /g)).toHaveLength(2);
     expect(stdout).toMatch(/Atenção: \d+ ocorrências do lote sem detalhe/);
     expect(stdout).not.toContain("Mensagem:");
