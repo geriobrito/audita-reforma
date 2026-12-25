@@ -73,6 +73,7 @@ export function sumItemTaxDifferences(findings: readonly AuditFinding[]): ItemTa
   };
 }
 
+/** noticesCount: avisos da nota, incluindo os achados que são aviso, e não erro. */
 export function classifyInvoiceStatus(
   errorCount: number,
   noticesCount: number,
@@ -91,7 +92,8 @@ export function createInvoiceReportFromAudit(
   displayPath: string,
   result: AuditResult,
 ): BatchInvoiceReport {
-  const status = classifyInvoiceStatus(result.summary.errorCount, result.summary.noticesCount);
+  const { errorCount, warningCount, noticesCount } = result.summary;
+  const status = classifyInvoiceStatus(errorCount, warningCount + noticesCount);
   const issuer = result.document.issuer ?? null;
 
   return {
@@ -112,6 +114,7 @@ export function createInvoiceReportFromAudit(
     error: null,
     findingsCount: result.findings.length,
     noticesCount: result.notices.length,
+    ...(warningCount > 0 ? { warningsCount: warningCount } : {}),
     omittedOccurrences: 0,
     taxes: result.taxes,
     ...sumItemTaxDifferences(result.findings),
@@ -158,6 +161,7 @@ function hasSameResult(first: BatchInvoiceReport, other: BatchInvoiceReport): bo
     first.status === other.status &&
     first.findingsCount === other.findingsCount &&
     first.noticesCount === other.noticesCount &&
+    first.warningsCount === other.warningsCount &&
     first.ibsDifferenceCents === other.ibsDifferenceCents &&
     first.cbsDifferenceCents === other.cbsDifferenceCents &&
     first.ibsAbsoluteDifferenceCents === other.ibsAbsoluteDifferenceCents &&

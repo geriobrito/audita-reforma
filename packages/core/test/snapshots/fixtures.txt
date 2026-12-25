@@ -75,7 +75,11 @@ nfse-cr105-ibs-divergente.xml | c9f3bab25ea4 | CR105 IBSCBS.totCIBS.gIBS.gIBSUFT
 nfse-cr106-total-divergente.xml | bfc9a9485ff2 | CR106 IBSCBS.totCIBS.vTotNF
 nfse-cr107-aliquota-divergente.xml | bc1b548c07d3 | CR107 IBSCBS.valores.fed.pCBS
 nfse-cr108-base-divergente.xml | 747ba94e935e | CR108 IBSCBS.valores.vBC
+nfse-cr109-educacao-desportiva.xml | b1c0232a929b | CR109 cNBS
+nfse-cr109-saude-fora-do-anexo-iii.xml | 2c9ca64c4d44 | CR109 cNBS
+nfse-creche-fontes-divergentes.xml | 42da56526d51 | ~cNBS
 nfse-diferimento.xml | 3d58aac6065e | ~pDif
+nfse-educacao-lista-parcial.xml | 047cc590503b | ~cNBS
 nfse-emitida-pelo-tomador.xml | 92463a92d083 | ~tpEmit
 nfse-imovel.xml | 52d26b14d4a3 | ~cTribNac
 nfse-leiaute-desconhecido.xml | dde80fc53d24 | ~versao
@@ -84,6 +88,7 @@ nfse-nao-tributada.xml | 797077a187d8 | ok
 nfse-pis-cofins-retidos.xml | cd18e2e9f71d | ~vBC
 nfse-plano-funerario.xml | c5c9856493b8 | ~cClassTrib
 nfse-reducao-60.xml | 4443712bf884 | ok
+nfse-saude-anexo-iii.xml | 1103bc8d7375 | ok
 nfse-sem-destaque-com-intermediario.xml | b572029e61c8 | ~IBSCBS
 nfse-sem-destaque-servico-bancario.xml | 7c65641b9067 | ~IBSCBS
 nfse-sem-destaque-setembro.xml | 67389c6f8988 | ~IBSCBS
@@ -93,5 +98,5 @@ nfse-transcrita.xml | 5573d6dea220 | ~tpEmis
 nfse-tributacao-regular.xml | c15e26d949d4 | ~gTribRegular
 nfse-valida-1.01.xml | ffaca07a822f | ok
 nfse-valida-1.02.xml | 9235cf392822 | ok
-lote em JSON | dcb48ccc9dc1
-lote em CSV | ec94b7def33d
+lote em JSON | 5fa9bc89d55f
+lote em CSV | 9173b439a311

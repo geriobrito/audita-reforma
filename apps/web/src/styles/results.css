@@ -665,6 +665,10 @@
   color: var(--div-fg);
 }
 
+.severity-tag--warning {
+  color: var(--warn-fg);
+}
+
 .code-pill {
   display: inline-block;
   padding: 0.22rem 0.7rem;
@@ -678,6 +682,11 @@
 .code-pill--error {
   background-color: var(--div-bg);
   color: var(--div-fg);
+}
+
+.code-pill--warning {
+  background-color: var(--warn-bg);
+  color: var(--warn-fg);
 }
 
 .finding__values {

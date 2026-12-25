@@ -21,6 +21,7 @@ import {
   buildCr106LegalBasis,
   buildCr107LegalBasis,
   buildCr108LegalBasis,
+  buildCr109LegalBasis,
   formatLegalBasisSummary,
   splitLegalCitations,
 } from "../src/index.js";
@@ -56,6 +57,7 @@ function collectTexts(): readonly string[] {
     buildCr106LegalBasis(),
     buildCr107LegalBasis(),
     buildCr108LegalBasis(),
+    buildCr109LegalBasis(),
     ...getAllClassTribs().map(({ legalBasis }) => buildCr003LegalBasis(legalBasis.lc214Article)),
   ];
   catalog.forEach((basis) => texts.add(formatLegalBasisSummary(basis)));
@@ -136,6 +138,25 @@ describe("links da base legal", () => {
     expect(second?.[1]?.startsWith(portal)).toBe(true);
     expect(first?.[1]).not.toBe(second?.[1]);
     expect(linksOf("Comunicado do CGNFS-e de 01/01/2026")).toEqual([]);
+  });
+
+  it("anexo da LC 214/2025 aponta para a âncora dele, e só os conferidos", () => {
+    expect(linksOf("LC 214/2025, art. 130; LC 214/2025, Anexo III")).toEqual([
+      ["LC 214/2025, art. 130", `${LC_214}#art130`],
+      ["LC 214/2025, Anexo III", `${LC_214}#anexo3`],
+    ]);
+    const annexes = ["II", "IX", "X", "XI"].map((name) => `LC 214/2025, Anexo ${name}`);
+    expect(linksOf(annexes.join("; ")).map(([, url]) => url)).toEqual(
+      ["2", "9", "10", "11"].map((number) => `${LC_214}#anexo${number}`),
+    );
+    expect(linksOf("LC 214/2025, Anexo I; LC 214/2025, Anexo XIX; Anexo III")).toEqual([]);
+  });
+
+  it("os links dos anexos são os do manifesto de packages/dados", () => {
+    const { legalExcerpts } = getManifest();
+    for (const { title, sourceUrl } of legalExcerpts) {
+      expect(linksOf(title).map(([, url]) => url), title).toEqual([sourceUrl]);
+    }
   });
 
   it("lista de artigos vira um link por artigo", () => {

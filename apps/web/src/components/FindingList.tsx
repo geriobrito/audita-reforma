@@ -40,7 +40,7 @@ export function FindingList({ findings }: { readonly findings: readonly AuditFin
           className="finding"
         >
           <p className="finding__head">
-            <span className="code-pill code-pill--error">{finding.ruleCode}</span>
+            <span className={`code-pill code-pill--${finding.severity}`}>{finding.ruleCode}</span>
             <code className="finding__field">{finding.field}</code>
           </p>
           <FindingValues finding={finding} />

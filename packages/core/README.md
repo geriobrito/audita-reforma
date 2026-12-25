@@ -1,6 +1,6 @@
 # `@audita-reforma/core`
 
-Motor puro de conferência fiscal do **Audita Reforma** para XMLs de **NF-e (modelo 55)**, regras `CR001` a `CR007`, e de **NFS-e do padrão nacional**, regras `CR101` a `CR108`, frente ao IBS e à CBS da Reforma Tributária.
+Motor puro de conferência fiscal do **Audita Reforma** para XMLs de **NF-e (modelo 55)**, regras `CR001` a `CR007`, e de **NFS-e do padrão nacional**, regras `CR101` a `CR109`, frente ao IBS e à CBS da Reforma Tributária.
 
 - **Zero dependência de framework ou rede:** roda em Node.js (`>= 20`) e diretamente no navegador.
 - **Parser XML seguro:** linear, sem dependências externas, com bloqueio estrito de DTD, XXE e entidades customizadas e limites explícitos em bytes UTF-8, profundidade, nós e atributos.
@@ -165,6 +165,7 @@ Cada achado cita só os artigos que sustentam aquela conferência. A multa do ar
 | `CR106` | `vIBSTot` = `vIBSUF` + `vIBSMun`, e `vTotNF` = `vLiq`, porque em 2026 o IBS e a CBS ainda não são somados ao total. |
 | `CR107` | Alíquotas nominais de 2026: 0,1% de IBS estadual, 0% de IBS municipal e 0,9% de CBS. É aviso em nota de homologação ou com `cClassTrib` que não usa a alíquota padrão. |
 | `CR108` | Base de 2026: valor do serviço, menos desconto incondicional, ISS, PIS e COFINS (LC 214/2025, art. 12, § 2º). |
+| `CR109` | NBS (`cNBS`) prevista na lei para dois `cClassTrib`: as do Anexo III da LC 214/2025 no `200029` (saúde, art. 130) e a `1.2205.12.00` no `200041` (educação desportiva, art. 141, I). É sempre aviso (`severity: "warning"`): os códigos não combinam, mas a nota não mostra qual está errado. |
 
 Os valores de IBS e CBS, inclusive `vIBSTot`, têm tolerância de R$ 0,01. A base e o `vTotNF` são comparados sem tolerância. O imposto é recalculado sobre a base informada: o efeito de uma base errada não entra nas somas de diferença, e `describeBatchImpact()` avisa.
 
@@ -173,6 +174,8 @@ Os valores de IBS e CBS, inclusive `vIBSTot`, têm tolerância de R$ 0,01. A bas
 **Falta do grupo com aviso, e não erro (`CR101`):** competência anterior a 01/10/2026; homologação; `cTribNac` inválido; subitens 1.03, 1.05, 1.09 e 16.01 e operações fora da lista, que têm data própria; serviços que podem ser registrados na DeRE (item 15 e subitens 4.22, 4.23, 5.09, 19.01 e 25.03); nota com intermediário ou de intermediação (item 10), que pode ser de plataforma digital; e emitente sem CNPJ, que pode ser nanoempreendedor (LC 214/2025, art. 26, IV).
 
 **Base não conferida (`vBC`):** há dedução, repasse, reembolso ou outro ajuste; falta o ISS; ou o PIS e a COFINS estão ausentes, retidos ou ambíguos.
+
+**NBS não conferida (`cNBS`):** nos `cClassTrib` `200028`, `200038`, `200039`, `200043` e `200044`, a lei não informa a NBS de parte dos serviços. NBS fora da lista não prova nada, e a nota recebe `NOT_CHECKED`. O mesmo vale para o `200029` com a NBS `1.2201.11.00` (creche) ou `1.2303.00.00` (vulnerabilidade social): o Anexo III da lei não as traz, mas o Anexo VIII da NFS-e, preliminar e sem força de regra, liga as duas a esse código. Nota sem `cNBS`, ou com ela fora dos nove dígitos do esquema, não recebe apontamento da `CR109`. Nos demais `cClassTrib`, a NBS não é comparada. O motivo está em [docs/fontes-correlacao-nfse.md](https://github.com/geriobrito/audita-reforma/blob/main/docs/fontes-correlacao-nfse.md).
 
 **Valores não conferidos:** diferimento, tributação regular (`gTribRegular`), crédito presumido, operação com a Zona Franca de Manaus (`indZFMALC`) e códigos de transferência, ajuste ou estorno de crédito.
 
@@ -184,21 +187,23 @@ O relatório em lote detalha até 200.000 ocorrências (`DEFAULT_BATCH_LIMITS.ma
 
 `describeBatchImpact(report)` resume o impacto em reais do lote: linhas de IBS, CBS e total (líquida e absoluta, já formatadas), a frase que explica o número e o que ficou fora da soma (`caveats`). O site e a CLI usam os mesmos textos. A soma cobre só o valor do IBS e da CBS (`CR004` e `CR005` na NF-e; `CR104`, `CR105` e o `vIBSTot` da `CR106` na NFS-e), recalculado com a base e a alíquota informadas na nota.
 
+O achado pode ser erro ou aviso (`severity`). Só a `CR109` gera aviso. Ele não conta como divergência: a nota que só tem avisos sai como `nao_conferido`, e `warningsCount` diz quantos achados da nota são aviso.
+
 Cada achado e cada aviso traz em `action` o que fazer. No achado, é a correção, e o código, o percentual ou o valor indicado vem da tabela oficial, da lei ou do recálculo. No aviso, é só o que conferir. Quando a resposta depende de algo fora da nota, o texto pede a confirmação. Mostre `ACTION_GUIDANCE` junto das ações: ela diz que o texto parte só dos dados da nota e não substitui a análise do contador.
 
-`groupByCause(invoiceReport)` agrupa os achados da nota por causa, com os avisos ligados a eles (`causes`), e devolve à parte os demais avisos (`otherNotices`). Só se juntam ocorrências do mesmo item com relação registrada, e cada uma aparece uma única vez: a soma do `impact` das causas é o impacto da nota. Use os objetos que a auditoria devolveu. Achado copiado ou lido de um JSON perde a ligação e fica em causa própria; no JSON do relatório, as causas já vêm prontas em `causes`. `describeCauseImpact` e `describeFindingComparison` dão os textos usados no site e na CLI, e `getExpectedKind(finding)` diz se `expected` é um valor (`value`) ou só o que a regra aceita (`criterion`, em CST e cClassTrib).
+`groupByCause(invoiceReport)` agrupa os achados da nota por causa, com os avisos ligados a eles (`causes`), e devolve à parte os demais avisos (`otherNotices`). Só se juntam ocorrências do mesmo item com relação registrada, e cada uma aparece uma única vez: a soma do `impact` das causas é o impacto da nota. Use os objetos que a auditoria devolveu. Achado copiado ou lido de um JSON perde a ligação e fica em causa própria; no JSON do relatório, as causas já vêm prontas em `causes`. `describeCauseImpact` e `describeFindingComparison` dão os textos usados no site e na CLI, e `getExpectedKind(finding)` diz se `expected` é um valor (`value`) ou só o que a regra aceita (`criterion`, em CST, cClassTrib e NBS).
 
-`splitLegalCitations(texto)` separa uma fundamentação ou mensagem em trechos e põe em `link` a URL da fonte oficial de cada citação: artigos da LC 214/2025, NT 2025.002, NT 2026.005, Informes Técnicos do manifesto, Atos Conjuntos nº 4, nº 7 e nº 12/2026, Resolução do Senado nº 61/2026, LC 116/2003, LC 227/2026 e, na NFS-e, Anexos I e VIII, NT 007, NT 009 e seu cronograma, e comunicados do Comitê Gestor. As URLs vêm de uma lista conferida, nunca do XML, e só apontam para os domínios de `OFFICIAL_SOURCE_HOSTS`. Artigo sem âncora no Planalto ou versão fora da lista fica sem `link`. Ao citar uma versão nova da NT, atualize a lista em `src/legal-sources.ts`: até lá, a citação aparece como texto. Todo aviso da NFS-e declara a fonte ou o motivo de não ter link em `src/rules/nfse/notices.ts`.
+`splitLegalCitations(texto)` separa uma fundamentação ou mensagem em trechos e põe em `link` a URL da fonte oficial de cada citação: artigos e anexos da LC 214/2025, NT 2025.002, NT 2026.005, Informes Técnicos do manifesto, Atos Conjuntos nº 4, nº 7 e nº 12/2026, Resolução do Senado nº 61/2026, LC 116/2003, LC 227/2026 e, na NFS-e, Anexos I e VIII, NT 007, NT 009 e seu cronograma, e comunicados do Comitê Gestor. As URLs vêm de uma lista conferida, nunca do XML, e só apontam para os domínios de `OFFICIAL_SOURCE_HOSTS`. Artigo sem âncora no Planalto ou versão fora da lista fica sem `link`. Ao citar uma versão nova da NT, atualize a lista em `src/legal-sources.ts`: até lá, a citação aparece como texto. Todo aviso da NFS-e declara a fonte ou o motivo de não ter link em `src/rules/nfse/notices.ts`.
 
 `auditXml(xml).taxes` traz um resumo do IBS e outro da CBS, com a base, as alíquotas, o valor destacado e o recalculado, somados dos itens na NF-e. A NFS-e, que não tem itens, conta como um só. O campo `status` de cada um diz:
 
 | `status` | Quando |
 | --- | --- |
 | `conforme` | nenhum achado nem aviso atinge o tributo |
-| `divergencia` | há achado, e o tributo foi todo conferido |
-| `divergencia_parcial` | há achado, e parte do tributo não foi conferida |
-| `nao_conferido_parcial` | não há achado, e parte do tributo não foi conferida |
-| `nao_conferido` | não há achado, e nenhum item foi recalculado |
+| `divergencia` | há erro, e o tributo foi todo conferido |
+| `divergencia_parcial` | há erro, e parte do tributo não foi conferida |
+| `nao_conferido_parcial` | não há erro, e parte do tributo não foi conferida ou há achado de aviso |
+| `nao_conferido` | não há erro, e nenhum item foi recalculado |
 
 Achado ou aviso sem tributo próprio, como código inválido ou grupo ausente, atinge os dois. `getFindingScope(finding)` e `getNoticeScope(notice)` dizem que tributo cada um atinge e se ele é da nota inteira. `recalculatedCents` é `null` quando algum item não foi recalculado.
 

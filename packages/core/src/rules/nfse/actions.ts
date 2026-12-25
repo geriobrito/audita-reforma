@@ -62,6 +62,10 @@ export const NFSE_FINDING_ACTIONS = {
     `Confira o valor líquido (vLiq). Se estiver certo, corrija o total da nota (vTotNF) para ${formatCentsBrl(expectedCents)}.`,
   wrongBase: (expectedCents: number) =>
     `Confira o valor do serviço, o desconto incondicional, o ISS, o PIS e a COFINS. Se estiverem certos, corrija a base (vBC) para ${formatCentsBrl(expectedCents)} e refaça o IBS e a CBS.`,
+
+  /** required: a NBS que a lei exige, como "da LC 214/2025, Anexo III". */
+  incompatibleNbs: (classTrib: string, required: string) =>
+    `Confira qual serviço foi prestado e compare com os dois códigos. Se o cClassTrib ${classTrib} estiver certo, corrija a NBS (cNBS) para ${required}. Se a NBS estiver certa, troque o cClassTrib por um que corresponda ao serviço e refaça o IBS e a CBS.`,
 } as const;
 
 /** Ações dos avisos: só pedem conferência ou confirmação, nunca correção. */
@@ -82,6 +86,8 @@ export const NFSE_NOTICE_ACTIONS = {
     "Confira à mão a base, os redutores e a alíquota previstos para esse tipo de operação.",
   divergentTables:
     "Confirme se a operação deve ir na NFS-e ou na DeRE: as tabelas oficiais divergem sobre esse código.",
+  uncheckedNbs: (classTrib: string) =>
+    `Confira se o serviço prestado é um dos previstos para o cClassTrib ${classTrib} e se a NBS (cNBS) corresponde a ele.`,
   unrecognizedTags:
     "Confira com o responsável pelo sistema emissor o nome e a posição dessas tags no XML.",
 

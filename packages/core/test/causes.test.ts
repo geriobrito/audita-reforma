@@ -434,10 +434,10 @@ describe("causas: impacto", () => {
 });
 
 describe("causas: esperado ou critério", () => {
-  it("só as regras de código trazem critério", () => {
+  it("só as regras de CST, cClassTrib e NBS trazem critério", () => {
     for (const [name, { findings }] of WITH_ALL_INPUTS) {
       for (const finding of findings) {
-        const isCode = /^CR(?:0|1)0[23]$/.test(finding.ruleCode);
+        const isCode = /^CR(?:(?:0|1)0[23]|109)$/.test(finding.ruleCode);
         expect(getExpectedKind(finding), name).toBe(isCode ? "criterion" : "value");
       }
     }

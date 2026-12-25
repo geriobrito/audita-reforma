@@ -14,6 +14,7 @@ import {
   buildCr106LegalBasis,
   buildCr107LegalBasis,
   buildCr108LegalBasis,
+  buildCr109LegalBasis,
   formatLegalBasisSummary,
 } from "@audita-reforma/core";
 import type { LegalBasis, RuleCode } from "@audita-reforma/core";
@@ -168,6 +169,15 @@ function getNfseRules(): readonly RuleDocItem[] {
         "A base informada difere da recalculada em qualquer valor. Gera aviso, e não erro, quando há dedução, repasse, reembolso ou outro ajuste, quando falta o ISS, ou quando o PIS e a COFINS estão ausentes, retidos ou ambíguos. A diferença de base não entra no impacto em reais.",
       basis: buildCr108LegalBasis(),
     },
+    {
+      code: "CR109",
+      title: "NBS e cClassTrib de saúde e de educação desportiva",
+      checks:
+        "Em dois cClassTrib, confere se a NBS da nota é uma das que a lei prevê: as do Anexo III da LC 214/2025 no 200029 (saúde) e a 1.2205.12.00 no 200041 (educação desportiva).",
+      triggersWhen:
+        "Gera só aviso, nunca erro: os dois códigos não combinam, mas a nota não mostra qual deles está errado. Não sugere código e não entra no impacto em reais. Creche (1.2201.11.00) e serviço a pessoas em vulnerabilidade social (1.2303.00.00) com o 200029 saem como não conferido, porque as fontes oficiais divergem. Sem a NBS, a regra não se manifesta.",
+      basis: buildCr109LegalBasis(),
+    },
   ];
 }
 
@@ -190,7 +200,7 @@ function RuleCard({ rule }: { readonly rule: RuleDocItem }) {
         </summary>
         <dl className="rule-card__meta">
           <div>
-            <dt>Quando aponta divergência</dt>
+            <dt>Quando aponta</dt>
             <dd>{rule.triggersWhen}</dd>
           </div>
           <div>
@@ -208,7 +218,7 @@ function RuleCard({ rule }: { readonly rule: RuleDocItem }) {
 export function RulesSection() {
   const groups = [
     { title: "NF-e, modelo 55 (CR001 a CR007)", rules: getNfeRules() },
-    { title: "NFS-e nacional (CR101 a CR108)", rules: getNfseRules() },
+    { title: "NFS-e nacional (CR101 a CR109)", rules: getNfseRules() },
   ];
 
   return (

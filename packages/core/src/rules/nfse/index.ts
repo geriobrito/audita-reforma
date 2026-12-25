@@ -20,6 +20,7 @@ import { evaluateCr108 } from "./base.js";
 import { evaluateCr102, evaluateCr103 } from "./codes.js";
 import { evaluateCr101 } from "./cr101.js";
 import type { NfseEvaluation } from "./cr101.js";
+import { evaluateNbs } from "./nbs.js";
 import { createNfseNotice } from "./notices.js";
 import { findOutOfScopeNotices } from "./scope.js";
 import { evaluateNfseTaxes } from "./taxes.js";
@@ -80,7 +81,7 @@ const MISSING_DECLARATION: Pick<ParsedNfseDeclaration, "cst" | "cClassTrib"> = {
 };
 
 /**
- * Confere uma NFS-e nacional do regime regular, com competência de 2026 (regras CR101 a CR108). Fora
+ * Confere uma NFS-e nacional do regime regular, com competência de 2026 (regras CR101 a CR109). Fora
  * desse escopo, a nota sai só com avisos NOT_CHECKED.
  */
 export function auditParsedNfse(nfse: ParsedNfse): AuditResult {
@@ -110,6 +111,7 @@ export function auditParsedNfse(nfse: ParsedNfse): AuditResult {
     recalculated = taxEvaluation.recalculated;
     findings.push(...evaluateCr106(content, layout));
     add(evaluateCr108(content, layout));
+    add(evaluateNbs(nfse, content.declaration, competence, layout));
     notices.push(...buildUnrecognizedTagsNotice(content.unrecognizedTags));
   }
 

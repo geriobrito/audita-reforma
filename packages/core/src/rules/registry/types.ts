@@ -120,7 +120,8 @@ interface EntryBase<PeriodName extends string> {
 
 /** O código da regra é o prefixo do id da entrada (por exemplo, "CR001.missingIbsCbs"). */
 export interface FindingEntry<PeriodName extends string> extends EntryBase<PeriodName> {
-  readonly outcome: "error";
+  /** warning: os dados da nota não combinam, mas ela não mostra qual deles está errado. */
+  readonly outcome: "error" | "warning";
   /** summed: a diferença entra no impacto em reais do lote. */
   readonly impact: "summed" | "notSummed";
   readonly action: keyof typeof FINDING_ACTIONS | keyof typeof NFSE_FINDING_ACTIONS;

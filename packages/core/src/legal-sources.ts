@@ -43,6 +43,14 @@ const NFSE_NOTICES: Readonly<Record<string, string>> = {
   "29/10/2026": SOURCES.nfseNotice1029.url,
 };
 
+/** Anexos da LC 214/2025 citados, com a âncora que a página do Planalto dá a cada um. */
+const LC_214_ANNEXES: Readonly<Record<string, string>> = {
+  II: "anexo2",
+  III: "anexo3",
+  IX: "anexo9",
+  X: "anexo10",
+  XI: "anexo11",
+};
 const LC_214_LAST_ARTICLE = 544;
 /** Leis citadas inteiras. */
 const OTHER_LAWS: Readonly<Record<string, string>> = {
@@ -85,6 +93,7 @@ const ARTICLE = String.raw`\d{1,3}[º°]?(?:-[A-Z])?(?![\dA-Za-z]|-[A-Za-z])`;
 const CITATION = new RegExp(
   [
     String.raw`LC 214/2025(?<open>, | \()(?<word>[Aa]rts?\. )(?<articles>${ARTICLE}(?:(?:, | e )${ARTICLE})*)`,
+    String.raw`LC 214/2025, Anexo (?<annex>[IVX]+)(?![\dA-Za-z])`,
     String.raw`NT (?<note>\d{4}\.\d{3})(?: v(?<noteVersion>\d+\.\d+))?(?![\dA-Za-z]|\.\d| v\d)`,
     String.raw`(?<report>IT \d{4}\.\d{3} v\d+\.\d+)(?![\dA-Za-z]|\.\d)`,
     String.raw`Ato Conjunto (?:RFB/CGIBS )?nº (?<act>\d+)/2026`,
@@ -145,9 +154,13 @@ function resolveCitation(match: RegExpExecArray): LegalCitationPart[] {
   const text = match[0];
   const groups = match.groups ?? {};
   const { open, word, articles, note, noteVersion, report, act } = groups;
-  const { nfseDocument, nfseNotice, law } = groups;
+  const { annex, nfseDocument, nfseNotice, law } = groups;
   if (articles !== undefined) {
     return splitArticles(open ?? "", word ?? "", articles);
+  }
+  if (annex !== undefined) {
+    const anchor = LC_214_ANNEXES[annex];
+    return [createPart(text, anchor ? `${SOURCES.lc214.url}#${anchor}` : null, "page")];
   }
   if (note !== undefined) {
     return [createPart(text, findNoteUrl(note, noteVersion), "pdf")];

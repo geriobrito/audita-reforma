@@ -62,10 +62,10 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stderr).toBe("");
     expect(exitCode).toBe(1);
     expect(stdout).toContain("00.000.000/0001-91 — EMPRESA SINTETICA MODELO LTDA");
-    expect(stdout).toContain("Total de notas     : 95");
-    expect(stdout).toContain("OK                 : 11");
+    expect(stdout).toContain("Total de notas     : 100");
+    expect(stdout).toContain("OK                 : 12");
     expect(stdout).toContain("Com divergências   : 37");
-    expect(stdout).toContain("Não conferidas     : 47");
+    expect(stdout).toContain("Não conferidas     : 51");
     expect(stdout).toContain("Erros              : 0");
     // Sem dupla contagem: entram vIBSUF, vIBSMun e vIBS (CR005) e vCBS (CR004).
     // CR005: +0,30; CR004: +0,60; redução (IBS e CBS) divergente: -0,40 e -3,60; indevida: -0,60 e -5,40; ausente: +1,20 e +10,80
@@ -83,12 +83,12 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
         "  Na soma líquida, as notas destacaram R$ 31,88 a mais que o recalculado.",
         "  É a diferença entre o destacado nas notas e o recalculado pelas regras, só nas 10 notas com divergência de valor. Não indica economia nem crédito.",
         "  O impacto pode estar incompleto:",
-        "    - 47 notas não conferidas ficaram fora da soma.",
+        "    - 51 notas não conferidas ficaram fora da soma.",
         "    - 26 notas têm divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.",
         "    - 1 NFS-e tem base de cálculo divergente, que não entra na soma: o impacto dela pode ser maior.",
         "    - 5 notas com divergência também têm partes não conferidas.",
         "",
-        "  Total de notas     : 95",
+        "  Total de notas     : 100",
       ].join("\n"),
     );
     expect(stdout).toContain("Repetidas          : 0");
@@ -102,7 +102,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout).toContain("[CR005]");
     expect(stdout).toContain("[CR006]");
     expect(stdout).toContain("[CR007]");
-    for (let rule = 101; rule <= 108; rule += 1) {
+    for (let rule = 101; rule <= 109; rule += 1) {
       expect(stdout).toContain(`[CR${rule}]`);
     }
   });
@@ -192,6 +192,33 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(notChecked.stdout).toContain("[NOT_CHECKED] NFS-e (opSimpNac): NFS-e não conferida:");
 
     expect(run("nfse-valida-1.02").stdout).toContain("[OK]");
+  });
+
+  it("NBS que não combina com o cClassTrib: aviso, com código de saída 0", () => {
+    const run = (file: string) => invokeCliInMemory(["conferir", file], { cwd: REPO_ROOT });
+    const fixture = path.join(FIXTURES_DIR, "nfse-cr109-saude-fora-do-anexo-iii.xml");
+    const warned = run(fixture);
+    expect(warned.exitCode).toBe(0);
+    expect(warned.stdout).toContain("[NÃO CONFERIDO]");
+    expect(warned.stdout).toContain(
+      [
+        "  Avisos (1), em 1 causa:",
+        "    Causa 1 | NFS-e | aviso",
+        "      Esta causa não entra na soma do impacto em reais.",
+        "      - [CR109] Campo: cNBS",
+      ].join("\n"),
+    );
+    expect(warned.stdout).toContain(
+      "A regra aceita: NBS relacionada no Anexo III da LC 214/2025 | Encontrado: NBS 1.1401.16.00 | Diferença: não se aplica",
+    );
+    expect(warned.stdout).not.toContain("Divergências (");
+
+    const mixedPath = path.join(createTempDir("audita-nbs-"), "nota.xml");
+    const xml = fs.readFileSync(fixture, "utf8").replace("<vCBS>3.09</vCBS>", "<vCBS>7.72</vCBS>");
+    fs.writeFileSync(mixedPath, xml, "utf8");
+    const mixed = run(mixedPath);
+    expect(mixed.exitCode).toBe(1);
+    expect(mixed.stdout).toContain("  Divergências (1) e avisos (1), em 2 causas:\n");
   });
 
   it("arquivo que não é NF-e: diz o que é, sem código no texto e com o código no CSV e no JSON", () => {
@@ -383,7 +410,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
       invoices: Array<{ document: { issuer: { taxIdFormatted: string; name: string } | null } }>;
     };
     expect(parsed.schemaVersion).toBe(2);
-    expect(parsed.summary.totalInvoices).toBe(95);
+    expect(parsed.summary.totalInvoices).toBe(100);
     expect(parsed.summary.totalIbsDifferenceCents).toBe(166);
     expect(parsed.summary.totalCbsDifferenceCents).toBe(3022);
     expect(parsed.summary.totalIbsDifferenceFormatted).toBe("+R$ 1,66");

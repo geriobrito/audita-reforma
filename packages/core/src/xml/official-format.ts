@@ -7,6 +7,8 @@ const ACCESS_KEY_ID = /^NFe([0-9]{6}[0-9A-Z]{12}[0-9]{26})$/;
 const NFSE_ACCESS_KEY_ID = /^NFS([0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9])$/;
 const NFSE_NUMBER = /^[0-9]{1,13}$/;
 const DPS_SERIES = /^0{0,4}[0-9]{1,5}$/;
+/** Código da NBS sem pontos (tiposSimples, TSCodNBS). */
+const NBS_CODE = /^[0-9]{9}$/;
 const CNPJ = /^[0-9A-Z]{12}[0-9]{2}$/;
 const CPF = /^[0-9]{11}$/;
 const INVOICE_NUMBER = /^[1-9][0-9]{0,8}$/;
@@ -45,6 +47,9 @@ export const readNfseNumber = (value: string | null): string | null =>
   keepIfMatches(value, NFSE_NUMBER);
 export const readDpsSeries = (value: string | null): string | null =>
   keepIfMatches(value, DPS_SERIES);
+
+export const readNbsCode = (value: string | null): string | null =>
+  keepIfMatches(value, NBS_CODE);
 
 /** Nome cortado no tamanho máximo do esquema oficial, com reticências quando há corte. */
 export function limitName(name: string | null, maxLength = MAX_NAME_LENGTH): string | null {

@@ -1,6 +1,6 @@
 # Correlação tributária da NFS-e: fontes e escopo da Fase 4
 
-Situação em 25/12/2026. Este documento levanta fontes e desenha o escopo. Nenhuma regra foi implementada.
+Situação em 25/12/2026. Este documento levanta fontes e desenha o escopo. As decisões C1 a C4 foram aprovadas, e a primeira entrega (F1, F2 e listas parciais) está implementada na regra `CR109` e no aviso `cNBS`.
 
 Complementa [fontes-nfse.md](fontes-nfse.md), que trata do leiaute, das alíquotas e do calendário, e [fontes-simples.md](fontes-simples.md).
 
@@ -81,7 +81,7 @@ Endereços, tamanhos e hashes estão na seção 12.
 | Benefício municipal | `D/valores/trib/tribMun/BM/nBM` | Só do ISS |
 | Zona Franca | `indZFMALC` | Só na NT 009. Fora dos esquemas 1.01 e 1.02 |
 
-O Audita já lê cTribNac, CST e cClassTrib. **Ainda não guarda cNBS nem cIndOp.**
+O Audita já lê cTribNac, cNBS, CST e cClassTrib. **Ainda não guarda cIndOp.**
 
 ## 4. O que o XML permite concluir
 
@@ -100,7 +100,7 @@ O Audita já lê cTribNac, CST e cClassTrib. **Ainda não guarda cNBS nem cIndOp
 
 F1 e F2 mostram que **o par é incompatível**, mas não dizem qual dos dois códigos está errado: pode ser o cClassTrib ou a NBS.
 
-F1 tem duas exceções, `1.2201.11.00` e `1.2303.00.00`, por conflito entre fontes (seção 10).
+O Anexo VIII indica 200029 para duas NBS fora do Anexo III, `1.2201.11.00` e `1.2303.00.00` (seção 10). Elas saem como "não conferido": o Anexo VIII não é fonte de regra, mas não dá para afirmar incompatibilidade onde uma tabela oficial sugere o par.
 
 F3 a F5 já são barradas na emissão. F7 cai em nota que hoje já é "não conferida" (imóveis). O ganho prático está em F1, F2 e, em parte, F6.
 
@@ -268,10 +268,10 @@ Só se o Anexo VIII, ou outra tabela, for ratificado por ato conjunto ou virar r
 | Etapa | Conteúdo | Depende de |
 |---|---|---|
 | 0 | Atualizar `fontes-nfse.md` com o Ato nº 27, em PR próprio | Feita em 25/12/2026 |
-| 1 | Pacote de dados com as listas de NBS da LC 214 | Decisões C1 e C2 |
-| 2 | Leitura de `cNBS`, sem regra nova | Etapa 1 |
-| 3 | Regra F1 e F2, com entrada no registro de regras | Etapas 1 e 2 |
-| 4 | "Não conferido" das listas parciais | Etapa 3 e decisão C4 |
+| 1 | Pacote de dados com as listas de NBS da LC 214 | Feita |
+| 2 | Leitura de `cNBS`, sem regra nova | Feita |
+| 3 | Regra F1 e F2, com entrada no registro de regras | Feita: `CR109` |
+| 4 | "Não conferido" das listas parciais | Feita: aviso `cNBS`, que também cobre a contradição 1 da seção 10 |
 | 5 | Vigilância das fontes novas pelo robô | Etapa 1 |
 | 6 | cIndOp inexistente (F6) | Decisão C5 |
 | 7 | Redução possivelmente não aplicada (4.3) | Decisão C6 |
@@ -314,7 +314,7 @@ Cada linha da lista precisa apontar o dispositivo e guardar o texto como está n
 - Toda NBS da lista existe na NBS 2.0 e no Anexo B.
 - Total fixo por anexo: 13 códigos completos no II e 23 no III.
 - 200029 com cada NBS do Anexo III não gera achado; com NBS vizinha, gera.
-- `1.2201.11.00` e `1.2303.00.00` com 200029 dão "não conferido".
+- `1.2201.11.00` e `1.2303.00.00` com 200029 dão "não conferido", e não achado.
 - Lista parcial nunca gera achado, em nenhuma combinação.
 - Os 997 pares do Anexo VIII, rodados fora do pacote, não geram achado. É a melhor prova contra falso positivo.
 - Mesmos casos nos leiautes 1.01 e 1.02, e nas datas 31/12/2025, 01/01/2026, 31/12/2026 e 01/01/2027.
@@ -342,7 +342,7 @@ Isso exige liberar `www.planalto.gov.br/ccivil_03/`, `www.gov.br/mdic/` e as lis
 
 | # | Ponto | Fontes | Tratamento |
 |---|---|---|---|
-| 1 | O Anexo VIII indica 200029 para `1.2201.11.00` (creche) e `1.2303.00.00` (vulnerabilidade social), no subitem 4.17. O Anexo III não traz nenhuma das duas | LC 214 × Anexo VIII | A lei prevalece, mas o contribuinte pode ter seguido o guia oficial: "não conferido" |
+| 1 | O Anexo VIII indica 200029 para `1.2201.11.00` (creche) e `1.2303.00.00` (vulnerabilidade social), no subitem 4.17. O Anexo III não traz nenhuma das duas | LC 214 × Anexo VIII | "Não conferido". O Anexo VIII não é fonte de regra (C3), mas o contribuinte pode ter seguido o guia oficial. Exceção registrada em `NFSE.disputedNbs`, só para esses dois pares |
 | 2 | `030102` e `050102` indicam o endereço do adquirente no Anexo C e o local da prestação no Anexo VII v1.03 | Anexo C × Anexo VII | Não conferir o local |
 | 3 | O Anexo C tem `030103`, `030104`, `050103` e `050104`, que não estão no Anexo VII v1.03. O VII traz, para a NFS-e, sete códigos que não estão no C | Anexo C × Anexo VII | Só apontar código ausente das duas tabelas |
 | 4 | O Anexo VIII indica cIndOp `030101` e cClassTrib 200048 em 99.03.01, mas a E0902 exige cIndOp `02` | Anexo VIII × Anexo I | Imóvel já é "não conferido" |
@@ -368,17 +368,17 @@ Isso exige liberar `www.planalto.gov.br/ccivil_03/`, `www.gov.br/mdic/` e as lis
 
 | # | Decisão | Recomendação |
 |---|---|---|
-| C1 | Começar só por F1 e F2? | **Sim.** São as únicas correlações fechadas pela lei. A cobertura é pequena, mas defensável |
-| C2 | Gravidade de F1 e F2 | **Aviso.** A incompatibilidade é certa, mas não se sabe qual código está errado |
-| C3 | Usar o Anexo VIII? | **Não**, nem como sugestão na tela, até ser ratificado. Usar só em testes contra falso positivo |
-| C4 | Mostrar "não conferido" em toda nota? | **Não.** Só quando o cClassTrib for de lista parcial com NBS fora dela. Um aviso em toda nota esconderia os que importam |
+| C1 | Começar só por F1 e F2? | **Aprovada.** São as únicas correlações fechadas pela lei. A cobertura é pequena, mas defensável |
+| C2 | Gravidade de F1 e F2 | **Aprovada: aviso.** A incompatibilidade é certa, mas não se sabe qual código está errado |
+| C3 | Usar o Anexo VIII? | **Aprovada: não**, nem como sugestão na tela, até ser ratificado. Usar só em testes contra falso positivo |
+| C4 | Mostrar "não conferido" em toda nota? | **Aprovada: não.** Só quando o cClassTrib for de lista parcial com NBS fora dela. Um aviso em toda nota esconderia os que importam |
 | C5 | Qual tabela de cIndOp vale? | **A união dos Anexos C e VII**, só para código inexistente, até haver data oficial de produção |
 | C6 | Apontar redução possivelmente não aplicada? | **Depois**, só nas 17 NBS da seção 4.3, como aviso e sem valor em reais |
 | C7 | Ampliar o robô para Planalto, MDIC e atos do CGIBS? | **Sim**, em PR próprio, junto com o pacote de dados ou antes dele |
 | C8 | Atualizar `fontes-nfse.md` com o Ato nº 27? | **Aprovada e feita** em 25/12/2026, em PR próprio |
 | C9 | Informar as contradições ao canal oficial do Anexo VIII? | **Sim**, se o mantenedor quiser. O portal pede sugestões por e-mail |
 
-C1 a C4 definem a primeira entrega.
+C1 a C4 definiram a primeira entrega e foram aprovadas em 25/12/2026. C5, C6, C7 e C9 seguem em aberto.
 
 ## 12. Fontes e proveniência
 

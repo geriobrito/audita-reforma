@@ -331,6 +331,30 @@ const CALCULATION_NOTICES = {
     outcome: "warning",
     action: "negativeBase",
   }),
+  "NFSE.partialNbsList": inScope({
+    title: "NBS fora de uma lista da lei que é incompleta",
+    requiredContext: ["cClassTrib", "cNBS"],
+    sources: [
+      from("lc214", "arts. 129, 138, 139 e 142 e Anexos II, IX, X e XI"),
+      from("classTribTable", "linhas 200028, 200038, 200039, 200043 e 200044"),
+      gap("a lei não informa a NBS de parte dos itens desses anexos"),
+    ],
+    fields: ["cNBS"],
+    action: "uncheckedNbs",
+  }),
+  "NFSE.disputedNbs": inScope({
+    title: "cClassTrib 200029 (saúde) com NBS em que as fontes oficiais divergem",
+    requiredContext: ["cClassTrib", "cNBS"],
+    sources: [
+      from("lc214", "art. 130 e Anexo III, que não traz 1.2201.11.00 nem 1.2303.00.00"),
+      from("classTribTable", "linha do cClassTrib 200029"),
+      gap(
+        "o Anexo VIII da NFS-e liga 1.2201.11.00 (creche) e 1.2303.00.00 (vulnerabilidade social) ao 200029; ele é preliminar e não é fonte de regra, mas nenhuma fonte com força de regra resolve a divergência com o Anexo III da lei",
+      ),
+    ],
+    fields: ["cNBS"],
+    action: "uncheckedNbs",
+  }),
   "NFSE.unrecognizedTags": inScope({
     title: "Tag que os leiautes 1.01 e 1.02 não preveem nos grupos de IBS e CBS",
     requiredContext: [],

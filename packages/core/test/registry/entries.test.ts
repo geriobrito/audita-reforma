@@ -138,6 +138,8 @@ describe("registro: regras gerais", () => {
       "NFSE.divergentTables",
       "NFSE.nominalRate",
       "NFSE.deferral",
+      "NFSE.partialNbsList",
+      "NFSE.disputedNbs",
     ]);
   });
 

@@ -66,6 +66,16 @@ describe("@audita-reforma/web — status geral no topo do detalhe", () => {
         "Nenhuma divergência encontrada, mas há 1 aviso do que não foi conferido.",
       ),
     ],
+    [
+      "só com aviso de códigos que não combinam",
+      "nfse-cr109-saude-fora-do-anexo-iii",
+      banner(
+        "nao_conferido",
+        "i",
+        "Nota não conferida",
+        "Nenhuma divergência encontrada, mas há 1 aviso de códigos que não combinam.",
+      ),
+    ],
   ])("nota %s: a faixa é o primeiro elemento do detalhe", async (_label, fixture, expected) => {
     const html = renderDetail(await auditOne(readFixture(fixture)));
     expect(html.startsWith(expected)).toBe(true);

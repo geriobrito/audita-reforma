@@ -1,5 +1,5 @@
 import type { NfseNoticeName } from "../../src/rules/registry/nfse-citations.js";
-import { buildNfse } from "../nfse-builder.js";
+import { REDUCED_60, buildNfse } from "../nfse-builder.js";
 import type { NfseOptions } from "../nfse-builder.js";
 
 /** Notas sintéticas que geram cada aviso da NFS-e. */
@@ -27,6 +27,16 @@ export const NFSE_NOTICE_OPTIONS: Record<NfseNoticeName, readonly NfseOptions[]>
   condominium: [{ serviceCode: "990501" }],
   divergentTables: [{ cst: "011", cClassTrib: "011001" }],
   realEstateLease: [{ cst: "221", cClassTrib: "221001" }],
+  partialNbsList: ["200028", "200038", "200039", "200043", "200044"].map((cClassTrib) => ({
+    ...REDUCED_60,
+    cClassTrib,
+    nbs: "114011600",
+  })),
+  disputedNbs: ["122011100", "123030000"].map((nbs) => ({
+    ...REDUCED_60,
+    cClassTrib: "200029",
+    nbs,
+  })),
   beforeMandatoryDate: [{ ...MISSING, competence: "2026-09-30" }],
   testEnvironment: [{ ...MISSING, environment: "2" }],
   invalidServiceCode: [{ ...MISSING, serviceCode: "1701" }],

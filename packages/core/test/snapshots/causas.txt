@@ -149,3 +149,9 @@ nfse-cr107-aliquota-divergente.xml | achados: 1 | causas: 1
 nfse-cr108-base-divergente.xml | achados: 1 | causas: 1
   1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
     CR108.vBC | Esperado: R$ 857,50 | Encontrado: R$ 1.000,00 | Diferença: +R$ 142,50
+nfse-cr109-educacao-desportiva.xml | achados: 1 | causas: 1
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR109.sportsEducationNbs | A regra aceita: NBS 1.2205.12.00 | Encontrado: NBS 1.2205.13.00 | Diferença: não se aplica
+nfse-cr109-saude-fora-do-anexo-iii.xml | achados: 1 | causas: 1
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR109.healthNbs | A regra aceita: NBS relacionada no Anexo III da LC 214/2025 | Encontrado: NBS 1.1401.16.00 | Diferença: não se aplica
