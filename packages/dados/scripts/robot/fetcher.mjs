@@ -1,5 +1,4 @@
 import { BROWSER_USER_AGENT, BlockedDownloadError, downloadWithFetch } from "../download.mjs";
-import { isAllowedUrl } from "./sources.mjs";
 
 /** O endereço respondeu, mas o conteúdo não tem a estrutura esperada. */
 export class UnexpectedFormatError extends Error {}
@@ -18,12 +17,6 @@ export const FETCH_LIMITS = {
   /** Espera antes da segunda rodada, que repete só o que falhou. */
   secondRoundDelayMs: 300_000,
 };
-
-export function assertAllowedUrl(url) {
-  if (!isAllowedUrl(url)) {
-    throw new BlockedDownloadError("endereço fora dos domínios oficiais permitidos");
-  }
-}
 
 function describeError(error) {
   if (error?.name === "TimeoutError" || error?.name === "AbortError") {
@@ -46,7 +39,12 @@ function readContent(source, buffer) {
   }
 }
 
-async function readSource(source, { fetchFn, sleepFn, nowFn, limits, hostDeadline }) {
+async function readSource(source, { isAllowedUrl, fetchFn, sleepFn, nowFn, limits, hostDeadline }) {
+  const assertUrl = (url) => {
+    if (!isAllowedUrl(url)) {
+      throw new BlockedDownloadError("endereço fora dos domínios oficiais permitidos");
+    }
+  };
   const deadline = Math.min(nowFn() + limits.fileBudgetMs, hostDeadline);
   let message = "tempo do domínio esgotado antes desta fonte";
 
@@ -60,7 +58,7 @@ async function readSource(source, { fetchFn, sleepFn, nowFn, limits, hostDeadlin
         fetchFn,
         maxBytes: source.maxBytes,
         timeoutMs: Math.max(1, Math.floor(Math.min(limits.attemptTimeoutMs, remaining))),
-        assertUrl: assertAllowedUrl,
+        assertUrl,
         headers: { Accept: source.accept, "User-Agent": BROWSER_USER_AGENT },
       });
       return readContent(source, buffer);
@@ -106,14 +104,22 @@ function defaultSleep(ms) {
 
 /**
  * Lê todas as fontes e, com `rounds: 2`, repete uma vez só as que falharam. Recusa por tamanho ou
- * domínio não muda em minutos, por isso não é repetida.
+ * domínio não muda em minutos, por isso não é repetida. Cada robô informa em `isAllowedUrl` os
+ * endereços que pode abrir; a conferência vale também para cada redirecionamento.
  */
 export async function readSources(
   sources,
-  { fetchFn = fetch, sleepFn = defaultSleep, nowFn = Date.now, limits = FETCH_LIMITS, rounds = 2 } = {},
+  {
+    isAllowedUrl,
+    fetchFn = fetch,
+    sleepFn = defaultSleep,
+    nowFn = Date.now,
+    limits = FETCH_LIMITS,
+    rounds = 2,
+  },
 ) {
   const results = new Map();
-  const context = { fetchFn, sleepFn, nowFn, limits };
+  const context = { isAllowedUrl, fetchFn, sleepFn, nowFn, limits };
   await readRound(sources, results, context);
 
   const pending = sources.filter((source) => {

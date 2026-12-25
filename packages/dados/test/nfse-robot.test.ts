@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MAX_DOCUMENT_BYTES, runCheck } from "../scripts/nfse/check.mjs";
-import { FETCH_LIMITS } from "../scripts/nfse/fetcher.mjs";
 import {
   CHANGE_ISSUE_TITLE,
   FAILURE_ISSUE_TITLE,
@@ -13,6 +12,7 @@ import { REGISTRY_PATH, readKnown } from "../scripts/nfse/known.mjs";
 import { hashNoticeText } from "../scripts/nfse/portal.mjs";
 import { parseRegistry } from "../scripts/nfse/registry.mjs";
 import { formatSummary } from "../scripts/nfse/report.mjs";
+import { FETCH_LIMITS } from "../scripts/robot/fetcher.mjs";
 import { FOLDER_PAGES, NOTICES_PAGE, SCHEDULE_PAGE, isAllowedUrl, toApiUrl } from "../scripts/nfse/sources.mjs";
 
 const PORTAL = "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/";

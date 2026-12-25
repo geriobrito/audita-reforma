@@ -1,29 +1,10 @@
-import { sha256Buffer } from "../parsers.mjs";
+import { formatBytes, formatDate, formatUrl, toBrasiliaDate } from "../robot/text.mjs";
 import { SCHEDULE_PAGE, readFileName, toPageUrl } from "./sources.mjs";
 
-const MAX_URL_LENGTH = 300;
 const STAGES = [
   { key: "production", label: "produção" },
   { key: "restricted", label: "produção restrita" },
 ];
-
-export function toBrasiliaDate(timestamp) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(timestamp));
-}
-
-export function formatDate(isoDate) {
-  return isoDate.split("-").reverse().join("/");
-}
-
-/** Endereço comum vira link; qualquer caractere fora do esperado sai como código, sem efeito. */
-export function formatUrl(url) {
-  const short = url.replace(/[`\s]/g, "").slice(0, MAX_URL_LENGTH);
-  return /^https:\/\/[\w./%+~-]+$/.test(short) ? short : `\`${short}\``;
-}
-
-function formatBytes(size) {
-  return `${size.toLocaleString("pt-BR")} bytes`;
-}
 
 /** Versão escrita no nome do arquivo, como em `nt-009-se-cgnfse-v1-02.pdf`; null se não houver. */
 export function readVersion(url) {
@@ -171,27 +152,4 @@ export function compareNoticeTexts(knownHashes, readings) {
       },
     ];
   });
-}
-
-const shortHash = (text) => sha256Buffer(Buffer.from(text, "utf8")).slice(0, 16);
-
-export function toFingerprint({ id, revision }) {
-  return { id: shortHash(id), revision: revision === null ? "sem-detalhe" : shortHash(revision) };
-}
-
-/** Limita o aviso: o excedente vira um item só, com impressão digital própria. */
-export function limitChanges(changes, max) {
-  if (changes.length <= max) {
-    return changes;
-  }
-  const rest = changes.slice(max);
-  return [
-    ...changes.slice(0, max),
-    {
-      id: "excedente",
-      revision: rest.map(({ id, revision }) => `${id}=${revision}`).join("\n"),
-      title: `Mais ${rest.length} mudanças além do limite deste aviso`,
-      lines: ["- O resumo da execução traz a lista completa."],
-    },
-  ];
 }

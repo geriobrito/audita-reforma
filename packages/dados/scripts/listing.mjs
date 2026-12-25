@@ -1,35 +1,14 @@
 import { BlockedDownloadError, isOfficialUrl } from "./download.mjs";
 import { sha256Buffer } from "./parsers.mjs";
+import { decodeEntities, toPlainTitle } from "./robot/text.mjs";
 import { ALLOWED_SOURCE_ORIGIN, OFFICIAL_LISTING_URL } from "./sources.mjs";
 
 const SECTION_MARKER = 'class="tituloSessao">';
 const CURRENT_SECTION_TITLE = "Vigentes";
-const MAX_TITLE_LENGTH = 160;
 const MAX_URL_LENGTH = 300;
 /** Teto de arquivos novos baixados por execução, para o relatório caber no tempo do job. */
 const MAX_INSPECTED_FILES = 10;
 const IBS_CBS_TITLE = /\b(?:IBS|CBS)\b/;
-
-const NAMED_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " " };
-
-export function decodeEntities(text) {
-  return text.replace(/&(?:#(\d{1,7})|([a-z]{2,6}));/gi, (entity, decimal, name) => {
-    if (decimal === undefined) {
-      return NAMED_ENTITIES[name.toLowerCase()] ?? entity;
-    }
-    const codePoint = Number(decimal);
-    return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : entity;
-  });
-}
-
-/** Texto da página em uma linha, sem marcação HTML nem caracteres com efeito em Markdown. */
-export function toPlainTitle(html) {
-  return decodeEntities(html.replace(/<[^<>]*>/g, " "))
-    .replace(/[`<>[\]|@\\*_#]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, MAX_TITLE_LENGTH);
-}
 
 /** Endereço completo de um link da listagem, ou null quando não é um endereço da web. */
 function resolveLink(href) {

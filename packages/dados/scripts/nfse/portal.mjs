@@ -1,6 +1,6 @@
-import { decodeEntities, toPlainTitle } from "../listing.mjs";
 import { sha256Buffer } from "../parsers.mjs";
-import { UnexpectedFormatError } from "./fetcher.mjs";
+import { UnexpectedFormatError } from "../robot/fetcher.mjs";
+import { decodeEntities, toPlainTitle } from "../robot/text.mjs";
 import { toIsoDate } from "./registry.mjs";
 import { isAllowedUrl, normalizeLink, readFileName } from "./sources.mjs";
 
