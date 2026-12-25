@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { auditNfeXml, auditNfseXml } from "../src/index.js";
-import type { AuditFinding } from "../src/index.js";
+import {
+  auditNfeXml,
+  auditNfseXml,
+  buildBatchReport,
+  createInvoiceReportFromAudit,
+  describeRejection,
+  formatReportAsJson,
+} from "../src/index.js";
+import type { AuditFinding, FindingRejection } from "../src/index.js";
 import { buildGIbsCbs, buildNfe } from "./nfe-builder.js";
 import type { NfeOptions } from "./nfe-builder.js";
 import { REDUCED_60, buildNfse } from "./nfse-builder.js";
@@ -220,5 +227,55 @@ describe("rejeição prevista: NFS-e", () => {
     const [finding] = auditNfseXml(buildNfse({ withTaxes: false })).findings;
     expect(finding?.ruleCode).toBe("CR101");
     expect(finding?.rejection).toBeUndefined();
+  });
+});
+
+describe("rejeição prevista: texto e JSON", () => {
+  const SEFAZ = { code: "1041", rule: "UB35-10", source: "NT 2025.002 v1.62" } as const;
+  const ANNEX = { code: "E0855", rule: null, source: "Anexo I da NFS-e" } as const;
+  const SINCE = { productionSince: "2025-11-10" } as const;
+  const NO_DATE = { productionSince: null } as const;
+
+  it.each<[FindingRejection, string]>([
+    [
+      { ...SEFAZ, status: "active", ...SINCE },
+      "1041 (NT 2025.002 v1.62, regra UB35-10), em produção desde 10/11/2025",
+    ],
+    [
+      { ...SEFAZ, status: "inactive", ...SINCE },
+      "1041 (NT 2025.002 v1.62, regra UB35-10), em produção só a partir de 10/11/2025, depois da emissão da nota",
+    ],
+    [
+      { ...SEFAZ, status: "inactive", ...NO_DATE },
+      "1041 (NT 2025.002 v1.62, regra UB35-10), ainda não ativa em produção",
+    ],
+    [
+      { ...SEFAZ, status: "undated", ...SINCE },
+      "1041 (NT 2025.002 v1.62, regra UB35-10), em produção desde 10/11/2025 (a nota não tem data de emissão válida para comparar)",
+    ],
+    [
+      { ...ANNEX, status: "undated", ...NO_DATE },
+      "E0855 (Anexo I da NFS-e), sem data de produção localizada",
+    ],
+    [
+      { ...ANNEX, status: "conflicting", ...NO_DATE },
+      "E0855 (Anexo I da NFS-e), mas as fontes oficiais se contradizem sobre ela",
+    ],
+  ])("%o", (rejection, text) => {
+    expect(describeRejection(rejection)).toBe(text);
+  });
+
+  it("o JSON traz a rejeição em todo achado, null quando não há", () => {
+    const audit = auditNfeXml(loadFixture("nfe-reducao-divergente.xml"));
+    const invoice = createInvoiceReportFromAudit("a.xml", "a.xml", audit);
+    const json = JSON.parse(formatReportAsJson(buildBatchReport([invoice]))) as {
+      schemaVersion: number;
+      invoices: { findings: { rejection: FindingRejection | null }[] }[];
+    };
+    expect(json.schemaVersion).toBe(2);
+    expect(json.invoices[0]?.findings.map(({ rejection }) => rejection)).toEqual(
+      audit.findings.map(({ rejection }) => rejection ?? null),
+    );
+    expect(json.invoices[0]?.findings[1]).toHaveProperty("rejection", null);
   });
 });
