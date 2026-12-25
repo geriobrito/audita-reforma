@@ -200,7 +200,7 @@ function RuleCard({ rule }: { readonly rule: RuleDocItem }) {
         </summary>
         <dl className="rule-card__meta">
           <div>
-            <dt>Quando aponta divergência</dt>
+            <dt>Quando aponta</dt>
             <dd>{rule.triggersWhen}</dd>
           </div>
           <div>
