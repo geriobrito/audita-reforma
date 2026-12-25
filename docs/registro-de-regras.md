@@ -16,6 +16,7 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
 | `nfse-citations.ts` | Texto da citação que cada aviso da NFS-e leva ao relatório |
 | `open-decisions.ts` | Pontos em que o código e a fonte não batem, à espera do mantenedor |
 | `windows.ts` | Janelas calculadas a partir de `periods.ts`, como "antes da obrigação" |
+| `cause-links.ts` | Ocorrências que o relatório junta em uma causa, com o título dela |
 | `create.ts` | `createFinding` e `createNotice`, os únicos construtores |
 
 ## Passo a passo
@@ -29,7 +30,8 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
 4. **Crie a entrada** no arquivo do documento. O id começa pelo código da regra: `CR002.unknown`.
 5. **Gere o achado ou o aviso** com `createFinding` ou `createNotice` e o id da entrada. Na NFS-e, o aviso sai por `createNfseNotice`.
 6. **Escreva o cenário** em [packages/core/test/registry/](../packages/core/test/registry/): um XML sintético que produza a condição na data pedida. Sem cenário, o projeto não compila.
-7. **Rode** `npm run build`, `npm run typecheck`, `npm run lint` e `npm test`.
+7. **Ligue à causa**, se a mesma falha também gera outra ocorrência no mesmo item: preencha `relatedTo` na entrada e inclua o par em `cause-links.ts`, com um título que descreva o fato, sem dizer qual dado está errado. Aparecerem juntas não basta: uma precisa decorrer da outra.
+8. **Rode** `npm run build`, `npm run typecheck`, `npm run lint` e `npm test`.
 
 ## Campos da entrada
 
@@ -57,5 +59,6 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
 - Campo, "O que fazer", rejeição e impacto do relatório são os da entrada.
 - Nenhum achado ou aviso é criado fora de `create.ts`, e nenhuma data de vigência fica fora de `periods.ts`.
 - Toda data e toda rejeição da SEFAZ citada em mensagem está registrada.
+- As ligações de `cause-links.ts` são as de `relatedTo`, menos as exceções listadas no teste. Nenhuma ocorrência some nem se repete, e a soma das causas é o impacto da nota.
 
-O teste `behavior-snapshot.test.ts` guarda um retrato do relatório inteiro. Se ele falhar, algo que o usuário vê mudou. Só o atualize quando a mudança for proposital, e explique o motivo no commit.
+O teste `behavior-snapshot.test.ts` guarda um retrato do relatório inteiro, e o `causes.test.ts`, o das causas em cada fixture. Se um deles falhar, algo que o usuário vê mudou. Só atualize o retrato quando a mudança for proposital, e explique o motivo no commit.
