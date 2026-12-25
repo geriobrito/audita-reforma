@@ -1,8 +1,13 @@
 import { DATA_MANIFEST as TABLE_MANIFEST } from "./generated/manifest.js";
 import { LEGAL_ACTS } from "./legal-acts.js";
+import { LEGAL_EXCERPTS } from "./nbs-lists.js";
 import type { DataManifest, DataManifestEntry, SourcedRecord } from "./types.js";
 
-export const DATA_MANIFEST: DataManifest = { ...TABLE_MANIFEST, legalActs: LEGAL_ACTS };
+export const DATA_MANIFEST: DataManifest = {
+  ...TABLE_MANIFEST,
+  legalActs: LEGAL_ACTS,
+  legalExcerpts: LEGAL_EXCERPTS,
+};
 
 const MANIFEST_BY_ID = new Map<string, DataManifestEntry>(
   DATA_MANIFEST.entries.map((entry) => [entry.id, entry]),

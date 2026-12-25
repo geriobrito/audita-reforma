@@ -6,6 +6,7 @@ export {
   getRecordProvenance,
   getSourceById,
 } from "./manifest.js";
+export { NBS_LIST_ENTRIES, findNbsList, isNbsInList } from "./nbs-lists.js";
 export {
   CBS_RATE_ENTRIES,
   CLASS_TRIB_ENTRIES,
@@ -39,6 +40,9 @@ export type {
   GovPurchaseReductionEntry,
   IsoDate,
   LegalActEntry,
+  LegalExcerptEntry,
+  NbsListEntry,
+  NbsListItem,
   OfficialTableName,
   SourcedRecord,
   TableManifest,

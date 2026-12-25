@@ -48,8 +48,28 @@ export interface LegalActEntry {
   readonly sourceSha256: string;
 }
 
+/** Trecho de lei transcrito, lido da página consolidada do Planalto. */
+export interface LegalExcerptEntry {
+  readonly id: string;
+  readonly title: string;
+  /** Página da lei, com a âncora do trecho. */
+  readonly sourceUrl: string;
+  readonly publishedAt: IsoDate;
+  readonly collectedAt: IsoDate;
+  /**
+   * SHA-256 do texto do trecho, e não da página, que muda a cada acesso. O texto é a tabela inteira do
+   * anexo, com o cabeçalho e uma linha por item: espaços seguidos viram um, as células são separadas
+   * por " | " e as linhas, por "\n". No artigo, é o texto do inciso.
+   */
+  readonly excerptSha256: string;
+  /** SHA-256 canônico dos itens da lista gerada. */
+  readonly datasetSha256: string;
+  readonly recordCount: number;
+}
+
 export interface DataManifest extends TableManifest {
   readonly legalActs: readonly LegalActEntry[];
+  readonly legalExcerpts: readonly LegalExcerptEntry[];
 }
 
 export interface SourcedRecord {
@@ -90,6 +110,30 @@ export interface CbsReferenceEntry extends SourcedRecord {
   /** Redutor das compras governamentais em pontos-base inteiros (3970 = 39,7%). */
   readonly govPurchaseReductionBps: number;
   readonly validity: ValidityPeriod;
+}
+
+/** Serviço de uma lista da LC 214/2025, com o texto da lei. */
+export interface NbsListItem {
+  readonly item: string;
+  readonly description: string;
+  /** Códigos como estão na lei; vazio quando ela não traz a NBS do serviço. */
+  readonly nbs: readonly string[];
+}
+
+/** NBS dos serviços a que a lei dá a redução de um cClassTrib. */
+export interface NbsListEntry extends SourcedRecord {
+  readonly classTribs: readonly string[];
+  /** Artigo da LC 214/2025 que dá a redução. */
+  readonly article: string;
+  /** Anexo com a lista; null quando a NBS está no próprio artigo. */
+  readonly annex: string | null;
+  /**
+   * closed: todo serviço da lista tem NBS, e código fora dela não combina com o cClassTrib. partial: há
+   * serviço sem NBS, então código fora da lista não prova nada.
+   */
+  readonly coverage: "closed" | "partial";
+  readonly validity: ValidityPeriod;
+  readonly items: readonly NbsListItem[];
 }
 
 export interface CstFlags {

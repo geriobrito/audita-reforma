@@ -2,7 +2,7 @@
 
 Pacote de tabelas oficiais versionadas do IBS e da CBS para o **Audita Reforma**, com proveniência completa, vigência por código e verificação criptográfica de integridade.
 
-Nenhum código, descrição, percentual ou base legal é inventado: todos os arquivos em `src/generated/` são gerados diretamente a partir das planilhas oficiais publicadas pelo **Portal Nacional da NF-e** (usadas na conferência de NF-e modelo 55 e de NFS-e nacional).
+Nenhum código, descrição, percentual ou base legal é inventado: todos os arquivos em `src/generated/` são gerados diretamente a partir das planilhas oficiais publicadas pelo **Portal Nacional da NF-e** (usadas na conferência de NF-e modelo 55 e de NFS-e nacional). Os poucos dados que vêm do texto de um ato ou da lei são transcritos, com a fonte registrada.
 
 - **Site (100% no navegador):** https://auditareforma.com.br/
 - **Repositório:** https://github.com/geriobrito/audita-reforma
@@ -66,6 +66,27 @@ Alguns valores não vêm de planilha, e sim do texto de um ato. Eles são transc
 `findCbsReference(data)` devolve os valores do exercício da data informada. A alíquota de referência ainda não é a que vai na nota: em 2027 e 2028, a LC 214/2025, art. 347, manda reduzi-la em 0,1 ponto percentual.
 
 A automação semanal não acompanha esses atos.
+
+## Listas de NBS da LC 214/2025
+
+A lei liga alguns `cClassTrib` de redução a códigos da NBS. `src/nbs-lists.ts` transcreve essas listas da [redação consolidada no Planalto](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm), com a grafia da lei.
+
+| `cClassTrib` | Trecho | Lista (`coverage`) | Serviços sem NBS na lei |
+| --- | --- | --- | --- |
+| `200028` | art. 129 e [Anexo II](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#anexo2) | `partial` | item 9 |
+| `200029` | art. 130 e [Anexo III](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#anexo3) | `closed` | nenhum |
+| `200038` | art. 138 e [Anexo IX](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#anexo9) | `partial` | item 34 |
+| `200039` | art. 139 e [Anexo X](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#anexo10) | `partial` | itens 49 a 54 |
+| `200041` | [art. 141, I](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art141) | `closed` | nenhum |
+| `200043` e `200044` | art. 142 e [Anexo XI](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#anexo11) | `partial` | itens 1.6, 1.7 e 1.10 a 1.12 |
+
+- **`closed`:** todo serviço da lista tem NBS. Um código fora dela não combina com o `cClassTrib`.
+- **`partial`:** há serviço sem NBS. Um código fora da lista não prova nada.
+- **Fora das listas:** as mercadorias (NCM) dos Anexos IX, X e XI, que não vão na NFS-e, e os itens vetados do Anexo XI.
+- **Funções:** `findNbsList(cClassTrib, data)` devolve a lista vigente, e `isNbsInList(lista, nbs)` recebe a NBS com os nove dígitos do XML. Código da lei com menos dígitos, como `1.2302`, vale para todos os que começam por ele.
+- **Proveniência:** `getManifest().legalExcerpts` traz, para cada lista, o endereço com a âncora do trecho, a data da coleta, o `datasetSha256` e o `excerptSha256`. Este último é o hash do texto do trecho, e não o da página, que muda a cada acesso. A forma de calcular está em `LegalExcerptEntry`, em `src/types.ts`.
+
+A automação semanal também não acompanha a lei.
 
 ## Semântica de vigência (`ValidityPeriod` e `isValidAtDate`)
 
