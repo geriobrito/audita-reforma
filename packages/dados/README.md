@@ -161,7 +161,7 @@ Dois robôs acompanham as fontes oficiais. Nenhum deles muda regra, tabela ou do
 
 ### Fontes da NF-e
 
-O workflow [`atualiza-tabelas.yml`](../../.github/workflows/atualiza-tabelas.yml) roda de segunda a sexta às **09:17 UTC (05:17 em Cuiabá)** e aceita disparo manual (`workflow_dispatch`). O GitHub pode atrasar o início.
+O workflow [`atualiza-tabelas.yml`](../../.github/workflows/atualiza-tabelas.yml) roda de segunda a sexta às **09:17 UTC (05:17 em Cuiabá)** e aceita disparo manual (`workflow_dispatch`). O GitHub pode atrasar o início. A leitura das páginas fica em [`le-fontes-nfe.yml`](../../.github/workflows/le-fontes-nfe.yml), chamado por ele.
 
 | Página oficial | O que o robô compara |
 | --- | --- |
@@ -178,7 +178,11 @@ O workflow [`atualiza-tabelas.yml`](../../.github/workflows/atualiza-tabelas.yml
 - **Tabela trocada no mesmo endereço:** o robô importa a planilha, roda build, typecheck, lint e testes e propõe um pull request na branch `bot/atualiza-tabelas`. Falha em qualquer etapa vira issue, sem pull request parcial.
 - **Versão nova em outro endereço:** não gera pull request. A issue traz a comparação e o trecho pronto para `scripts/sources.mjs`.
 - **De onde lê:** só de `https://www.nfe.fazenda.gov.br/portal/` e das páginas da reforma do consumo em `https://www.gov.br/receitafederal/`, também nos redirecionamentos. Link da reforma que sai desses endereços aparece no aviso e nunca é aberto.
-- **Limites:** até 5 tentativas de 15 segundos por arquivo, com no máximo 75 segundos por arquivo e 4 minutos por domínio. Depois de 5 minutos, uma segunda rodada repete só o que falhou. O teto é de 20 MB por documento, 10 MB por planilha, 2 MB por página e 15 arquivos novos por execução.
+- **Até três leituras, cada uma em outra máquina:** às vezes a rede de uma máquina do GitHub não conecta aos sites do governo, e insistir nela não adianta. Se faltar alguma fonte, a leitura recomeça do zero em outra máquina; a terceira espera 5 minutos. Vale a leitura com menos falhas, sem somar uma com a outra.
+- **Execução verde quer dizer que todas as fontes foram lidas.** Se faltar alguma, a execução fica vermelha e a issue de falha de acesso lista o que não foi conferido.
+- **Diagnóstico:** na falha de acesso, o robô informa em que etapa a conexão parou: DNS, TCP, TLS ou resposta do site. Em redirecionamento recusado, informa o destino, que nunca é aberto. Se o domínio nem conecta, as outras fontes dele são marcadas como não lidas, sem nova espera.
+- **Se o GitHub não conseguir acesso por vários dias:** rode `npm run check:dados` no seu computador. É a mesma conferência, direto nas fontes oficiais. Não use espelho nem proxy de terceiros.
+- **Limites de cada leitura:** até 5 tentativas de 15 segundos por arquivo, com no máximo 75 segundos por arquivo e 4 minutos por domínio. O teto é de 20 MB por documento, 10 MB por planilha, 2 MB por página e 15 arquivos novos por execução.
 - **Permissões:** os jobs que baixam, importam e testam só leem o repositório. Os que escrevem não instalam dependências nem abrem planilha, rodam só na `main` e recebem o resultado por artefato.
 - **Fora do alcance:** o robô não lê o conteúdo dos PDFs nem acompanha atos do Diário Oficial que o Portal e a Receita não publiquem nessas páginas.
 

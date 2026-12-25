@@ -22,7 +22,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **CR001 e CR007**: mudam o texto e o "O que fazer" dos avisos de importação e de tributação monofásica sem o grupo e do aviso de alíquota não conferida, nas notas de 01/01 a 28/02/2027. No aviso de item sem CFOP válido, muda só o texto.
 - **`@audita-reforma/core`**: `splitLegalCitations()` liga o "Comunicado Conjunto RFB/CGIBS de 23/12/2026" à página do Ministério da Fazenda.
 - **Documentação**: comunicado registrado em `docs/fontes-simples.md` e `docs/fontes-nfse.md`, e citado nos READMEs e na página de perguntas frequentes.
-- **Robô da NF-e**: roda em dias úteis e acompanha também notas técnicas, informes, atos, avisos do Portal e o cronograma da Receita Federal. As mudanças ficam em issues únicas, com a falha de acesso em issue separada. Detalhes no README de `packages/dados`.
+- **Robô da NF-e**: roda em dias úteis e acompanha também notas técnicas, informes, atos, avisos do Portal e o cronograma da Receita Federal. As mudanças ficam em issues únicas, com a falha de acesso em issue separada. Se a rede de uma máquina do GitHub não conectar aos sites oficiais, a leitura recomeça em outra, até três vezes, e a execução só fica verde com todas as fontes lidas. Detalhes no README de `packages/dados`.
 - **Permissões do robô da NF-e**: a importação e os testes rodam sem permissão de escrita, e o pull request é aberto por um job separado.
 
 ### Corrigido
