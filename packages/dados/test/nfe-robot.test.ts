@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { BlockedDownloadError } from "../scripts/download.mjs";
 import { MAX_INSPECTED_FILES, runCheck } from "../scripts/nfe/check.mjs";
 import {
   DOCUMENT_ISSUE_TITLE,
@@ -450,6 +451,68 @@ describe("robô da NF-e: acesso", () => {
     expect(report.documentChanges[0]!.lines).toContain("- **Nome do arquivo:** `NT.pdf`");
   });
 
+  it.each([
+    ["conexão recusada", networkError, "falha de conexão (ECONNRESET)"],
+    ["site fora do ar", () => new Response("x", { status: 503 }), "HTTP 503"],
+  ])("%s no gov.br é repetida e aparece como é, sem curl nem falso redirecionamento", async (_name, reply, message) => {
+    const asked: string[] = [];
+    const { report, requested } = await check(
+      { [SCHEDULE_PAGE.url]: reply },
+      {
+        // É o que o curl do Portal faz com qualquer outro domínio.
+        fallbackFn: async (url: string) => {
+          asked.push(url);
+          throw new BlockedDownloadError("URL fora da origem oficial permitida");
+        },
+      },
+    );
+    expect(asked).toEqual([]);
+    expect(requested.filter((url) => url === SCHEDULE_PAGE.url)).toHaveLength(2 * FETCH_LIMITS.maxAttempts);
+    expect(report.failures).toEqual([
+      expect.objectContaining({ kind: "access", url: SCHEDULE_PAGE.url, message }),
+    ]);
+  });
+
+  it("domínio que não conecta para na primeira fonte, com a etapa da falha, e não conta como sem mudança", async () => {
+    const probed: string[] = [];
+    const replies = portal();
+    const isPortal = (url: string) => url.startsWith("https://www.nfe.fazenda.gov.br/");
+    const requested: string[] = [];
+    const { report, allChanges } = await check({}, {
+      rounds: 1,
+      fetchFn: async (url: string) => {
+        requested.push(url);
+        return isPortal(url) ? networkError() : new Response(replies[url] as string);
+      },
+      probeFn: async (host: string) => {
+        probed.push(host);
+        return { isReachable: false, detail: "DNS ok, 192.0.2.1; TCP: sem resposta em 10 s" };
+      },
+    });
+    expect(probed).toEqual(["www.nfe.fazenda.gov.br"]);
+    expect(new Set(requested.filter(isPortal)).size).toBe(1);
+    expect(requested).toContain(SCHEDULE_PAGE.url);
+    // Todas as fontes do Portal viram falha; só o cronograma foi lido.
+    expect(report.failures).toHaveLength(Object.keys(replies).length - 1);
+    expect(report.failures.slice(1).every(({ message }) => message.startsWith("não tentada"))).toBe(true);
+    expect([report.complete, report.canPropose, allChanges]).toEqual([false, false, []]);
+
+    const github = fakeGithub();
+    sync(github, report);
+    const body = github.find(FAILURE_ISSUE_TITLE)[0]?.body ?? "";
+    expect(github.takeWrites()).toEqual(["create"]);
+    expect(body).toContain("falha de conexão (ECONNRESET); DNS ok, 192.0.2.1; TCP: sem resposta em 10 s.");
+    expect(body).toContain("npm run check:dados");
+  });
+
+  it("falha de uma página só não interrompe o domínio que conecta", async () => {
+    const { report } = await check(
+      { [pageUrl("notas-tecnicas")]: networkError },
+      { rounds: 1, probeFn: async () => ({ isReachable: true, detail: "DNS, TCP e TLS ok, 192.0.2.1" }) },
+    );
+    expect(report.failures.map(({ url }) => url)).toEqual([pageUrl("notas-tecnicas")]);
+  });
+
   it("timeout persistente vai só para a issue de acesso, sem travar nem esconder a mudança", async () => {
     const limits = {
       ...FETCH_LIMITS,
@@ -555,11 +618,30 @@ describe("robô da NF-e: acesso", () => {
       );
       expect(fallback).toEqual([]);
       expect(report.failures).toEqual([
-        expect.objectContaining({ message: "redirecionamento para fora dos domínios oficiais" }),
+        expect.objectContaining({
+          message: "redirecionamento para fora dos domínios oficiais",
+          detail: expect.stringContaining(location),
+        }),
       ]);
       expect(requested).not.toContain(location);
     },
   );
+
+  it("mostra o destino recusado sem consulta nem marcação, e o destino novo não gera comentário", async () => {
+    const github = fakeGithub();
+    const refuse = async (location: string) => {
+      const reply = () => new Response(null, { status: 302, headers: { location } });
+      sync(github, (await check({ [SCHEDULE_PAGE.url]: reply })).report);
+      return github.find(FAILURE_ISSUE_TITLE)[0];
+    };
+    expect((await refuse("https://exemplo.invalid/a`](x)?sessao=1"))?.body).toContain(
+      "; destino recusado: `https://exemplo.invalid/a%60](x)`.",
+    );
+    const issue = await refuse("https://exemplo.invalid/b?sessao=2");
+    expect(issue?.body).toContain("; destino recusado: https://exemplo.invalid/b.");
+    expect(issue?.body).not.toContain("sessao");
+    expect(issue?.comments).toEqual([]);
+  });
 
   it("link externo da reforma vira aviso sem ser aberto; os outros ficam no resumo", async () => {
     const external = "https://exemplo.invalid/cbs`.xlsx?a=1&amp;b=2";

@@ -1,4 +1,4 @@
-import { formatFailureBody } from "../robot/failures.mjs";
+import { formatFailure, formatFailureBody } from "../robot/failures.mjs";
 import { joinLines, mergeItems } from "../robot/items.mjs";
 import { formatDate, formatUrl } from "../robot/text.mjs";
 import { SCHEDULE_PAGE, toPageUrl } from "./sources.mjs";
@@ -79,7 +79,7 @@ export function formatSummary({ report, allChanges, externalLinks, otherNotices 
     "",
     "### Falhas de acesso ou de leitura",
     "",
-    ...list(report.failures.map(({ source, url, message }) => `- ${source}: ${message}. ${formatUrl(url)}`)),
+    ...list(report.failures.map(formatFailure)),
     "",
     "### Cronograma da NT 009",
     "",

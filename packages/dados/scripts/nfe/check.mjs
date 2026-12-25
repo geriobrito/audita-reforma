@@ -23,8 +23,9 @@ const SKIPPED = { ok: false, kind: "skipped", message: "passou do limite de arqu
 
 const isWatched = (file) => file.sha256 !== undefined;
 
-function toFailure(source, { kind, message }) {
-  return { kind, host: new URL(source.url).host, source: source.title, url: source.page, message };
+function toFailure(source, { kind, message, detail }) {
+  const host = new URL(source.url).host;
+  return { kind, host, source: source.title, url: source.page, message, detail };
 }
 
 /**

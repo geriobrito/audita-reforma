@@ -81,7 +81,9 @@ describe("packages/dados/scripts/download.mjs", () => {
       expect(requested).toEqual([OFFICIAL_TEST_URL]);
 
       const { urls, execFn } = fakeCurl([{ out: `302 ${location}` }]);
-      expect(() => downloadWithCurl(OFFICIAL_TEST_URL, { execFn })).toThrow(BlockedDownloadError);
+      await expect(downloadWithCurl(OFFICIAL_TEST_URL, { execFn })).rejects.toMatchObject({
+        redirectedTo: new URL(location, OFFICIAL_TEST_URL).href,
+      });
       expect(urls).toEqual([OFFICIAL_TEST_URL]);
     },
   );
@@ -126,7 +128,7 @@ describe("packages/dados/scripts/download.mjs", () => {
     expect(requested).toEqual([OFFICIAL_TEST_URL, next]);
 
     const curl = fakeCurl([{ out: `302 ${next}`, body: "movido" }, { out: "200 ", body: "ok" }]);
-    const viaCurl = downloadWithCurl(OFFICIAL_TEST_URL, { execFn: curl.execFn });
+    const viaCurl = await downloadWithCurl(OFFICIAL_TEST_URL, { execFn: curl.execFn });
     expect(viaCurl.toString("utf8")).toBe("ok");
     expect(curl.urls).toEqual([OFFICIAL_TEST_URL, next]);
 
@@ -134,7 +136,7 @@ describe("packages/dados/scripts/download.mjs", () => {
       downloadWithFetch(OFFICIAL_TEST_URL, { fetchFn: (async () => redirectTo(next)) as never }),
     ).rejects.toThrow(/redirecionamentos/);
     const loop = fakeCurl(Array.from({ length: 9 }, () => ({ out: `302 ${next}` })));
-    expect(() => downloadWithCurl(OFFICIAL_TEST_URL, { execFn: loop.execFn })).toThrow(
+    await expect(downloadWithCurl(OFFICIAL_TEST_URL, { execFn: loop.execFn })).rejects.toThrow(
       /redirecionamentos/,
     );
   });
@@ -176,17 +178,17 @@ describe("packages/dados/scripts/download.mjs", () => {
       );
       return Buffer.from("200 ");
     }) as never;
-    const { content, headers } = requestWithCurl(OFFICIAL_TEST_URL, { execFn });
+    const { content, headers } = await requestWithCurl(OFFICIAL_TEST_URL, { execFn });
     expect([content.toString("utf8"), headers.get("content-disposition")]).toEqual(["ok", value]);
   });
 
-  it("passa o limite ao curl e trata a interrupção por tamanho como recusa", () => {
+  it("passa o limite ao curl e trata a interrupção por tamanho como recusa", async () => {
     let args: readonly string[] = [];
     const execFn = ((_command: string, received: readonly string[]) => {
       args = received;
-      throw Object.assign(new Error("curl: (63)"), { status: 63 });
+      throw Object.assign(new Error("curl: (63)"), { code: 63 });
     }) as never;
-    expect(() => downloadWithCurl(OFFICIAL_TEST_URL, { execFn, maxBytes: 1024 })).toThrow(
+    await expect(downloadWithCurl(OFFICIAL_TEST_URL, { execFn, maxBytes: 1024 })).rejects.toThrow(
       BlockedDownloadError,
     );
     expect(args[args.indexOf("--max-filesize") + 1]).toBe("1024");
@@ -203,7 +205,7 @@ describe("packages/dados/scripts/download.mjs", () => {
       fetchFn: async () => {
         throw timeoutErr;
       },
-      curlFn: () => {
+      curlFn: async () => {
         curlCalls += 1;
         return Buffer.from("PK\x03\x04ok");
       },
@@ -224,7 +226,7 @@ describe("packages/dados/scripts/download.mjs", () => {
         fetchCalls += 1;
         throw new Error("ETIMEDOUT");
       },
-      curlFn: () => {
+      curlFn: async () => {
         curlCalls += 1;
         if (curlCalls < 3) {
           throw new Error("curl exit 28");

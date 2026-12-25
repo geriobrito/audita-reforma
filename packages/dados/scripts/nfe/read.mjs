@@ -1,4 +1,4 @@
-import { requestWithCurl } from "../download.mjs";
+import { BlockedDownloadError, requestWithCurl } from "../download.mjs";
 import { sha256Buffer } from "../parsers.mjs";
 import { UnexpectedFormatError, readSources } from "../robot/fetcher.mjs";
 import { DEFAULT_XLSX_LIMITS } from "../xlsx-reader.mjs";
@@ -22,8 +22,18 @@ export const MAX_DOCUMENT_BYTES = 20 * MB;
 export const MAX_TABLE_BYTES = DEFAULT_XLSX_LIMITS.maxArchiveBytes;
 
 function toPageSource({ id, title, url }, parse) {
-  const headers = url.startsWith(PORTAL_URL) ? PORTAL_HEADERS : {};
-  return { id, title, page: url, url, maxBytes: MAX_PAGE_BYTES, accept: "text/html", headers, parse };
+  const isPortal = url.startsWith(PORTAL_URL);
+  return {
+    id,
+    title,
+    page: url,
+    url,
+    maxBytes: MAX_PAGE_BYTES,
+    accept: "text/html",
+    headers: isPortal ? PORTAL_HEADERS : {},
+    hasFallback: isPortal,
+    parse,
+  };
 }
 
 export function buildPageSources() {
@@ -48,6 +58,7 @@ export function toFileSource({ id, title, pageId }, inspect = () => null) {
     maxBytes: pageId === TABLES_PAGE_ID ? MAX_TABLE_BYTES : MAX_DOCUMENT_BYTES,
     accept: "*/*",
     headers: PORTAL_HEADERS,
+    hasFallback: true,
     parse(content, headers) {
       if (content.length === 0) {
         throw new UnexpectedFormatError("o arquivo veio vazio");
@@ -66,10 +77,21 @@ export function toFileSource({ id, title, pageId }, inspect = () => null) {
   };
 }
 
+function assertAllowedUrl(url) {
+  if (!isAllowedUrl(url)) {
+    throw new BlockedDownloadError("endereço fora dos domínios oficiais permitidos");
+  }
+}
+
 /** Se o `fetch` não conectar ao Portal, tenta o curl com os certificados raiz versionados. */
 function readPortalWithCurl(url, { maxBytes, timeoutMs }) {
   const maxTimeSec = Math.max(1, Math.floor(timeoutMs / 1000));
-  return requestWithCurl(url, { maxBytes, maxTimeSec, connectTimeoutSec: maxTimeSec });
+  return requestWithCurl(url, {
+    maxBytes,
+    maxTimeSec,
+    connectTimeoutSec: maxTimeSec,
+    assertUrl: assertAllowedUrl,
+  });
 }
 
 export function readAll(sources, options = {}) {

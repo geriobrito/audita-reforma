@@ -1,4 +1,5 @@
 import { BROWSER_USER_AGENT, BlockedDownloadError, requestWithFetch } from "../download.mjs";
+import { formatUrl } from "./text.mjs";
 
 /** O endereço respondeu, mas o conteúdo não tem a estrutura esperada. */
 export class UnexpectedFormatError extends Error {}
@@ -18,6 +19,8 @@ export const FETCH_LIMITS = {
   secondRoundDelayMs: 300_000,
 };
 
+const UNREACHABLE_HOST = "não tentada, porque o domínio não conectou";
+
 function describeError(error) {
   if (error?.name === "TimeoutError" || error?.name === "AbortError") {
     return "tempo esgotado";
@@ -30,6 +33,22 @@ function describeError(error) {
   return /^[A-Z_0-9]{3,40}$/.test(code) ? `falha de conexão (${code})` : "falha de conexão";
 }
 
+/** A consulta do endereço fica de fora: pode mudar a cada acesso e não ajuda a identificar o destino. */
+function describeRefusal({ message, redirectedTo }, source) {
+  if (redirectedTo !== null) {
+    const target = URL.canParse(redirectedTo) ? new URL(redirectedTo) : null;
+    return {
+      message: "redirecionamento para fora dos domínios oficiais",
+      detail: `destino recusado: ${formatUrl(target === null ? redirectedTo : `${target.origin}${target.pathname}`)}`,
+    };
+  }
+  return {
+    message: message.includes("limite")
+      ? `arquivo acima do limite de ${source.maxBytes / (1024 * 1024)} MB`
+      : "endereço fora dos domínios oficiais permitidos",
+  };
+}
+
 function readContent(source, { content, headers }) {
   try {
     return { ok: true, value: source.parse(content, headers) };
@@ -40,8 +59,9 @@ function readContent(source, { content, headers }) {
 }
 
 /**
- * Uma tentativa por `fetch` e, se a conexão falhar e o robô informar `fallbackFn`, outra pelo meio
- * alternativo, dentro do mesmo limite de tempo. O erro que vale é o da primeira.
+ * Uma tentativa por `fetch` e, se a conexão falhar, outra pelo meio alternativo, dentro do mesmo limite
+ * de tempo. Só vale para a fonte com `hasFallback`: o alternativo recusaria os outros endereços, e a
+ * recusa esconderia a falha de conexão. O erro que vale é o da primeira.
  */
 async function request(url, options, { fallbackFn, timeLeft }) {
   try {
@@ -85,13 +105,12 @@ async function readSource(
         headers: { Accept: source.accept, "User-Agent": BROWSER_USER_AGENT, ...source.headers },
       };
       const timeLeft = () => deadline - nowFn();
-      return readContent(source, await request(source.url, options, { fallbackFn, timeLeft }));
+      const fallback = source.hasFallback === true ? fallbackFn : undefined;
+      const response = await request(source.url, options, { fallbackFn: fallback, timeLeft });
+      return readContent(source, response);
     } catch (error) {
       if (error instanceof BlockedDownloadError) {
-        const reason = error.message.includes("limite")
-          ? `arquivo acima do limite de ${source.maxBytes / (1024 * 1024)} MB`
-          : "redirecionamento para fora dos domínios oficiais";
-        return { ok: false, kind: "blocked", message: reason };
+        return { ok: false, kind: "blocked", ...describeRefusal(error, source) };
       }
       message = describeError(error);
     }
@@ -103,7 +122,10 @@ async function readSource(
   return { ok: false, kind: "access", message };
 }
 
-/** Uma rodada: domínios em paralelo e, em cada um, um arquivo por vez. */
+/**
+ * Uma rodada: domínios em paralelo e, em cada um, um arquivo por vez. Se um arquivo falhar por acesso
+ * e `probeFn` disser que o domínio nem conecta, os seguintes são dados como falha sem gastar o tempo.
+ */
 async function readRound(sources, results, context) {
   const byHost = new Map();
   for (const source of sources) {
@@ -113,8 +135,19 @@ async function readRound(sources, results, context) {
   await Promise.all(
     [...byHost.values()].map(async (hostSources) => {
       const hostDeadline = context.nowFn() + context.limits.hostBudgetMs;
+      let isReachable = true;
       for (const source of hostSources) {
-        results.set(source.id, await readSource(source, { ...context, hostDeadline }));
+        if (!isReachable) {
+          results.set(source.id, { ok: false, kind: "access", message: UNREACHABLE_HOST });
+          continue;
+        }
+        const result = await readSource(source, { ...context, hostDeadline });
+        results.set(source.id, result);
+        if (!result.ok && result.kind === "access" && context.probeFn !== undefined) {
+          const probe = await context.probeFn(new URL(source.url).host);
+          isReachable = probe.isReachable;
+          results.set(source.id, { ...result, detail: probe.detail });
+        }
       }
     }),
   );
@@ -137,6 +170,7 @@ export async function readSources(
     isAllowedUrl,
     fetchFn = fetch,
     fallbackFn,
+    probeFn,
     sleepFn = defaultSleep,
     nowFn = Date.now,
     limits = FETCH_LIMITS,
@@ -144,7 +178,7 @@ export async function readSources(
   },
 ) {
   const results = new Map();
-  const context = { isAllowedUrl, fetchFn, fallbackFn, sleepFn, nowFn, limits };
+  const context = { isAllowedUrl, fetchFn, fallbackFn, probeFn, sleepFn, nowFn, limits };
   await readRound(sources, results, context);
 
   const pending = sources.filter((source) => {

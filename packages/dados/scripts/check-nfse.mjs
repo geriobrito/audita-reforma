@@ -4,6 +4,7 @@ import { runCheck, takeSnapshot } from "./nfse/check.mjs";
 import { KNOWN_FILES_PATH, REGISTRY_PATH, readKnown } from "./nfse/known.mjs";
 import { parseRegistry } from "./nfse/registry.mjs";
 import { formatSummary } from "./nfse/report.mjs";
+import { allowSlowConnections } from "./robot/network.mjs";
 import { toBrasiliaDate } from "./robot/text.mjs";
 
 const USAGE = "Uso: check-nfse.mjs [--write-known]";
@@ -19,6 +20,7 @@ async function writeKnown(registry) {
 }
 
 async function main() {
+  allowSlowConnections();
   const args = process.argv.slice(2);
   const shouldWrite = args.includes("--write-known");
   if (args.some((arg) => arg !== "--write-known")) {

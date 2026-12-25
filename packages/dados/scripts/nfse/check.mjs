@@ -87,9 +87,9 @@ function buildSources(registry) {
   ];
 }
 
-function toFailure(source, { kind, message }) {
+function toFailure(source, { kind, message, detail }) {
   const host = new URL(source.url).host;
-  return { kind, host, source: source.title, url: source.page, message };
+  return { kind, host, source: source.title, url: source.page, message, detail };
 }
 
 /** Lê o conteúdo já obtido de cada página; a que falhou fica de fora. */

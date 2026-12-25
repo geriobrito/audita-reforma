@@ -7,10 +7,16 @@ const FAILURE_TITLES = {
   blocked: "download recusado",
 };
 
+/** `detail` ajuda a investigar, mas não conta como novidade: pode mudar a cada execução. */
+export function formatFailure({ source, url, message, detail }) {
+  return `- ${source}: ${message}${detail === undefined ? "" : `; ${detail}`}. ${formatUrl(url)}`;
+}
+
 /** Queda de rede vira um item por domínio; problema de formato ou recusa, um item por fonte. */
 export function toFailureItems(failures) {
   const items = new Map();
-  for (const { kind, host, source, url, message } of failures) {
+  for (const failure of failures) {
+    const { kind, host, source, url, message } = failure;
     const isAccess = kind === "access";
     const id = isAccess ? `acesso:${host}` : `${kind}:${url}`;
     const item = items.get(id) ?? {
@@ -19,7 +25,7 @@ export function toFailureItems(failures) {
       title: `${isAccess ? host : source}: ${FAILURE_TITLES[kind] ?? "falha"}`,
       lines: [],
     };
-    item.lines.push(`- ${source}: ${message}. ${formatUrl(url)}`);
+    item.lines.push(formatFailure(failure));
     items.set(id, item);
   }
   return [...items.values()];
@@ -33,7 +39,7 @@ export const CRASHED_ITEM = {
 };
 
 /** Texto da issue de acesso; `sources` completa a frase "fontes oficiais …". */
-export function formatFailureBody({ robot, sources, scriptsPath, items, runUrl, previousBody }) {
+export function formatFailureBody({ robot, sources, scriptsPath, accessHint = "", items, runUrl, previousBody }) {
   return mergeItems(robot, items, previousBody, (current, earlier, marker) =>
     joinLines([
       `O robô não conseguiu conferir todas as fontes oficiais ${sources}. **Isto não é aviso de versão nova.**`,
@@ -48,7 +54,7 @@ export function formatFailureBody({ robot, sources, scriptsPath, items, runUrl, 
         : []),
       "### O que fazer",
       "",
-      "1. **Sem acesso:** abra o endereço no navegador. Se o site estiver fora do ar, basta esperar a próxima execução.",
+      `1. **Sem acesso:** abra o endereço no navegador. Se o site estiver fora do ar, basta esperar a próxima execução.${accessHint}`,
       `2. **Formato não reconhecido:** confira a página à mão, porque pode haver mudança ainda não avisada. Depois, ajuste \`${scriptsPath}\`.`,
       "3. O robô fecha esta issue quando uma execução completa ler todas as fontes.",
       "",

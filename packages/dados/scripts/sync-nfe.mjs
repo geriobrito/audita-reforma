@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import { KNOWN_PATH, formatKnown } from "./nfe/known.mjs";
 import { takeSnapshot } from "./nfe/read.mjs";
+import { allowSlowConnections } from "./robot/network.mjs";
 import { toBrasiliaDate } from "./robot/text.mjs";
+
+allowSlowConnections();
 
 /** Grava o que existe hoje nas páginas oficiais da NF-e, para revisão no diff. */
 const snapshot = await takeSnapshot();

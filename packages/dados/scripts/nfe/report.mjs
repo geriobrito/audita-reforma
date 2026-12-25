@@ -1,6 +1,5 @@
-import { formatFailureBody } from "../robot/failures.mjs";
+import { formatFailure, formatFailureBody } from "../robot/failures.mjs";
 import { joinLines, mergeItems } from "../robot/items.mjs";
-import { formatUrl } from "../robot/text.mjs";
 
 const ROBOT = "robo-nfe";
 const SYNC_COMMAND = "`npm run sync:nfe --workspace=@audita-reforma/dados`";
@@ -67,6 +66,8 @@ export function formatFailureIssue(items, runUrl, previousBody = "") {
     robot: ROBOT,
     sources: "da NF-e",
     scriptsPath: "packages/dados/scripts/nfe/",
+    accessHint:
+      " Se ele abrir normalmente, a rede do GitHub é que não conectou nas três tentativas: rode `npm run check:dados` no seu computador, que faz a mesma conferência.",
     items,
     runUrl,
     previousBody,
@@ -109,7 +110,7 @@ export function formatSummary({ report, allChanges, others }) {
     "",
     "### Falhas de acesso ou de leitura",
     "",
-    ...list(report.failures.map(({ source, url, message }) => `- ${source}: ${message}. ${formatUrl(url)}`)),
+    ...list(report.failures.map(formatFailure)),
     "",
     "### Novidades sem relação com a reforma",
     "",
