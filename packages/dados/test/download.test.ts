@@ -8,6 +8,8 @@ import {
   downloadOfficialFile,
   downloadWithCurl,
   downloadWithFetch,
+  requestWithCurl,
+  requestWithFetch,
 } from "../scripts/download.mjs";
 
 const OFFICIAL_TEST_URL =
@@ -157,6 +159,25 @@ describe("packages/dados/scripts/download.mjs", () => {
     ).rejects.toThrow(/excede o limite/i);
     expect(isCancelled).toBe(true);
     expect(sentChunks).toBeLessThan(6);
+  });
+
+  it("entrega o nome do arquivo informado na resposta final, pelo fetch e pelo curl", async () => {
+    const value = "attachment; filename=Tabela.xlsx";
+    const fetched = await requestWithFetch(OFFICIAL_TEST_URL, {
+      fetchFn: (async () => new Response("ok", { headers: { "content-disposition": value } })) as never,
+    });
+    expect(fetched.headers.get("content-disposition")).toBe(value);
+
+    const execFn = ((_command: string, args: readonly string[]) => {
+      fs.writeFileSync(args[args.indexOf("-o") + 1] ?? "", "ok");
+      fs.writeFileSync(
+        args[args.indexOf("--dump-header") + 1] ?? "",
+        `HTTP/1.1 100 Continue\r\nContent-Disposition: outro\r\n\r\nHTTP/1.1 200 OK\r\ncontent-disposition: ${value}\r\n\r\n`,
+      );
+      return Buffer.from("200 ");
+    }) as never;
+    const { content, headers } = requestWithCurl(OFFICIAL_TEST_URL, { execFn });
+    expect([content.toString("utf8"), headers.get("content-disposition")]).toEqual(["ok", value]);
   });
 
   it("passa o limite ao curl e trata a interrupção por tamanho como recusa", () => {

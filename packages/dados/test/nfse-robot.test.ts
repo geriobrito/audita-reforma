@@ -14,6 +14,7 @@ import { parseRegistry } from "../scripts/nfse/registry.mjs";
 import { formatSummary } from "../scripts/nfse/report.mjs";
 import { FETCH_LIMITS } from "../scripts/robot/fetcher.mjs";
 import { FOLDER_PAGES, NOTICES_PAGE, SCHEDULE_PAGE, isAllowedUrl, toApiUrl } from "../scripts/nfse/sources.mjs";
+import { fakeGithub } from "./fake-github.js";
 
 const PORTAL = "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/";
 const NT_URL = `${PORTAL}rtc/nt-009-v1-02.pdf`;
@@ -165,59 +166,6 @@ const withNewFile = (content: Reply = "PK sintético"): Record<string, Reply> =>
   [`${NEW_XSD_URL}/@@download/file`]: content,
 });
 const networkError = () => Promise.reject(new TypeError("fetch failed", { cause: { code: "ECONNRESET" } }));
-
-interface Issue {
-  readonly number: number;
-  readonly title: string;
-  body: string;
-  readonly author: { readonly login: string };
-  open: boolean;
-  readonly comments: string[];
-}
-
-/** GitHub simulado: guarda as issues em memória e registra cada escrita. */
-function fakeGithub(initial: readonly Partial<Issue>[] = []) {
-  const issues: Issue[] = initial.map((issue, index) => ({
-    number: index + 1,
-    title: "",
-    body: "",
-    author: { login: "app/github-actions" },
-    open: true,
-    comments: [],
-    ...issue,
-  }));
-  const writes: string[] = [];
-  const gh = (args: readonly string[], input = "") => {
-    const [, action, target] = args;
-    if (action === "list") {
-      return JSON.stringify(issues.filter((issue) => issue.open));
-    }
-    writes.push(String(action));
-    if (action === "create") {
-      issues.push({
-        number: issues.length + 1,
-        title: args[args.indexOf("--title") + 1] ?? "",
-        body: input,
-        author: { login: "app/github-actions" },
-        open: true,
-        comments: [],
-      });
-      return "";
-    }
-    const issue = issues.find(({ number }) => String(number) === target)!;
-    if (action === "edit") {
-      issue.body = input;
-    } else if (action === "comment") {
-      issue.comments.push(input);
-    } else if (action === "close") {
-      issue.open = false;
-    }
-    return "";
-  };
-  const find = (title: string) => issues.filter((issue) => issue.title === title);
-  const takeWrites = () => writes.splice(0);
-  return { gh, find, takeWrites };
-}
 
 /** Passa pelo mesmo caminho do workflow: JSON na saída do job, lido pelo job de aviso. */
 const sync = (github: ReturnType<typeof fakeGithub>, report: Report) =>
