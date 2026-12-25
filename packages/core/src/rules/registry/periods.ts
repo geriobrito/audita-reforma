@@ -75,14 +75,17 @@ export const PERIODS = {
     end: null,
     basis: [{ source: "jointAct4", item: "art. 1º, § 2º" }],
   },
-  /** NF-e do optante pelo Simples Nacional. Vale por fato gerador, que a nota não prova. */
+  /**
+   * NF-e do optante pelo Simples Nacional sem regime regular de IBS e CBS. Vale por fato gerador, que a
+   * nota não prova.
+   */
   simplesObligation: {
     start: "2027-03-01",
     end: null,
     basis: [
-      { source: "jointAct4", item: "art. 1º, § 1º, II" },
+      { source: "jointAct4", item: "art. 1º, caput e § 1º" },
       {
-        source: "jointAct7",
+        source: "jointAct27",
         item: "nova redação do art. 1º, § 1º, do Ato nº 4",
       },
     ],

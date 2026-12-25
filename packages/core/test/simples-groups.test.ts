@@ -112,7 +112,7 @@ describe("Simples Nacional — grupos por regime declarado, desde 01/03/2027", (
     expect(finding?.message).toContain("A nota declara Simples Nacional sem regime regular");
     expect(finding?.message).not.toContain("Seria rejeitada");
     const basis = finding?.legalBasis.articles.join(" ") ?? "";
-    expect(basis).toContain("Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II");
+    expect(basis).toContain("Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º (redação do Ato Conjunto RFB/CGIBS nº 27/2026");
     expect(basis).toContain("Resolução CGSN nº 140/2018, art. 59, § 4º");
     expect(finding?.legalBasis.technicalNote).toBe("NT 2026.005 v1.01, item 2.3");
 

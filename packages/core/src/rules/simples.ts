@@ -291,7 +291,7 @@ function evaluateRevenueType(
       {
         id: "CR001.postponedSimplesCode",
         group: "cClassTrib",
-        message: `uso do ${code} no Simples Nacional não conferido: a NF-e do optante só é obrigatória a partir de 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II), e a classificação da tabela oficial para o Simples (tpRBSN) só é conferida desde essa data.`,
+        message: `uso do ${code} no Simples Nacional não conferido: a NF-e do optante só é obrigatória a partir de 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º), e a classificação da tabela oficial para o Simples (tpRBSN) só é conferida desde essa data.`,
         action: NOTICE_ACTIONS.postponedSimplesCode,
       },
     ];
@@ -389,7 +389,7 @@ export function describeDateConflict(document: ParsedNfeDocumentMeta): string {
     ...(issuedAt === null ? [] : [{ label: "emissão (dhEmi)", date: issuedAt }]),
     ...listOperationDates(document),
   ].map(({ label, date }) => `${label} em ${formatIsoDateBr(date)}`);
-  return `as datas da nota ficam em lados diferentes de 01/03/2027, início da obrigação da NF-e do Simples Nacional: ${dates.join("; ")}. A obrigação conta pelo fato gerador (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II), e o XML não permite fechar com segurança a data aplicável`;
+  return `as datas da nota ficam em lados diferentes de 01/03/2027, início da obrigação da NF-e do Simples Nacional: ${dates.join("; ")}. A obrigação conta pelo fato gerador (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, caput e § 1º), e o XML não permite fechar com segurança a data aplicável`;
 }
 
 const HYBRID_BASE: NoticeDetail = {

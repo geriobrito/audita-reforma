@@ -85,8 +85,8 @@ const CR001_FINDINGS = {
     regimes: REGIMES.simples,
     requiredContext: ["CRT", "finNFe", "dhEmi", "dhSaiEnt ou dPrevEntrega", "CFOP", "cProdANP"],
     sources: [
-      from("jointAct4", "art. 1º, § 1º, II"),
-      from("jointAct7", "nova redação do art. 1º, § 1º, do Ato nº 4"),
+      from("jointAct4", "art. 1º, § 1º (e I, para quem optou pelo regime regular)"),
+      from("jointAct27", "nova redação do art. 1º, § 1º, do Ato nº 4"),
       nt("UB12-10"),
       DOCUMENT_DUTY,
     ],
@@ -116,7 +116,7 @@ const CR001_FINDINGS = {
     regimes: REGIMES.simples,
     requiredContext: ["CRT", "tpRegimeIBSCBS", "finNFe", "CST", "dhEmi"],
     sources: [
-      from("jointAct4", "art. 1º, § 1º, II"),
+      from("jointAct4", "art. 1º, § 1º"),
       from("cgsn140", "art. 59, § 4º"),
       from("lc123", "art. 23, § 2º"),
       from("nt2026005", "item 2.3, sem rejeição"),

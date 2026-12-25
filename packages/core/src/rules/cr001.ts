@@ -268,7 +268,7 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
   if (isSimplesIssuer(context) && !isInPeriod("simplesObligation", issuedAt)) {
     return uncertain(
       "CR001.monophasicBeforeSimples",
-      "para o optante pelo Simples Nacional, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, II)",
+      "para o optante pelo Simples Nacional sem regime regular de IBS e CBS, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º)",
       NOTICE_ACTIONS.monophasicStart(false),
     );
   }

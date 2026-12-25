@@ -55,7 +55,7 @@ export function buildCr101LegalBasis(layout: NfseLayout = CATALOG_LAYOUT): Legal
     legislation: LC_CONSOLIDATED,
     articles: [
       "LC 214/2025, art. 60, caput, §§ 2º, 3º e 6º",
-      'Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III, "d" (serviços da lista da LC 116/2003: 01/10/2026; demais alíneas com redação do Ato Conjunto RFB/CGIBS nº 7/2026)',
+      'Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III, "d" (serviços da lista da LC 116/2003: 01/10/2026; demais alíneas com redação do Ato Conjunto RFB/CGIBS nº 7/2026 ou do Ato Conjunto RFB/CGIBS nº 27/2026)',
       COMPETENCE_ARTICLE,
       "LC 214/2025, art. 348, §§ 3º e 4º (fatos geradores de 2026: em caso de auto de infração, intimação para suprir a omissão em 60 dias; atendê-la extingue a penalidade)",
     ],
