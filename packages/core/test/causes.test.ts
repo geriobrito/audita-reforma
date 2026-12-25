@@ -464,3 +464,33 @@ describe("causas: esperado ou critério", () => {
     });
   });
 });
+
+/**
+ * Retrato das causas nas fixtures com divergência. Mudança proposital: rode este arquivo com -u,
+ * confira a diferença linha a linha e explique o motivo no commit.
+ */
+describe("retrato das causas", () => {
+  it("fixtures", async () => {
+    const lines = [...FIXTURES].sort().flatMap((name) => {
+      const invoice = toInvoice(loadFixture(name));
+      const { causes } = groupByCause(invoice);
+      return causes.length === 0
+        ? []
+        : [
+            `${name} | achados: ${invoice.findingsCount} | causas: ${causes.length}`,
+            ...causes.flatMap((cause) => [
+              `  ${cause.number} | ${cause.itemNumber === null ? "nota" : `item ${cause.itemNumber}`} | ${cause.title ?? "sem título"} | ${describeCauseImpact(cause, 0)}`,
+              ...cause.findings.map((finding) => {
+                const { expectedLabel, expected, found, difference } =
+                  describeFindingComparison(finding);
+                return `    ${getRuleEntryId(finding)} | ${expectedLabel}: ${expected} | Encontrado: ${found} | Diferença: ${difference}`;
+              }),
+              ...cause.notices.map(
+                (notice) => `    não conferido: ${getRuleEntryId(notice)} | ${notice.group}`,
+              ),
+            ]),
+          ];
+    });
+    await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("snapshots/causas.txt");
+  });
+});

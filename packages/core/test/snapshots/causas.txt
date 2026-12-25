@@ -1,0 +1,151 @@
+nfe-aliquota-nominal-divergente.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR007.pCBS | Esperado: 0,9000% | Encontrado: 0,0100% | Diferença: não se aplica
+nfe-calendario-importacao-marco-2027.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR001.missingIbsCbs | Esperado: Grupo <IBSCBS> preenchido | Encontrado: ausente | Diferença: não se aplica
+nfe-calendario-monofasica-marco-2027.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR001.missing.gIBSCBSMono | Esperado: Grupo <gIBSCBSMono> preenchido | Encontrado: ausente | Diferença: não se aplica
+nfe-compra-governamental-reducao-zerada.xml | achados: 5 | causas: 1
+  1 | item 1 | Redução de alíquota diferente da tabela oficial | Diferença entre o destacado e o recalculado: IBS +R$ 0,36 | CBS +R$ 37,62 | Total +R$ 37,98
+    CR004.gCBS.wrongReduction | Esperado: 60,0000% | Encontrado: 0,0000% | Diferença: não se aplica
+    CR004.gCBS.value | Esperado: R$ 25,09 | Encontrado: R$ 62,71 | Diferença: +R$ 37,62
+    CR005.gIBSUF.wrongReduction | Esperado: 60,0000% | Encontrado: 0,0000% | Diferença: não se aplica
+    CR005.gIBSUF.value | Esperado: R$ 0,24 | Encontrado: R$ 0,60 | Diferença: +R$ 0,36
+    CR005.gIBSMun.wrongReduction | Esperado: 60,0000% | Encontrado: 0,0000% | Diferença: não se aplica
+nfe-cr001-ajuste-com-ibscbs.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR001.undueIbsCbs | Esperado: Grupo <IBSCBS> não informado | Encontrado: informado | Diferença: não se aplica
+nfe-cr001-ajuste-competencia-sem-grupo.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR001.missing.gAjusteCompet | Esperado: Grupo <gAjusteCompet> preenchido | Encontrado: ausente | Diferença: não se aplica
+nfe-cr001-credito-presumido-zfm-sem-grupo.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR001.missing.gCredPresIBSZFM | Esperado: Grupo <gCredPresIBSZFM> preenchido | Encontrado: ausente | Diferença: não se aplica
+nfe-cr001-nao-tributada-com-gibscbs.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR001.undue.gIBSCBS | Esperado: Grupo <gIBSCBS> não informado | Encontrado: informado | Diferença: não se aplica
+nfe-cr001-sem-ibscbs.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR001.missingIbsCbs | Esperado: Grupo <IBSCBS> preenchido | Encontrado: ausente | Diferença: não se aplica
+nfe-cr001-simples-2027-sem-gibscbs.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR001.missing.gTribSN | Esperado: Grupo <gTribSN> preenchido | Encontrado: ausente | Diferença: não se aplica
+nfe-cr001-transferencia-credito-sem-grupo.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR001.missing.gTransfCred | Esperado: Grupo <gTransfCred> preenchido | Encontrado: ausente | Diferença: não se aplica
+nfe-cr001-tributacao-regular-sem-grupo.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR001.missing.gTribRegular | Esperado: Grupo <gTribRegular> preenchido | Encontrado: ausente | Diferença: não se aplica
+nfe-cr002-cst-invalido.xml | achados: 2 | causas: 1
+  1 | item 1 | CST fora da tabela oficial e cClassTrib de outro CST | Esta causa não entra na soma do impacto em reais.
+    CR002.unknown | A regra aceita: CST constante da tabela oficial (IT 2025.002 v1.80) | Encontrado: 999 | Diferença: não se aplica
+    CR003.otherCst | A regra aceita: CST 000 para cClassTrib 000001 | Encontrado: CST 999 | Diferença: não se aplica
+nfe-cr003-cclasstrib-incompativel.xml | achados: 2 | causas: 2
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR003.otherCst | A regra aceita: CST 200 para cClassTrib 200030 | Encontrado: CST 000 | Diferença: não se aplica
+  2 | item 2 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR003.unknown | A regra aceita: cClassTrib constante da tabela oficial (IT 2025.002 v1.80) | Encontrado: 999999 | Diferença: não se aplica
+nfe-cr003-modelo-nao-permitido.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Esta causa não entra na soma do impacto em reais.
+    CR003.notInNfe | A regra aceita: cClassTrib permitido na NF-e (modelo 55) | Encontrado: 000002 | Diferença: não se aplica
+nfe-cr004-cbs-divergente.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Diferença entre o destacado e o recalculado: CBS +R$ 0,60
+    CR004.gCBS.value | Esperado: R$ 0,90 | Encontrado: R$ 1,50 | Diferença: +R$ 0,60
+nfe-cr005-ibs-divergente.xml | achados: 1 | causas: 1
+  1 | item 1 | sem título | Diferença entre o destacado e o recalculado: IBS +R$ 0,30
+    CR005.gIBSUF.value | Esperado: R$ 0,10 | Encontrado: R$ 0,40 | Diferença: +R$ 0,30
+nfe-cr006-estorno-divergente.xml | achados: 2 | causas: 2
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.IBSCBSTot.gEstornoCred.vIBSEstCred | Esperado: R$ 999,00 | Encontrado: R$ 1,00 | Diferença: -R$ 998,00
+  2 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.IBSCBSTot.gEstornoCred.vCBSEstCred | Esperado: R$ 999,00 | Encontrado: R$ 1,00 | Diferença: -R$ 998,00
+nfe-cr006-nao-tributada-sem-total.xml | achados: 1 | causas: 1
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.missingTotals | Esperado: Grupo <IBSCBSTot> informado | Encontrado: ausente | Diferença: não se aplica
+nfe-cr006-total-divergente.xml | achados: 3 | causas: 3
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.IBSCBSTot.vBCIBSCBS | Esperado: R$ 200,00 | Encontrado: R$ 150,00 | Diferença: -R$ 50,00
+  2 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.IBSCBSTot.gIBS.vIBS | Esperado: R$ 0,20 | Encontrado: R$ 0,30 | Diferença: +R$ 0,10
+  3 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.IBSCBSTot.gCBS.vCBS | Esperado: R$ 1,80 | Encontrado: R$ 1,00 | Diferença: -R$ 0,80
+nfe-cr006-total-vazio.xml | achados: 3 | causas: 3
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.IBSCBSTot.gIBS.gIBSUF.vIBSUF | Esperado: R$ 1,00 | Encontrado: ausente | Diferença: -R$ 1,00
+  2 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.IBSCBSTot.gIBS.vIBS | Esperado: R$ 1,00 | Encontrado: ausente | Diferença: -R$ 1,00
+  3 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.IBSCBSTot.gCBS.vCBS | Esperado: R$ 9,00 | Encontrado: ausente | Diferença: -R$ 9,00
+nfe-devolucao-tributo-indevida.xml | achados: 5 | causas: 1
+  1 | item 1 | Devolução de tributo proibida na NF-e | Diferença entre o destacado e o recalculado: IBS -R$ 0,20 | CBS -R$ 1,80 | Total -R$ 2,00
+    CR004.gCBS.refund | Esperado: Grupo <gDevTrib> não informado | Encontrado: informado | Diferença: não se aplica
+    CR004.gCBS.value | Esperado: R$ 9,00 | Encontrado: R$ 7,20 | Diferença: -R$ 1,80
+    CR005.gIBSUF.refund | Esperado: Grupo <gDevTrib> não informado | Encontrado: informado | Diferença: não se aplica
+    CR005.gIBSUF.value | Esperado: R$ 1,00 | Encontrado: R$ 0,80 | Diferença: -R$ 0,20
+    CR005.gIBSMun.refund | Esperado: Grupo <gDevTrib> não informado | Encontrado: informado | Diferença: não se aplica
+nfe-diferimento-ausente.xml | achados: 3 | causas: 1
+  1 | item 1 | Diferimento ausente | Esta causa não entra na soma do impacto em reais.
+    CR004.gCBS.missingDeferral | Esperado: Grupo <gDif> preenchido | Encontrado: ausente | Diferença: não se aplica
+    CR005.gIBSUF.missingDeferral | Esperado: Grupo <gDif> preenchido | Encontrado: ausente | Diferença: não se aplica
+    CR005.gIBSMun.missingDeferral | Esperado: Grupo <gDif> preenchido | Encontrado: ausente | Diferença: não se aplica
+nfe-diferimento-indevido.xml | achados: 2 | causas: 1
+  1 | item 1 | Diferimento não admitido pelo CST | Diferença entre o destacado e o recalculado: CBS -R$ 9,00
+    CR004.gCBS.undueDeferral | Esperado: Grupo <gDif> não informado | Encontrado: informado | Diferença: não se aplica
+    CR004.gCBS.value | Esperado: R$ 9,00 | Encontrado: R$ 0,00 | Diferença: -R$ 9,00
+nfe-reducao-ausente.xml | achados: 5 | causas: 1
+  1 | item 1 | Redução de alíquota ausente | Diferença entre o destacado e o recalculado: IBS +R$ 1,20 | CBS +R$ 10,80 | Total +R$ 12,00
+    CR004.gCBS.missingReduction | Esperado: Grupo <gRed> com pRedAliq de 60,0000% | Encontrado: ausente | Diferença: não se aplica
+    CR004.gCBS.value | Esperado: R$ 7,20 | Encontrado: R$ 18,00 | Diferença: +R$ 10,80
+    CR005.gIBSUF.missingReduction | Esperado: Grupo <gRed> com pRedAliq de 60,0000% | Encontrado: ausente | Diferença: não se aplica
+    CR005.gIBSUF.value | Esperado: R$ 0,80 | Encontrado: R$ 2,00 | Diferença: +R$ 1,20
+    CR005.gIBSMun.missingReduction | Esperado: Grupo <gRed> com pRedAliq de 60,0000% | Encontrado: ausente | Diferença: não se aplica
+nfe-reducao-divergente.xml | achados: 5 | causas: 1
+  1 | item 1 | Redução de alíquota diferente da tabela oficial | Diferença entre o destacado e o recalculado: IBS -R$ 0,40 | CBS -R$ 3,60 | Total -R$ 4,00
+    CR004.gCBS.wrongReduction | Esperado: 60,0000% | Encontrado: 100,0000% | Diferença: não se aplica
+    CR004.gCBS.value | Esperado: R$ 3,60 | Encontrado: R$ 0,00 | Diferença: -R$ 3,60
+    CR005.gIBSUF.wrongReduction | Esperado: 60,0000% | Encontrado: 100,0000% | Diferença: não se aplica
+    CR005.gIBSUF.value | Esperado: R$ 0,40 | Encontrado: R$ 0,00 | Diferença: -R$ 0,40
+    CR005.gIBSMun.wrongReduction | Esperado: 60,0000% | Encontrado: 100,0000% | Diferença: não se aplica
+nfe-reducao-indevida.xml | achados: 5 | causas: 1
+  1 | item 1 | Redução de alíquota não admitida pelo CST | Diferença entre o destacado e o recalculado: IBS -R$ 0,60 | CBS -R$ 5,40 | Total -R$ 6,00
+    CR004.gCBS.undueReduction | Esperado: Grupo <gRed> não informado | Encontrado: informado | Diferença: não se aplica
+    CR004.gCBS.value | Esperado: R$ 9,00 | Encontrado: R$ 3,60 | Diferença: -R$ 5,40
+    CR005.gIBSUF.undueReduction | Esperado: Grupo <gRed> não informado | Encontrado: informado | Diferença: não se aplica
+    CR005.gIBSUF.value | Esperado: R$ 1,00 | Encontrado: R$ 0,40 | Diferença: -R$ 0,60
+    CR005.gIBSMun.undueReduction | Esperado: Grupo <gRed> não informado | Encontrado: informado | Diferença: não se aplica
+nfe-simples-puro-com-regime-regular.xml | achados: 1 | causas: 1
+  1 | item 1 | Grupo do Simples Nacional (gTribSN) ausente | Esta causa não entra na soma do impacto em reais.
+    CR001.missing.gTribSN | Esperado: Grupo <gTribSN> preenchido | Encontrado: ausente | Diferença: não se aplica
+    não conferido: CR001.unexpectedRegularGroup | gIBSCBS
+nfe-simples-total-divergente.xml | achados: 2 | causas: 2
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.IBSCBSTot.gTribSN.vIBSSN | Esperado: R$ 0,10 | Encontrado: R$ 0,11 | Diferença: +R$ 0,01
+  2 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR006.IBSCBSTot.gTribSN.vCBSSN | Esperado: R$ 6,00 | Encontrado: R$ 5,99 | Diferença: -R$ 0,01
+nfse-cr101-sem-destaque.xml | achados: 1 | causas: 1
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR101.missingIbsCbs | Esperado: Grupo <IBSCBS> com CST, cClassTrib, base, alíquotas e valores | Encontrado: ausente | Diferença: não se aplica
+nfse-cr102-cst-inexistente.xml | achados: 2 | causas: 1
+  1 | nota | CST fora da tabela oficial e cClassTrib de outro CST | Esta causa não entra na soma do impacto em reais.
+    CR102.unknown | A regra aceita: CST constante da tabela oficial (IT 2025.002 v1.80) | Encontrado: 999 | Diferença: não se aplica
+    CR103.otherCst | A regra aceita: CST 000 para cClassTrib 000001 | Encontrado: CST 999 | Diferença: não se aplica
+nfse-cr103-nao-permitido-na-nfse.xml | achados: 1 | causas: 1
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR103.notInNfse | A regra aceita: cClassTrib permitido na NFS-e | Encontrado: 000002 | Diferença: não se aplica
+nfse-cr104-cbs-divergente.xml | achados: 1 | causas: 1
+  1 | nota | sem título | Diferença entre o destacado e o recalculado: CBS +R$ 1,00
+    CR104.gCBS.value | Esperado: R$ 7,72 | Encontrado: R$ 8,72 | Diferença: +R$ 1,00
+nfse-cr105-ibs-divergente.xml | achados: 1 | causas: 1
+  1 | nota | sem título | Diferença entre o destacado e o recalculado: IBS +R$ 1,00
+    CR105.gIBSUF.value | Esperado: R$ 0,86 | Encontrado: R$ 1,86 | Diferença: +R$ 1,00
+nfse-cr106-total-divergente.xml | achados: 1 | causas: 1
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR106.vTotNF | Esperado: R$ 1.000,00 | Encontrado: R$ 1.008,58 | Diferença: +R$ 8,58
+nfse-cr107-aliquota-divergente.xml | achados: 1 | causas: 1
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR107.pCBS | Esperado: 0,9000% | Encontrado: 8,8000% | Diferença: não se aplica
+nfse-cr108-base-divergente.xml | achados: 1 | causas: 1
+  1 | nota | sem título | Esta causa não entra na soma do impacto em reais.
+    CR108.vBC | Esperado: R$ 857,50 | Encontrado: R$ 1.000,00 | Diferença: +R$ 142,50
