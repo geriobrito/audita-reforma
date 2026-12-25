@@ -48,12 +48,12 @@ describe("NFS-e no relatório do lote", () => {
     ]);
   });
 
-  it("identifica o documento e a competência nas últimas colunas do CSV", () => {
+  it("identifica o documento e a competência no fim do CSV, antes da causa", () => {
     const report = buildBatchReport([NFE, toInvoice({ cbs: { value: "8.72" } })]);
     const lines = formatReportAsCsv(report).trim().split("\r\n");
-    expect(lines[0]).toMatch(/;o_que_fazer;tipo_documento;data_competencia$/);
-    expect(lines[1]).toMatch(/;"NF-e";$/);
-    expect(lines[2]).toMatch(/;"CR104";.*;"NFS-e";"2026-12-15"$/);
+    expect(lines[0]).toMatch(/;o_que_fazer;tipo_documento;data_competencia;causa$/);
+    expect(lines[1]).toMatch(/;"NF-e";;$/);
+    expect(lines[2]).toMatch(/;"CR104";.*;"NFS-e";"2026-12-15";1$/);
     expect(lines[3]).toMatch(/^;.*"fundamentacao".*;;$/);
   });
 

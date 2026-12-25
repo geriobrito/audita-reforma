@@ -13,6 +13,7 @@ import {
 } from "../src/index.js";
 import type { AuditResult, BatchAuditReport, LegalBasis } from "../src/index.js";
 import { DEFAULT_TOTAL, buildGIbsCbs, buildNfe } from "./nfe-builder.js";
+import { loadFixture } from "./support/tax-adjustment-xml.js";
 
 interface JsonReport {
   readonly schemaVersion: number;
@@ -25,7 +26,19 @@ interface JsonReport {
     readonly findingsCount: number;
     readonly noticesCount: number;
     readonly omittedOccurrences: number;
-    readonly findings: ReadonlyArray<{ ruleCode: string; legalBasisId: string; message: string }>;
+    readonly findings: ReadonlyArray<{
+      ruleCode: string;
+      expectedKind: string;
+      legalBasisId: string;
+      message: string;
+    }>;
+    readonly causes: ReadonlyArray<{
+      number: number;
+      title: string | null;
+      findingIndexes: number[];
+      noticeIndexes: number[];
+      impact: Record<string, number | string> | null;
+    }>;
     readonly notices: readonly unknown[];
     readonly error: { code: string } | null;
   }>;
@@ -60,6 +73,21 @@ function auditLargeNote(): AuditResult {
   ).join("");
   return auditNfeXml(
     `<NFe><infNFe><ide><mod>55</mod><dhEmi>2026-12-15</dhEmi><finNFe>1</finNFe></ide>${items}</infNFe></NFe>`,
+  );
+}
+
+/** Uma causa com cinco achados, uma com aviso ligado, duas soltas e uma nota só com aviso. */
+function buildCausesReport(maxOccurrences?: number): BatchAuditReport {
+  const fixtures = [
+    "nfe-reducao-ausente.xml",
+    "nfe-simples-puro-com-regime-regular.xml",
+    "nfe-cr003-cclasstrib-incompativel.xml",
+    "nfe-compra-governamental-com-reducao.xml",
+  ];
+  return buildBatchReport(
+    fixtures.map((name) => toInvoice(name, auditNfeXml(loadFixture(name)))),
+    undefined,
+    maxOccurrences,
   );
 }
 
@@ -165,9 +193,15 @@ describe("limite de ocorrências por lote", () => {
   });
 
   it("conta avisos no limite, depois dos achados da mesma nota", () => {
-    const noticeOnly = auditNfeXml(buildNfe({ cst: "620", cClassTrib: "620001", inner: "<gIBSCBSMono/>" }));
+    const noticeOnly = auditNfeXml(
+      buildNfe({ cst: "620", cClassTrib: "620001", inner: "<gIBSCBSMono/>" }),
+    );
     expect(noticeOnly.notices.length).toBeGreaterThan(0);
-    const report = buildBatchReport([toInvoice("a.xml", wrong), toInvoice("b.xml", noticeOnly)], "t", 1);
+    const report = buildBatchReport(
+      [toInvoice("a.xml", wrong), toInvoice("b.xml", noticeOnly)],
+      "t",
+      1,
+    );
     expect(report.invoices[1]?.notices).toEqual([]);
     expect(report.invoices[1]?.omittedOccurrences).toBe(
       noticeOnly.findings.length + noticeOnly.notices.length,
@@ -216,6 +250,60 @@ describe("JSON do relatório (schemaVersion 2)", () => {
     expect(json.invoices[2]?.duplicateOf).toEqual({ file: "a.xml", hasSameResult: true });
   });
 
+  it("traz as causas por posição dos achados e avisos, sem repetir nenhum", () => {
+    const { invoices } = parseJson(buildCausesReport());
+    expect(invoices.map(({ causes }) => causes)).toEqual([
+      [
+        {
+          number: 1,
+          title: "Redução de alíquota ausente",
+          itemNumber: 1,
+          severity: "error",
+          findingIndexes: [0, 1, 2, 3, 4],
+          noticeIndexes: [],
+          impact: {
+            ibsDifferenceCents: 120,
+            ibsAbsoluteDifferenceCents: 120,
+            cbsDifferenceCents: 1080,
+            cbsAbsoluteDifferenceCents: 1080,
+          },
+        },
+      ],
+      [
+        expect.objectContaining({
+          title: "Grupo do Simples Nacional (gTribSN) ausente",
+          findingIndexes: [0],
+          noticeIndexes: [0],
+          impact: null,
+        }),
+      ],
+      [
+        expect.objectContaining({ number: 1, title: null, findingIndexes: [0] }),
+        expect.objectContaining({ number: 2, title: null, findingIndexes: [1] }),
+      ],
+      [],
+    ]);
+    expect(invoices[2]!.findings.map(({ expectedKind }) => expectedKind)).toEqual([
+      "criterion",
+      "criterion",
+    ]);
+    expect(invoices[0]!.findings.every(({ expectedKind }) => expectedKind === "value")).toBe(true);
+  });
+
+  it("não expõe o id interno do registro", () => {
+    const content =
+      formatReportAsJson(buildCausesReport()) + formatReportAsCsv(buildCausesReport());
+    expect(content).not.toMatch(/CR\d{3}\.(?:g|missing|undue|unknown|other)|NFE\.special/);
+  });
+
+  it("com ocorrências omitidas, a causa só aponta as que restaram e não traz impacto", () => {
+    const [cut] = parseJson(buildCausesReport(2)).invoices;
+    expect(cut).toMatchObject({ omittedOccurrences: 3 });
+    expect(cut!.causes).toEqual([
+      expect.objectContaining({ findingIndexes: [0, 1], noticeIndexes: [], impact: null }),
+    ]);
+  });
+
   it("gera JSON válido para lote vazio", () => {
     expect(parseJson(buildBatchReport([]))).toMatchObject({ invoices: [], legalBases: {} });
   });
@@ -228,7 +316,11 @@ describe("CSV do relatório", () => {
     const content = formatReportAsCsv(report);
     expect(content).toContain(`;"${name}";`);
     // Fora das aspas só há separador, número e campo vazio: nenhum texto fica exposto.
-    const outsideQuotes = content.split("\r\n").slice(1).join("").replace(/"(?:[^"]|"")*"/g, "");
+    const outsideQuotes = content
+      .split("\r\n")
+      .slice(1)
+      .join("")
+      .replace(/"(?:[^"]|"")*"/g, "");
     expect(outsideQuotes).toMatch(/^[;0-9-]*$/);
     expect(readCsv(report)[0]?.emitente_nome).toBe(name);
   });
@@ -267,7 +359,9 @@ describe("CSV do relatório", () => {
       toInvoice("d.xml", auditNote()),
     ]);
     const [header] = formatReportAsCsv(report).split("\r\n");
-    expect(header?.endsWith(";repetida_de;o_que_fazer;tipo_documento;data_competencia")).toBe(true);
+    expect(header?.endsWith(";repetida_de;o_que_fazer;tipo_documento;data_competencia;causa")).toBe(
+      true,
+    );
     const rows = readCsv(report);
     const actions = [...wrong.findings, ...wrong.findings, ...special.findings, ...special.notices];
     expect(
@@ -282,6 +376,21 @@ describe("CSV do relatório", () => {
       new Set(["nota_repetida", "ok", "fundamentacao"]),
     );
     expect(others.every((row) => row.o_que_fazer === "")).toBe(true);
+  });
+
+  it("traz o número da causa na última coluna, sem aspas, nos achados e nos avisos dela", () => {
+    const rows = readCsv(buildCausesReport()).filter(({ tipo_registro }) =>
+      ["divergencia", "aviso"].includes(tipo_registro!),
+    );
+    expect(rows.map((row) => [row.arquivo, row.tipo_registro, row.causa])).toEqual([
+      ...Array.from({ length: 5 }, () => ["nfe-reducao-ausente.xml", "divergencia", "1"]),
+      ["nfe-simples-puro-com-regime-regular.xml", "divergencia", "1"],
+      ["nfe-simples-puro-com-regime-regular.xml", "aviso", "1"],
+      ["nfe-cr003-cclasstrib-incompativel.xml", "divergencia", "1"],
+      ["nfe-cr003-cclasstrib-incompativel.xml", "divergencia", "2"],
+      ["nfe-compra-governamental-com-reducao.xml", "aviso", ""],
+    ]);
+    expect(formatReportAsCsv(buildCausesReport())).toMatch(/;"NF-e";;1\r\n/);
   });
 
   it("sinaliza a nota repetida em todas as linhas dela", () => {

@@ -93,5 +93,5 @@ nfse-transcrita.xml | 5573d6dea220 | ~tpEmis
 nfse-tributacao-regular.xml | c15e26d949d4 | ~gTribRegular
 nfse-valida-1.01.xml | ffaca07a822f | ok
 nfse-valida-1.02.xml | 9235cf392822 | ok
-lote em JSON | 099f46b465fb
-lote em CSV | 72d5e2d0270d
+lote em JSON | f8497c93e38c
+lote em CSV | 4cf46dc4574a
