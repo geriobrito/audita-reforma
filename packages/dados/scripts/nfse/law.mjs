@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { sha256Buffer } from "../parsers.mjs";
 import { UnexpectedFormatError } from "../robot/fetcher.mjs";
+import { tokenizeHtml } from "../robot/html.mjs";
 import { isInsideLocations } from "../robot/locations.mjs";
 import { formatUrl, toPlainTitle } from "../robot/text.mjs";
 
@@ -89,68 +90,80 @@ function decodePage(buffer) {
   }
 }
 
-function removeComments(html) {
-  const [first, ...rest] = html.split("<!--");
-  const visible = rest.map((part) => {
-    const end = part.indexOf("-->");
-    return end === -1 ? "" : part.slice(end + 3);
-  });
-  return [first, ...visible].join(" ");
-}
+const STRUCK_ELEMENTS = new Set(["strike", "s", "del"]);
+/** Marcação de estilo no meio da palavra não vira espaço. */
+const INLINE_ELEMENTS = new Set(["a", "span", "b", "i", "u", "font", "strong", "em", "sup", "sub"]);
 
 /** O texto revogado continua na página, tachado: ele sai, e fica só a redação atual. */
-function removeStruckText(html) {
+function removeStruckText(tokens) {
   let depth = 0;
-  return html
-    .split(/(<\/?(?:strike|s|del)\b[^<>]*>)/i)
-    .map((part, index) => {
-      if (index % 2 === 0) {
-        return depth > 0 ? "" : part;
-      }
-      depth = Math.max(0, depth + (part.startsWith("</") ? -1 : 1));
-      return " ";
-    })
-    .join("");
+  return tokens.filter(({ type, name }) => {
+    if (!STRUCK_ELEMENTS.has(name)) {
+      return depth === 0;
+    }
+    depth = Math.max(0, depth + (type === "close" ? -1 : 1));
+    return true;
+  });
 }
 
-/** Texto em uma linha. Marcação de estilo no meio da palavra não vira espaço. */
-function toText(html) {
-  return decodeEntities(
-    html.replace(/<\/?(?:a|span|b|i|u|font|strong|em|sup|sub)\b[^<>]*>/gi, "").replace(/<[^<>]*>/g, " "),
-  )
+/**
+ * Texto em uma linha. Sinal de menor ou maior que faça parte do texto, escrito direto ou como entidade,
+ * vira um caractere parecido: a linha nunca forma uma tag, e a diferença continua visível no hash.
+ */
+function toText(tokens) {
+  return tokens
+    .map(({ type, name, text }) => {
+      if (type === "text") {
+        return decodeEntities(text);
+      }
+      return INLINE_ELEMENTS.has(name) ? "" : " ";
+    })
+    .join("")
+    .replaceAll("<", "‹")
+    .replaceAll(">", "›")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-/** Conteúdo de cada elemento, por divisão simples: não degrada com HTML malformado. */
-function splitElements(html, openTag, closeTag) {
-  return html
-    .split(openTag)
-    .slice(1)
-    .map((chunk) => chunk.slice(chunk.indexOf(">") + 1).split(closeTag)[0]);
+/** Conteúdo de cada elemento, da abertura até o fechamento ou a próxima abertura. */
+function splitElements(tokens, ...names) {
+  const elements = [];
+  let current = null;
+  for (const token of tokens) {
+    if (token.type === "text" || !names.includes(token.name)) {
+      current?.push(token);
+    } else if (token.type === "open") {
+      current = [];
+      elements.push(current);
+    } else {
+      current = null;
+    }
+  }
+  return elements;
 }
 
-function findAnchors(html) {
-  return [...html.matchAll(/<a\b[^<>]*\bname\s*=\s*["']?((?:anexo|art)\d+[a-z]?)["']?(?=[\s>])/gi)].map(
-    ({ 1: name, index }) => ({ name: name.toLowerCase(), index }),
-  );
+function findAnchors(tokens) {
+  return tokens.flatMap(({ type, name, attributes }, index) => {
+    const anchor = type === "open" && name === "a" ? attributes.get("name")?.trim().toLowerCase() : undefined;
+    return anchor !== undefined && /^(?:anexo|art)\d+[a-z]?$/.test(anchor) ? [{ name: anchor, index }] : [];
+  });
 }
 
 /** Do começo do anexo ou artigo até o próximo do mesmo tipo. */
-function sliceExcerpt(html, anchors, anchor) {
+function sliceExcerpt(tokens, anchors, anchor) {
   const position = anchors.findIndex(({ name }) => name === anchor);
   if (position === -1) {
     throw new UnexpectedFormatError("o trecho não foi encontrado na página");
   }
   const kind = anchor.replace(/\d+$/, "");
   const next = anchors.slice(position + 1).find(({ name }) => name.startsWith(kind) && name !== anchor);
-  return removeStruckText(html.slice(anchors[position].index, next?.index));
+  return removeStruckText(tokens.slice(anchors[position].index, next?.index));
 }
 
-function readAnnexRows(html) {
-  const rows = splitElements(html, /<table\b/i, /<\/table>/i)
-    .flatMap((table) => splitElements(table, /<tr\b/i, /<\/tr>/i))
-    .map((row) => splitElements(row, /<t[dh]\b/i, /<\/t[dh]>/i).map(toText).join(" | "));
+function readAnnexRows(tokens) {
+  const rows = splitElements(tokens, "table")
+    .flatMap((table) => splitElements(table, "tr"))
+    .map((row) => splitElements(row, "td", "th").map(toText).join(" | "));
   if (rows.length === 0) {
     throw new UnexpectedFormatError("o anexo veio sem tabela");
   }
@@ -158,8 +171,8 @@ function readAnnexRows(html) {
 }
 
 /** Só o inciso I do art. 141, que é o trecho registrado. */
-function readFirstItem(html) {
-  const item = splitElements(html, /<p\b/i, /<\/p>/i)
+function readFirstItem(tokens) {
+  const item = splitElements(tokens, "p")
     .map(toText)
     .find((text) => /^I\s*[-–—]/.test(text));
   if (item === undefined) {
@@ -177,16 +190,15 @@ export function hashRows(rows) {
  * que muda a cada acesso. Trecho que não pôde ser lido é falha dele, e não ausência de mudança.
  */
 export function parseLawPage(buffer, excerpts) {
-  // Antes de tudo: âncora dentro de comentário não aparece na página e não pode marcar um trecho.
-  const html = removeComments(decodePage(buffer));
-  const anchors = findAnchors(html);
+  const tokens = tokenizeHtml(decodePage(buffer));
+  const anchors = findAnchors(tokens);
   if (anchors.length === 0) {
     throw new UnexpectedFormatError("a página não traz o texto da lei");
   }
   return new Map(
     excerpts.map(({ id, anchor }) => {
       try {
-        const segment = sliceExcerpt(html, anchors, anchor);
+        const segment = sliceExcerpt(tokens, anchors, anchor);
         const rows = anchor.startsWith("anexo") ? readAnnexRows(segment) : readFirstItem(segment);
         return [id, { ok: true, rows, sha256: hashRows(rows) }];
       } catch (error) {
