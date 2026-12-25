@@ -1,4 +1,4 @@
-import { BROWSER_USER_AGENT, BlockedDownloadError, downloadWithFetch } from "../download.mjs";
+import { BROWSER_USER_AGENT, BlockedDownloadError, requestWithFetch } from "../download.mjs";
 
 /** O endereço respondeu, mas o conteúdo não tem a estrutura esperada. */
 export class UnexpectedFormatError extends Error {}
@@ -30,16 +30,39 @@ function describeError(error) {
   return /^[A-Z_0-9]{3,40}$/.test(code) ? `falha de conexão (${code})` : "falha de conexão";
 }
 
-function readContent(source, buffer) {
+function readContent(source, { content, headers }) {
   try {
-    return { ok: true, value: source.parse(buffer) };
+    return { ok: true, value: source.parse(content, headers) };
   } catch (error) {
     const isKnown = error instanceof UnexpectedFormatError;
     return { ok: false, kind: "format", message: isKnown ? error.message : "conteúdo não reconhecido" };
   }
 }
 
-async function readSource(source, { isAllowedUrl, fetchFn, sleepFn, nowFn, limits, hostDeadline }) {
+/**
+ * Uma tentativa por `fetch` e, se a conexão falhar e o robô informar `fallbackFn`, outra pelo meio
+ * alternativo, dentro do mesmo limite de tempo. O erro que vale é o da primeira.
+ */
+async function request(url, options, { fallbackFn, timeLeft }) {
+  try {
+    return await requestWithFetch(url, options);
+  } catch (error) {
+    const timeoutMs = Math.min(options.timeoutMs, timeLeft());
+    if (fallbackFn === undefined || error instanceof BlockedDownloadError || timeoutMs <= 0) {
+      throw error;
+    }
+    try {
+      return await fallbackFn(url, { maxBytes: options.maxBytes, timeoutMs });
+    } catch (fallbackError) {
+      throw fallbackError instanceof BlockedDownloadError ? fallbackError : error;
+    }
+  }
+}
+
+async function readSource(
+  source,
+  { isAllowedUrl, fetchFn, fallbackFn, sleepFn, nowFn, limits, hostDeadline },
+) {
   const assertUrl = (url) => {
     if (!isAllowedUrl(url)) {
       throw new BlockedDownloadError("endereço fora dos domínios oficiais permitidos");
@@ -54,14 +77,15 @@ async function readSource(source, { isAllowedUrl, fetchFn, sleepFn, nowFn, limit
       break;
     }
     try {
-      const buffer = await downloadWithFetch(source.url, {
+      const options = {
         fetchFn,
         maxBytes: source.maxBytes,
         timeoutMs: Math.max(1, Math.floor(Math.min(limits.attemptTimeoutMs, remaining))),
         assertUrl,
-        headers: { Accept: source.accept, "User-Agent": BROWSER_USER_AGENT },
-      });
-      return readContent(source, buffer);
+        headers: { Accept: source.accept, "User-Agent": BROWSER_USER_AGENT, ...source.headers },
+      };
+      const timeLeft = () => deadline - nowFn();
+      return readContent(source, await request(source.url, options, { fallbackFn, timeLeft }));
     } catch (error) {
       if (error instanceof BlockedDownloadError) {
         const reason = error.message.includes("limite")
@@ -112,6 +136,7 @@ export async function readSources(
   {
     isAllowedUrl,
     fetchFn = fetch,
+    fallbackFn,
     sleepFn = defaultSleep,
     nowFn = Date.now,
     limits = FETCH_LIMITS,
@@ -119,7 +144,7 @@ export async function readSources(
   },
 ) {
   const results = new Map();
-  const context = { isAllowedUrl, fetchFn, sleepFn, nowFn, limits };
+  const context = { isAllowedUrl, fetchFn, fallbackFn, sleepFn, nowFn, limits };
   await readRound(sources, results, context);
 
   const pending = sources.filter((source) => {

@@ -14,12 +14,12 @@ export function decodeEntities(text) {
 }
 
 /** Texto da página em uma linha, sem marcação HTML nem caracteres com efeito em Markdown. */
-export function toPlainTitle(html) {
+export function toPlainTitle(html, maxLength = MAX_TITLE_LENGTH) {
   return decodeEntities(html.replace(/<[^<>]*>/g, " "))
     .replace(/[`<>[\]|@\\*_#]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, MAX_TITLE_LENGTH);
+    .slice(0, maxLength);
 }
 
 export function toBrasiliaDate(timestamp) {

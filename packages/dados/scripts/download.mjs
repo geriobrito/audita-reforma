@@ -79,10 +79,11 @@ async function readLimitedBody(response, maxBytes) {
 }
 
 /**
- * Uma tentativa de download. O padrão é o Portal da NF-e; outro robô informa os próprios endereços
- * permitidos em `assertUrl`, conferidos também a cada redirecionamento.
+ * Uma tentativa de leitura, com o conteúdo e os cabeçalhos da resposta final. O padrão é o Portal da
+ * NF-e; outro robô informa os próprios endereços permitidos em `assertUrl`, conferidos também a cada
+ * redirecionamento.
  */
-export async function downloadWithFetch(
+export async function requestWithFetch(
   sourceUrl,
   {
     fetchFn = fetch,
@@ -113,9 +114,27 @@ export async function downloadWithFetch(
       throw new Error(`HTTP ${response.status} ao baixar ${sourceUrl}`);
     }
     assertWithinLimit(Number(response.headers.get("content-length") ?? "0"), maxBytes);
-    return await readLimitedBody(response, maxBytes);
+    return { content: await readLimitedBody(response, maxBytes), headers: response.headers };
   }
   throw new Error(`Mais de ${MAX_REDIRECTS} redirecionamentos ao baixar ${sourceUrl}`);
+}
+
+export async function downloadWithFetch(sourceUrl, options) {
+  return (await requestWithFetch(sourceUrl, options)).content;
+}
+
+/** Cabeçalhos gravados pelo curl; com mais de uma resposta, valem os da última. */
+function readCurlHeaders(headerFile) {
+  const headers = new Headers();
+  if (!fs.existsSync(headerFile)) {
+    return headers;
+  }
+  const lastResponse = fs.readFileSync(headerFile, "latin1").trim().split(/\r?\n\r?\n/).at(-1) ?? "";
+  const disposition = /^content-disposition:[ \t]*([^\r\n]*)/im.exec(lastResponse);
+  if (disposition !== null) {
+    headers.set("content-disposition", disposition[1]);
+  }
+  return headers;
 }
 
 /**
@@ -123,7 +142,7 @@ export async function downloadWithFetch(
  * `--cacert` apontando para os certificados raiz ISRG pinados (verificação TLS estrita). O `curl`
  * não segue redirecionamento sozinho: cada destino é conferido antes da chamada seguinte.
  */
-export function downloadWithCurl(
+export function requestWithCurl(
   sourceUrl,
   {
     caBundlePath = PINNED_CA_BUNDLE_PATH,
@@ -140,6 +159,7 @@ export function downloadWithCurl(
 
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "audita-reforma-dados-"));
   const tempFile = path.join(tempDir, "workbook.xlsx");
+  const headerFile = path.join(tempDir, "headers.txt");
   const requestOnce = (url) => {
     const output = execFn(
       "curl",
@@ -163,6 +183,8 @@ export function downloadWithCurl(
         `User-Agent: ${BROWSER_USER_AGENT}`,
         "-H",
         "Cookie: AspxAutoDetectCookieSupport=1",
+        "--dump-header",
+        headerFile,
         "-o",
         tempFile,
         url,
@@ -179,7 +201,7 @@ export function downloadWithCurl(
       const { status, location } = requestOnce(url);
       if (status === 200) {
         assertWithinLimit(fs.statSync(tempFile).size, maxBytes);
-        return fs.readFileSync(tempFile);
+        return { content: fs.readFileSync(tempFile), headers: readCurlHeaders(headerFile) };
       }
       if (location === "") {
         throw new Error(`HTTP ${status} ao baixar ${sourceUrl}`);
@@ -195,6 +217,10 @@ export function downloadWithCurl(
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
+}
+
+export function downloadWithCurl(sourceUrl, options) {
+  return requestWithCurl(sourceUrl, options).content;
 }
 
 /**
