@@ -52,7 +52,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "import": "node scripts/import-official-tables.mjs",
     "verify": "node scripts/import-official-tables.mjs --verify",
-    "check:updates": "node scripts/check-updates.mjs --check-only && node scripts/check-listing.mjs",
+    "check:updates": "node scripts/check-nfe.mjs",
     "sync:nfe": "node scripts/sync-nfe.mjs",
     "check:nfse": "node scripts/check-nfse.mjs",
     "sync:nfse": "node scripts/check-nfse.mjs --write-known"

@@ -6,78 +6,28 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { REPORTED_TABLES, diffTableRecords, formatUpdatePrBody } from "./diff-tables.mjs";
 import { downloadOfficialFile } from "./download.mjs";
+import { readCurrentTables } from "./nfe/catalog.mjs";
 import { sha256Buffer } from "./parsers.mjs";
 import { OFFICIAL_WORKBOOKS } from "./sources.mjs";
 import { DEFAULT_XLSX_LIMITS, readXlsxWorkbook } from "./xlsx-reader.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const GENERATED_DIR = path.resolve(__dirname, "../src/generated");
 const IMPORT_SCRIPT = path.resolve(__dirname, "import-official-tables.mjs");
 
+const USAGE = "Uso: update-tables.mjs [--report-file <caminho>] [--from-dir <diretorio>]";
+
 function parseArgs(argv) {
-  let mode = "check-only";
-  let reportFile = null;
-  let fromDir = null;
-
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--check-only") {
-      mode = "check-only";
-    } else if (arg === "--apply") {
-      mode = "apply";
-    } else if (arg === "--report-file") {
-      const next = argv[i + 1];
-      if (!next) {
-        throw new Error("Uso: --report-file <caminho>");
-      }
-      reportFile = path.resolve(next);
-      i += 1;
-    } else if (arg === "--from-dir") {
-      const next = argv[i + 1];
-      if (!next) {
-        throw new Error("Uso: --from-dir <diretorio>");
-      }
-      fromDir = path.resolve(next);
-      i += 1;
-    } else {
-      throw new Error(`Argumento desconhecido: ${arg}`);
+  const options = { reportFile: null, fromDir: null };
+  const names = { "--report-file": "reportFile", "--from-dir": "fromDir" };
+  for (let i = 0; i < argv.length; i += 2) {
+    const name = names[argv[i]];
+    if (name === undefined || !argv[i + 1]) {
+      throw new Error(USAGE);
     }
+    options[name] = path.resolve(argv[i + 1]);
   }
-
-  return { mode, reportFile, fromDir };
-}
-
-function readGeneratedJson(filename) {
-  const fullPath = path.join(GENERATED_DIR, filename);
-  const content = fs.readFileSync(fullPath, "utf8");
-  const match = /=\s*([[{][\s\S]*);\s*$/.exec(content);
-  if (!match) {
-    throw new Error(`Não foi possível extrair JSON do arquivo gerado: ${fullPath}`);
-  }
-  return JSON.parse(match[1]);
-}
-
-function readCurrentSnapshot() {
-  return {
-    manifest: readGeneratedJson("manifest.ts"),
-    tables: {
-      cst: readGeneratedJson("cst.ts"),
-      cClassTrib: readGeneratedJson("cclasstrib.ts"),
-      cCredPres: readGeneratedJson("ccredpres.ts"),
-      pCBS: readGeneratedJson("cbs-rates.ts"),
-      pRedutor: readGeneratedJson("gov-purchase-reductions.ts"),
-    },
-  };
-}
-
-function writeGithubOutput(entries) {
-  const outputPath = process.env.GITHUB_OUTPUT;
-  if (!outputPath) {
-    return;
-  }
-  const lines = Object.entries(entries).map(([key, value]) => `${key}=${value}`);
-  fs.appendFileSync(outputPath, `${lines.join("\n")}\n`, "utf8");
+  return options;
 }
 
 async function fetchWorkbooks(fromDir) {
@@ -112,7 +62,7 @@ async function fetchWorkbooks(fromDir) {
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
-  const before = readCurrentSnapshot();
+  const before = readCurrentTables();
   const downloaded = await fetchWorkbooks(options.fromDir);
 
   const beforeById = new Map(before.manifest.entries.map((entry) => [entry.id, entry]));
@@ -133,24 +83,12 @@ async function main() {
   }
 
   if (changedWorkbooks.length === 0) {
-    writeGithubOutput({ changed: "false" });
     console.log("Nenhuma mudança detectada nos sourceSha256 das fontes oficiais.");
     return;
   }
 
-  if (options.mode === "check-only") {
-    writeGithubOutput({
-      changed: "true",
-      changed_tables: changedWorkbooks.map((item) => item.table).join(","),
-    });
-    console.log(
-      `Mudança detectada em ${changedWorkbooks.length} tabela(s): ${changedWorkbooks.map((item) => item.table).join(", ")}.`,
-    );
-    return;
-  }
-
-  // Modo --apply: salva os workbooks já baixados e verificados em diretório temporário
-  // e executa o importador oficial existente com --from-dir para evitar download duplo.
+  // Salva os workbooks já baixados e verificados em diretório temporário e executa o importador
+  // oficial existente com --from-dir, para evitar download duplo.
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "audita-reforma-sync-"));
   try {
     for (const item of downloaded) {
@@ -165,7 +103,7 @@ async function main() {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
 
-  const after = readCurrentSnapshot();
+  const after = readCurrentTables();
   const tableDiffs = Object.fromEntries(
     REPORTED_TABLES.map((table) => [
       table,
@@ -185,11 +123,6 @@ async function main() {
   } else {
     console.log(reportMarkdown);
   }
-
-  writeGithubOutput({
-    changed: "true",
-    changed_tables: changedWorkbooks.map((item) => item.table).join(","),
-  });
 }
 
 await main();

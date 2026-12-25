@@ -2,7 +2,7 @@ name: Fontes oficiais da NFS-e
 
 on:
   schedule:
-    # Segunda-feira às 08:00 no horário de Cuiabá (UTC-4) = 12:00 UTC, como o robô da NF-e
+    # Segunda-feira às 08:00 no horário de Cuiabá (UTC-4) = 12:00 UTC
     - cron: "0 12 * * 1"
   workflow_dispatch:
 

@@ -1,9 +1,9 @@
-name: Atualização de tabelas oficiais
+name: Fontes oficiais da NF-e
 
 on:
   schedule:
-    # Segunda-feira às 08:00 no horário de Cuiabá (UTC-4) = 12:00 UTC
-    - cron: "0 12 * * 1"
+    # Dias úteis às 09:17 UTC (05:17 em Cuiabá). Fora da hora cheia, em que o GitHub mais atrasa
+    - cron: "17 9 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -15,39 +15,11 @@ concurrency:
 
 jobs:
   check:
-    name: Verificar fontes oficiais
+    name: Conferir fontes oficiais (somente leitura)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     outputs:
-      changed: ${{ steps.detect.outputs.changed }}
-      changed_tables: ${{ steps.detect.outputs.changed_tables }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Comparar hashes das fontes oficiais
-        id: detect
-        env:
-          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
-        run: node packages/dados/scripts/check-updates.mjs --check-only
-
-  check-listing:
-    name: Procurar versões novas na listagem do Portal
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      new_versions: ${{ steps.listing.outputs.new_versions }}
+      can_propose: ${{ steps.check.outputs.can_propose }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,64 +31,26 @@ jobs:
         with:
           node-version: 22
 
-      - name: Comparar o catálogo com a listagem de arquivos vigentes
-        id: listing
+      - name: Comparar as páginas oficiais com o que já foi revisado
+        id: check
         env:
           NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
-        run: node packages/dados/scripts/check-listing.mjs
+        run: node packages/dados/scripts/check-nfe.mjs --report-file "$RUNNER_TEMP/report.json"
 
-  report-new-version:
-    name: Avisar versão nova em issue única
-    needs: check-listing
-    if: needs.check-listing.outputs.new_versions == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      contents: read
-      issues: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Guardar o resultado para os jobs seguintes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          persist-credentials: false
+          name: resultado-nfe
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-
-      - name: Gerar o texto do aviso
-        env:
-          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
-        run: node packages/dados/scripts/check-listing.mjs --report-file "$RUNNER_TEMP/new-version-issue.md"
-
-      - name: Abrir ou atualizar issue única de versão nova
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          if [ ! -f "$RUNNER_TEMP/new-version-issue.md" ]; then
-            echo "A listagem voltou a coincidir com o catálogo; nada a avisar."
-            exit 0
-          fi
-          ISSUE_TITLE="[bot] Versão nova de tabela oficial IBS/CBS no Portal da NF-e"
-          EXISTING_ISSUE="$(gh issue list --state open --limit 50 --json number,title | jq -r --arg t "$ISSUE_TITLE" '.[] | select(.title == $t) | .number' | head -n 1 || true)"
-          if [ -n "$EXISTING_ISSUE" ]; then
-            gh issue edit "$EXISTING_ISSUE" --body-file "$RUNNER_TEMP/new-version-issue.md"
-          else
-            gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/new-version-issue.md"
-          fi
-
-  propose-update:
-    name: Importar, validar e propor PR
+  build-update:
+    name: Importar e testar a tabela trocada (sem permissão de escrita)
     needs: check
-    if: needs.check.outputs.changed == 'true'
+    if: needs.check.outputs.can_propose == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -135,12 +69,7 @@ jobs:
       - name: Reimportar tabelas e gerar resumo legível do diff
         env:
           NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
-        run: node packages/dados/scripts/check-updates.mjs --apply --report-file "$RUNNER_TEMP/update-pr-body.md"
-
-      - name: Avisar no PR os links de IBS/CBS fora do domínio oficial
-        env:
-          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
-        run: node packages/dados/scripts/check-listing.mjs --append-external-links "$RUNNER_TEMP/update-pr-body.md"
+        run: node packages/dados/scripts/update-tables.mjs --report-file "$RUNNER_TEMP/proposta/pr-body.md"
 
       - name: Build
         run: npm run build
@@ -154,89 +83,91 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Atualizar branch do bot e abrir ou atualizar PR
+      - name: Separar os arquivos gerados
+        run: cp -r packages/dados/src/generated "$RUNNER_TEMP/proposta/generated"
+
+      - name: Guardar a proposta para o job que abre o pull request
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proposta-nfe
+          path: ${{ runner.temp }}/proposta
+          if-no-files-found: error
+          retention-days: 7
+
+  propose-update:
+    name: Abrir ou atualizar o pull request
+    needs: [check, build-update]
+    # Só escreve a partir da main. Não instala dependências nem roda o projeto: só leva os arquivos
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Baixar a proposta
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: proposta-nfe
+          path: ${{ runner.temp }}/proposta
+
+      - name: Baixar o resultado da verificação
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: resultado-nfe
+          path: ${{ runner.temp }}/resultado
+
+      - name: Propor a atualização, se o conteúdo for inédito
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          BRANCH="bot/atualiza-tabelas"
-          PR_TITLE="chore(dados): atualiza tabelas oficiais IBS/CBS"
+        run: node packages/dados/scripts/propose-nfe.mjs "$RUNNER_TEMP/proposta" "$RUNNER_TEMP/resultado/report.json"
 
-          if git diff --quiet -- packages/dados/src/generated/; then
-            echo "Nenhuma alteração nos arquivos gerados após importação."
-            exit 0
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
-          git add packages/dados/src/generated/
-          git commit -m "$PR_TITLE"
-
-          gh auth setup-git
-
-          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
-            git fetch origin "$BRANCH"
-            git push --force-with-lease="refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" origin "HEAD:refs/heads/$BRANCH"
-          else
-            git push origin "HEAD:refs/heads/$BRANCH"
-          fi
-
-          EXISTING_PR="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
-          if [ -n "$EXISTING_PR" ]; then
-            gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body-file "$RUNNER_TEMP/update-pr-body.md"
-          else
-            gh pr create --base main --head "$BRANCH" --title "$PR_TITLE" --body-file "$RUNNER_TEMP/update-pr-body.md"
-          fi
-
-  report-failure:
-    name: Registrar alerta de falha
-    needs: [check, propose-update, check-listing, report-new-version]
-    if: always() && contains(needs.*.result, 'failure')
+  notify:
+    name: Atualizar as issues do robô
+    needs: [check, build-update, propose-update]
+    # Só escreve em issues a partir da main. Roda também quando a verificação falha, para avisar.
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
       contents: read
       issues: write
     steps:
-      - name: Abrir ou atualizar issue única de alerta
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Baixar o resultado da verificação
+        # Sem o resultado, o passo seguinte avisa que a verificação não terminou
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: resultado-nfe
+          path: ${{ runner.temp }}/resultado
+
+      - name: Abrir, atualizar ou fechar as issues
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          CHECK_RESULT: ${{ needs.check.result }}
+          REPORT_FILE: ${{ runner.temp }}/resultado/report.json
+          BUILD_RESULT: ${{ needs.build-update.result }}
           PROPOSE_RESULT: ${{ needs.propose-update.result }}
-          LISTING_RESULT: ${{ needs.check-listing.result }}
-          NEW_VERSION_RESULT: ${{ needs.report-new-version.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          ISSUE_TITLE="[bot] Falha ao verificar tabelas oficiais IBS/CBS"
-          TIMESTAMP_UTC="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-
-          cat <<EOF > "$RUNNER_TEMP/failure-issue.md"
-          A automação semanal de verificação das tabelas oficiais IBS/CBS falhou e **nenhum PR com dado parcial foi aberto**.
-
-          ### Detalhes da última ocorrência
-          - **Data/hora (UTC):** ${TIMESTAMP_UTC}
-          - **Gatilho:** \`${EVENT_NAME}\`
-          - **Job \`check\`:** \`${CHECK_RESULT}\`
-          - **Job \`propose-update\`:** \`${PROPOSE_RESULT}\`
-          - **Job \`check-listing\`:** \`${LISTING_RESULT}\`
-          - **Job \`report-new-version\`:** \`${NEW_VERSION_RESULT}\`
-          - **Logs completos:** ${RUN_URL}
-
-          ### O que verificar
-          1. Se o Portal Nacional da NF-e está temporariamente indisponível ou mudou a URL das planilhas dos Informes Técnicos 2025.002 e 2026.002.
-          2. Se houve mudança de layout/abas nas planilhas oficiais exigindo ajuste em \`packages/dados/scripts/parsers.mjs\` ou \`sources.mjs\`.
-          3. Se a página Documentos > Diversos do Portal mudou de formato (\`packages/dados/scripts/listing.mjs\`).
-          4. Após resolver, feche esta issue (enquanto permanecer aberta, novas falhas apenas atualizam esta mesma issue, sem duplicação).
-          EOF
-
-          EXISTING_ISSUE="$(gh issue list --state open --limit 50 --json number,title | jq -r --arg t "$ISSUE_TITLE" '.[] | select(.title == $t) | .number' | head -n 1 || true)"
-          if [ -n "$EXISTING_ISSUE" ]; then
-            gh issue edit "$EXISTING_ISSUE" --body-file "$RUNNER_TEMP/failure-issue.md"
-          else
-            gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/failure-issue.md"
-          fi
+        run: node packages/dados/scripts/notify-nfe.mjs
