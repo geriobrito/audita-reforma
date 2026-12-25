@@ -331,6 +331,17 @@ const CALCULATION_NOTICES = {
     outcome: "warning",
     action: "negativeBase",
   }),
+  "NFSE.partialNbsList": inScope({
+    title: "NBS fora de uma lista da lei que é incompleta",
+    requiredContext: ["cClassTrib", "cNBS"],
+    sources: [
+      from("lc214", "arts. 129, 138, 139 e 142 e Anexos II, IX, X e XI"),
+      from("classTribTable", "linhas 200028, 200038, 200039, 200043 e 200044"),
+      gap("a lei não informa a NBS de parte dos itens desses anexos"),
+    ],
+    fields: ["cNBS"],
+    action: "partialNbsList",
+  }),
   "NFSE.unrecognizedTags": inScope({
     title: "Tag que os leiautes 1.01 e 1.02 não preveem nos grupos de IBS e CBS",
     requiredContext: [],

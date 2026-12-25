@@ -40,7 +40,7 @@ describe("CR109 — NBS que não combina com o cClassTrib", () => {
       itemNumber: null,
       field: "cNBS",
       message:
-        'A NBS 1.1401.16.00 da nota não está entre as previstas pela lei para o cClassTrib "200029" (Fornecimento dos serviços de saúde humana (Anexo III)). Os dois códigos não combinam, e a nota não mostra qual deles está errado (LC 214/2025, art. 130; LC 214/2025, Anexo III).',
+        'A NBS 1.1401.16.00 da nota não está entre as previstas pela lei para o cClassTrib "200029" (Fornecimento dos serviços de saúde humana). Os dois códigos não combinam, e a nota não mostra qual deles está errado (LC 214/2025, art. 130; LC 214/2025, Anexo III).',
       expected: "NBS relacionada no Anexo III da LC 214/2025",
       found: "NBS 1.1401.16.00",
       action:
@@ -61,7 +61,7 @@ describe("CR109 — NBS que não combina com o cClassTrib", () => {
       severity: "warning",
       field: "cNBS",
       message:
-        'A NBS 1.2205.13.00 da nota não é a 1.2205.12.00, exigida pela lei para o cClassTrib "200041" (Fornecimento de serviço de educação desportiva (art. 141. I)). Os dois códigos não combinam, e a nota não mostra qual deles está errado (LC 214/2025, art. 141, I).',
+        'A NBS 1.2205.13.00 da nota não é a 1.2205.12.00, exigida pela lei para o cClassTrib "200041" (Fornecimento de serviço de educação desportiva). Os dois códigos não combinam, e a nota não mostra qual deles está errado (LC 214/2025, art. 141, I).',
       expected: "NBS 1.2205.12.00",
       found: "NBS 1.2205.13.00",
     });
@@ -139,6 +139,59 @@ describe("CR109 — NBS que não combina com o cClassTrib", () => {
     expect(classTribs).toEqual(["200029", "200041"]);
     for (const cClassTrib of classTribs) {
       expect(nbsFindings({ ...REDUCED_60, cClassTrib, nbs: OUTSIDE })).toHaveLength(1);
+    }
+  });
+});
+
+describe("lista de NBS incompleta na lei", () => {
+  it("NBS fora da lista: não conferido, com os itens que faltam", () => {
+    const { findings, notices, summary } = audit({ ...REDUCED_60, nbs: "122051900" });
+    expect(findings).toEqual([]);
+    expect(summary).toMatchObject({ errorCount: 0, warningCount: 0, noticesCount: 1 });
+    expect(notices).toEqual([
+      {
+        code: "NOT_CHECKED",
+        itemNumber: null,
+        group: "cNBS",
+        message:
+          'A NBS 1.2205.19.00 da nota não está entre as que a lei traz para o cClassTrib "200028" (Fornecimento dos serviços de educação), mas a lei não informa a NBS do item 9. Por isso, não dá para afirmar se os dois códigos combinam (LC 214/2025, art. 129; LC 214/2025, Anexo II).',
+        action:
+          "Confira se o serviço prestado é um dos previstos para o cClassTrib 200028 e se a NBS (cNBS) corresponde a ele.",
+      },
+    ]);
+  });
+
+  it.each([
+    ["200028", "do item 9.", "Anexo II)"],
+    ["200038", "do item 34.", "Anexo IX)"],
+    ["200039", "dos itens 49, 50, 51, 52, 53 e 54.", "Anexo X)"],
+    ["200043", "dos itens 1.6, 1.7, 1.10, 1.11 e 1.12.", "Anexo XI)"],
+    ["200044", "dos itens 1.6, 1.7, 1.10, 1.11 e 1.12.", "Anexo XI)"],
+  ])("cClassTrib %s", (cClassTrib, items, annex) => {
+    const [notice, ...others] = audit({ ...REDUCED_60, cClassTrib, nbs: OUTSIDE }).notices;
+    expect(others).toEqual([]);
+    expect(notice?.message).toContain(`a lei não informa a NBS ${items}`);
+    expect(notice?.message).toContain(annex);
+    // NBS da lista ou ausente: nada a dizer.
+    for (const nbs of listDigits(cClassTrib)) {
+      expect(audit({ ...REDUCED_60, cClassTrib, nbs }).notices, nbs).toEqual([]);
+    }
+    expect(audit({ ...REDUCED_60, cClassTrib }).notices).toEqual([]);
+  });
+
+  it("só na competência de 2026 e no regime regular", () => {
+    const groups = (options: NfseOptions) =>
+      audit({ ...REDUCED_60, nbs: OUTSIDE, ...options }).notices.map(({ group }) => group);
+    expect(groups({ competence: "2025-12-31" })).toEqual(["dCompet"]);
+    expect(groups({ competence: "2026-01-01" })).toEqual(["cNBS"]);
+    expect(groups({ competence: "2026-12-31" })).toEqual(["cNBS"]);
+    expect(groups({ competence: "2027-01-01" })).toEqual(["dCompet"]);
+    expect(groups({ simplesOption: "3" })).toEqual(["opSimpNac"]);
+  });
+
+  it("lista fechada nunca gera não conferido", () => {
+    for (const options of [WRONG_HEALTH, { ...SPORTS, nbs: OUTSIDE }]) {
+      expect(audit(options).notices).toEqual([]);
     }
   });
 });

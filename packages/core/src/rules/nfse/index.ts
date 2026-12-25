@@ -20,7 +20,7 @@ import { evaluateCr108 } from "./base.js";
 import { evaluateCr102, evaluateCr103 } from "./codes.js";
 import { evaluateCr101 } from "./cr101.js";
 import type { NfseEvaluation } from "./cr101.js";
-import { evaluateCr109 } from "./nbs.js";
+import { evaluateNbs } from "./nbs.js";
 import { createNfseNotice } from "./notices.js";
 import { findOutOfScopeNotices } from "./scope.js";
 import { evaluateNfseTaxes } from "./taxes.js";
@@ -111,7 +111,7 @@ export function auditParsedNfse(nfse: ParsedNfse): AuditResult {
     recalculated = taxEvaluation.recalculated;
     findings.push(...evaluateCr106(content, layout));
     add(evaluateCr108(content, layout));
-    findings.push(...evaluateCr109(nfse, content.declaration, competence, layout));
+    add(evaluateNbs(nfse, content.declaration, competence, layout));
     notices.push(...buildUnrecognizedTagsNotice(content.unrecognizedTags));
   }
 

@@ -60,6 +60,7 @@ describe("situação do IBS e da CBS na nota", () => {
     ["nfse-cr105-ibs-divergente", "divergencia", "conforme"],
     // A incompatibilidade entre a NBS e o cClassTrib é aviso: não prova divergência no valor.
     ["nfse-cr109-saude-fora-do-anexo-iii", "nao_conferido_parcial", "nao_conferido_parcial"],
+    ["nfse-educacao-lista-parcial", "nao_conferido_parcial", "nao_conferido_parcial"],
     ["nfse-saude-anexo-iii", "conforme", "conforme"],
     ["nfse-simples-nacional", "nao_conferido", "nao_conferido"],
     ["nfse-sem-pis-cofins", "nao_conferido_parcial", "nao_conferido_parcial"],

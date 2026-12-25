@@ -88,7 +88,7 @@ base com ajuste
   sem data | 5c27c0541ce9 | ~dCompet
 saúde com NBS de fora do Anexo III
   2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
-  2026-01-01 a 2026-12-31 | f57152eb4600 | CR109 cNBS
+  2026-01-01 a 2026-12-31 | b345e8d39914 | CR109 cNBS
   2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
   sem data | 84aadd1dab36 | ~dCompet
 saúde com NBS do Anexo III
@@ -98,7 +98,12 @@ saúde com NBS do Anexo III
   sem data | 84aadd1dab36 | ~dCompet
 educação desportiva com outra NBS
   2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
-  2026-01-01 a 2026-12-31 | e5034015666b | CR109 cNBS
+  2026-01-01 a 2026-12-31 | 961ad241bc22 | CR109 cNBS
+  2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
+  sem data | 84aadd1dab36 | ~dCompet
+educação com NBS fora da lista incompleta
+  2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
+  2026-01-01 a 2026-12-31 | b6e3c14bad3e | ~cNBS
   2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
   sem data | 84aadd1dab36 | ~dCompet
 MEI, transcrita e avulsa

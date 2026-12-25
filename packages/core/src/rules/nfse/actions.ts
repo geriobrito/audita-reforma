@@ -86,6 +86,8 @@ export const NFSE_NOTICE_ACTIONS = {
     "Confira à mão a base, os redutores e a alíquota previstos para esse tipo de operação.",
   divergentTables:
     "Confirme se a operação deve ir na NFS-e ou na DeRE: as tabelas oficiais divergem sobre esse código.",
+  partialNbsList: (classTrib: string) =>
+    `Confira se o serviço prestado é um dos previstos para o cClassTrib ${classTrib} e se a NBS (cNBS) corresponde a ele.`,
   unrecognizedTags:
     "Confira com o responsável pelo sistema emissor o nome e a posição dessas tags no XML.",
 

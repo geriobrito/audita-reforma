@@ -392,6 +392,7 @@ export type NfseNoticeGroup =
   | "tpEnteGov"
   | "cTribNac"
   | "cClassTrib"
+  | "cNBS"
   | "vBC"
   | "indZFMALC";
 
@@ -415,8 +416,8 @@ export interface AuditNotice {
    * tpRegimeIBSCBS, regime que não combina com o CRT; dhEmi, também datas em lados diferentes do
    * início da obrigação; e vBC, a base do optante com regime regular.
    * Só na NFS-e, salvo vBC: versao, opSimpNac, dCompet, tpEmis, cStat, tpEmit, finNFSe, tpEnteGov, cTribNac e
-   * cClassTrib indicam por que a nota ficou fora da conferência; vBC, a base não conferida; e
-   * indZFMALC, a CBS de operação com a Zona Franca de Manaus ou área de livre comércio.
+   * cClassTrib indicam por que a nota ficou fora da conferência; cNBS, a NBS que não pôde ser comparada
+   * com o cClassTrib; vBC, a base não conferida; e indZFMALC, a CBS de operação com a Zona Franca de Manaus ou área de livre comércio.
    */
   readonly group:
     | SpecialIbsCbsGroup
