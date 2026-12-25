@@ -2,6 +2,7 @@ import { findCst } from "@audita-reforma/dados";
 import type { AuditFinding, AuditNotice, ParsedNfse, ParsedNfseContent } from "../../types.js";
 import { createFinding } from "../registry/create.js";
 import { isInPeriod } from "../registry/periods.js";
+import { annexRejection } from "../registry/rejections.js";
 import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "./actions.js";
 import { buildCr101LegalBasis } from "./legal-basis.js";
 import type { NfseLayout } from "./legal-basis.js";
@@ -171,6 +172,11 @@ export function evaluateCr101(
         found: missing === "group" ? "ausente" : "sem os valores",
         legalBasis: buildCr101LegalBasis(layout),
         action: NFSE_FINDING_ACTIONS.missingIbsCbs,
+        // A E0855 trata da falta do grupo e só está no leiaute 1.02. Os comunicados do CGNFS-e dizem que
+        // essa falta não rejeita a nota.
+        ...(layout === "1.02" && missing === "group"
+          ? { rejection: annexRejection("E0855", "conflicting") }
+          : {}),
       }),
     ],
     notices: [],

@@ -5,6 +5,7 @@ import type { AuditFinding, ParsedNfseDeclaration } from "../../types.js";
 import { describeCode, quoteCode } from "../../xml/official-format.js";
 import { createFinding } from "../registry/create.js";
 import type { FindingId } from "../registry/create.js";
+import { annexRejection } from "../registry/rejections.js";
 import { NFSE_FINDING_ACTIONS } from "./actions.js";
 import { buildCr102LegalBasis, buildCr103LegalBasis } from "./legal-basis.js";
 import type { NfseLayout } from "./legal-basis.js";
@@ -85,7 +86,7 @@ export function evaluateCr103(
 ): readonly AuditFinding[] {
   const create = (
     id: Extract<FindingId, `CR103.${string}`>,
-    detail: Pick<AuditFinding, "message" | "expected" | "found" | "action">,
+    detail: Pick<AuditFinding, "message" | "expected" | "found" | "action" | "rejection">,
     specificArticle?: string | null,
   ): AuditFinding =>
     createFinding(id, {
@@ -113,6 +114,7 @@ export function evaluateCr103(
         expected: `cClassTrib constante da tabela oficial (${TABLE})`,
         found: describeCode("cClassTrib", cClassTrib),
         action: NFSE_FINDING_ACTIONS.chooseClassTrib(cst, admitted),
+        rejection: annexRejection("E0958"),
       }),
     ];
   }
@@ -133,6 +135,7 @@ export function evaluateCr103(
             findCst(cst)?.code ?? null,
             admitted,
           ),
+          rejection: annexRejection("E0959"),
         },
         lc214Article,
       ),
@@ -147,6 +150,7 @@ export function evaluateCr103(
           expected: "cClassTrib permitido na NFS-e",
           found: cClassTrib,
           action: NFSE_FINDING_ACTIONS.classTribNotInNfse,
+          rejection: annexRejection("E0958"),
         },
         lc214Article,
       ),

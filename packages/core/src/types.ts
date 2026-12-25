@@ -362,6 +362,26 @@ export interface LegalBasis {
   readonly officialTable?: OfficialTableProvenance;
 }
 
+/**
+ * Situação da rejeição na data de emissão da nota. active: em produção. inactive: ainda não estava em
+ * produção. undated: sem data para comparar, da regra ou da nota. conflicting: as fontes oficiais se
+ * contradizem sobre ela.
+ */
+export type RejectionStatus = "active" | "inactive" | "undated" | "conflicting";
+
+/** Rejeição que uma fonte oficial prevê para o que o achado aponta. */
+export interface FindingRejection {
+  /** Número da SEFAZ ("1041") ou regra do Anexo I da NFS-e ("E1553"). */
+  readonly code: string;
+  /** Regra da nota técnica ("UB35-10"); null na NFS-e, em que o código já a identifica. */
+  readonly rule: string | null;
+  /** Documento e versão que a preveem. */
+  readonly source: string;
+  readonly status: RejectionStatus;
+  /** Entrada em produção (AAAA-MM-DD); null quando a fonte não traz uma data certa. */
+  readonly productionSince: IsoDate | null;
+}
+
 export interface AuditFinding {
   readonly ruleCode: RuleCode;
   readonly severity: FindingSeverity;
@@ -376,6 +396,8 @@ export interface AuditFinding {
   readonly legalBasis: LegalBasis;
   /** O que fazer para corrigir, em linguagem de contador. */
   readonly action: string;
+  /** Ausente quando não foi encontrada rejeição para o achado. */
+  readonly rejection?: FindingRejection;
 }
 
 export type TaxName = "IBS" | "CBS";

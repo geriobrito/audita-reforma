@@ -1,3 +1,4 @@
+import type { IsoDate } from "@audita-reforma/dados";
 import { toCalendarDate } from "../calendar-date.js";
 import { formatCentsBrl, sumCentsSafe } from "../money.js";
 import type { AuditFinding, AuditNotice, ParsedNfe, ParsedNfeDocumentMeta } from "../types.js";
@@ -8,6 +9,7 @@ import { createFinding, createNotice } from "./registry/create.js";
 import type { NoticeId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
+import { sefazRejection } from "./registry/rejections.js";
 import { describeRejection } from "./tax-slice.js";
 
 const NOTE = "NT 2026.005 v1.01";
@@ -15,8 +17,6 @@ const NOTE = "NT 2026.005 v1.01";
 const VALIDATIONS = {
   missing: ntRule("W59h-10"),
   notAllowed: ntRule("W59h-20"),
-  ibs: ntRule("W59i-10"),
-  cbs: ntRule("W59j-10"),
 } as const;
 
 const FIELD = "IBSCBSTot.gTribSN";
@@ -57,6 +57,7 @@ function notChecked(id: NoticeId, reason: string): SimplesTotalsEvaluation {
 }
 
 function presenceFinding(
+  issuedAt: IsoDate,
   isMissing: boolean,
   problem: string,
   expected: string,
@@ -73,6 +74,7 @@ function presenceFinding(
         found: isMissing ? "ausente" : "informado",
         legalBasis: buildCr006LegalBasis(validation),
         action,
+        rejection: sefazRejection(validation, issuedAt),
       }),
     ],
     notices: [],
@@ -125,6 +127,7 @@ export function evaluateSimplesTotals(nfe: ParsedNfe): SimplesTotalsEvaluation {
   if (declared === null) {
     const amounts = `IBS de ${formatCentsBrl(ibsCents)} e CBS de ${formatCentsBrl(cbsCents)}`;
     return presenceFinding(
+      issuedAt,
       true,
       `Total do Simples Nacional (gTribSN) ausente em IBSCBSTot, embora os itens somem ${amounts}.`,
       `Grupo <gTribSN> com ${amounts}`,
@@ -133,6 +136,7 @@ export function evaluateSimplesTotals(nfe: ParsedNfe): SimplesTotalsEvaluation {
   }
   if (items.length === 0) {
     return presenceFinding(
+      issuedAt,
       false,
       "Total do Simples Nacional (gTribSN) informado em IBSCBSTot, embora nenhum item tenha o grupo gTribSN.",
       "Grupo <gTribSN> não informado",
@@ -142,18 +146,20 @@ export function evaluateSimplesTotals(nfe: ParsedNfe): SimplesTotalsEvaluation {
   return {
     findings: [
       compareTotalField(
+        issuedAt,
         `${FIELD}.vIBSSN`,
         "do IBS no Simples Nacional (vIBSSN)",
         declared.ibsCents,
         ibsCents,
-        VALIDATIONS.ibs,
+        "W59i-10",
       ),
       compareTotalField(
+        issuedAt,
         `${FIELD}.vCBSSN`,
         "da CBS no Simples Nacional (vCBSSN)",
         declared.cbsCents,
         cbsCents,
-        VALIDATIONS.cbs,
+        "W59j-10",
       ),
     ].filter((finding) => finding !== null),
     notices: [],

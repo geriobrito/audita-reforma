@@ -15,6 +15,7 @@ import { buildCr005LegalBasis } from "./legal-basis.js";
 import { evaluateRateReduction } from "./rate-reduction.js";
 import { createFinding, createNotice } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
+import { sefazRejection } from "./registry/rejections.js";
 import {
   TOLERANCE_CENTS,
   buildTaxSliceContext,
@@ -90,6 +91,7 @@ function evaluateIbsItemTotal(
     return { findings: [], notices, deductedCents };
   }
 
+  const issuedAt = toCalendarDate(document.issuedAt);
   const expected = formatCentsBrl(expectedCents);
   const found = formatCentsBrl(details.ibsTotalCents);
   const formula =
@@ -108,12 +110,13 @@ function evaluateIbsItemTotal(
         foundCents: details.ibsTotalCents,
         differenceCents,
         legalBasis: buildCr005LegalBasis({
-          issuedAt: toCalendarDate(document.issuedAt),
+          issuedAt,
           deductedCreditArticle:
             deductedCents !== 0 ? findLawArticleNumber(credPresEntry?.lc214Reference) : null,
           differenceCents,
         }),
         action: FINDING_ACTIONS.wrongIbsTotal(expectedCents, deductedCents !== 0),
+        rejection: sefazRejection(IBS_TOTAL_VALIDATION, issuedAt),
       }),
     ],
     notices,
@@ -178,7 +181,9 @@ export function evaluateCr005(
           `do ${valueLabel}`,
           { expected: expectedCents, found: slice.valueCents },
           {
-            hasBaseReduction: details.baseReductionIbsCents > 0,
+            slice,
+            baseCents: details.baseCents,
+            baseReductionCents: details.baseReductionIbsCents,
             hasDeferral: deferral.deferralCents > 0,
           },
         ),

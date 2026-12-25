@@ -90,8 +90,8 @@ describe("CR006 — estorno de crédito (gEstornoCred)", () => {
       ["IBSCBSTot.gEstornoCred.vIBSEstCred", 1],
       ["IBSCBSTot.gEstornoCred.vCBSEstCred", -1],
     ]);
-    expect(findings[0]?.message).toContain("rejeição 1176");
-    expect(findings[1]?.message).toContain("rejeição 1177");
+    expect(findings[0]?.rejection?.code).toBe("1176");
+    expect(findings[1]?.rejection?.code).toBe("1177");
   });
 
   it("aponta estorno do item sem o grupo no total, e o contrário", () => {

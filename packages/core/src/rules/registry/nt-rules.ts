@@ -4,7 +4,7 @@ import { SOURCES } from "./sources.js";
 /** Regra de validação da nota técnica e código da rejeição correspondente. */
 export interface NtValidation {
   readonly rejection: string;
-  readonly rule: string;
+  readonly rule: NtRuleId;
   /** Nota técnica da regra, quando não é a NT 2025.002. */
   readonly note?: string;
 }
@@ -14,9 +14,10 @@ interface NtRule {
   readonly source: "nt2025002" | "nt2026005";
   /**
    * Primeira entrada em produção para a NF-e, pelo cronograma. Mudanças posteriores de critério estão
-   * no cronograma da NT. Regra sem data de produção não sustenta erro sozinha.
+   * no cronograma da NT. Regra sem data de produção não sustenta erro sozinha. `scheduled` é a data
+   * que o cronograma traz, embora o texto da regra o contradiga.
    */
-  readonly production: PeriodId | { readonly pending: string };
+  readonly production: PeriodId | { readonly pending: string; readonly scheduled?: PeriodId };
 }
 
 const nt2025 = <R extends string>(rejection: R, production: NtRule["production"] = "ntGeneral") =>
@@ -31,6 +32,7 @@ const FUTURE = {
 export const NT_RULES = {
   // Presença do IBSCBS e dos grupos
   "UB12-05": nt2025("1307", {
+    scheduled: "ntApril2027",
     pending:
       'o cronograma prevê produção em 26/04/2027, mas a regra diz "implementação futura para produção"',
   }),

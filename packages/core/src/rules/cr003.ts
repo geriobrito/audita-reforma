@@ -6,6 +6,7 @@ import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr003LegalBasis } from "./legal-basis.js";
 import { createFinding } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
+import { sefazRejection } from "./registry/rejections.js";
 import { describeRejection } from "./tax-slice.js";
 
 /**
@@ -46,6 +47,7 @@ export function evaluateCr003(
         found: describeCode("cClassTrib", cClassTrib),
         legalBasis: buildCr003LegalBasis(),
         action: FINDING_ACTIONS.chooseClassTrib(cst, issuedAt),
+        rejection: sefazRejection(ntRule("UB14-10"), issuedAt),
       }),
     ];
   }
@@ -66,6 +68,7 @@ export function evaluateCr003(
           findCst(cst)?.code ?? null,
           issuedAt,
         ),
+        rejection: sefazRejection(ntRule("UB14-20"), issuedAt),
       }),
     );
   }
@@ -80,6 +83,7 @@ export function evaluateCr003(
         found: cClassTrib,
         legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),
         action: FINDING_ACTIONS.classTribNotInNfe,
+        rejection: sefazRejection(ntRule("UB14-25"), issuedAt),
       }),
     );
   }

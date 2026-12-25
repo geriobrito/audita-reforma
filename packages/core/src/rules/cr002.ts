@@ -5,6 +5,8 @@ import { describeCode, quoteCode } from "../xml/official-format.js";
 import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr002LegalBasis } from "./legal-basis.js";
 import { createFinding } from "./registry/create.js";
+import { ntRule } from "./registry/nt-rules.js";
+import { sefazRejection } from "./registry/rejections.js";
 
 /**
  * CR002 — Verifica se o CST informado existe na tabela oficial de @audita-reforma/dados
@@ -45,6 +47,7 @@ export function evaluateCr002(
         found: describeCode("CST", cst),
         legalBasis: buildCr002LegalBasis(),
         action: FINDING_ACTIONS.chooseCst(classTrib),
+        rejection: sefazRejection(ntRule("UB13-10"), issuedAt),
       }),
     ];
   }

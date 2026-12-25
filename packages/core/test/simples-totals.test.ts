@@ -58,8 +58,10 @@ describe("CR006 — totais do Simples Nacional", () => {
       { severity: "error", field: WRONG_FIELDS[0], expectedCents: 10, foundCents: 11, differenceCents: 1 },
       { severity: "error", field: WRONG_FIELDS[1], expectedCents: 600, foundCents: 599, differenceCents: -1 },
     ]);
-    expect(findings[0]?.message).toContain("rejeição 1277 (NT 2026.005 v1.01, regra W59i-10)");
-    expect(findings[1]?.message).toContain("rejeição 1284 (NT 2026.005 v1.01, regra W59j-10)");
+    expect(findings.map(({ rejection }) => rejection)).toMatchObject([
+      { code: "1277", source: "NT 2026.005 v1.01", rule: "W59i-10" },
+      { code: "1284", source: "NT 2026.005 v1.01", rule: "W59j-10" },
+    ]);
     expect(findings[0]?.action).toContain("R$ 0,10");
     expect(findings[0]?.legalBasis.technicalNote).toBe("NT 2026.005 v1.01, regra W59i-10");
     expect(findings.map((finding) => getFindingScope(finding).tax)).toEqual(["IBS", "CBS"]);

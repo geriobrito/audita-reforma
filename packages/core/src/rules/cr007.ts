@@ -19,6 +19,7 @@ import type { FindingId, NoticeId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
+import { sefazRejection } from "./registry/rejections.js";
 import { getSimplesModality, getSimplesPeriod, isOrdinarySupply } from "./simples-regime.js";
 import { buildTaxSliceContext, describeRejection, getTaxSlice } from "./tax-slice.js";
 import type { TaxSliceContext, TaxSliceName } from "./tax-slice.js";
@@ -284,6 +285,7 @@ function buildRateFinding(mismatch: RateMismatch): AuditFinding {
       legal.rateScale4,
       legal.article !== null ? legal.source : null,
     ),
+    rejection: sefazRejection(validation, issuedAt),
   });
 }
 

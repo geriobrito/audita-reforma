@@ -1,3 +1,5 @@
+import type { IsoDate } from "@audita-reforma/dados";
+import { toCalendarDate } from "../calendar-date.js";
 import { formatCentsBrl, sumCentsSafe } from "../money.js";
 import type { AuditFinding, ParsedNfe } from "../types.js";
 import { FINDING_ACTIONS } from "./actions.js";
@@ -6,7 +8,8 @@ import { describeRejection } from "./tax-slice.js";
 import { createFinding } from "./registry/create.js";
 import type { FindingId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
-import type { NtValidation } from "./registry/nt-rules.js";
+import type { NtRuleId } from "./registry/nt-rules.js";
+import { sefazRejection } from "./registry/rejections.js";
 
 /** Total conferido contra a soma dos itens: o caminho do campo é o do registro. */
 type TotalField = FindingId extends infer Id
@@ -15,19 +18,24 @@ type TotalField = FindingId extends infer Id
     : never
   : never;
 
-/** Compara um total com a soma dos itens. Total não informado (null) conta como zero. */
+/**
+ * Compara um total com a soma dos itens. Total não informado (null) conta como zero. `rule` é a regra
+ * da NT que confere o total; null quando só o leiaute o descreve.
+ */
 export function compareTotalField(
+  issuedAt: IsoDate | null,
   field: TotalField,
   label: string,
   declaredCents: number | null,
   expectedCents: number,
-  validation?: NtValidation,
+  rule: NtRuleId | null,
 ): AuditFinding | null {
   const foundCents = declaredCents ?? 0;
   const diffCents = foundCents - expectedCents;
   if (diffCents === 0) {
     return null;
   }
+  const validation = rule !== null ? ntRule(rule) : null;
   const problem =
     declaredCents === null
       ? `Total ${label} ausente em IBSCBSTot, embora a soma dos itens seja ${formatCentsBrl(expectedCents)}.`
@@ -35,7 +43,7 @@ export function compareTotalField(
   return createFinding(`CR006.${field}`, {
     itemNumber: null,
     field,
-    message: validation ? `${problem} ${describeRejection(validation)}` : problem,
+    message: problem,
     expected: formatCentsBrl(expectedCents),
     found: declaredCents === null ? "ausente" : formatCentsBrl(foundCents),
     expectedCents,
@@ -43,6 +51,7 @@ export function compareTotalField(
     differenceCents: diffCents,
     legalBasis: buildCr006LegalBasis(validation ?? { rule: "IBSCBSTot" }),
     action: FINDING_ACTIONS.wrongTotal(label, expectedCents, declaredCents === null),
+    ...(validation !== null ? { rejection: sefazRejection(validation, issuedAt) } : {}),
   });
 }
 
@@ -59,6 +68,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
     (item) => item.ibsCbs?.credPresOper !== null && item.ibsCbs !== null,
   );
 
+  const issuedAt = toCalendarDate(nfe.document.issuedAt);
   const { totals } = nfe;
   if (totals === null) {
     if (nfe.items.every((item) => item.ibsCbs === null)) {
@@ -73,6 +83,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
         found: "ausente",
         legalBasis: buildCr006LegalBasis({ rule: "W34-20" }),
         action: FINDING_ACTIONS.missingTotals,
+        rejection: sefazRejection(ntRule("W34-20"), issuedAt),
       }),
     ];
   }
@@ -155,10 +166,12 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
   if (totals.baseCents !== null) {
     checks.push(
       compareTotalField(
+        issuedAt,
         "IBSCBSTot.vBCIBSCBS",
         "da base de cálculo (vBCIBSCBS)",
         totals.baseCents,
         sumBase,
+        null,
       ),
     );
   }
@@ -166,96 +179,136 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
   const { ibs, cbs } = totals;
   checks.push(
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gIBS.gIBSUF.vDif",
       "de diferimento do IBS UF (vDif)",
       ibs?.uf.deferralCents ?? null,
       sumIbsUfDif,
+      "W38-10",
     ),
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gIBS.gIBSUF.vDevTrib",
       "de devolução do IBS UF (vDevTrib)",
       ibs?.uf.refundCents ?? null,
       sumIbsUfDevTrib,
+      "W39-10",
     ),
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gIBS.gIBSUF.vIBSUF",
       "do IBS UF (vIBSUF)",
       ibs?.uf.valueCents ?? null,
       sumIbsUfVal,
+      "W41-10",
     ),
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gIBS.gIBSMun.vDif",
       "de diferimento do IBS Municipal (vDif)",
       ibs?.mun.deferralCents ?? null,
       sumIbsMunDif,
+      "W43-10",
     ),
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gIBS.gIBSMun.vDevTrib",
       "de devolução do IBS Municipal (vDevTrib)",
       ibs?.mun.refundCents ?? null,
       sumIbsMunDevTrib,
+      "W44-10",
     ),
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gIBS.gIBSMun.vIBSMun",
       "do IBS Municipal (vIBSMun)",
       ibs?.mun.valueCents ?? null,
       sumIbsMunVal,
+      "W46-10",
     ),
-    compareTotalField("IBSCBSTot.gIBS.vIBS", "do IBS (vIBS)", ibs?.totalCents ?? null, sumIbsTotal),
     compareTotalField(
+      issuedAt,
+      "IBSCBSTot.gIBS.vIBS",
+      "do IBS (vIBS)",
+      ibs?.totalCents ?? null,
+      sumIbsTotal,
+      "W47-10",
+    ),
+    compareTotalField(
+      issuedAt,
       "IBSCBSTot.gIBS.vCredPres",
       "de crédito presumido do IBS (vCredPres)",
       ibs?.presumedCreditCents ?? null,
       sumIbsCredPres,
+      "W48-10",
     ),
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gIBS.vCredPresCondSus",
       "de crédito presumido sob condição suspensiva do IBS (vCredPresCondSus)",
       ibs?.suspendedPresumedCreditCents ?? null,
       sumIbsCredPresCondSus,
+      null,
     ),
   );
   checks.push(
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gCBS.vDif",
       "de diferimento da CBS (vDif)",
       cbs?.deferralCents ?? null,
       sumCbsDif,
+      "W53-10",
     ),
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gCBS.vDevTrib",
       "de devolução da CBS (vDevTrib)",
       cbs?.refundCents ?? null,
       sumCbsDevTrib,
+      "W54-10",
     ),
-    compareTotalField("IBSCBSTot.gCBS.vCBS", "da CBS (vCBS)", cbs?.totalCents ?? null, sumCbsVal),
     compareTotalField(
+      issuedAt,
+      "IBSCBSTot.gCBS.vCBS",
+      "da CBS (vCBS)",
+      cbs?.totalCents ?? null,
+      sumCbsVal,
+      "W56-10",
+    ),
+    compareTotalField(
+      issuedAt,
       "IBSCBSTot.gCBS.vCredPres",
       "de crédito presumido da CBS (vCredPres)",
       cbs?.presumedCreditCents ?? null,
       sumCbsCredPres,
+      "W56a-10",
     ),
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gCBS.vCredPresCondSus",
       "de crédito presumido sob condição suspensiva da CBS (vCredPresCondSus)",
       cbs?.suspendedPresumedCreditCents ?? null,
       sumCbsCredPresCondSus,
+      null,
     ),
   );
   checks.push(
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gEstornoCred.vIBSEstCred",
       "de estorno de crédito do IBS (vIBSEstCred)",
       totals.creditReversal?.ibsCents ?? null,
       sumIbsReversal,
-      ntRule("W59f-10"),
+      "W59f-10",
     ),
     compareTotalField(
+      issuedAt,
       "IBSCBSTot.gEstornoCred.vCBSEstCred",
       "de estorno de crédito da CBS (vCBSEstCred)",
       totals.creditReversal?.cbsCents ?? null,
       sumCbsReversal,
-      ntRule("W59g-10"),
+      "W59g-10",
     ),
   );
 

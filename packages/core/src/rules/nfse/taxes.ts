@@ -20,6 +20,7 @@ import { findStatutoryRate } from "../legal-rates.js";
 import { createFinding } from "../registry/create.js";
 import type { FindingId } from "../registry/create.js";
 import type { NfseSliceCondition } from "../registry/nfse-findings.js";
+import { annexRejection } from "../registry/rejections.js";
 import { TOLERANCE_CENTS } from "../tax-slice.js";
 import type { TaxSliceName } from "../tax-slice.js";
 import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "./actions.js";
@@ -162,6 +163,7 @@ function createTaxFinding(
   return createFinding(getFindingId(name, condition), {
     itemNumber: null,
     legalBasis: name === "gCBS" ? buildCr104LegalBasis(reference) : buildCr105LegalBasis(reference),
+    rejection: annexRejection(rules[condition]),
     ...detail,
   });
 }
@@ -352,6 +354,7 @@ function evaluateNominalRate(
           rule: rules.nominal,
         }),
         action: NFSE_FINDING_ACTIONS.wrongNominalRate(ofTax, nominalTag, statutory.rateScale4),
+        rejection: annexRejection(rules.nominal),
       }),
     };
   }
