@@ -192,7 +192,7 @@ const REQUIREMENT_NOTICES = {
   }),
   "CR001.postponedInvalidCfop": notice({
     title: "IBSCBS ausente, sem CFOP válido, no bimestre adiado",
-    regimes: REGIMES.regular,
+    regimes: REGIMES.taxed,
     requiredContext: ["CRT", "finNFe", "dhEmi", "CFOP"],
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
@@ -206,7 +206,7 @@ const REQUIREMENT_NOTICES = {
   }),
   "CR001.postponedForeignCfop": notice({
     title: "IBSCBS ausente em entrada do exterior, no bimestre adiado",
-    regimes: REGIMES.regular,
+    regimes: REGIMES.taxed,
     requiredContext: ["CRT", "finNFe", "dhEmi", "CFOP"],
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
@@ -216,6 +216,22 @@ const REQUIREMENT_NOTICES = {
     fields: ["IBSCBS"],
     outcome: "unchecked",
     action: "foreignCfop",
+    openDecisions: ["G7"],
+  }),
+  "CR001.hybridPostponed": notice({
+    title: "IBSCBS ausente em nota do Simples com regime regular, no bimestre adiado",
+    regimes: REGIMES.simples,
+    requiredContext: ["CRT", "tpRegimeIBSCBS", "finNFe", "dhEmi"],
+    sources: [
+      from("jointAct4", "art. 1º, I e § 1º"),
+      from("jointAct27", "nova redação do art. 1º, § 1º, do Ato nº 4"),
+      from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
+      gap("nenhum ato diz como o acordo do STF se aplica ao optante com regime regular"),
+    ],
+    validity: agreed(["postponement"], "simplesDates"),
+    fields: ["IBSCBS"],
+    outcome: "unchecked",
+    action: "hybridPostponed",
     openDecisions: ["G7"],
   }),
   "CR001.mirroredGroup": notice({
@@ -280,7 +296,7 @@ const REQUIREMENT_NOTICES = {
   }),
   "CR001.monophasicPostponed": notice({
     title: "gIBSCBSMono ausente no bimestre adiado",
-    regimes: REGIMES.regular,
+    regimes: REGIMES.taxed,
     requiredContext: ["CST", "CRT", "finNFe", "dhEmi"],
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),

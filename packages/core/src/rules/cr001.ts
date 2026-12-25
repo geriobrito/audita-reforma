@@ -55,9 +55,21 @@ const MISSING_SIMPLES_TAXES: Partial<Record<SimplesModality, string>> = {
   excess: "CBS",
 };
 
-/** CRT do Simples Nacional, com ou sem regime regular: a obrigação começa em 01/03/2027. */
+/** CRT do Simples Nacional, com ou sem regime regular de IBS e CBS. */
 function isSimplesIssuer({ taxRegimeCode }: RequirementContext): boolean {
   return taxRegimeCode === "1" || taxRegimeCode === "2";
+}
+
+/**
+ * Optante com regime regular em janeiro e fevereiro de 2027. O adiamento para 01/03/2027 só cita quem
+ * não optou por esse regime (Ato Conjunto nº 4/2026, art. 1º, § 1º, na redação do nº 27/2026), e nenhum
+ * ato diz como o acordo do STF se aplica a quem optou: a falta do grupo é aviso. Antes de 2027 a opção
+ * não produz efeito, e a nota segue como a dos demais optantes.
+ */
+function isHybridInPostponement({ document, issuedAt }: RequirementContext): boolean {
+  return (
+    issuedAt !== null && isInPostponedPeriod(issuedAt) && getSimplesModality(document) === "hybrid"
+  );
 }
 
 const WAIVED: Requirement = { kind: "waived" };
@@ -99,7 +111,7 @@ function resolveIbsCbsRequirement(item: ParsedNfeItem, context: RequirementConte
           NOTICE_ACTIONS.simplesDateConflict,
         );
       }
-      if (!isInPeriod("simplesObligation", issuedAt)) {
+      if (!isInPeriod("simplesObligation", issuedAt) && !isHybridInPostponement(context)) {
         return WAIVED;
       }
     }
@@ -166,6 +178,14 @@ function resolveIbsCbsRequirement(item: ParsedNfeItem, context: RequirementConte
         NOTICE_ACTIONS.foreignCfop(isImportPostponed),
       );
     }
+  }
+
+  if (isHybridInPostponement(context)) {
+    return uncertain(
+      "CR001.hybridPostponed",
+      "a nota declara Simples Nacional com regime regular de IBS e CBS (tpRegimeIBSCBS 1), e o adiamento para 01/03/2027 só cita quem não optou por esse regime (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, na redação do Ato Conjunto RFB/CGIBS nº 27/2026). Nenhum ato esclarece como o acordo do STF (ADIs 8.053 e 8.071), que mantém o regime de 2026 até 28/02/2027 e ainda depende de referendo do plenário, se aplica a essa nota",
+      NOTICE_ACTIONS.hybridPostponed,
+    );
   }
 
   // CRT=3 com opção pendente pelo Simples (tpRegimeIBSCBS 2, 3 ou 4) segue aqui como os demais:
@@ -265,7 +285,11 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
       NOTICE_ACTIONS.simplesDateConflict,
     );
   }
-  if (isSimplesIssuer(context) && !isInPeriod("simplesObligation", issuedAt)) {
+  if (
+    isSimplesIssuer(context) &&
+    !isInPeriod("simplesObligation", issuedAt) &&
+    !isHybridInPostponement(context)
+  ) {
     return uncertain(
       "CR001.monophasicBeforeSimples",
       "para o optante pelo Simples Nacional sem regime regular de IBS e CBS, a obrigação só começa em 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º)",

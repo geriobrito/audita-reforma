@@ -420,7 +420,7 @@ Simples puro, datas em conflito
 Simples puro, CST sem tributação
   2024-12-31 a 2025-12-31 | f33435950964 | CR003 IBSCBS.cClassTrib
   2026-01-01 a 2026-12-31 | 242a3c1c3a2b | ok
-  2027-01-01 a 2027-02-28 | d9e0c26c55b1 | ~cClassTrib
+  2027-01-01 a 2027-02-28 | 6cdc1e38e377 | ~cClassTrib
   2027-03-01 a 2029-01-01 | 7e22a4264a6f | ~gTribSN, ~cAtivSN, ~cClassTrib
   sem data | f187bcf5edb5 | ~dhEmi
 Simples puro, CST inexistente

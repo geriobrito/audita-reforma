@@ -225,6 +225,15 @@ describe("Simples Nacional — datas em lados diferentes de 01/03/2027", () => {
     expect(missing.notices[0]?.message).toContain("fato gerador");
   });
 
+  it("no regime regular, não diz que 01/03/2027 é o início da obrigação", () => {
+    const options = { issuedAt: at("2027-03-01"), ide: moved("2027-02-28") };
+    const messageOf = (emit: string) =>
+      audit(emit, FULL, options).notices.find(({ group }) => group === "dhEmi")?.message;
+    expect(messageOf(HYBRID)).toContain("a partir de quando a exigência é certa");
+    expect(messageOf(HYBRID)).not.toContain("início da obrigação");
+    expect(messageOf(PURE)).toContain("início da obrigação da NF-e do Simples Nacional");
+  });
+
   it("vale também para gIBSCBSMono do optante", () => {
     const result = audit(PURE, "", {
       issuedAt: at("2027-03-01"),

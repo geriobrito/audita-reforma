@@ -37,6 +37,9 @@ const CBS_ERROR = "CR007 IBSCBS.gIBSCBS.gCBS.pCBS";
 /** CR007: até 28/02/2027, a NT 2025.002 v1.62 manda aceitar também as alíquotas de 2027. */
 const IBS_2027_IN_2026 = "~pIBSUF, ~pIBSMun";
 const SIMPLES = "<CRT>1</CRT>";
+const EXCESS = "<CRT>2</CRT>";
+const HYBRID = "<CRT>1</CRT><tpRegimeIBSCBS>1</tpRegimeIBSCBS>";
+const HYBRID_EXCESS = "<CRT>2</CRT><tpRegimeIBSCBS>1</tpRegimeIBSCBS>";
 
 /** Totais de buildGIbsCbs() com a divisão do IBS entre UF e Município de `rates`. */
 function buildTotal(rates: GIbsCbsOptions): string {
@@ -110,6 +113,22 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
       ["ok", "ok", "ok", "CR001 IBSCBS"],
     ],
     [
+      "Simples Nacional com excesso de sublimite, sem IBSCBS",
+      { isGroupMissing: true, emit: EXCESS },
+      ["ok", "ok", "ok", "CR001 IBSCBS"],
+    ],
+    // Ato Conjunto nº 27/2026: o adiamento para 01/03/2027 não cita quem optou pelo regime regular.
+    [
+      "Simples Nacional com regime regular, sem IBSCBS",
+      { isGroupMissing: true, emit: HYBRID },
+      ["ok", "~IBSCBS", "~IBSCBS", "CR001 IBSCBS"],
+    ],
+    [
+      "Simples Nacional com excesso e regime regular, sem IBSCBS",
+      { isGroupMissing: true, emit: HYBRID_EXCESS },
+      ["ok", "~IBSCBS", "~IBSCBS", "CR001 IBSCBS"],
+    ],
+    [
       "monofásica do Simples Nacional sem gIBSCBSMono",
       { cst: "620", cClassTrib: "620001", emit: SIMPLES, prod: "<cAtivSN>01</cAtivSN>" },
       [
@@ -126,6 +145,36 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
     ],
   ])("%s", (_label, scenario, expected) => {
     expect(DAYS.map((day) => summarize(`${day}T12:00:00-03:00`, scenario))).toEqual(expected);
+  });
+
+  it("no Simples com regime regular, o aviso não afirma data que o ato não traz", () => {
+    const messageAt = (day: string, emit: string, codes = TAXED, isGroupMissing = true) =>
+      auditAt(`${day}T12:00:00-03:00`, { ...codes, isGroupMissing, emit }).notices.find(
+        ({ group }) => group === "IBSCBS" || group === "gIBSCBSMono",
+      )?.message;
+    for (const day of ["2027-01-01", "2027-02-28"]) {
+      expect(messageAt(day, HYBRID)).toContain("Ato Conjunto RFB/CGIBS nº 27/2026");
+      expect(messageAt(day, HYBRID)).toContain("Nenhum ato esclarece");
+      const fuel = { cst: "620", cClassTrib: "620001" };
+      expect(messageAt(day, HYBRID, fuel, false)).toContain("acordo homologado");
+      expect(messageAt(day, HYBRID, fuel, false)).not.toContain("só começa em 01/03/2027");
+      expect(messageAt(day, SIMPLES, fuel, false)).toContain("sem regime regular");
+      expect(messageAt(day, SIMPLES, fuel, false)).toContain("só começa em 01/03/2027");
+    }
+  });
+
+  it("no Simples com regime regular, finalidade, importação e dado inválido mantêm o aviso próprio", () => {
+    const at = "2027-01-15T12:00:00-03:00";
+    const messageOf = (scenario: Scenario) =>
+      auditAt(at, { isGroupMissing: true, emit: HYBRID, ...scenario }).notices.map(
+        ({ message }) => message,
+      );
+    expect(messageOf({ ide: "<finNFe>4</finNFe>" })).toEqual([
+      expect.stringContaining("NF-e referenciada"),
+    ]);
+    expect(messageOf({ cfop: "3102" })).toEqual([expect.stringContaining("CFOP 3102")]);
+    expect(messageOf({ ide: "" })).toEqual([expect.stringContaining("finNFe")]);
+    expect(messageOf({ ide: "<finNFe>3</finNFe>" })).toEqual([]);
   });
 
   it("a virada ocorre à meia-noite do horário informado na nota", () => {

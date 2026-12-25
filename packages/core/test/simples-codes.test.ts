@@ -91,6 +91,13 @@ describe("Simples Nacional — cClassTrib incompatível (tpRBSN 9)", () => {
     expect(outcome(audit("410006", emit, "2027-03-01"))).toBe(march);
   });
 
+  it("em janeiro e fevereiro, só cita o adiamento para quem não tem regime regular", () => {
+    const messageOf = (emit: string) => codeNotices(audit("410006", emit, "2027-02-28"))[0];
+    expect(messageOf(PURE)).toContain("só é obrigatória a partir de 01/03/2027");
+    expect(messageOf(HYBRID)).toContain("nenhum ato esclarece");
+    expect(messageOf(HYBRID)).not.toContain("só é obrigatória a partir de");
+  });
+
   it("o pendente sem gTribSN segue o regime regular", () => {
     const xml = buildNfe({
       cst: "410",

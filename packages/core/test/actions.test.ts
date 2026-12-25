@@ -408,6 +408,16 @@ describe("o que fazer — avisos de grupo ausente ou de proibição incerta", ()
       IMPORT + STF,
     ],
     [
+      "Simples com regime regular no bimestre adiado",
+      withoutIbsCbs({
+        issuedAt: at("2027-01-15"),
+        emit: "<CRT>1</CRT><tpRegimeIBSCBS>1</tpRegimeIBSCBS>",
+      }),
+      "IBSCBS",
+      "Confirme no Portal do Simples Nacional se o emitente optou pelo regime regular de IBS e CBS." +
+        STF,
+    ],
+    [
       "gIBSCBS em devolução",
       nfe({ inner: "", ide: "<finNFe>4</finNFe>" }),
       "gIBSCBS",

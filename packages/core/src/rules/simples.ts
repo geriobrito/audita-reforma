@@ -247,7 +247,8 @@ const CONFLICTING_MONOPHASIC_CODES: ReadonlySet<string> = new Set([
 
 /**
  * Confere o cClassTrib contra a coluna tpRBSN da tabela oficial. É aviso, e só desde 01/03/2027:
- * em janeiro e fevereiro, a NF-e do Simples ainda não é obrigatória, e o código fica não conferido.
+ * em janeiro e fevereiro, a exigência da NF-e do Simples não está em vigor (ou não está clara, para quem
+ * tem regime regular), e o código fica não conferido.
  * Código que a tabela não admite na NF-e ou no CST já é erro da CR003.
  */
 function evaluateRevenueType(
@@ -287,11 +288,15 @@ function evaluateRevenueType(
     ];
   }
   if (period === "postponed") {
+    const reason =
+      modality === "hybrid"
+        ? "nenhum ato esclarece se a NF-e do optante com regime regular de IBS e CBS já é exigida em janeiro e fevereiro de 2027"
+        : "a NF-e do optante sem regime regular só é obrigatória a partir de 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º)";
     return [
       {
         id: "CR001.postponedSimplesCode",
         group: "cClassTrib",
-        message: `uso do ${code} no Simples Nacional não conferido: a NF-e do optante só é obrigatória a partir de 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º), e a classificação da tabela oficial para o Simples (tpRBSN) só é conferida desde essa data.`,
+        message: `uso do ${code} no Simples Nacional não conferido: ${reason}, e a classificação da tabela oficial para o Simples (tpRBSN) só é conferida desde 01/03/2027.`,
         action: NOTICE_ACTIONS.postponedSimplesCode,
       },
     ];
@@ -389,7 +394,11 @@ export function describeDateConflict(document: ParsedNfeDocumentMeta): string {
     ...(issuedAt === null ? [] : [{ label: "emissão (dhEmi)", date: issuedAt }]),
     ...listOperationDates(document),
   ].map(({ label, date }) => `${label} em ${formatIsoDateBr(date)}`);
-  return `as datas da nota ficam em lados diferentes de 01/03/2027, início da obrigação da NF-e do Simples Nacional: ${dates.join("; ")}. A obrigação conta pelo fato gerador (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, caput e § 1º), e o XML não permite fechar com segurança a data aplicável`;
+  const start =
+    getSimplesModality(document) === "hybrid"
+      ? "a partir de quando a exigência é certa para o optante com regime regular de IBS e CBS"
+      : "início da obrigação da NF-e do Simples Nacional";
+  return `as datas da nota ficam em lados diferentes de 01/03/2027, ${start}: ${dates.join("; ")}. A obrigação conta pelo fato gerador (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, caput e § 1º), e o XML não permite fechar com segurança a data aplicável`;
 }
 
 const HYBRID_BASE: NoticeDetail = {
