@@ -1,0 +1,62 @@
+name: Leitura das fontes oficiais da NF-e
+
+# Uma tentativa de leitura, sempre em uma máquina nova. Só é chamado pelo atualiza-tabelas.yml
+on:
+  workflow_call:
+    inputs:
+      attempt:
+        description: Número da tentativa
+        required: true
+        type: number
+      wait-seconds:
+        description: Espera antes de começar, para o caso de o site estar fora do ar
+        required: false
+        default: 0
+        type: number
+    outputs:
+      complete:
+        description: "true quando todas as fontes foram lidas"
+        value: ${{ jobs.read.outputs.complete }}
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    name: Ler as fontes (somente leitura)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      complete: ${{ steps.check.outputs.complete }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Esperar antes de tentar de novo
+        if: inputs.wait-seconds > 0
+        env:
+          WAIT_SECONDS: ${{ inputs.wait-seconds }}
+        run: sleep "$WAIT_SECONDS"
+
+      - name: Comparar as páginas oficiais com o que já foi revisado
+        id: check
+        env:
+          ATTEMPT: ${{ inputs.attempt }}
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
+        run: node packages/dados/scripts/check-nfe.mjs --report-file "$RUNNER_TEMP/leitura-$ATTEMPT.json"
+
+      - name: Guardar a leitura
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: leitura-nfe-${{ inputs.attempt }}
+          path: ${{ runner.temp }}/leitura-${{ inputs.attempt }}.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7

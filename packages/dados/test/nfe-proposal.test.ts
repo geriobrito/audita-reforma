@@ -189,12 +189,15 @@ describe("proposta de atualização das tabelas da NF-e", () => {
 });
 
 describe("workflow do robô da NF-e", () => {
-  const workflow = fs
-    .readFileSync(new URL("../../../.github/workflows/atualiza-tabelas.yml", import.meta.url), "utf8")
-    .replaceAll("\r\n", "\n");
+  const readWorkflow = (name: string) =>
+    fs
+      .readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), "utf8")
+      .replaceAll("\r\n", "\n");
+  const workflow = readWorkflow("atualiza-tabelas.yml");
+  const reader = readWorkflow("le-fontes-nfe.yml");
   const [header = "", jobsText = ""] = workflow.split("\njobs:\n");
   const jobs = Object.fromEntries(
-    jobsText.split(/\n(?= {2}[a-z-]+:\n)/).map((job) => [/^\s*([a-z-]+):/.exec(job)?.[1] ?? "", job]),
+    `\n${jobsText.replace(/^ {2}#.*\n/gm, "")}`.split(/\n(?= {2}[a-z][a-z0-9-]+:\n)/).slice(1).map((job) => [/^\s*([a-z][a-z0-9-]+):/.exec(job)?.[1] ?? "", job]),
   );
   const ON_MAIN =
     "github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')";
@@ -206,11 +209,48 @@ describe("workflow do robô da NF-e", () => {
       /^on:\n {2}schedule:\n(?: {4}.*\n)+ {2}workflow_dispatch:\n\npermissions:\n {2}contents: read\n/m,
     );
     expect(workflow).not.toMatch(/pull_request|\bpush:|\bPAT\b/);
-    expect(Object.keys(jobs)).toEqual(["check", "build-update", "propose-update", "notify"]);
+    expect(Object.keys(jobs)).toEqual([
+      "read-1",
+      "read-2",
+      "read-3",
+      "check",
+      "all-read",
+      "build-update",
+      "propose-update",
+      "notify",
+    ]);
+  });
+
+  it("tenta em até três máquinas, uma por vez, e só se a anterior não leu tudo", () => {
+    for (const attempt of [1, 2, 3]) {
+      const job = jobs[`read-${attempt}`];
+      expect(job).toContain("\n    uses: ./.github/workflows/le-fontes-nfe.yml\n");
+      expect(job).toContain(`\n      attempt: ${attempt}\n`);
+    }
+    expect(jobs["read-2"]).toContain("needs: read-1\n    if: ${{ !cancelled() && needs.read-1.outputs.complete != 'true' }}");
+    expect(jobs["read-3"]).toContain(
+      "needs: read-2\n    if: ${{ !cancelled() && needs.read-2.result != 'skipped' && needs.read-2.outputs.complete != 'true' }}",
+    );
+    expect(jobs["check"]).toContain("needs: [read-1, read-2, read-3]\n    if: ${{ !cancelled() }}");
+  });
+
+  it("fica vermelho quando falta fonte, e tentativa pulada não impede a proposta", () => {
+    expect(jobs["all-read"]).toContain('if [ "$COMPLETE" != "true" ]; then');
+    expect(jobs["all-read"]).toContain("exit 1");
+    expect(jobs["build-update"]).toContain(
+      "\n    if: ${{ !cancelled() && needs.check.outputs.can_propose == 'true' }}\n",
+    );
+  });
+
+  it("a leitura só tem permissão de leitura, sem segredo, e só é chamada por outro workflow", () => {
+    expect(reader).toMatch(/\non:\n {2}workflow_call:\n/);
+    expect(reader).not.toMatch(/schedule:|workflow_dispatch:|pull_request|\bpush:|secrets|GH_TOKEN|: write/);
+    expect(reader.match(/permissions:/g)).toHaveLength(1);
+    expect(reader).toContain("\npermissions:\n  contents: read\n");
   });
 
   it("dá a cada job só a permissão de que precisa, e escreve apenas a partir da main", () => {
-    for (const name of ["check", "build-update"]) {
+    for (const name of ["read-1", "read-2", "read-3", "check", "all-read", "build-update"]) {
       expect(jobs[name]).not.toMatch(/permissions:|secrets\.|GH_TOKEN|: write/);
     }
     expect(jobs["propose-update"]).toContain(
@@ -218,7 +258,9 @@ describe("workflow do robô da NF-e", () => {
     );
     expect(jobs["notify"]).toContain("    permissions:\n      contents: read\n      issues: write\n    steps:");
     expect(workflow.match(/: write\b/g)).toHaveLength(3);
-    expect(jobs["propose-update"]).toContain(`\n    if: ${ON_MAIN}\n`);
+    expect(jobs["propose-update"]).toContain(
+      `\n    if: \${{ !cancelled() && needs.build-update.result == 'success' && ${ON_MAIN} }}\n`,
+    );
     expect(jobs["notify"]).toContain(`\n    if: always() && ${ON_MAIN}\n`);
   });
 
@@ -227,16 +269,17 @@ describe("workflow do robô da NF-e", () => {
     for (const name of ["propose-update", "notify"]) {
       expect(jobs[name]).not.toMatch(/npm (?:ci|install|run|test)/);
     }
-    const actions = workflow.match(/uses: .*/g) ?? [];
+    const both = workflow + reader;
+    const actions = (both.match(/uses: .*/g) ?? []).filter((line) => !line.startsWith("uses: ./"));
     expect(actions.every((line) => /^uses: actions\/[a-z-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/.test(line))).toBe(true);
-    expect(workflow.match(/actions\/checkout@/g)).toHaveLength(
-      workflow.match(/persist-credentials: false/g)?.length ?? 0,
+    expect(both.match(/actions\/checkout@/g)).toHaveLength(
+      both.match(/persist-credentials: false/g)?.length ?? 0,
     );
   });
 
   it("só chama scripts que existem", () => {
-    const scripts = [...workflow.matchAll(/node (packages\/\S+\.mjs)/g)].map(([, script]) => script ?? "");
-    expect(scripts).toHaveLength(4);
+    const scripts = [...(workflow + reader).matchAll(/node (packages\/\S+\.mjs)/g)].map(([, script]) => script ?? "");
+    expect(scripts).toHaveLength(5);
     for (const script of scripts) {
       expect(fs.existsSync(new URL(`../../../${script}`, import.meta.url))).toBe(true);
     }

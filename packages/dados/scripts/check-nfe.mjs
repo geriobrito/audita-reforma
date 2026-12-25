@@ -4,6 +4,7 @@ import { readCatalog } from "./nfe/catalog.mjs";
 import { runCheck } from "./nfe/check.mjs";
 import { readKnown } from "./nfe/known.mjs";
 import { formatSummary } from "./nfe/report.mjs";
+import { allowSlowConnections, probeHost } from "./robot/network.mjs";
 
 const USAGE = "Uso: check-nfe.mjs [--report-file <caminho>]";
 
@@ -20,7 +21,10 @@ function readReportFile([option, file, ...rest]) {
 /** Só lê as fontes oficiais e grava o resultado: quem abre issue ou pull request é outro job. */
 async function main() {
   const reportFile = readReportFile(process.argv.slice(2));
-  const result = await runCheck({ known: readKnown(), catalog: readCatalog() });
+  allowSlowConnections();
+  // Uma rodada só: no workflow, a tentativa seguinte começa em outra máquina.
+  const options = { rounds: 1, probeFn: probeHost };
+  const result = await runCheck({ known: readKnown(), catalog: readCatalog(), ...options });
   const summary = formatSummary(result);
   console.log(summary);
   if (reportFile !== null) {
@@ -30,7 +34,7 @@ async function main() {
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary, "utf8");
   }
   if (process.env.GITHUB_OUTPUT) {
-    fs.appendFileSync(process.env.GITHUB_OUTPUT, `can_propose=${result.report.canPropose}\n`, "utf8");
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, `complete=${result.report.complete}\n`, "utf8");
   }
 }
 
