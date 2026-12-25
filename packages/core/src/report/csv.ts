@@ -115,7 +115,7 @@ function buildInvoiceColumns(invoice: BatchInvoiceReport): CsvRecord {
 function buildFindingColumns(finding: AuditFinding, legalBasisId: string): CsvRecord {
   const { differenceCents, itemNumber } = finding;
   return {
-    tipo_registro: "divergencia",
+    tipo_registro: finding.severity === "error" ? "divergencia" : "aviso",
     codigo: finding.ruleCode,
     severidade: finding.severity,
     item: itemNumber !== null ? String(itemNumber) : "",

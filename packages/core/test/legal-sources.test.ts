@@ -21,6 +21,7 @@ import {
   buildCr106LegalBasis,
   buildCr107LegalBasis,
   buildCr108LegalBasis,
+  buildCr109LegalBasis,
   formatLegalBasisSummary,
   splitLegalCitations,
 } from "../src/index.js";
@@ -56,6 +57,7 @@ function collectTexts(): readonly string[] {
     buildCr106LegalBasis(),
     buildCr107LegalBasis(),
     buildCr108LegalBasis(),
+    buildCr109LegalBasis(),
     ...getAllClassTribs().map(({ legalBasis }) => buildCr003LegalBasis(legalBasis.lc214Article)),
   ];
   catalog.forEach((basis) => texts.add(formatLegalBasisSummary(basis)));

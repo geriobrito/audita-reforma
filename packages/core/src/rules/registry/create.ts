@@ -16,12 +16,19 @@ export type RuleEntryId = FindingId | NoticeId;
 /** Entrada que gerou cada ocorrência. Interno: o id não sai no relatório. */
 const entryIds = new WeakMap<AuditFinding | AuditNotice, RuleEntryId>();
 
+/** Regras cujos achados são aviso, e não erro. O teste coverage.test.ts confere com o registro. */
+const WARNING_RULES: ReadonlySet<RuleCode> = new Set(["CR109"]);
+
 export function createFinding(
   id: FindingId,
   detail: Omit<AuditFinding, "ruleCode" | "severity">,
 ): AuditFinding {
   const ruleCode = id.slice(0, id.indexOf(".")) as RuleCode;
-  const finding: AuditFinding = { ruleCode, severity: "error", ...detail };
+  const finding: AuditFinding = {
+    ruleCode,
+    severity: WARNING_RULES.has(ruleCode) ? "warning" : "error",
+    ...detail,
+  };
   entryIds.set(finding, id);
   return finding;
 }

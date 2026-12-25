@@ -45,6 +45,7 @@ export {
   buildCr106LegalBasis,
   buildCr107LegalBasis,
   buildCr108LegalBasis,
+  buildCr109LegalBasis,
 } from "./rules/nfse/legal-basis.js";
 export { getFindingScope, getNoticeScope } from "./rules/tax-summary.js";
 export type { OccurrenceScope } from "./rules/tax-summary.js";

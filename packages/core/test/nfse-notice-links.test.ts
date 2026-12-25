@@ -12,6 +12,7 @@ import {
   buildCr106LegalBasis,
   buildCr107LegalBasis,
   buildCr108LegalBasis,
+  buildCr109LegalBasis,
   formatLegalBasisSummary,
   splitLegalCitations,
 } from "../src/index.js";
@@ -90,6 +91,7 @@ describe("NFS-e: toda citação dos achados tem link", () => {
       buildCr106LegalBasis(),
       buildCr107LegalBasis(),
       buildCr108LegalBasis(),
+      buildCr109LegalBasis(),
     ]) {
       expect(unlinkedSources(formatLegalBasisSummary(basis))).toEqual([]);
     }

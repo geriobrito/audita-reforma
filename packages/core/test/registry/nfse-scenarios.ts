@@ -51,6 +51,8 @@ export const NFSE_FINDING_SCENARIOS: ScenarioFile<NfseFindingId> = {
   "CR107.pIBSMun": nfse({ mun: { rate: "0.50" } }),
   "CR107.pCBS": nfse({ cbs: { rate: "5.00" } }),
   "CR108.vBC": nfse({ base: "500.00" }),
+  "CR109.healthNbs": nfse({ ...REDUCED_60, cClassTrib: "200029", nbs: "115021000" }),
+  "CR109.sportsEducationNbs": nfse({ ...REDUCED_60, cClassTrib: "200041", nbs: "122051300" }),
 };
 
 /** Os avisos usam os mesmos cenários do teste de links; aqui, o primeiro de cada um. */

@@ -8,7 +8,7 @@ type Finding = FindingEntry<EntryPeriodId>;
 /** Só há achado em nota do regime regular. O impacto soma o valor de cada imposto e o total do IBS. */
 const finding = (
   entry: Omit<Finding, "document" | "regimes" | "outcome" | "impact" | "calculation"> &
-    Partial<Pick<Finding, "impact" | "calculation">>,
+    Partial<Pick<Finding, "outcome" | "impact" | "calculation">>,
 ): Finding => ({
   document: "NFS-e",
   regimes: REGIMES.regular,
@@ -341,11 +341,42 @@ const VALUE_FINDINGS = {
   }),
 } as const;
 
+/**
+ * CR109: a lei dá a redução do cClassTrib só aos serviços de uma lista fechada de NBS. É aviso, porque a
+ * nota não mostra qual dos dois códigos está errado.
+ */
+const nbsFinding = (detail: Pick<Finding, "title" | "sources" | "action">): Finding =>
+  finding({
+    outcome: "warning",
+    requiredContext: ["cClassTrib", "cNBS", "dCompet"],
+    validity: { decidedBy: "dCompet", official: ["lawEffective"], applied: ["testYear"] },
+    fields: ["cNBS"],
+    openDecisions: ["G8"],
+    ...detail,
+  });
+
+const NBS_FINDINGS = {
+  "CR109.healthNbs": nbsFinding({
+    title: "cClassTrib 200029 (saúde) com NBS fora do Anexo III",
+    sources: [
+      from("lc214", "art. 130 e Anexo III"),
+      from("classTribTable", "linha do cClassTrib 200029"),
+    ],
+    action: "incompatibleNbs",
+  }),
+  "CR109.sportsEducationNbs": nbsFinding({
+    title: "cClassTrib 200041 (educação desportiva) com NBS diferente da 1.2205.12.00",
+    sources: [from("lc214", "art. 141, I"), from("classTribTable", "linha do cClassTrib 200041")],
+    action: "incompatibleNbs",
+  }),
+} as const;
+
 /** Achados da NFS-e. O código da regra é o prefixo do id. */
 export const NFSE_FINDINGS = {
   ...CODE_FINDINGS,
   ...TAX_FINDINGS,
   ...VALUE_FINDINGS,
+  ...NBS_FINDINGS,
 } as const satisfies Readonly<Record<`${RuleCode}.${string}`, Finding>>;
 
 export type NfseFindingId = keyof typeof NFSE_FINDINGS;

@@ -172,8 +172,14 @@ export function groupByCause(invoice: GroupedInvoice): InvoiceCauses {
   };
 }
 
-/** Regras de código: a tabela diz o que é aceito, mas não qual código a operação deveria ter. */
-const CRITERION_RULES: ReadonlySet<RuleCode> = new Set(["CR002", "CR003", "CR102", "CR103"]);
+/** Regras de código: a tabela ou a lei diz o que é aceito, mas não qual código a operação deveria ter. */
+const CRITERION_RULES: ReadonlySet<RuleCode> = new Set([
+  "CR002",
+  "CR003",
+  "CR102",
+  "CR103",
+  "CR109",
+]);
 
 /** O que `expected` traz: o valor exigido ou calculado, ou só o que a regra aceita. */
 export type ExpectedKind = "value" | "criterion";

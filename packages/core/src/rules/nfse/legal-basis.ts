@@ -1,3 +1,5 @@
+import { NBS_LIST_ENTRIES } from "@audita-reforma/dados";
+import type { NbsListEntry } from "@audita-reforma/dados";
 import type { LegalBasis, ParsedNfse, SchemaProvenance } from "../../types.js";
 import {
   LC_CONSOLIDATED,
@@ -182,6 +184,26 @@ export function buildCr108LegalBasis(layout: NfseLayout = CATALOG_LAYOUT): Legal
       COMPETENCE_ARTICLE,
     ],
     technicalNote: describeAnnex(layout, "regra E1530"),
+    schemaProvenance: NFSE_SCHEMA_PROVENANCE[layout],
+  };
+}
+
+/** Artigo e anexo que ligam a lista de NBS ao cClassTrib. */
+export function listNbsArticles({ article, annex }: NbsListEntry): readonly string[] {
+  return [`LC 214/2025, ${article}`, ...(annex !== null ? [`LC 214/2025, Anexo ${annex}`] : [])];
+}
+
+/** Listas fechadas de NBS. Sem uma lista, traz as de todas, para o catálogo de regras. */
+export function buildCr109LegalBasis(
+  layout: NfseLayout = CATALOG_LAYOUT,
+  list?: NbsListEntry,
+): LegalBasis {
+  const lists =
+    list !== undefined ? [list] : NBS_LIST_ENTRIES.filter(({ coverage }) => coverage === "closed");
+  return {
+    ...buildCr003LegalBasis(),
+    articles: lists.flatMap(listNbsArticles),
+    technicalNote: "IT 2025.002 v1.80 — Tabela cClassTrib IBS/CBS",
     schemaProvenance: NFSE_SCHEMA_PROVENANCE[layout],
   };
 }

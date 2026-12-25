@@ -319,7 +319,7 @@ export interface ParsedNfse {
   readonly content: ParsedNfseContent | null;
 }
 
-/** CR001 a CR007 conferem a NF-e; CR101 a CR108, a NFS-e nacional. */
+/** CR001 a CR007 conferem a NF-e; CR101 a CR109, a NFS-e nacional. */
 export type RuleCode =
   | "CR001"
   | "CR002"
@@ -335,7 +335,8 @@ export type RuleCode =
   | "CR105"
   | "CR106"
   | "CR107"
-  | "CR108";
+  | "CR108"
+  | "CR109";
 
 export type FindingSeverity = "error" | "warning";
 

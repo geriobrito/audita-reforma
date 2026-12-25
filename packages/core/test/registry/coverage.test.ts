@@ -34,17 +34,20 @@ type Entry = FindingEntry<EntryPeriodId> | NoticeEntry<EntryPeriodId>;
 type Occurrence = AuditFinding | AuditNotice;
 interface DocumentRules {
   readonly entries: Readonly<Record<string, Entry>>;
+  readonly findings: Readonly<Record<string, Entry>>;
   readonly scenarios: Readonly<Record<string, Scenario>>;
   readonly audit: (xml: string) => AuditResult;
 }
 
 const NFE: DocumentRules = {
   entries: { ...NFE_FINDINGS, ...NFE_NOTICES },
+  findings: NFE_FINDINGS,
   scenarios: { ...NFE_FINDING_SCENARIOS, ...NFE_NOTICE_SCENARIOS },
   audit: auditXml,
 };
 const NFSE: DocumentRules = {
   entries: { ...NFSE_FINDINGS, ...NFSE_NOTICES },
+  findings: NFSE_FINDINGS,
   scenarios: { ...NFSE_FINDING_SCENARIOS, ...NFSE_NOTICE_SCENARIOS },
   audit: auditNfseXml,
 };
@@ -127,7 +130,11 @@ describe.each([NFE, NFSE])("registro: cenários", (document) => {
         for (const occurrence of findOccurrences(document, id, date)) {
           const isFinding = "field" in occurrence;
           expect(entry.fields).toContain(isFinding ? occurrence.field : occurrence.group);
-          expect(entry.outcome === "error").toBe(isFinding);
+          // O achado tem gravidade e impacto; o aviso NOT_CHECKED, não.
+          expect(id in document.findings).toBe(isFinding);
+          if (isFinding) {
+            expect(occurrence.severity).toBe(entry.outcome);
+          }
           const action = ACTIONS[entry.document][isFinding ? "finding" : "notice"][entry.action];
           if (typeof action === "string") {
             expect(occurrence.action).toBe(action);

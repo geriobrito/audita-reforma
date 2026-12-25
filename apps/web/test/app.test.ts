@@ -54,7 +54,7 @@ describe("@audita-reforma/web", () => {
     // Regras da NF-e e da NFS-e, derivadas da base legal do núcleo
     for (const code of [
       ...["CR001", "CR002", "CR003", "CR004", "CR005", "CR006", "CR007"],
-      ...["CR101", "CR102", "CR103", "CR104", "CR105", "CR106", "CR107", "CR108"],
+      ...["CR101", "CR102", "CR103", "CR104", "CR105", "CR106", "CR107", "CR108", "CR109"],
     ]) {
       expect(html).toContain(`>${code}<`);
     }

@@ -86,6 +86,21 @@ base com ajuste
   2026-01-01 a 2026-12-31 | eaef47dc9ed0 | ~vBC
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
+saúde com NBS de fora do Anexo III
+  2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
+  2026-01-01 a 2026-12-31 | f57152eb4600 | CR109 cNBS
+  2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
+  sem data | 84aadd1dab36 | ~dCompet
+saúde com NBS do Anexo III
+  2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
+  2026-01-01 a 2026-12-31 | c1e5c2d3d72c | ok
+  2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
+  sem data | 84aadd1dab36 | ~dCompet
+educação desportiva com outra NBS
+  2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
+  2026-01-01 a 2026-12-31 | e5034015666b | CR109 cNBS
+  2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
+  sem data | 84aadd1dab36 | ~dCompet
 MEI, transcrita e avulsa
   2024-12-31 a 2025-12-31 | 60a6bfbe9daa | ~opSimpNac, ~dCompet, ~tpEmis, ~cStat
   2026-01-01 a 2026-12-31 | f2cbc0be6bd1 | ~opSimpNac, ~tpEmis, ~cStat

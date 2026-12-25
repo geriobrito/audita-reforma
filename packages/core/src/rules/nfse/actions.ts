@@ -62,6 +62,10 @@ export const NFSE_FINDING_ACTIONS = {
     `Confira o valor líquido (vLiq). Se estiver certo, corrija o total da nota (vTotNF) para ${formatCentsBrl(expectedCents)}.`,
   wrongBase: (expectedCents: number) =>
     `Confira o valor do serviço, o desconto incondicional, o ISS, o PIS e a COFINS. Se estiverem certos, corrija a base (vBC) para ${formatCentsBrl(expectedCents)} e refaça o IBS e a CBS.`,
+
+  /** required: a NBS que a lei exige, como "da LC 214/2025, Anexo III". */
+  incompatibleNbs: (classTrib: string, required: string) =>
+    `Confira qual serviço foi prestado e compare com os dois códigos. Se o cClassTrib ${classTrib} estiver certo, corrija a NBS (cNBS) para ${required}. Se a NBS estiver certa, troque o cClassTrib por um que corresponda ao serviço e refaça o IBS e a CBS.`,
 } as const;
 
 /** Ações dos avisos: só pedem conferência ou confirmação, nunca correção. */

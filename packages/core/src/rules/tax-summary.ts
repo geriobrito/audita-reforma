@@ -73,11 +73,11 @@ const getEffectiveRate = (slice: ParsedTaxSlice) =>
   slice.reduction?.effectiveRateScale4 ?? slice.nominalRateScale4;
 
 function findStatus(
-  hasFinding: boolean,
+  hasError: boolean,
   isPartial: boolean,
   recalculatedItemCount: number,
 ): TaxStatus {
-  if (hasFinding) {
+  if (hasError) {
     return isPartial ? "divergencia_parcial" : "divergencia";
   }
   if (!isPartial) {
@@ -100,16 +100,19 @@ function summarizeTax(
   const recalculated = recalculatedByItem.filter((cents) => cents !== null);
   const isFullyRecalculated = recalculated.length === details.length;
 
-  const hasFinding = findings.some((finding) => affects(getFindingScope(finding), tax));
+  const reaching = findings.filter((finding) => affects(getFindingScope(finding), tax));
+  const hasError = reaching.some(({ severity }) => severity === "error");
   const isPartial =
     !isFullyRecalculated ||
     notices.some((notice) => affects(getNoticeScope(notice), tax)) ||
-    findings.some(({ ruleCode }) => CODE_RULES.has(ruleCode));
+    findings.some(({ ruleCode }) => CODE_RULES.has(ruleCode)) ||
+    // O aviso não prova erro, mas deixa em dúvida a redução usada no recálculo.
+    reaching.some(({ severity }) => severity === "warning");
 
   const slices = SLICES[tax].map(({ label, get }) => ({ label, slices: details.map(get) }));
   return {
     tax,
-    status: findStatus(hasFinding, isPartial, recalculated.length),
+    status: findStatus(hasError, isPartial, recalculated.length),
     itemCount: details.length,
     recalculatedItemCount: recalculated.length,
     baseCents: sumBigInt(details.map(({ baseCents }) => baseCents)),
