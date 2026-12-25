@@ -197,6 +197,7 @@ const REQUIREMENT_NOTICES = {
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
       from("jointAct4", "art. 1º, § 3º"),
+      from("jointNotice1223", "itens 3.1 e 3.2 (só orientação)"),
     ],
     validity: agreed(["postponement"]),
     fields: ["IBSCBS"],
@@ -211,6 +212,7 @@ const REQUIREMENT_NOTICES = {
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
       from("jointAct4", "art. 1º, § 3º"),
+      from("jointNotice1223", "itens 3.1 e 3.2 (só orientação)"),
     ],
     validity: agreed(["postponement"]),
     fields: ["IBSCBS"],
@@ -226,7 +228,10 @@ const REQUIREMENT_NOTICES = {
       from("jointAct4", "art. 1º, I e § 1º"),
       from("jointAct27", "nova redação do art. 1º, § 1º, do Ato nº 4"),
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
-      gap("nenhum ato diz como o acordo do STF se aplica ao optante com regime regular"),
+      from("jointNotice1223", "item 3 e primeira resposta da parte A (só orientação)"),
+      gap(
+        "nenhum ato diz como o acordo do STF se aplica ao optante com regime regular, e o comunicado não cria obrigação",
+      ),
     ],
     validity: agreed(["postponement"], "simplesDates"),
     fields: ["IBSCBS"],
@@ -301,6 +306,7 @@ const REQUIREMENT_NOTICES = {
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
       from("jointAct4", "art. 1º, § 2º"),
+      from("jointNotice1223", "itens 3.1 e 3.2 (só orientação)"),
     ],
     validity: agreed(["postponement"]),
     fields: ["gIBSCBSMono"],
@@ -508,7 +514,11 @@ const SIMPLES_NOTICES = {
     title: "cClassTrib incompatível com o Simples, antes da obrigação do optante",
     regimes: REGIMES.taxed,
     requiredContext: ["CRT", "finNFe", "cClassTrib"],
-    sources: [from("classTribTable", "coluna tpRBSN"), from("jointAct4", "art. 1º, § 1º")],
+    sources: [
+      from("classTribTable", "coluna tpRBSN"),
+      from("jointAct4", "art. 1º, § 1º"),
+      from("jointNotice1223", "primeira resposta da parte A (só orientação)"),
+    ],
     validity: agreed(["postponement"], "simplesDates"),
     fields: ["cClassTrib"],
     outcome: "unchecked",
@@ -837,6 +847,7 @@ const RATE_NOTICES = {
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
       from("nt2025002", "cronograma, Observação 1"),
+      from("jointNotice1223", "primeira resposta da parte A (só orientação)"),
     ],
     validity: agreed(["postponement"]),
     fields: ["pCBS"],

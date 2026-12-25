@@ -22,9 +22,9 @@ A calculadora oficial da Receita Federal é uma API voltada a sistemas emissores
 
 ## Notas de janeiro e fevereiro de 2027 (texto provisório)
 
-O calendário de 2027 está em discussão no STF, nas ADIs 8.053 e 8.071. Um acordo homologado em 21/12/2026 adia o início da cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS.
+O calendário de 2027 está em discussão no STF, nas ADIs 8.053 e 8.071. Um acordo homologado em 21/12/2026 adia o início da cobrança para 01/03/2027, mas ainda depende de referendo do plenário. Para esses dois meses, o [Comunicado Conjunto RFB/CGIBS de 23/12/2026](https://www.gov.br/fazenda/pt-br/canais_atendimento/imprensa/notas-conjuntas/comite-gestor-do-IBS-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria) orienta destacar 10,4% de CBS e 0,1% de IBS e diz que o cronograma de emissão está mantido. Comunicado orienta, mas não cria obrigação, e a alíquota ainda aguarda ato da Receita Federal e do CGIBS.
 
-Até lá, a ferramenta não compara a alíquota das notas desse bimestre e, na dúvida sobre a obrigação, gera aviso em vez de erro. As demais conferências continuam. Acompanhe na [issue #43](https://github.com/geriobrito/audita-reforma/issues/43).
+Até que esse ato saia, a ferramenta não compara a alíquota das notas desse bimestre e, na dúvida sobre a obrigação, gera aviso em vez de erro. As demais conferências continuam. Acompanhe na [issue #43](https://github.com/geriobrito/audita-reforma/issues/43).
 
 ## O que está sendo construído
 

@@ -43,8 +43,13 @@ const listTextDates = (text: string): readonly string[] =>
 const PERIOD_LIMITS: ReadonlySet<string | null> = new Set(
   [...Object.values(PERIODS), ...Object.values(WINDOWS)].flatMap(({ start, end }) => [start, end]),
 );
-/** Datas que identificam um documento, e não uma vigência: LC 227/2026 e comunicados do CGNFS-e. */
-const DOCUMENT_DATES: ReadonlySet<string> = new Set(["2026-01-13", "2026-08-07", "2026-10-29"]);
+/** Datas que identificam um documento, e não uma vigência: LC 227/2026 e comunicados. */
+const DOCUMENT_DATES: ReadonlySet<string> = new Set([
+  "2026-01-13",
+  "2026-08-07",
+  "2026-10-29",
+  "2026-12-23",
+]);
 const findUnregisteredDates = (text: string): readonly string[] =>
   listTextDates(text).filter((date) => !PERIOD_LIMITS.has(date) && !DOCUMENT_DATES.has(date));
 

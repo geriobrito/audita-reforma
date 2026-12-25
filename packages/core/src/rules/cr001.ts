@@ -62,9 +62,10 @@ function isSimplesIssuer({ taxRegimeCode }: RequirementContext): boolean {
 
 /**
  * Optante com regime regular em janeiro e fevereiro de 2027. O adiamento para 01/03/2027 só cita quem
- * não optou por esse regime (Ato Conjunto nº 4/2026, art. 1º, § 1º, na redação do nº 27/2026), e nenhum
- * ato diz como o acordo do STF se aplica a quem optou: a falta do grupo é aviso. Antes de 2027 a opção
- * não produz efeito, e a nota segue como a dos demais optantes.
+ * não optou por esse regime (Ato Conjunto nº 4/2026, art. 1º, § 1º, na redação do nº 27/2026). O
+ * Comunicado Conjunto de 23/12/2026 indica o destaque para quem optou, mas orienta e não cria
+ * obrigação, e nenhum ato diz como o acordo do STF se aplica: a falta do grupo é aviso. Antes de 2027
+ * a opção não produz efeito, e a nota segue como a dos demais optantes.
  */
 function isHybridInPostponement({ document, issuedAt }: RequirementContext): boolean {
   return (
@@ -183,7 +184,7 @@ function resolveIbsCbsRequirement(item: ParsedNfeItem, context: RequirementConte
   if (isHybridInPostponement(context)) {
     return uncertain(
       "CR001.hybridPostponed",
-      "a nota declara Simples Nacional com regime regular de IBS e CBS (tpRegimeIBSCBS 1), e o adiamento para 01/03/2027 só cita quem não optou por esse regime (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, na redação do Ato Conjunto RFB/CGIBS nº 27/2026). Nenhum ato esclarece como o acordo do STF (ADIs 8.053 e 8.071), que mantém o regime de 2026 até 28/02/2027 e ainda depende de referendo do plenário, se aplica a essa nota",
+      "a nota declara Simples Nacional com regime regular de IBS e CBS (tpRegimeIBSCBS 1), e o adiamento para 01/03/2027 só cita quem não optou por esse regime (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, na redação do Ato Conjunto RFB/CGIBS nº 27/2026). O Comunicado Conjunto RFB/CGIBS de 23/12/2026 dispensa do destaque até 28/02/2027 só as empresas do Simples sem esse regime, o que indica que esta nota já deveria trazer o grupo. O comunicado orienta, mas não cria obrigação, e nenhum ato esclarece como o acordo do STF (ADIs 8.053 e 8.071), que ainda depende de referendo do plenário, se aplica a ela",
       NOTICE_ACTIONS.hybridPostponed,
     );
   }

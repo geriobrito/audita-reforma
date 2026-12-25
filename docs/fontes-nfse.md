@@ -2,7 +2,7 @@
 
 Situação em 22/12/2026. Este documento só levanta fontes.
 
-**Atualização de 25/12/2026:** o Ato Conjunto RFB/CGIBS nº 27, de 22/12/2026, adiou para 01/03/2027 parte das datas de início da emissão. Mudaram as seções 1, 4, 6, 7 e 8. O restante segue como em 22/12/2026.
+**Atualização de 25/12/2026:** o Ato Conjunto RFB/CGIBS nº 27, de 22/12/2026, adiou para 01/03/2027 parte das datas de início da emissão. Mudaram as seções 1, 4, 6, 7 e 8. O Comunicado Conjunto RFB/CGIBS de 23/12/2026, que é só orientação, entrou na seção 4. O restante segue como em 22/12/2026.
 
 ## 1. Conclusões
 
@@ -104,7 +104,7 @@ A coluna "Redação" vale para o regime regular. No Simples, a data vem do § 1�
 - **Alíneas "e", "f" e "g":** de 01/01/2027 para 01/03/2027.
 - **Alínea "h":** não foi citada. Continua em 01/01/2027, na redação do Ato nº 7.
 - **Simples (§ 1º):** o adiamento para 01/03/2027 alcança os optantes "não optantes pelo regime regular da CBS e do IBS", em todos os documentos do artigo. O texto novo não traz mais os incisos I e II do Ato nº 7, que separavam 01/01/2027 e 01/03/2027.
-- **Simples com regime regular:** saiu do § 1º. Pelo texto, segue a coluna do regime regular desde que a opção produza efeito, a partir de 01/01/2027. Nenhum ato diz como o acordo do STF se aplica a ele em janeiro e fevereiro de 2027.
+- **Simples com regime regular:** saiu do § 1º. Pelo texto, segue a coluna do regime regular desde que a opção produza efeito, a partir de 01/01/2027. Nenhum ato diz como o acordo do STF se aplica a ele em janeiro e fevereiro de 2027. O Comunicado Conjunto de 23/12/2026 indica o destaque, sem criar obrigação ([fontes-simples.md](fontes-simples.md#51-obrigação-de-emitir), seção 5.1).
 - **MEI:** não é citado.
 
 O item 99 da lista nacional separa parte dessas alíneas: 99.02 (bens imateriais), 99.03 (imóveis), 99.04 (bens móveis) e 99.05 (condomínio). O 99.01 é residual (NT 007, item 3.a). O Anexo B em produção, porém, só lista o 99.01.01. Por isso, uma nota com 99.01 não prova que a operação é da alínea "h".
@@ -119,10 +119,19 @@ O acordo foi homologado em 21/12/2026, com eficácia imediata, e o referendo do 
 - Até 28/02/2027 continua o regime de 31/12/2026, inclusive PIS, COFINS, ICMS e ISS (cláusulas 1.2, 1.4 e 1.5).
 - Sobre obrigações acessórias, há só compromissos gerais de antecedência e testes (cláusula 5). Não há nova data de emissão.
 
+**O que orienta o Comunicado Conjunto RFB/CGIBS de 23/12/2026** (endereço e hash do texto em [fontes-simples.md](fontes-simples.md#manuais-e-comunicados-orientação-não-norma)):
+
+- O cronograma do Ato nº 4, com os Atos nº 7 e nº 27, está mantido, inclusive para o que começa em 01/01/2027.
+- O destaque segue como teste até 28/02/2027, sem cobrança.
+- Desde 01/01/2027, o destaque deve usar as alíquotas de 2027: CBS de 10,4% e IBS de 0,1%.
+- Os atos e notas técnicas serão ajustados "nos próximos dias".
+
+Comunicado orienta, mas não cria obrigação. Nenhuma regra da NFS-e muda com ele, porque a conferência só cobre a competência de 2026.
+
 **Leitura proposta, a confirmar:**
 
-- Em janeiro e fevereiro de 2027, o regime regular segue com IBS 0,1% estadual e CBS 0,9%, como já é feito na NF-e.
-- A data de 01/01/2027 continua escrita só para a alínea "h" no regime regular. Não se sabe se será exigida antes de março.
+- Em janeiro e fevereiro de 2027, o acordo leva a manter IBS 0,1% estadual e CBS 0,9%, e o comunicado orienta a usar as alíquotas de 2027. Na NF-e, a alíquota desses meses não é comparada.
+- A data de 01/01/2027 continua escrita só para a alínea "h" no regime regular. O comunicado mantém essa data.
 - O leiaute muda duas fórmulas em 01/01/2027: a da base deixa de descontar PIS e COFINS, e a do total passa a somar IBS e CBS. Pelo acordo, isso deveria ocorrer só em 01/03/2027. No caso da base, a LC 214 mantém a exclusão até 2032.
 
 ## 5. O que dá para conferir com fonte

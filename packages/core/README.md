@@ -91,7 +91,7 @@ A conferência usa o regime que a nota declara (`CRT` e `tpRegimeIBSCBS`) e não
 | `cAtivSN` ausente, fora da lista oficial ou informado no regime normal | aviso | 01/03/2027 |
 | `cClassTrib` incompatível com o Simples (`tpRBSN` 9 na tabela oficial) | aviso | 01/03/2027 (em janeiro e fevereiro de 2027, não conferido) |
 | Base de cálculo e opção do híbrido (`CRT` 1 ou 2 com `tpRegimeIBSCBS` 1) | aviso | 01/01/2027 |
-| Falta de `IBSCBS` na nota do híbrido (`CR001`): o adiamento do Simples não o cita, e o efeito do acordo do STF não está esclarecido | aviso; **erro** desde 01/03/2027 | 01/01/2027 |
+| Falta de `IBSCBS` na nota do híbrido (`CR001`): o adiamento do Simples não o cita. O Comunicado Conjunto RFB/CGIBS de 23/12/2026 indica o destaque, mas não cria obrigação, e nenhum ato esclarece o efeito do acordo do STF | aviso; **erro** desde 01/03/2027 | 01/01/2027 |
 | `IBSCBS` em nota de MEI (`CRT` 4) | aviso | 30/10/2026 |
 
 - **Percentuais e valores de `gTribSN`** não são recalculados: dependem da receita dos últimos 12 meses, que a nota não traz. Toda nota com o grupo recebe aviso.
@@ -133,7 +133,9 @@ Sem alíquota oficial para comparar, a nota recebe um único aviso e fica, no m�
 
 ### Notas de 01/01 a 28/02/2027 (texto provisório)
 
-O calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado em 21/12/2026 adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS, e a NT 2025.002 v1.62 manda aceitar até 28/02/2027 tanto as alíquotas de 2026 quanto as de 2027. Por isso, nesse bimestre:
+O calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado em 21/12/2026 adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A NT 2025.002 v1.62 manda aceitar até 28/02/2027 tanto as alíquotas de 2026 quanto as de 2027.
+
+O Comunicado Conjunto RFB/CGIBS de 23/12/2026 orienta destacar, desde 01/01/2027, 10,4% de CBS e 0,1% de IBS, aplicando eventuais redutores. Também diz que o cronograma está mantido, inclusive para o que começa em 01/01/2027. O comunicado orienta, mas não cria obrigação, e a alíquota ainda aguarda ato da Receita Federal e do CGIBS. Por isso, nesse bimestre:
 
 - nenhuma alíquota nominal é comparada, e a nota tributada recebe um único aviso, com essa explicação;
 - importação sem `IBSCBS` e monofásica sem `gIBSCBSMono` geram aviso, e não erro. A partir de 01/03/2027, são erro;

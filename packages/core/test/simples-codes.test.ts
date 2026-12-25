@@ -94,7 +94,8 @@ describe("Simples Nacional — cClassTrib incompatível (tpRBSN 9)", () => {
   it("em janeiro e fevereiro, só cita o adiamento para quem não tem regime regular", () => {
     const messageOf = (emit: string) => codeNotices(audit("410006", emit, "2027-02-28"))[0];
     expect(messageOf(PURE)).toContain("só é obrigatória a partir de 01/03/2027");
-    expect(messageOf(HYBRID)).toContain("nenhum ato esclarece");
+    expect(messageOf(HYBRID)).toContain("Comunicado Conjunto RFB/CGIBS de 23/12/2026");
+    expect(messageOf(HYBRID)).toContain("nenhum ato confirma");
     expect(messageOf(HYBRID)).not.toContain("só é obrigatória a partir de");
   });
 

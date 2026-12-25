@@ -1,10 +1,10 @@
 nfe-aliquota-nominal-divergente.xml | 28b571fe599b | CR007 IBSCBS.gIBSCBS.gCBS.pCBS
 nfe-calendario-compra-governamental-marco-2027.xml | 88db37341a3f | ~gTribCompraGov
 nfe-calendario-compra-governamental-redutor-divergente.xml | ae94d61e6fcf | ~gTribCompraGov, ~pRedutor
-nfe-calendario-importacao-janeiro-2027.xml | 0b1ce0da3038 | ~IBSCBS
+nfe-calendario-importacao-janeiro-2027.xml | 289c28698cf5 | ~IBSCBS
 nfe-calendario-importacao-marco-2027.xml | 5caa53c2a447 | CR001 IBSCBS
 nfe-calendario-monofasica-marco-2027.xml | 278155047da6 | CR001 IBSCBS.gIBSCBSMono
-nfe-calendario-tributada-janeiro-2027.xml | 2b5075d2b04a | ~pCBS
+nfe-calendario-tributada-janeiro-2027.xml | 3d067ccd09ec | ~pCBS
 nfe-calendario-tributada-marco-2027.xml | bc3993366530 | ok
 nfe-compra-governamental-com-reducao.xml | d5155fbc76f2 | ~gTribCompraGov
 nfe-compra-governamental-reducao-zerada.xml | a465a045999b | CR004 IBSCBS.gIBSCBS.gCBS.gRed.pRedAliq, CR004 IBSCBS.gIBSCBS.gCBS.vCBS, CR005 IBSCBS.gIBSCBS.gIBSUF.gRed.pRedAliq, CR005 IBSCBS.gIBSCBS.gIBSUF.vIBSUF, CR005 IBSCBS.gIBSCBS.gIBSMun.gRed.pRedAliq, ~gTribCompraGov
@@ -20,7 +20,7 @@ nfe-cr001-importacao-sem-ibscbs.xml | 237ec1124897 | ~IBSCBS
 nfe-cr001-mei-com-ibscbs.xml | a11713ce575d | ~IBSCBS
 nfe-cr001-mei-devolucao-com-ibscbs.xml | 1b4895f343f6 | ~IBSCBS
 nfe-cr001-mei-sem-ibscbs.xml | 908eba03cc9a | ok
-nfe-cr001-monofasica-sem-grupo.xml | cb0265e975a0 | ~gIBSCBSMono
+nfe-cr001-monofasica-sem-grupo.xml | 19915cfef680 | ~gIBSCBSMono
 nfe-cr001-nao-tributada-com-gibscbs.xml | deb14f0f4d16 | CR001 IBSCBS.gIBSCBS
 nfe-cr001-sem-ibscbs.xml | 23a1917242d7 | CR001 IBSCBS
 nfe-cr001-simples-2026-sem-ibscbs.xml | 5e21a779f917 | ok
@@ -98,5 +98,5 @@ nfse-transcrita.xml | 5573d6dea220 | ~tpEmis
 nfse-tributacao-regular.xml | c15e26d949d4 | ~gTribRegular
 nfse-valida-1.01.xml | ffaca07a822f | ok
 nfse-valida-1.02.xml | 9235cf392822 | ok
-lote em JSON | 5fa9bc89d55f
-lote em CSV | 9173b439a311
+lote em JSON | 111d0bf69fe0
+lote em CSV | 3993f58b554c
