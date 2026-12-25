@@ -414,7 +414,7 @@ describe("o que fazer — avisos de grupo ausente ou de proibição incerta", ()
         emit: "<CRT>1</CRT><tpRegimeIBSCBS>1</tpRegimeIBSCBS>",
       }),
       "IBSCBS",
-      "Confirme no Portal do Simples Nacional se o emitente optou pelo regime regular de IBS e CBS." +
+      "Confirme no Portal do Simples Nacional se o emitente optou pelo regime regular de IBS e CBS. Se optou, avalie informar o grupo nas próximas notas, como indica a orientação da Receita Federal e do CGIBS." +
         STF,
     ],
     [

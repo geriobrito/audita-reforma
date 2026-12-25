@@ -154,13 +154,29 @@ describe("limites do calendário: 31/12/2026, 01/01, 28/02 e 01/03/2027", () => 
       )?.message;
     for (const day of ["2027-01-01", "2027-02-28"]) {
       expect(messageAt(day, HYBRID)).toContain("Ato Conjunto RFB/CGIBS nº 27/2026");
-      expect(messageAt(day, HYBRID)).toContain("Nenhum ato esclarece");
+      expect(messageAt(day, HYBRID)).toContain("Comunicado Conjunto RFB/CGIBS de 23/12/2026");
+      expect(messageAt(day, HYBRID)).toContain("não cria obrigação");
+      expect(messageAt(day, HYBRID)).toContain("nenhum ato esclarece");
       const fuel = { cst: "620", cClassTrib: "620001" };
       expect(messageAt(day, HYBRID, fuel, false)).toContain("acordo homologado");
       expect(messageAt(day, HYBRID, fuel, false)).not.toContain("só começa em 01/03/2027");
       expect(messageAt(day, SIMPLES, fuel, false)).toContain("sem regime regular");
       expect(messageAt(day, SIMPLES, fuel, false)).toContain("só começa em 01/03/2027");
     }
+  });
+
+  it("o comunicado de 23/12/2026 não transforma em erro a falta do grupo no Simples com regime regular", () => {
+    const at = (day: string) =>
+      auditAt(`${day}T12:00:00-03:00`, { ...TAXED, isGroupMissing: true, emit: HYBRID });
+    for (const day of ["2027-01-01", "2027-02-28"]) {
+      const { findings, notices } = at(day);
+      expect(findings).toEqual([]);
+      expect(notices.map(({ code, group }) => [code, group])).toEqual([
+        ["NOT_CHECKED", "IBSCBS"],
+      ]);
+    }
+    expect(at("2026-12-31").notices).toEqual([]);
+    expect(at("2027-03-01").findings.map(({ ruleCode }) => ruleCode)).toEqual(["CR001"]);
   });
 
   it("no Simples com regime regular, finalidade, importação e dado inválido mantêm o aviso próprio", () => {

@@ -2,7 +2,7 @@
 
 Situação das fontes em 23/12/2026. Este documento levanta as fontes e desenha o escopo. A primeira etapa, da NF-e, já está no núcleo: a seção 7.1 diz o que ela confere.
 
-**Atualização de 25/12/2026:** o Ato Conjunto RFB/CGIBS nº 27, de 22/12/2026, mudou o início da emissão para o optante. Mudaram as seções 1, 5.1, 6.5, 6.7, 7 e 8.
+**Atualização de 25/12/2026:** o Ato Conjunto RFB/CGIBS nº 27, de 22/12/2026, mudou o início da emissão para o optante. Mudaram as seções 1, 5.1, 6.5, 6.7, 7 e 8. O Comunicado Conjunto RFB/CGIBS de 23/12/2026, que é só orientação, entrou nas seções 1, 5, 7.3, 8 e 9.
 
 Documentos cobertos: NF-e modelo 55 e NFS-e do padrão nacional. Complementa [fontes-nfse.md](fontes-nfse.md).
 
@@ -18,7 +18,7 @@ Nomes usados aqui:
 1. **A NF-e já tem campos próprios para o Simples.** Eles estão no esquema atual e têm produção marcada para 14/12/2026. Dá para conferir a estrutura da nota.
 2. **A NFS-e ainda não tem.** Os campos estão na NT 009, mas não nos esquemas nem no Anexo I publicados em dezembro. A Release 4, que os traz, está prevista para 24/12/2026 e constava como "em desenvolvimento" em 18/12/2026.
 3. **O percentual do Simples não pode ser recalculado só com o XML.** Ele depende da receita dos últimos 12 meses (RBT12) e, em alguns serviços, da folha de salários.
-4. **A NF-e e a NFS-e do optante sem regime regular só são obrigatórias a partir de 01/03/2027.** O optante com regime regular ficou fora desse adiamento (seção 5.1). As datas valem por fato gerador.
+4. **A NF-e e a NFS-e do optante sem regime regular só são obrigatórias a partir de 01/03/2027.** O optante com regime regular ficou fora desse adiamento, e a orientação oficial indica que ele já deve fazer o destaque (seção 5.1). As datas valem por fato gerador.
 5. **O MEI está dispensado de destacar IBS e CBS** e não gera crédito para quem compra. A falta do grupo nunca é erro.
 6. **Janeiro e fevereiro de 2027 ficam sem conferência de valores.** O acordo do STF mantém o regime de 2026 e não diz como fica a nota do Simples.
 7. **A tabela oficial já em uso no projeto traz a coluna `tpRBSN`.** Ela aponta 33 cClassTrib incompatíveis com o Simples e permite uma conferência com fonte fechada.
@@ -214,7 +214,9 @@ Fonte: Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, na redação do nº 
 | Com regime regular (híbrido) | Fora do § 1º: pelo texto, segue a data geral | Fora do § 1º: pelo texto, segue a data de cada alínea |
 
 - O texto original do Ato nº 4 previa 01/01/2027 para todos os optantes. O Ato nº 7 separou 01/01/2027 (NFS-e, alíneas "d" a "h") e 01/03/2027 (demais casos). O Ato nº 27 unificou em 01/03/2027 e limitou o adiamento a quem não optou pelo regime regular.
-- **Híbrido em janeiro e fevereiro de 2027:** a opção só produz efeito a partir de 01/01/2027, e as datas gerais já teriam começado (NF-e em 03/08/2026; NFS-e dos serviços da lista em 01/10/2026). O acordo do STF, porém, mantém o regime de 2026 até 28/02/2027, e nenhum ato diz como ele se aplica a esse optante. A exigência fica sem resposta certa.
+- **Híbrido em janeiro e fevereiro de 2027:** a opção só produz efeito a partir de 01/01/2027, e as datas gerais já teriam começado (NF-e em 03/08/2026; NFS-e dos serviços da lista em 01/10/2026). O acordo do STF, porém, mantém o regime de 2026 até 28/02/2027, e nenhum ato diz como ele se aplica a esse optante.
+- **O que diz o Comunicado Conjunto RFB/CGIBS de 23/12/2026:** as empresas continuam emitindo com destaque, conforme o cronograma dos Atos nº 4, nº 7 e nº 27. A única exceção citada é a das empresas do Simples "não optantes pelo regime regular", dispensadas do destaque até 28/02/2027. O [cronograma da Receita Federal](https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/orientacoes-da-reforma-tributaria/cronograma), atualizado em 24/12/2026, traz a mesma ressalva.
+- **Leitura do projeto:** o comunicado indica que o híbrido já deve fazer o destaque em janeiro e fevereiro, mas não o cita pelo nome. Ele orienta e não cria obrigação. Por isso, a falta do grupo continua como aviso, e só vira erro em 01/03/2027. Se um ato confirmar a exigência, a decisão deve ser revista.
 - O Ato fala em "optantes pelo Simples Nacional" e não cita o MEI. Para o MEI, vale a dispensa de destaque do CGSN.
 - Isso não afeta a obrigação que já existe de emitir nota para ICMS e ISS.
 - Desde 01/11/2026, a ME e a EPP do Simples usam o emissor nacional da NFS-e (Resolução CGSN nº 191).
@@ -230,6 +232,8 @@ O acordo das ADIs 8.053 e 8.071 foi homologado em 21/12/2026, com eficácia imed
 - Até 28/02/2027 continua "a sistemática de tributação aplicável ao exercício de 2026" (cláusula 1.5).
 - O período serve à adaptação, "preservado o caráter educativo e experimental" (cláusula 1.8).
 
+O Comunicado Conjunto de 23/12/2026 confirma 01/03/2027 como início da cobrança. Diz também que o destaque segue como teste até 28/02/2027, e que os atos e notas técnicas serão ajustados "nos próximos dias".
+
 O acordo **não menciona o Simples**. Até 23/12/2026 não foi localizado ato do CGSN, da Receita ou do CGIBS que diga se as tabelas da Resolução nº 196 se aplicam em janeiro e fevereiro. Em 2026, a lei afasta as alíquotas de teste para o optante (LC 214, art. 348, III, "c"). Não há fonte que confirme se esse afastamento também se estende.
 
 ### 5.3 Penalidade
@@ -239,6 +243,7 @@ O acordo **não menciona o Simples**. Até 23/12/2026 não foi localizado ato do
 | LC 214, art. 348, §§ 3º e 4º | Em 2026, há 60 dias para corrigir, o que extingue a penalidade | Só para 2026 |
 | Ato Conjunto nº 9/2026, art. 6º | Em 2027, não há penalidade por interpretação razoável em dúvida relevante, com cinco requisitos somados | Não perdoa a falta de nota nem o erro comum |
 | Acordo do STF, cláusula 4 | 2027 é ano de "conformidade assistida", com prioridade à orientação | Não suspende obrigação nem fixa dispensa de multa |
+| Comunicado Conjunto RFB/CGIBS de 23/12/2026 | Não haverá responsabilização por erros no destaque até 28/02/2027 | Só para quem cumpre o Programa de Conformidade (Ato Conjunto nº 5/2026), cuja prorrogação o comunicado anuncia e que ainda depende de ato |
 | Resolução CGSN nº 140, art. 98-A | Reduz a multa por obrigação acessória: 90% para MEI e 60% para ME e EPP | Só multa de valor fixo ou mínimo, sem regra mais favorável e paga em 30 dias. Reduz, não elimina. |
 
 **Consequência para o sistema:** falta de cobrança não significa dispensa de emitir. Falta de rejeição também não.
@@ -455,7 +460,7 @@ Opção para depois, e só como aviso: informar quando o percentual estiver fora
 
 ## 8. O que ficou sem fonte oficial
 
-1. Como fica a nota do Simples em janeiro e fevereiro de 2027, com o acordo do STF: os valores, em geral, e, no híbrido, também a exigência.
+1. Como fica a nota do Simples em janeiro e fevereiro de 2027, com o acordo do STF: os valores, em geral, e, no híbrido, também a exigência. O Comunicado Conjunto de 23/12/2026 indica o destaque, mas não é ato.
 2. A fórmula do valor de IBS e CBS do Simples na NF-e.
 3. A base de cálculo do híbrido, quanto a ICMS e ISS pagos no DAS.
 4. O arredondamento de percentuais menores que 0,01% na NFS-e.
@@ -558,6 +563,11 @@ O que acrescentam:
 
 - O roteiro diz que os dados de receita e folha servem para o sistema **disponibilizar, a partir de janeiro de 2027, as alíquotas efetivas** necessárias à emissão das notas. Os prazos são 20/12/2026 e 20/01/2027.
 - Sem manifestação, valem os dados pré-preenchidos pelo fisco, com correção posterior. Uma alíquota "oficial" na nota pode mudar depois.
+
+Comunicado da Receita Federal com o Comitê Gestor do IBS:
+
+- [Comunicado Conjunto RFB/CGIBS de 23/12/2026](https://www.gov.br/fazenda/pt-br/canais_atendimento/imprensa/notas-conjuntas/comite-gestor-do-IBS-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria), publicado às 18h24 e atualizado às 19h40, no site do Ministério da Fazenda. O Portal da NF-e o divulgou em Avisos em 24/12/2026.
+- **Não há arquivo para baixar**, só a página, que muda a cada acesso. O texto do corpo, lido em 25/12/2026, tem 9.431 caracteres e SHA-256 `7ea59034fea0ab4bce751253ac43bff0fe539868827f8505c506053f7d63c778`. O cálculo vai de "Em cumprimento ao Acordo" até "a partir de março de 2027.", sem marcação HTML, com espaços seguidos reduzidos a um, em UTF-8.
 
 Comunicados do Portal do Simples:
 
