@@ -178,7 +178,7 @@ describe("@audita-reforma/web — somas, nota repetida e detalhes omitidos", () 
 });
 
 describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () => {
-  const DOCUMENT_FINDINGS = "Divergências da nota inteira";
+  const CAUSES = "Divergências por causa";
   const DOCUMENT_NOTICES = "Avisos da nota inteira";
 
   async function renderDetails(...names: readonly string[]): Promise<readonly string[]> {
@@ -194,6 +194,14 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
   function card(html: string, tax: TaxName): string {
     return new RegExp(`<section class="tax-card" aria-label="${tax}: .*?</section>`).exec(html)?.[0] ?? "";
   }
+
+  /** Causas da nota, cada uma com os seus achados e avisos. */
+  function listCauses(html: string): readonly string[] {
+    const list = /<ol class="cause-list">(.*?)<\/ol>/.exec(html)?.[1] ?? "";
+    return list.split('<li class="cause">').slice(1);
+  }
+
+  const countFields = (cause: string) => (cause.match(/<li class="finding"/g) ?? []).length;
 
   const statusOf = (html: string, tax: TaxName) =>
     /aria-label="(?:IBS|CBS): ([^"]*)"/.exec(card(html, tax))?.[1];
@@ -221,7 +229,7 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(html).toContain("Nenhuma divergência no IBS.");
     expect(html).toContain("Nenhuma divergência na CBS.");
     expect(html).not.toContain("<h4");
-    expect(html).not.toContain(DOCUMENT_FINDINGS);
+    expect(html).not.toContain(CAUSES);
     expect(html).not.toContain(DOCUMENT_NOTICES);
   });
 
@@ -232,7 +240,7 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(position).toBeLessThan(html.indexOf("Fundamentação:"));
   });
 
-  it("divergência num tributo só fica no cartão dele", async () => {
+  it("divergência num tributo só muda apenas o cartão dele", async () => {
     const [onlyCbs = "", onlyIbs = ""] = await renderDetails(
       "nfe-cr004-cbs-divergente",
       "nfe-cr005-ibs-divergente",
@@ -241,24 +249,60 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
       "Conforme",
       "Com divergência",
     ]);
-    expect(card(onlyCbs, "CBS")).toContain("Divergências (1)");
-    expect(card(onlyCbs, "CBS")).toContain("Fundamentação:");
+    expect(card(onlyCbs, "CBS")).toContain("Há divergência que atinge a CBS: veja as causas acima.");
     expect(card(onlyCbs, "CBS")).toContain("Parte da diferença está dentro da tolerância");
-    expect(card(onlyCbs, "IBS")).not.toContain("finding");
+    expect(card(onlyCbs, "IBS")).not.toContain("Há divergência");
     expect([statusOf(onlyIbs, "IBS"), statusOf(onlyIbs, "CBS")]).toEqual([
       "Com divergência",
       "Conforme",
     ]);
-    expect(card(onlyIbs, "CBS")).not.toContain("finding");
+    expect(card(onlyIbs, "CBS")).not.toContain("Há divergência");
   });
 
-  it("divergência nos dois tributos aparece nos dois cartões", async () => {
+  it("a mesma falha nos dois tributos é uma causa só, com todos os campos e um impacto", async () => {
     const [html = ""] = await renderDetails("nfe-reducao-divergente");
+    expect(html).toContain("5 divergências em 1 causa.");
+    const causes = listCauses(html);
+    expect(causes).toHaveLength(1);
+    expect(causes[0]).toContain("Causa 1: Redução de alíquota diferente da tabela oficial</h4>");
+    expect(causes[0]).toContain('<span class="cause__place">Item 1</span>');
+    expect(causes[0]).toContain(
+      "Diferença entre o destacado e o recalculado: IBS -R$ 0,40 | CBS -R$ 3,60 | Total -R$ 4,00",
+    );
+    expect(countFields(causes[0]!)).toBe(5);
+    expect(causes[0]).toContain("<dt>Esperado</dt><dd>60,0000%</dd>");
+    expect(causes[0]).toContain("<dt>Diferença</dt><dd>não se aplica</dd>");
     for (const tax of ["IBS", "CBS"] as const) {
       expect(statusOf(html, tax)).toBe("Com divergência");
-      expect(card(html, tax)).toContain("Divergências (");
+      expect(card(html, tax)).toContain("veja as causas acima.");
+      expect(card(html, tax)).not.toContain('class="finding"');
       expect(valueRow(card(html, tax), "Alíquota efetiva (com redução)")).not.toEqual([]);
     }
+  });
+
+  it("problemas diferentes ficam em causas separadas, sem título inventado", async () => {
+    const [html = ""] = await renderDetails("nfe-cr003-cclasstrib-incompativel");
+    expect(html).toContain("2 divergências em 2 causas.");
+    const causes = listCauses(html);
+    expect(causes.map(countFields)).toEqual([1, 1]);
+    expect(causes[0]).toContain("Causa 1</h4>");
+    expect(causes[1]).toContain("Causa 2</h4>");
+    expect(causes[1]).toContain('<span class="cause__place">Item 2</span>');
+    // A tabela diz o que é aceito, não qual código a operação deveria ter.
+    for (const cause of causes) {
+      expect(cause).toContain("<dt>A regra aceita</dt>");
+      expect(cause).not.toContain("<dt>Esperado</dt>");
+      expect(cause).toContain("Esta causa não entra na soma do impacto em reais.");
+    }
+  });
+
+  it("aviso ligado à causa aparece dentro dela, como não conferido", async () => {
+    const [html = ""] = await renderDetails("nfe-simples-puro-com-regime-regular");
+    const [cause = ""] = listCauses(html);
+    expect(cause).toContain("Não conferido (1)");
+    expect(cause).toContain("<code>gIBSCBS</code>");
+    expect(html.split("Não conferido (")).toHaveLength(2);
+    expect(html).not.toContain(DOCUMENT_NOTICES);
   });
 
   it("parte não conferida: status em amarelo e motivo na nota inteira", async () => {
@@ -272,18 +316,18 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(html.indexOf(DOCUMENT_NOTICES)).toBeGreaterThan(html.lastIndexOf("</section>"));
   });
 
-  it("grupo ausente, total e código inválido ficam na nota inteira, antes dos cartões", async () => {
+  it("as causas vêm antes dos cartões, que apontam para elas", async () => {
     const details = await renderDetails(
       "nfe-cr001-sem-ibscbs",
       "nfe-cr006-total-divergente",
       "nfe-cr002-cst-invalido",
     );
     for (const html of details) {
-      const position = html.indexOf(DOCUMENT_FINDINGS);
+      const position = html.indexOf(CAUSES);
       expect(position).toBeGreaterThan(-1);
       expect(position).toBeLessThan(html.indexOf('class="tax-card"'));
-      expect(card(html, "IBS")).toContain("nota inteira que atinge o IBS: veja acima.");
-      expect(card(html, "CBS")).toContain("nota inteira que atinge a CBS: veja acima.");
+      expect(card(html, "IBS")).toContain("Há divergência que atinge o IBS: veja as causas acima.");
+      expect(card(html, "CBS")).toContain("Há divergência que atinge a CBS: veja as causas acima.");
     }
     expect(card(details[0]!, "IBS")).toContain("A nota não traz IBS no grupo");
   });
@@ -323,12 +367,13 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(valid).toContain("NFS-e nacional, competência 15/12/2026");
     expect(statusOf(valid, "IBS")).toBe("Conforme");
     expect(valueRow(card(valid, "CBS"), "Valor recalculado")).toEqual(["R$ 7,72"]);
-    expect(card(wrongIbs, "IBS")).toContain('<span class="finding__item">NFS-e</span>');
-    expect(wrongIbs).not.toContain(DOCUMENT_FINDINGS);
-    expect(wrongBase).toContain(`${DOCUMENT_FINDINGS} (1)`);
+    for (const html of [wrongIbs, wrongBase]) {
+      expect(html).toContain("1 divergência em 1 causa.");
+      expect(listCauses(html)[0]).toContain('<span class="cause__place">NFS-e</span>');
+    }
     expect(missing).toContain("A nota não traz valores de CBS no grupo <code>IBSCBS</code>.");
     for (const html of [valid, wrongIbs, wrongBase, missing]) {
-      expect(html).not.toMatch(/somam os itens|por item|>Total</);
+      expect(html).not.toMatch(/somam os itens|por item|Total da nota/);
     }
   });
 

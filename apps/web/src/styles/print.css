@@ -152,12 +152,16 @@
   .batch-total,
   .impact__panel,
   .finding,
+  .cause__head,
   .tax-card__head,
   .tax-card__values {
     break-inside: avoid;
   }
 
-  .results-row--expanded {
+  /* O título da causa não fica sozinho no fim da página. */
+  .results-row--expanded,
+  .cause__head,
+  .cause__impact {
     break-after: avoid;
   }
 }
