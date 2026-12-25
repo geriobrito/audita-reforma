@@ -175,7 +175,7 @@ function getNfseRules(): readonly RuleDocItem[] {
       checks:
         "Em dois cClassTrib, confere se a NBS da nota é uma das que a lei prevê: as do Anexo III da LC 214/2025 no 200029 (saúde) e a 1.2205.12.00 no 200041 (educação desportiva).",
       triggersWhen:
-        "Gera só aviso, nunca erro: os dois códigos não combinam, mas a nota não mostra qual deles está errado. Não sugere código e não entra no impacto em reais. Sem a NBS, a regra não se manifesta.",
+        "Gera só aviso, nunca erro: os dois códigos não combinam, mas a nota não mostra qual deles está errado. Não sugere código e não entra no impacto em reais. Creche (1.2201.11.00) e serviço a pessoas em vulnerabilidade social (1.2303.00.00) com o 200029 saem como não conferido, porque as fontes oficiais divergem. Sem a NBS, a regra não se manifesta.",
       basis: buildCr109LegalBasis(),
     },
   ];

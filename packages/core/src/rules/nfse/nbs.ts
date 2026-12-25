@@ -15,6 +15,16 @@ const CLOSED_LISTS: ReadonlyMap<string, Extract<FindingId, `CR109.${string}`>> =
   ["200041", "CR109.sportsEducationNbs"],
 ]);
 
+/**
+ * Pares fora da lista da lei em que as fontes oficiais divergem: a ferramenta não afirma que não
+ * combinam. A lacuna está em NFSE.disputedNbs, no registro. Lista fechada à mão, e não lida do Anexo
+ * VIII da NFS-e, que é preliminar e não é fonte de regra.
+ */
+const DISPUTED_NBS: ReadonlyMap<string, readonly string[]> = new Map([
+  // Creche e serviços a pessoas em vulnerabilidade social.
+  ["200029", ["122011100", "123030000"]],
+]);
+
 /** "122051200" vira "1.2205.12.00", como a NBS aparece na lei. */
 export function formatNbs(digits: string): string {
   return digits.replace(/^(\d)(\d{4})(\d{2})(\d{2})$/, "$1.$2.$3.$4");
@@ -44,7 +54,7 @@ function describeItemsWithoutNbs(list: NbsListEntry): string {
 /**
  * CR109 — A NBS da nota está entre as que a lei liga ao cClassTrib? Fora de uma lista fechada, os dois
  * códigos não combinam: é aviso, porque a nota não mostra qual está errado. Fora de uma lista
- * incompleta, o par não pode ser conferido. Sem NBS ou sem cClassTrib, não há par a comparar.
+ * incompleta, ou se as fontes oficiais divergem, o par não pode ser conferido. Sem NBS ou sem cClassTrib, não há par a comparar.
  */
 export function evaluateNbs(
   { nbsCode }: Pick<ParsedNfse, "nbsCode">,
@@ -61,14 +71,31 @@ export function evaluateNbs(
   const nbs = formatNbs(nbsCode);
   // O nome oficial termina com o artigo ou o anexo, que a mensagem já cita com link.
   const label = `cClassTrib "${code}" (${classTrib.name.replace(/ \([^()]*\)$/, "")})`;
+  const createUnchecked = (
+    id: "partialNbsList" | "disputedNbs",
+    doubt: string,
+  ): NfseEvaluation => ({
+    findings: [],
+    notices: [
+      createNfseNotice({
+        id,
+        group: "cNBS",
+        reason: `A NBS ${nbs} da nota não está entre as que a lei traz para o ${label}, mas ${doubt}. Por isso, não dá para afirmar se os dois códigos combinam (${listNbsArticles(list).join("; ")})`,
+        action: NFSE_NOTICE_ACTIONS.uncheckedNbs(code),
+      }),
+    ],
+  });
   if (list.coverage === "partial") {
-    const notice = createNfseNotice({
-      id: "partialNbsList",
-      group: "cNBS",
-      reason: `A NBS ${nbs} da nota não está entre as que a lei traz para o ${label}, mas a lei não informa a NBS ${describeItemsWithoutNbs(list)}. Por isso, não dá para afirmar se os dois códigos combinam (${listNbsArticles(list).join("; ")})`,
-      action: NFSE_NOTICE_ACTIONS.partialNbsList(code),
-    });
-    return { findings: [], notices: [notice] };
+    return createUnchecked(
+      "partialNbsList",
+      `a lei não informa a NBS ${describeItemsWithoutNbs(list)}`,
+    );
+  }
+  if (DISPUTED_NBS.get(code)?.includes(nbsCode)) {
+    return createUnchecked(
+      "disputedNbs",
+      "o Anexo VIII da NFS-e, tabela oficial preliminar e sem força de regra, liga os dois códigos",
+    );
   }
   const id = CLOSED_LISTS.get(code);
   if (id === undefined) {

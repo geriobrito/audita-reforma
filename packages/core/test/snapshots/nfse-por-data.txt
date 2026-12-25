@@ -106,6 +106,11 @@ educação com NBS fora da lista incompleta
   2026-01-01 a 2026-12-31 | b6e3c14bad3e | ~cNBS
   2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
   sem data | 84aadd1dab36 | ~dCompet
+saúde com NBS em que as fontes divergem
+  2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
+  2026-01-01 a 2026-12-31 | 6ba038013c5a | ~cNBS
+  2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
+  sem data | 84aadd1dab36 | ~dCompet
 MEI, transcrita e avulsa
   2024-12-31 a 2025-12-31 | 60a6bfbe9daa | ~opSimpNac, ~dCompet, ~tpEmis, ~cStat
   2026-01-01 a 2026-12-31 | f2cbc0be6bd1 | ~opSimpNac, ~tpEmis, ~cStat

@@ -32,6 +32,11 @@ export const NFSE_NOTICE_OPTIONS: Record<NfseNoticeName, readonly NfseOptions[]>
     cClassTrib,
     nbs: "114011600",
   })),
+  disputedNbs: ["122011100", "123030000"].map((nbs) => ({
+    ...REDUCED_60,
+    cClassTrib: "200029",
+    nbs,
+  })),
   beforeMandatoryDate: [{ ...MISSING, competence: "2026-09-30" }],
   testEnvironment: [{ ...MISSING, environment: "2" }],
   invalidServiceCode: [{ ...MISSING, serviceCode: "1701" }],

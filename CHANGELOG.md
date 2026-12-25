@@ -13,6 +13,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **NFS-e de saúde e de educação desportiva:** a ferramenta agora avisa quando a NBS não combina com o `cClassTrib`. O 200029 (saúde) só vale para as NBS do Anexo III da LC 214/2025, e o 200041 (educação desportiva), só para a 1.2205.12.00.
 - **É aviso, não erro:** a nota mostra que os dois códigos não combinam, mas não qual deles está errado. A nota só com esse aviso sai como "não conferida" e não entra no impacto em reais. Vale para o regime regular, com competência de 2026.
 - **Educação, insumos agropecuários, cultura e segurança da informação:** nos códigos 200028, 200038, 200039, 200043 e 200044, a lei não informa a NBS de parte dos serviços. Se a NBS da nota estiver fora da lista, a ferramenta diz que não dá para conferir o par.
+- **Creche e serviço a pessoas em vulnerabilidade social:** com o 200029, as NBS 1.2201.11.00 e 1.2303.00.00 também saem como "não conferido". O Anexo III da lei não traz as duas, mas o Anexo VIII da NFS-e, uma tabela oficial preliminar, liga as duas a esse código.
 - **O que continua fora:** a ferramenta não diz qual `cClassTrib` cada serviço deveria usar. Nenhuma fonte oficial com força de regra traz essa ligação. Nota sem NBS não recebe esse aviso.
 - **Novo adiamento da emissão:** o Ato Conjunto RFB/CGIBS nº 27, de 22/12/2026, passou para 01/03/2027 o início do destaque na NFS-e de bens imateriais, condomínio e locações. Na falta do destaque, os avisos de bens imateriais e de locação de bens móveis já mostram a nova data.
 - **Simples Nacional:** a nota de quem não optou pelo regime regular de IBS e CBS só é exigida com o destaque desde 01/03/2027. Na NF-e, a data já era essa. Mudou a base legal citada.
@@ -21,7 +22,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 ### Adicionado
 
 - **CR109** (NFS-e): `cClassTrib` 200029 exige NBS do Anexo III da LC 214/2025, e o 200041, a NBS 1.2205.12.00. É o primeiro achado com `severity: "warning"`. Não muda o código de saída da CLI.
-- **Aviso `NOT_CHECKED`** no campo `cNBS`, para NBS fora de uma lista incompleta na lei.
+- **Aviso `NOT_CHECKED`** no campo `cNBS`, para NBS fora de uma lista incompleta na lei e para o `cClassTrib` 200029 com a NBS 1.2201.11.00 ou 1.2303.00.00, em que as fontes oficiais divergem.
 - **`@audita-reforma/dados`**: `NBS_LIST_ENTRIES`, `findNbsList()` e `isNbsInList()`, com as listas de NBS da LC 214/2025, e `legalExcerpts` no manifesto, com o endereço e o hash de cada trecho.
 - **`@audita-reforma/core`**: `nbsCode` na leitura da NFS-e, `warningsCount` no relatório da nota e `buildCr109LegalBasis()`. `splitLegalCitations()` passa a ligar os Anexos II, III, IX, X e XI da LC 214/2025.
 

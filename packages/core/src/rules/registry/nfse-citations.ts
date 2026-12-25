@@ -29,6 +29,7 @@ export const NFSE_CITATIONS: Readonly<Record<NfseNoticeName, string | null>> = {
   realEstateLease: "LC 214/2025, art. 487, § 2º",
   // Códigos (nbs.ts)
   partialNbsList: null,
+  disputedNbs: null,
   // Falta do destaque (cr101.ts)
   beforeMandatoryDate: null,
   testEnvironment: "Comunicado do CGNFS-e de 29/10/2026, item 4",

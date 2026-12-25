@@ -17,7 +17,7 @@ Palavras usadas aqui:
 3. **Outros cinco códigos têm lista parcial:** 200028, 200038, 200039, 200043 e 200044. Os anexos deles têm itens sem NBS, e um serviço fora da lista pode estar certo.
 4. **Não há como afirmar o cClassTrib "esperado" de um serviço comum só com o XML.** Até o par com um único código no Anexo VIII pode receber outro, como exportação, imunidade ou operação não onerosa.
 5. **O sistema da NFS-e quase não barra correlação errada.** Nenhuma rejeição publicada cruza cTribNac com NBS, nem NBS com cClassTrib. Nota autorizada não prova classificação correta.
-6. **As fontes oficiais se contradizem** em cIndOp, em NBS de saúde e em imóveis (seção 10). Em cIndOp e imóveis, o resultado tem de ser "não conferido". Na NBS de saúde, vale a lista da lei.
+6. **As fontes oficiais se contradizem** em cIndOp, em NBS de saúde e em imóveis (seção 10). Nesses pontos, o resultado tem de ser "não conferido".
 7. **Escopo proposto:** a Fase 4 começa por apontar incompatibilidade provada pela lei, e não por sugerir o código certo.
 
 ## 2. Fontes oficiais e o que cada uma prova
@@ -100,7 +100,7 @@ O Audita já lê cTribNac, cNBS, CST e cClassTrib. **Ainda não guarda cIndOp.**
 
 F1 e F2 mostram que **o par é incompatível**, mas não dizem qual dos dois códigos está errado: pode ser o cClassTrib ou a NBS.
 
-O Anexo VIII indica 200029 para duas NBS fora do Anexo III, `1.2201.11.00` e `1.2303.00.00` (seção 10). Na primeira entrega vale a lei, e elas recebem o mesmo aviso das outras.
+O Anexo VIII indica 200029 para duas NBS fora do Anexo III, `1.2201.11.00` e `1.2303.00.00` (seção 10). Elas saem como "não conferido": o Anexo VIII não é fonte de regra, mas não dá para afirmar incompatibilidade onde uma tabela oficial sugere o par.
 
 F3 a F5 já são barradas na emissão. F7 cai em nota que hoje já é "não conferida" (imóveis). O ganho prático está em F1, F2 e, em parte, F6.
 
@@ -237,7 +237,7 @@ Regra publicada também não prova regra em execução: a E0855 está no leiaute
 | Resultado | Quando | O que o usuário vê |
 |---|---|---|
 | Incompatível | F1 ou F2 falha | "A regra aceita: NBS relacionada no Anexo III", a NBS encontrada, a base legal e a orientação de conferir **os dois** códigos |
-| Não conferido | cClassTrib de lista parcial (4.2) com NBS fora da lista | O motivo e a informação que falta |
+| Não conferido | cClassTrib de lista parcial (4.2) com NBS fora da lista, ou conflito entre fontes | O motivo e a informação que falta |
 | Sem manifestação | Demais notas | Nada na nota. O limite fica descrito na documentação e no site |
 
 O achado não informa cClassTrib "esperado" nem diferença em reais, porque não se sabe qual dos dois códigos está errado.
@@ -271,7 +271,7 @@ Só se o Anexo VIII, ou outra tabela, for ratificado por ato conjunto ou virar r
 | 1 | Pacote de dados com as listas de NBS da LC 214 | Feita |
 | 2 | Leitura de `cNBS`, sem regra nova | Feita |
 | 3 | Regra F1 e F2, com entrada no registro de regras | Feita: `CR109` |
-| 4 | "Não conferido" das listas parciais | Feita: aviso `cNBS` |
+| 4 | "Não conferido" das listas parciais | Feita: aviso `cNBS`, que também cobre a contradição 1 da seção 10 |
 | 5 | Vigilância das fontes novas pelo robô | Etapa 1 |
 | 6 | cIndOp inexistente (F6) | Decisão C5 |
 | 7 | Redução possivelmente não aplicada (4.3) | Decisão C6 |
@@ -314,9 +314,9 @@ Cada linha da lista precisa apontar o dispositivo e guardar o texto como está n
 - Toda NBS da lista existe na NBS 2.0 e no Anexo B.
 - Total fixo por anexo: 13 códigos completos no II e 23 no III.
 - 200029 com cada NBS do Anexo III não gera achado; com NBS vizinha, gera.
-- `1.2201.11.00` e `1.2303.00.00` com 200029 dão o mesmo aviso das outras NBS fora do Anexo III.
+- `1.2201.11.00` e `1.2303.00.00` com 200029 dão "não conferido", e não achado.
 - Lista parcial nunca gera achado, em nenhuma combinação.
-- Os 997 pares do Anexo VIII, rodados fora do pacote, só geram achado nos dois pares do item acima. É a melhor prova contra falso positivo.
+- Os 997 pares do Anexo VIII, rodados fora do pacote, não geram achado. É a melhor prova contra falso positivo.
 - Mesmos casos nos leiautes 1.01 e 1.02, e nas datas 31/12/2025, 01/01/2026, 31/12/2026 e 01/01/2027.
 - cNBS ausente, malformada ou com pontuação.
 - As fixtures atuais mantêm o resultado. Qualquer mudança é listada no PR.
@@ -342,7 +342,7 @@ Isso exige liberar `www.planalto.gov.br/ccivil_03/`, `www.gov.br/mdic/` e as lis
 
 | # | Ponto | Fontes | Tratamento |
 |---|---|---|---|
-| 1 | O Anexo VIII indica 200029 para `1.2201.11.00` (creche) e `1.2303.00.00` (vulnerabilidade social), no subitem 4.17. O Anexo III não traz nenhuma das duas | LC 214 × Anexo VIII | A lei prevalece: aviso da `CR109`. O Anexo VIII não é fonte de regra (C3), e o contribuinte pode tê-lo seguido |
+| 1 | O Anexo VIII indica 200029 para `1.2201.11.00` (creche) e `1.2303.00.00` (vulnerabilidade social), no subitem 4.17. O Anexo III não traz nenhuma das duas | LC 214 × Anexo VIII | "Não conferido". O Anexo VIII não é fonte de regra (C3), mas o contribuinte pode ter seguido o guia oficial. Exceção registrada em `NFSE.disputedNbs`, só para esses dois pares |
 | 2 | `030102` e `050102` indicam o endereço do adquirente no Anexo C e o local da prestação no Anexo VII v1.03 | Anexo C × Anexo VII | Não conferir o local |
 | 3 | O Anexo C tem `030103`, `030104`, `050103` e `050104`, que não estão no Anexo VII v1.03. O VII traz, para a NFS-e, sete códigos que não estão no C | Anexo C × Anexo VII | Só apontar código ausente das duas tabelas |
 | 4 | O Anexo VIII indica cIndOp `030101` e cClassTrib 200048 em 99.03.01, mas a E0902 exige cIndOp `02` | Anexo VIII × Anexo I | Imóvel já é "não conferido" |

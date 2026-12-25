@@ -91,13 +91,6 @@ describe("CR109 — NBS que não combina com o cClassTrib", () => {
     expect(audit({ ...SPORTS, nbs: "122051200" })).toMatchObject({ findings: [], notices: [] });
   });
 
-  it("o Anexo VIII da NFS-e não muda a regra: vale a lista da lei", () => {
-    // Creche e vulnerabilidade social: o Anexo VIII as liga ao 200029, mas o Anexo III da lei, não.
-    for (const nbs of ["122011100", "123030000"]) {
-      expect(nbsFindings({ ...HEALTH, nbs }), nbs).toHaveLength(1);
-    }
-  });
-
   it("só na competência de 2026", () => {
     const appears = (competence: string) => nbsFindings({ ...WRONG_HEALTH, competence }).length;
     expect(["2025-12-31", "2026-01-01", "2026-12-31", "2027-01-01"].map(appears)).toEqual([
@@ -191,10 +184,58 @@ describe("lista de NBS incompleta na lei", () => {
     expect(groups({ simplesOption: "3" })).toEqual(["opSimpNac"]);
   });
 
-  it("lista fechada nunca gera não conferido", () => {
+  it("lista fechada só gera não conferido quando as fontes divergem", () => {
     for (const options of [WRONG_HEALTH, { ...SPORTS, nbs: OUTSIDE }]) {
       expect(audit(options).notices).toEqual([]);
     }
+  });
+});
+
+describe("NBS em que as fontes oficiais divergem", () => {
+  const DISPUTED = ["122011100", "123030000"];
+
+  it.each([
+    ["122011100", "1.2201.11.00"],
+    ["123030000", "1.2303.00.00"],
+  ])("200029 com %s: não conferido, e não incompatível", (nbs, formatted) => {
+    const { findings, notices } = audit({ ...HEALTH, nbs });
+    expect(findings).toEqual([]);
+    expect(notices).toEqual([
+      {
+        code: "NOT_CHECKED",
+        itemNumber: null,
+        group: "cNBS",
+        message: `A NBS ${formatted} da nota não está entre as que a lei traz para o cClassTrib "200029" (Fornecimento dos serviços de saúde humana), mas o Anexo VIII da NFS-e, tabela oficial preliminar e sem força de regra, liga os dois códigos. Por isso, não dá para afirmar se os dois códigos combinam (LC 214/2025, art. 130; LC 214/2025, Anexo III).`,
+        action:
+          "Confira se o serviço prestado é um dos previstos para o cClassTrib 200029 e se a NBS (cNBS) corresponde a ele.",
+      },
+    ]);
+    expect(toInvoice({ ...HEALTH, nbs }).status).toBe("nao_conferido");
+  });
+
+  it("a exceção só vale enquanto a lei não trouxer a NBS", () => {
+    for (const nbs of DISPUTED) {
+      expect(isNbsInList(findNbsList("200029", "2026-12-15")!, nbs), nbs).toBe(false);
+    }
+  });
+
+  it("não se estende a NBS vizinha nem a outro cClassTrib", () => {
+    for (const nbs of ["122011200", "122012000", "123031000", OUTSIDE]) {
+      expect(nbsFindings({ ...HEALTH, nbs }), nbs).toHaveLength(1);
+    }
+    for (const nbs of DISPUTED) {
+      expect(nbsFindings({ ...SPORTS, nbs }), nbs).toHaveLength(1);
+    }
+  });
+
+  it("só na competência de 2026 e no regime regular", () => {
+    const groups = (options: NfseOptions) =>
+      audit({ ...HEALTH, nbs: "122011100", ...options }).notices.map(({ group }) => group);
+    expect(groups({ competence: "2025-12-31" })).toEqual(["dCompet"]);
+    expect(groups({ competence: "2026-01-01" })).toEqual(["cNBS"]);
+    expect(groups({ competence: "2026-12-31" })).toEqual(["cNBS"]);
+    expect(groups({ competence: "2027-01-01" })).toEqual(["dCompet"]);
+    expect(groups({ simplesOption: "3" })).toEqual(["opSimpNac"]);
   });
 });
 

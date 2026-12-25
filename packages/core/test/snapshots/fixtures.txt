@@ -77,6 +77,7 @@ nfse-cr107-aliquota-divergente.xml | bc1b548c07d3 | CR107 IBSCBS.valores.fed.pCB
 nfse-cr108-base-divergente.xml | 747ba94e935e | CR108 IBSCBS.valores.vBC
 nfse-cr109-educacao-desportiva.xml | b1c0232a929b | CR109 cNBS
 nfse-cr109-saude-fora-do-anexo-iii.xml | 2c9ca64c4d44 | CR109 cNBS
+nfse-creche-fontes-divergentes.xml | 42da56526d51 | ~cNBS
 nfse-diferimento.xml | 3d58aac6065e | ~pDif
 nfse-educacao-lista-parcial.xml | 047cc590503b | ~cNBS
 nfse-emitida-pelo-tomador.xml | 92463a92d083 | ~tpEmit
@@ -97,5 +98,5 @@ nfse-transcrita.xml | 5573d6dea220 | ~tpEmis
 nfse-tributacao-regular.xml | c15e26d949d4 | ~gTribRegular
 nfse-valida-1.01.xml | ffaca07a822f | ok
 nfse-valida-1.02.xml | 9235cf392822 | ok
-lote em JSON | 60f7f4a1bd03
-lote em CSV | 9c60f5d9e95b
+lote em JSON | 5fa9bc89d55f
+lote em CSV | 9173b439a311

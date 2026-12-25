@@ -139,6 +139,7 @@ describe("registro: regras gerais", () => {
       "NFSE.nominalRate",
       "NFSE.deferral",
       "NFSE.partialNbsList",
+      "NFSE.disputedNbs",
     ]);
   });
 

@@ -175,7 +175,7 @@ Os valores de IBS e CBS, inclusive `vIBSTot`, têm tolerância de R$ 0,01. A bas
 
 **Base não conferida (`vBC`):** há dedução, repasse, reembolso ou outro ajuste; falta o ISS; ou o PIS e a COFINS estão ausentes, retidos ou ambíguos.
 
-**NBS não conferida (`cNBS`):** nos `cClassTrib` `200028`, `200038`, `200039`, `200043` e `200044`, a lei não informa a NBS de parte dos serviços. NBS fora da lista não prova nada, e a nota recebe `NOT_CHECKED`. Nota sem `cNBS`, ou com ela fora dos nove dígitos do esquema, não recebe apontamento da `CR109`. Nos demais `cClassTrib`, a NBS não é comparada. O motivo está em [docs/fontes-correlacao-nfse.md](https://github.com/geriobrito/audita-reforma/blob/main/docs/fontes-correlacao-nfse.md).
+**NBS não conferida (`cNBS`):** nos `cClassTrib` `200028`, `200038`, `200039`, `200043` e `200044`, a lei não informa a NBS de parte dos serviços. NBS fora da lista não prova nada, e a nota recebe `NOT_CHECKED`. O mesmo vale para o `200029` com a NBS `1.2201.11.00` (creche) ou `1.2303.00.00` (vulnerabilidade social): o Anexo III da lei não as traz, mas o Anexo VIII da NFS-e, preliminar e sem força de regra, liga as duas a esse código. Nota sem `cNBS`, ou com ela fora dos nove dígitos do esquema, não recebe apontamento da `CR109`. Nos demais `cClassTrib`, a NBS não é comparada. O motivo está em [docs/fontes-correlacao-nfse.md](https://github.com/geriobrito/audita-reforma/blob/main/docs/fontes-correlacao-nfse.md).
 
 **Valores não conferidos:** diferimento, tributação regular (`gTribRegular`), crédito presumido, operação com a Zona Franca de Manaus (`indZFMALC`) e códigos de transferência, ajuste ou estorno de crédito.
 

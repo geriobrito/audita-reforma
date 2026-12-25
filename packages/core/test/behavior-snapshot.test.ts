@@ -357,6 +357,11 @@ const NFSE_SCENARIOS: Readonly<Record<string, NfseOptions>> = {
   "saúde com NBS do Anexo III": { ...REDUCED_60, cClassTrib: "200029", nbs: "123012200" },
   "educação desportiva com outra NBS": { ...REDUCED_60, cClassTrib: "200041", nbs: "122051300" },
   "educação com NBS fora da lista incompleta": { ...REDUCED_60, nbs: "122051900" },
+  "saúde com NBS em que as fontes divergem": {
+    ...REDUCED_60,
+    cClassTrib: "200029",
+    nbs: "122011100",
+  },
   "MEI, transcrita e avulsa": { simplesOption: "2", emissionType: "2", statusCode: "103" },
   "Simples, tomador e nota de crédito": { simplesOption: "3", issuerRole: "2", purpose: "1" },
 };

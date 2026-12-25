@@ -87,7 +87,7 @@ export function FaqSection() {
             <p>
               Na NFS-e, sai assim também a nota em que a NBS não combina com o <code>cClassTrib</code>{" "}
               (CR109) ou não pôde ser comparada com ele, porque a lei não informa a NBS de parte dos
-              serviços.
+              serviços ou porque as fontes oficiais divergem.
             </p>
             <p>
               Esse status é esperado nas notas tributadas de janeiro e fevereiro de 2027 (veja a
