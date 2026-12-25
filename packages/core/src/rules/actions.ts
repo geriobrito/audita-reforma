@@ -184,6 +184,9 @@ export const FINDING_ACTIONS = {
 } as const;
 
 const FOLLOW_POSTPONEMENT = " Acompanhe a decisão do STF sobre a data da obrigação.";
+/** Comunicado Conjunto RFB/CGIBS de 23/12/2026: orienta, sem criar obrigação. */
+const CONSIDER_GROUP =
+  "avalie informar o grupo nas próximas notas, como indica a orientação da Receita Federal e do CGIBS.";
 
 /** Ações dos avisos: só pedem conferência ou confirmação, nunca correção. */
 export const NOTICE_ACTIONS = {
@@ -199,8 +202,8 @@ export const NOTICE_ACTIONS = {
   invalidCfop: (isPostponed: boolean) =>
     `Confira o CFOP do item e se a operação é importação.${isPostponed ? FOLLOW_POSTPONEMENT : ""}`,
   foreignCfop: (isPostponed: boolean) =>
-    `Confirme se a operação é importação de bens materiais.${isPostponed ? FOLLOW_POSTPONEMENT : ""}`,
-  hybridPostponed: `Confirme no Portal do Simples Nacional se o emitente optou pelo regime regular de IBS e CBS. Se optou, avalie informar o grupo nas próximas notas, como indica a orientação da Receita Federal e do CGIBS.${FOLLOW_POSTPONEMENT}`,
+    `Confirme se a operação é importação de bens materiais.${isPostponed ? ` Se for, ${CONSIDER_GROUP}${FOLLOW_POSTPONEMENT}` : ""}`,
+  hybridPostponed: `Confirme no Portal do Simples Nacional se o emitente optou pelo regime regular de IBS e CBS. Se optou, ${CONSIDER_GROUP}${FOLLOW_POSTPONEMENT}`,
   mirrorSourceInvoice:
     "Compare o item com a nota de origem e confira se ela trazia esse grupo.",
   simplesRegime:
@@ -208,7 +211,9 @@ export const NOTICE_ACTIONS = {
   optionalIn2025:
     "Confira se o CST corresponde à operação. Em 2025, o preenchimento era facultativo.",
   monophasicStart: (isPostponed: boolean) =>
-    `Confira se o item é combustível da tributação monofásica e se a nota é anterior ao início da obrigação.${isPostponed ? FOLLOW_POSTPONEMENT : ""}`,
+    isPostponed
+      ? `Confira se o item é combustível da tributação monofásica. Se for, ${CONSIDER_GROUP}${FOLLOW_POSTPONEMENT}`
+      : "Confira se o item é combustível da tributação monofásica e se a nota é anterior ao início da obrigação.",
   uncertainBan:
     "Confirme a data de emissão, a finalidade da nota e o regime do emitente, e se o grupo era admitido nessa data.",
   lossDebitNote:
@@ -289,7 +294,7 @@ export const NOTICE_ACTIONS = {
   accepted2027Rate: (expectedScale4: number) =>
     `Confira se o emitente usou de propósito a alíquota de 2027. A prevista para a data desta nota é ${formatRateScale4Percent(expectedScale4)}.`,
   postponedRates:
-    "Acompanhe a decisão do STF e o ato da Receita Federal e do CGIBS. Depois, confira a alíquota da nota.",
+    "Compare a alíquota da nota com a orientação da Receita Federal e do CGIBS, considerando as reduções e as regras próprias da operação. Acompanhe a decisão do STF e o ato que ainda falta. Depois, confira a nota de novo.",
   unpublishedRate: (year: string) =>
     `Confira a nota de novo quando o percentual oficial de ${year} for publicado.`,
   divergentBuyerRate:

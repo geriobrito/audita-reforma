@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { findCbsRate } from "@audita-reforma/dados";
 import { describe, expect, it } from "vitest";
 import { auditNfeXml } from "../src/index.js";
 import { buildGIbsCbs, buildNfe } from "./nfe-builder.js";
@@ -76,19 +77,54 @@ describe("bimestre adiado pelo acordo nas ADIs 8.053 e 8.071", () => {
     expect(notice?.message).toContain("referendo do plenário");
   });
 
-  it("não afirma alíquota nenhuma, seja qual for a informada", () => {
+  it.each([
+    "nfe-calendario-tributada-janeiro-2027",
+    "nfe-calendario-importacao-janeiro-2027",
+    "nfe-cr001-monofasica-sem-grupo",
+  ])("%s: cita o comunicado como orientação, e não vira divergência", (fixture) => {
+    const { findings, notices, summary } = auditFixture(fixture);
+    expect(notices[0]?.message).toContain("Comunicado Conjunto RFB/CGIBS de 23/12/2026");
+    expect(notices[0]?.message).toContain("O comunicado orienta, mas não cria obrigação");
+    expect(findings).toEqual([]);
+    expect(summary).toMatchObject({ errorCount: 0, warningCount: 0, noticesCount: 1 });
+  });
+
+  it("importação e monofásica citam a discussão no STF e o cronograma mantido", () => {
+    for (const fixture of [
+      "nfe-calendario-importacao-janeiro-2027",
+      "nfe-cr001-monofasica-sem-grupo",
+    ]) {
+      const [notice] = auditFixture(fixture).notices;
+      expect(notice?.message).toContain("está em discussão no STF");
+      expect(notice?.message).toContain("o cronograma está mantido");
+      expect(notice?.message).not.toMatch(/já é obrigatóri|já era obrigatóri|10,4%/);
+    }
+  });
+
+  it("a CBS que o comunicado orienta é a da tabela oficial de 2027", () => {
+    const rate = findCbsRate("2027-01-15")?.rateBps ?? 0;
+    const [notice] = auditFixture("nfe-calendario-tributada-janeiro-2027").notices;
+    expect(notice?.message).toContain(
+      `orienta destacar ${(rate / 100).toLocaleString("pt-BR")}% de CBS e 0,1% de IBS`,
+    );
+  });
+
+  it("dá o mesmo aviso, sem comparar com a orientação, seja qual for a alíquota informada", () => {
+    const messages = new Set<string>();
     for (const [ibsUfRate, ibsMunRate, cbsRate] of [
       ["0.1000", "0.0000", "0.9000"],
       ["0.0500", "0.0500", "10.4000"],
       ["0.0000", "0.0000", "0.0000"],
     ] as const) {
-      const { notices } = auditAt("2027-02-28", {
+      const { findings, notices } = auditAt("2027-02-28", {
         inner: buildGIbsCbs({ ibsUfRate, ibsMunRate, cbsRate }),
       });
       expect(notices).toHaveLength(1);
       expect(notices[0]).toMatchObject({ itemNumber: null, group: "pCBS" });
-      expect(notices[0]?.message).not.toContain("%");
+      expect(findings.filter(({ ruleCode }) => ruleCode === "CR007")).toEqual([]);
+      messages.add(notices[0]?.message ?? "");
     }
+    expect(messages.size).toBe(1);
   });
 
   it("dá o mesmo aviso em compra governamental e na Zona Franca, sem citar o art. 473", () => {
