@@ -431,6 +431,64 @@ describe("robô da NFS-e: Release 4", () => {
   });
 });
 
+describe("robô da NFS-e: textos e pedidos completos", () => {
+  // Retrato do comportamento: mexer no motor comum não pode mudar issue, resumo nem pedido.
+  it("mantém o texto das issues, do comentário e do resumo", async () => {
+    const github = fakeGithub();
+    sync(github, (await check(withNewFile())).report);
+    const external = '<a href="https://exemplo.invalid/leiaute.pdf">Leiaute</a>';
+    const second = await check(
+      {
+        ...withNewFile(),
+        [NT_DOWNLOAD]: "%PDF-1.7 outro conteúdo",
+        [ACT_URL]: networkError,
+        [SCHEDULE_URL]: schedule(release4("30/12/2026")),
+        [folderUrl("rtc")]: page([file(`${PORTAL}rtc/conhecido.pdf`, "Conhecido")], external),
+        [folderUrl("producao-restrita")]: page([]),
+        [NOTICES_URL]: page([
+          news(NOTICE_URL, "Releases em produção"),
+          news("https://www.gov.br/nfse/pt-br/noticias/visita", "Comitê visita Belo Horizonte"),
+        ]),
+      },
+      AFTER_RELEASE_4,
+    );
+    sync(github, second.report);
+    const [change] = github.find(CHANGE_ISSUE_TITLE);
+    const [failure] = github.find(FAILURE_ISSUE_TITLE);
+    const text = [
+      "=== Issue de mudança ===",
+      change?.body,
+      "=== Comentário ===",
+      ...(change?.comments ?? []),
+      "=== Issue de acesso ===",
+      failure?.body,
+      "=== Resumo ===",
+      formatSummary(second as never),
+    ].join("\n");
+    await expect(text).toMatchFileSnapshot("./snapshots/robo-nfse.txt");
+  });
+
+  it("mantém os cabeçalhos do pedido e nunca segue redirecionamento sozinho", async () => {
+    const replies = portal();
+    const sent: RequestInit[] = [];
+    await run({
+      registry: REGISTRY,
+      known: KNOWN,
+      nowFn: () => BEFORE_RELEASE_4,
+      sleepFn: async () => {},
+      fetchFn: async (url: string, init: RequestInit) => {
+        sent.push(init);
+        const reply = replies[url];
+        return new Response(typeof reply === "string" ? reply : JSON.stringify(reply));
+      },
+    });
+    const accepted = sent.map(({ headers }) => (headers as Record<string, string>).Accept);
+    expect(new Set(accepted)).toEqual(new Set(["application/json", "*/*"]));
+    expect(sent.every(({ headers }) => Object.keys(headers ?? {}).join() === "Accept,User-Agent")).toBe(true);
+    expect(sent.every(({ redirect }) => redirect === "manual")).toBe(true);
+  });
+});
+
 describe("robô da NFS-e: acesso", () => {
   it("falha de rede passageira some na segunda rodada, que repete só o que falhou", async () => {
     let calls = 0;
