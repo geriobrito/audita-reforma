@@ -11,6 +11,7 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
 | `sources.ts` | Fontes oficiais: título, versão, endereço, hash e dia da consulta |
 | `periods.ts` | Todas as datas de vigência, com a fonte de cada uma |
 | `nt-rules.ts` | Regras de validação da NF-e, com a rejeição e a entrada em produção |
+| `rejections.ts` | Rejeição prevista que o achado leva ao relatório, com a situação dela na data da nota |
 | `nfe-findings.ts`, `nfse-findings.ts` | Condições que geram erro |
 | `nfe-notices.ts`, `nfse-notices.ts` | Condições que geram aviso (`NOT_CHECKED`) |
 | `nfse-citations.ts` | Texto da citação que cada aviso da NFS-e leva ao relatório |
@@ -28,7 +29,7 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
    - `warning` quando a nota contraria uma orientação oficial, mas falta base para erro;
    - `unchecked` quando falta dado ou fonte para concluir.
 4. **Crie a entrada** no arquivo do documento. O id começa pelo código da regra: `CR002.unknown`.
-5. **Gere o achado ou o aviso** com `createFinding` ou `createNotice` e o id da entrada. Na NFS-e, o aviso sai por `createNfseNotice`.
+5. **Gere o achado ou o aviso** com `createFinding` ou `createNotice` e o id da entrada. Se a fonte prevê rejeição, passe-a em `rejection`, com `sefazRejection` ou `annexRejection`, e não a repita na mensagem. Na NFS-e, o aviso sai por `createNfseNotice`.
 6. **Escreva o cenário** em [packages/core/test/registry/](../packages/core/test/registry/): um XML sintético que produza a condição na data pedida. Sem cenário, o projeto não compila.
 7. **Ligue à causa**, se a mesma falha também gera outra ocorrência no mesmo item: preencha `relatedTo` na entrada e inclua o par em `cause-links.ts`, com um título que descreva o fato, sem dizer qual dado está errado. Aparecerem juntas não basta: uma precisa decorrer da outra.
 8. **Rode** `npm run build`, `npm run typecheck`, `npm run lint` e `npm test`.
