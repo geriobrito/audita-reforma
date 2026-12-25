@@ -11,7 +11,7 @@ Auditor open source de XML fiscal da reforma tributária do consumo. Confere em 
 ## O que confere
 
 - **NF-e (modelo 55):** regras `CR001` a `CR007`. No Simples Nacional, confere os grupos e os totais, mas não os percentuais, que dependem da receita de 12 meses. As fontes estão em [docs/fontes-simples.md](docs/fontes-simples.md).
-- **NFS-e do padrão nacional (leiautes 1.01 e 1.02):** regras `CR101` a `CR108`, para prestador do regime regular e competência até 31/12/2026. Simples Nacional, MEI, casos especiais e competência de 2027 em diante recebem o aviso "não conferido". As fontes estão em [docs/fontes-nfse.md](docs/fontes-nfse.md).
+- **NFS-e do padrão nacional (leiautes 1.01 e 1.02):** regras `CR101` a `CR109`, para prestador do regime regular e competência até 31/12/2026. A ligação entre a NBS e o `cClassTrib` só é conferida em dois códigos, `200029` (saúde) e `200041` (educação desportiva), e gera aviso, não erro. Simples Nacional, MEI, casos especiais e competência de 2027 em diante recebem o aviso "não conferido". As fontes estão em [docs/fontes-nfse.md](docs/fontes-nfse.md).
 
 As regras estão descritas no [README do núcleo](packages/core/README.md).
 

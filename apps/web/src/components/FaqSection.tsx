@@ -38,10 +38,16 @@ export function FaqSection() {
             </p>
             <p>
               Confere também <strong>NFS-e do padrão nacional</strong> (leiautes 1.01 e 1.02), pelas
-              regras CR101 a CR108, quando o prestador é do regime regular e a competência vai até
+              regras CR101 a CR109, quando o prestador é do regime regular e a competência vai até
               31/12/2026. Nota do Simples Nacional, de MEI, de compra governamental, com imóvel, avulsa,
               transcrita de prefeitura ou com competência de 2027 em diante sai como &ldquo;Não
               conferida&rdquo;, com o motivo.
+            </p>
+            <p>
+              Na NFS-e, a ligação entre a NBS e o <code>cClassTrib</code> só é conferida em dois
+              códigos: 200029 (saúde) e 200041 (educação desportiva). O resultado é um aviso, porque a
+              nota não mostra qual dos dois códigos está errado. A ferramenta não diz qual{" "}
+              <code>cClassTrib</code> um serviço deveria usar.
             </p>
             <p>
               Ainda não cobre NFC-e (modelo 65), NFS-e em formato próprio de prefeitura, CT-e nem o recálculo automático de regimes
@@ -77,6 +83,11 @@ export function FaqSection() {
               2027 e na nota de 2026 com a alíquota de 2027, porque a NT 2025.002 v1.62 manda aceitar
               as dos dois anos até 28/02/2027. Em vez de gerar um alerta falso, o sistema separa esses casos como aviso{" "}
               <code>NOT_CHECKED</code> para revisão manual do contador.
+            </p>
+            <p>
+              Na NFS-e, sai assim também a nota em que a NBS não combina com o <code>cClassTrib</code>{" "}
+              (CR109) ou não pôde ser comparada com ele, porque a lei não informa a NBS de parte dos
+              serviços.
             </p>
             <p>
               Esse status é esperado nas notas tributadas de janeiro e fevereiro de 2027 (veja a
