@@ -290,7 +290,7 @@ function evaluateRevenueType(
   if (period === "postponed") {
     const reason =
       modality === "hybrid"
-        ? "nenhum ato esclarece se a NF-e do optante com regime regular de IBS e CBS já é exigida em janeiro e fevereiro de 2027"
+        ? "o Comunicado Conjunto RFB/CGIBS de 23/12/2026 indica que o optante com regime regular de IBS e CBS já deve fazer o destaque em janeiro e fevereiro de 2027, mas nenhum ato confirma a exigência"
         : "a NF-e do optante sem regime regular só é obrigatória a partir de 01/03/2027 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º)";
     return [
       {

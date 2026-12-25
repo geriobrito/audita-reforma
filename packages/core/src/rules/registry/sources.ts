@@ -97,6 +97,18 @@ export const SOURCES = {
     sha256: "5f6c71e0ef0fc5740e5d5e34fc5feb6bdc30a0e47eb2ec138d6fc37e0aac38ea",
     consultedAt: "2026-12-25",
   },
+  /**
+   * Orientação, e não norma: não cria obrigação. É uma página, sem arquivo para baixar; o hash do texto
+   * está em docs/fontes-simples.md.
+   */
+  jointNotice1223: {
+    title: "Comunicado Conjunto RFB/CGIBS de 23/12/2026",
+    kind: "officialNotice",
+    version: null,
+    url: "https://www.gov.br/fazenda/pt-br/canais_atendimento/imprensa/notas-conjuntas/comite-gestor-do-IBS-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria",
+    sha256: null,
+    consultedAt: "2026-12-25",
+  },
   /** Texto integral no Senado. O manifesto de packages/dados guarda o PDF do DOU, com o hash. */
   senate61: {
     title: "Resolução do Senado Federal nº 61, de 2026",

@@ -200,7 +200,7 @@ export const NOTICE_ACTIONS = {
     `Confira o CFOP do item e se a operação é importação.${isPostponed ? FOLLOW_POSTPONEMENT : ""}`,
   foreignCfop: (isPostponed: boolean) =>
     `Confirme se a operação é importação de bens materiais.${isPostponed ? FOLLOW_POSTPONEMENT : ""}`,
-  hybridPostponed: `Confirme no Portal do Simples Nacional se o emitente optou pelo regime regular de IBS e CBS.${FOLLOW_POSTPONEMENT}`,
+  hybridPostponed: `Confirme no Portal do Simples Nacional se o emitente optou pelo regime regular de IBS e CBS. Se optou, avalie informar o grupo nas próximas notas, como indica a orientação da Receita Federal e do CGIBS.${FOLLOW_POSTPONEMENT}`,
   mirrorSourceInvoice:
     "Compare o item com a nota de origem e confira se ela trazia esse grupo.",
   simplesRegime:

@@ -140,6 +140,12 @@ describe("links da base legal", () => {
     expect(linksOf("Comunicado do CGNFS-e de 01/01/2026")).toEqual([]);
   });
 
+  it("comunicado conjunto aponta para a página da Fazenda, e só o conferido", () => {
+    const [link] = linksOf("Comunicado Conjunto RFB/CGIBS de 23/12/2026");
+    expect(link?.[1]).toMatch(/^https:\/\/www\.gov\.br\/fazenda\//);
+    expect(linksOf("Comunicado Conjunto RFB/CGIBS de 01/01/2027")).toEqual([]);
+  });
+
   it("anexo da LC 214/2025 aponta para a âncora dele, e só os conferidos", () => {
     expect(linksOf("LC 214/2025, art. 130; LC 214/2025, Anexo III")).toEqual([
       ["LC 214/2025, art. 130", `${LC_214}#art130`],

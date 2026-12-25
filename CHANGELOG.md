@@ -6,6 +6,19 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 A seção "Para quem confere notas" abre cada versão e alimenta a página Novidades do site. Ela aceita só uma lista simples, com texto, **negrito** e `código`.
 
+## [Não publicado]
+
+### Para quem confere notas
+
+- **Simples com regime regular de IBS e CBS, em janeiro e fevereiro de 2027:** o aviso de nota sem o grupo `IBSCBS` agora cita o Comunicado Conjunto RFB/CGIBS de 23/12/2026. Ele só dispensa do destaque as empresas do Simples sem esse regime, o que indica que as demais já devem fazer o destaque.
+- **Continua aviso, não erro:** comunicado orienta, mas não cria obrigação. A situação das notas não muda.
+
+### Alterado
+
+- **CR001**: mudam o texto e o "O que fazer" do aviso de `IBSCBS` ausente no Simples com regime regular, e o texto do aviso de `cClassTrib` incompatível com o Simples, nas notas de 01/01 a 28/02/2027.
+- **`@audita-reforma/core`**: `splitLegalCitations()` liga o "Comunicado Conjunto RFB/CGIBS de 23/12/2026" à página do Ministério da Fazenda.
+- **Documentação**: comunicado registrado em `docs/fontes-simples.md` e `docs/fontes-nfse.md`.
+
 ## [0.5.1] — 2026-12-25
 
 ### Para quem confere notas

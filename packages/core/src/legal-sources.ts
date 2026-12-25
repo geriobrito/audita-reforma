@@ -43,6 +43,11 @@ const NFSE_NOTICES: Readonly<Record<string, string>> = {
   "29/10/2026": SOURCES.nfseNotice1029.url,
 };
 
+/** Comunicados da Receita Federal com o Comitê Gestor do IBS, pela data. */
+const JOINT_NOTICES: Readonly<Record<string, string>> = {
+  "23/12/2026": SOURCES.jointNotice1223.url,
+};
+
 /** Anexos da LC 214/2025 citados, com a âncora que a página do Planalto dá a cada um. */
 const LC_214_ANNEXES: Readonly<Record<string, string>> = {
   II: "anexo2",
@@ -100,6 +105,7 @@ const CITATION = new RegExp(
     String.raw`(?<nfseDocument>${Object.keys(NFSE_DOCUMENTS).join("|")}) da NFS-e`,
     String.raw`(?<law>${Object.keys(OTHER_LAWS).join("|")})`,
     String.raw`Comunicado do CGNFS-e de (?<nfseNotice>\d{2}/\d{2}/\d{4})`,
+    String.raw`Comunicado Conjunto RFB/CGIBS de (?<jointNotice>\d{2}/\d{2}/\d{4})`,
     String.raw`(?<resolution>Resolução do Senado Federal nº 61, de 2026)`,
   ].join("|"),
   "g",
@@ -154,7 +160,7 @@ function resolveCitation(match: RegExpExecArray): LegalCitationPart[] {
   const text = match[0];
   const groups = match.groups ?? {};
   const { open, word, articles, note, noteVersion, report, act } = groups;
-  const { annex, nfseDocument, nfseNotice, law } = groups;
+  const { annex, nfseDocument, nfseNotice, jointNotice, law } = groups;
   if (articles !== undefined) {
     return splitArticles(open ?? "", word ?? "", articles);
   }
@@ -179,6 +185,9 @@ function resolveCitation(match: RegExpExecArray): LegalCitationPart[] {
   }
   if (nfseNotice !== undefined) {
     return [createPart(text, NFSE_NOTICES[nfseNotice] ?? null, "page")];
+  }
+  if (jointNotice !== undefined) {
+    return [createPart(text, JOINT_NOTICES[jointNotice] ?? null, "page")];
   }
   return [createPart(text, SOURCES.senate61.url, "page")];
 }
