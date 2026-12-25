@@ -1,6 +1,7 @@
 import { sha256Buffer } from "../parsers.mjs";
 import { FETCH_LIMITS, UnexpectedFormatError, readSources } from "../robot/fetcher.mjs";
 import { limitChanges } from "../robot/items.mjs";
+import { NOTICE_PAGE_ID, compareAnnexNotice, readAnnexNotice } from "./annex-notice.mjs";
 import { toBrasiliaDate } from "../robot/text.mjs";
 import {
   compareDocuments,
@@ -9,6 +10,8 @@ import {
   describeNewFile,
   describeNewNotice,
 } from "./changes.mjs";
+import { LAW_PAGE, compareExcerpts, isLawUrl, parseLawPage } from "./law.mjs";
+import { NORMS_PAGE, compareNorms, findMissingNorm, isNormsUrl, parseNorms } from "./norms.mjs";
 import { hashNoticeText, isRelevantNotice, parseFolder, parseNotices, parseSchedule } from "./portal.mjs";
 import {
   FOLDER_PAGES,
@@ -27,6 +30,9 @@ export const MAX_DOCUMENT_BYTES = 20 * MB;
 export const MAX_INSPECTED_FILES = 10;
 export const MAX_REPORTED_CHANGES = 40;
 const NEW_FILES_BUDGET_MS = 120_000;
+/** A página da lei tem mais de 5 MB e é lida uma vez só, para todos os trechos. */
+export const MAX_LAW_BYTES = 12 * MB;
+const LAW_LIMITS = { attemptTimeoutMs: 45_000, fileBudgetMs: 100_000 };
 
 /**
  * Tamanho e SHA-256, sem abrir o arquivo. O começo precisa ser o do tipo esperado: página de erro
@@ -69,20 +75,50 @@ function toPageSource({ id, title, path }, parse) {
   };
 }
 
-function buildPageSources(registry) {
+/** A LC 214 e as normas que a alteraram: cada fonte só pode abrir o próprio endereço. */
+function buildLawSources(excerpts) {
   return [
-    ...FOLDER_PAGES.map((page) => toPageSource(page, (buffer) => parseFolder(buffer, page))),
+    {
+      ...LAW_PAGE,
+      page: LAW_PAGE.url,
+      maxBytes: MAX_LAW_BYTES,
+      accept: "text/html",
+      limits: LAW_LIMITS,
+      isAllowedUrl: isLawUrl,
+      parse: (buffer) => parseLawPage(buffer, excerpts),
+    },
+    {
+      ...NORMS_PAGE,
+      page: NORMS_PAGE.url,
+      maxBytes: MAX_PAGE_BYTES,
+      accept: "application/json",
+      isAllowedUrl: isNormsUrl,
+      parse: parseNorms,
+    },
+  ];
+}
+
+/** Na página da RTC, a mesma leitura traz também o aviso sobre o Anexo VIII. */
+function parseFolderPage(buffer, page) {
+  const folder = parseFolder(buffer, page);
+  return page.id === NOTICE_PAGE_ID ? { ...folder, annexNotice: readAnnexNotice(buffer) } : folder;
+}
+
+function buildPageSources(registry, excerpts) {
+  return [
+    ...FOLDER_PAGES.map((page) => toPageSource(page, (buffer) => parseFolderPage(buffer, page))),
     toPageSource(SCHEDULE_PAGE, (buffer) => parseSchedule(buffer, registry.releases)),
     toPageSource(NOTICES_PAGE, (buffer) => parseNotices(buffer, NOTICES_PAGE)),
     ...registry.notices.map((url) =>
       toPageSource({ id: url, title: "Comunicado registrado", path: new URL(url).pathname }, hashNoticeText),
     ),
+    ...buildLawSources(excerpts),
   ];
 }
 
-function buildSources(registry) {
+function buildSources(registry, excerpts) {
   return [
-    ...buildPageSources(registry),
+    ...buildPageSources(registry, excerpts),
     ...registry.documents.map(({ url, title }) => toFileSource(url, title)),
   ];
 }
@@ -119,6 +155,23 @@ function pickValues(results, ids) {
   );
 }
 
+/** Trecho que não pôde ser lido e lista de normas incompleta são falhas, mesmo com a página no ar. */
+function findLawFailures(results, excerpts, knownNorms) {
+  const toFormatFailure = ({ title, url }, message) => toFailure({ title, url, page: url }, { kind: "format", message });
+  const law = results.get(LAW_PAGE.id);
+  const norms = results.get(NORMS_PAGE.id);
+  const missing = norms.ok ? findMissingNorm(knownNorms, norms.value) : undefined;
+  return [
+    ...excerpts.flatMap((excerpt) => {
+      const reading = law.ok ? law.value.get(excerpt.id) : { ok: true };
+      return reading.ok ? [] : [toFormatFailure(excerpt, reading.message)];
+    }),
+    ...(missing === undefined
+      ? []
+      : [toFormatFailure(NORMS_PAGE, `a lista veio sem uma norma já registrada: ${missing.name}`)]),
+  ];
+}
+
 /** Baixa os arquivos novos, em uma rodada só, para informar tamanho e SHA-256. */
 async function inspectNewFiles(files, options) {
   const sources = files.slice(0, MAX_INSPECTED_FILES).map((file) => toFileSource(file.url, file.title));
@@ -142,10 +195,10 @@ async function inspectNewFiles(files, options) {
  * Confere todas as fontes. O resultado separa o que mudou (`changes`) do que não pôde ser lido
  * (`failures`); `complete` só é verdadeiro quando nenhuma leitura falhou.
  */
-export async function runCheck({ registry, known, limits = FETCH_LIMITS, ...rest }) {
+export async function runCheck({ registry, known, excerpts, knownLaw, limits = FETCH_LIMITS, ...rest }) {
   const options = { limits, ...rest, isAllowedUrl };
   const nowFn = options.nowFn ?? Date.now;
-  const sources = buildSources(registry);
+  const sources = buildSources(registry, excerpts);
   const results = await readSources(sources, options);
   const pages = collectPages(results);
 
@@ -157,9 +210,16 @@ export async function runCheck({ registry, known, limits = FETCH_LIMITS, ...rest
   const newNotices = pages.notices.filter(({ url }) => !knownNotices.has(url));
   const schedule = results.get(SCHEDULE_PAGE.id);
   const releases = schedule.ok ? schedule.value : [];
+  const law = results.get(LAW_PAGE.id);
+  const norms = results.get(NORMS_PAGE.id);
+  const lawNorms = compareNorms(knownLaw.norms, norms.ok ? norms.value : []);
+  const noticePage = results.get(NOTICE_PAGE_ID);
   const modifiedByUrl = new Map([...pages.files.values()].map(({ url, modified }) => [url, modified]));
 
   const changes = [
+    ...(law.ok ? compareExcerpts(excerpts, law.value, knownLaw.excerpts) : []),
+    ...lawNorms.changes,
+    ...(noticePage.ok ? compareAnnexNotice(known.annexNotice, noticePage.value.annexNotice) : []),
     ...compareReleases(registry.releases, releases, toBrasiliaDate(nowFn())),
     ...compareDocuments(
       registry.documents,
@@ -175,6 +235,7 @@ export async function runCheck({ registry, known, limits = FETCH_LIMITS, ...rest
       const result = results.get(source.id);
       return result.ok ? [] : [toFailure(source, result)];
     }),
+    ...findLawFailures(results, excerpts, knownLaw.norms),
     ...inspected.failures,
   ];
 
@@ -189,22 +250,33 @@ export async function runCheck({ registry, known, limits = FETCH_LIMITS, ...rest
     allChanges: changes,
     externalLinks: pages.externalLinks,
     otherNotices: newNotices.filter((notice) => !isRelevantNotice(notice)),
+    otherNorms: lawNorms.others,
   };
 }
 
 /** O que existe hoje no portal, para o mantenedor revisar e registrar. Exige todas as páginas lidas. */
-export async function takeSnapshot({ registry, ...options }) {
-  const sources = buildPageSources(registry);
+export async function takeSnapshot({ registry, excerpts, ...options }) {
+  const sources = buildPageSources(registry, excerpts);
   const results = await readSources(sources, { ...options, isAllowedUrl });
-  const failed = sources.filter(({ id }) => !results.get(id).ok);
+  const failed = [
+    ...sources.filter(({ id }) => !results.get(id).ok).map(({ id, title }) => [title, results.get(id).message]),
+    ...findLawFailures(results, excerpts, []).map(({ source, message }) => [source, message]),
+  ];
   if (failed.length > 0) {
-    const reasons = failed.map((source) => `${source.title}: ${results.get(source.id).message}`);
+    const reasons = failed.map(([title, message]) => `${title}: ${message}`);
     throw new Error(`Lista não gravada. Fontes não lidas: ${reasons.join("; ")}`);
   }
   const pages = collectPages(results);
   return {
-    files: [...pages.files.keys()].sort(),
-    notices: pages.notices.map(({ url }) => url).sort(),
-    noticeTexts: Object.fromEntries(pickValues(results, registry.notices)),
+    known: {
+      files: [...pages.files.keys()].sort(),
+      notices: pages.notices.map(({ url }) => url).sort(),
+      noticeTexts: Object.fromEntries(pickValues(results, registry.notices)),
+      annexNotice: results.get(NOTICE_PAGE_ID).value.annexNotice,
+    },
+    law: {
+      norms: results.get(NORMS_PAGE.id).value.sort((a, b) => Number(a.code) - Number(b.code)),
+      excerpts: Object.fromEntries([...results.get(LAW_PAGE.id).value].map(([id, { rows }]) => [id, rows])),
+    },
   };
 }

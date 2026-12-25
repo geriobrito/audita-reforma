@@ -133,5 +133,6 @@
     "https://www.gov.br/nfse/pt-br/noticias/nfs-e-informa-diretrizes-sobre-a-obrigatoriedade-da-emissao-da-nfs-e-nacional-para-optantes-do-simples-nacional": "4e95c5ccd3c3b59a0fab735c436f93c305c010ac944005c372f6d03f3f6f1e02",
     "https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs": "925a50a4072431b6275a6f5905a644077f2d1a190a75078b387959048b9ff217",
     "https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao": "dfbe1469b1d2593f31fa5c579e371e80b0bfeb3c633daabb8e2d245ba81ce707"
-  }
+  },
+  "annexNotice": "Aviso sobre o Anexo VIII O Anexo VIII é apenas um trabalho inicial, ainda em desenvolvimento. Não há regras de negócio baseadas nele nos ambientes do Piloto RTC e de Produção. Sugestões podem ser enviadas para municipios.nfs-e rfb.gov.br , com “AnexoVIII” no título do e-mail."
 }

@@ -1,20 +1,36 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { MAX_DOCUMENT_BYTES, runCheck } from "../scripts/nfse/check.mjs";
+import { MAX_DOCUMENT_BYTES, MAX_LAW_BYTES, runCheck } from "../scripts/nfse/check.mjs";
 import {
   CHANGE_ISSUE_TITLE,
   FAILURE_ISSUE_TITLE,
   parseReport,
   syncIssues,
 } from "../scripts/nfse/issues.mjs";
-import { REGISTRY_PATH, readKnown } from "../scripts/nfse/known.mjs";
+import { readAnnexNotice } from "../scripts/nfse/annex-notice.mjs";
+import { REGISTRY_PATH, parseKnownLaw, readKnown, readKnownLaw } from "../scripts/nfse/known.mjs";
+import { hashRows, parseRegisteredExcerpts, readRegisteredExcerpts } from "../scripts/nfse/law.mjs";
+import { isRelatedDevice } from "../scripts/nfse/norms.mjs";
 import { hashNoticeText } from "../scripts/nfse/portal.mjs";
 import { parseRegistry } from "../scripts/nfse/registry.mjs";
 import { formatSummary } from "../scripts/nfse/report.mjs";
 import { FETCH_LIMITS } from "../scripts/robot/fetcher.mjs";
 import { FOLDER_PAGES, NOTICES_PAGE, SCHEDULE_PAGE, isAllowedUrl, toApiUrl } from "../scripts/nfse/sources.mjs";
+import { LEGAL_EXCERPTS } from "../src/nbs-lists.js";
 import { fakeGithub } from "./fake-github.js";
+import {
+  ANNEX_ROWS,
+  EXCERPTS,
+  type FakeNorm,
+  ITEM_141,
+  KNOWN_LAW,
+  LAW_URL,
+  NORMS_URL,
+  OLD_NORM,
+  lawPage,
+  normsPage,
+} from "./law-pages.js";
 
 const PORTAL = "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/";
 const NT_URL = `${PORTAL}rtc/nt-009-v1-02.pdf`;
@@ -80,10 +96,14 @@ const release4 = (production: string, restricted = "24/12/2026") =>
   `<tr><th>Release 4</th><td>${restricted}</td><td>${production}</td></tr>`;
 
 const NOTICE_PAGE = page([], "<p>Releases 1, 2 e 3 em produção.</p>");
+/** Aviso da página da RTC de que o Anexo VIII é preliminar. */
+const ANNEX_HTML = "<div><p>Aviso sobre o Anexo VIII</p><p>O Anexo VIII é apenas um trabalho inicial.</p></div>";
+const rtcPage = (items: readonly Item[], html = "") => page(items, `${ANNEX_HTML}${html}`);
 const KNOWN = {
   files: FOLDER_PAGES.map(({ id }) => `${PORTAL}${id}/conhecido.pdf`),
   notices: [NOTICE_URL],
   noticeTexts: { [NOTICE_URL]: hashNoticeText(Buffer.from(JSON.stringify(NOTICE_PAGE))) },
+  annexNotice: readAnnexNotice(Buffer.from(JSON.stringify(rtcPage([])))),
 };
 
 type Reply = object | string | (() => Response | Promise<Response>);
@@ -99,9 +119,11 @@ function portal(overrides: Readonly<Record<string, Reply>> = {}): Record<string,
     ...Object.fromEntries(
       FOLDER_PAGES.map(({ id, path }) => [
         toApiUrl(path),
-        page([file(`${PORTAL}${id}/conhecido.pdf`, "Conhecido")]),
+        (id === "rtc" ? rtcPage : page)([file(`${PORTAL}${id}/conhecido.pdf`, "Conhecido")]),
       ]),
     ),
+    [LAW_URL]: () => new Response(lawPage()),
+    [NORMS_URL]: normsPage([OLD_NORM]),
     [SCHEDULE_URL]: schedule(release4("24/12/2026")),
     [NOTICES_URL]: page([news(NOTICE_URL, "Releases em produção")]),
     [toApiUrl(new URL(NOTICE_URL).pathname)]: NOTICE_PAGE,
@@ -131,10 +153,12 @@ interface CheckResult {
   readonly allChanges: readonly Change[];
   readonly externalLinks: readonly string[];
   readonly otherNotices: readonly { readonly url: string }[];
+  readonly otherNorms: readonly string[];
 }
-const run = (options: object) => runCheck(options as never) as unknown as Promise<CheckResult>;
+const run = (options: object) =>
+  runCheck({ excerpts: EXCERPTS, knownLaw: KNOWN_LAW, ...options } as never) as unknown as Promise<CheckResult>;
 
-async function check(overrides: Readonly<Record<string, Reply>> = {}, now = BEFORE_RELEASE_4) {
+async function check(overrides: Readonly<Record<string, Reply>> = {}, now = BEFORE_RELEASE_4, options = {}) {
   const replies = portal(overrides);
   const requested: string[] = [];
   const sleeps: number[] = [];
@@ -154,6 +178,7 @@ async function check(overrides: Readonly<Record<string, Reply>> = {}, now = BEFO
       }
       return new Response(typeof reply === "string" ? reply : JSON.stringify(reply));
     },
+    ...options,
   });
   return { ...result, requested, sleeps };
 }
@@ -167,7 +192,7 @@ const withNewFile = (content: Reply = "PK sintético"): Record<string, Reply> =>
 });
 const networkError = () => Promise.reject(new TypeError("fetch failed", { cause: { code: "ECONNRESET" } }));
 
-/** Passa pelo mesmo caminho do workflow: JSON na saída do job, lido pelo job de aviso. */
+/** Passa pelo mesmo caminho do workflow: JSON em arquivo, lido pelo job de aviso. */
 const sync = (github: ReturnType<typeof fakeGithub>, report: Report) =>
   syncIssues({ report: parseReport(JSON.stringify(report)), runUrl: RUN_URL, gh: github.gh } as never);
 
@@ -391,7 +416,7 @@ describe("robô da NFS-e: textos e pedidos completos", () => {
         [NT_DOWNLOAD]: "%PDF-1.7 outro conteúdo",
         [ACT_URL]: networkError,
         [SCHEDULE_URL]: schedule(release4("30/12/2026")),
-        [folderUrl("rtc")]: page([file(`${PORTAL}rtc/conhecido.pdf`, "Conhecido")], external),
+        [folderUrl("rtc")]: rtcPage([file(`${PORTAL}rtc/conhecido.pdf`, "Conhecido")], external),
         [folderUrl("producao-restrita")]: page([]),
         [NOTICES_URL]: page([
           news(NOTICE_URL, "Releases em produção"),
@@ -431,7 +456,7 @@ describe("robô da NFS-e: textos e pedidos completos", () => {
       },
     });
     const accepted = sent.map(({ headers }) => (headers as Record<string, string>).Accept);
-    expect(new Set(accepted)).toEqual(new Set(["application/json", "*/*"]));
+    expect(new Set(accepted)).toEqual(new Set(["application/json", "*/*", "text/html"]));
     expect(sent.every(({ headers }) => Object.keys(headers ?? {}).join() === "Accept,User-Agent")).toBe(true);
     expect(sent.every(({ redirect }) => redirect === "manual")).toBe(true);
   });
@@ -533,6 +558,9 @@ describe("robô da NFS-e: acesso", () => {
           });
         }
         const reply = replies[url];
+        if (typeof reply === "function") {
+          return Promise.resolve(reply());
+        }
         return Promise.resolve(new Response(typeof reply === "string" ? reply : JSON.stringify(reply)));
       },
     });
@@ -569,7 +597,7 @@ describe("robô da NFS-e: domínios", () => {
   it("ignora link externo: registra no resumo, não abre e não cria issue", async () => {
     const external = "https://exemplo.invalid/leiaute.pdf";
     const result = await check({
-      [folderUrl("rtc")]: page(
+      [folderUrl("rtc")]: rtcPage(
         [file(`${PORTAL}rtc/conhecido.pdf`, "Conhecido")],
         `<a href="${external}">Leiaute</a><a href="https://www.gov.br/outro/leiaute.pdf">Outro</a><a href="javascript:alert(1)">x</a>`,
       ),
@@ -648,5 +676,255 @@ describe("robô da NFS-e: estado registrado e workflow", () => {
     expect(() => parseRegistry(`${base}| NT | 2026 | A: \`x.pdf\` | 10 | \`abc\` |`)).toThrow(/fora do formato/);
     expect(() => parseRegistry(`${base}| Release 4 | amanhã | depois |`)).toThrow(/fora do formato/);
     expect(() => parseRegistry("sem tabelas")).toThrow(/sem documentos/);
+  });
+});
+
+const NEW_NORM: FakeNorm = {
+  code: "45000001",
+  name: "Lei Complementar nº 999 de 28/12/2026",
+  date: "28/12/2026",
+  devices: ["Anexo 3 ", "Art. 130 "],
+};
+const only = (host: string, urls: readonly string[]) => urls.filter((url) => new URL(url).host === host);
+
+describe("robô da NFS-e: LC 214 e CR109", () => {
+  it("avisa o trecho alterado, com as linhas que mudaram e os dois hashes, e não repete o comentário", async () => {
+    const rows = [...ANNEX_ROWS.slice(0, 2), ["2", "Serviços de cuidado <b>domiciliar</b> `x` @alguem", "1.2303"]];
+    const reply = { [LAW_URL]: () => new Response(lawPage({ rows })) };
+    const { report } = await check(reply);
+    expect(report.changes.map(({ title }) => title)).toEqual([
+      "LC 214/2025, Anexo III: texto alterado no Planalto (CR109)",
+    ]);
+    const text = report.changes[0]!.lines.join("\n");
+    expect(text).toContain("**Linhas que saíram:** 1\n  - 2 Serviços de cuidado 1.2302");
+    expect(text).toContain("**Linhas que entraram:** 1\n  - 2 Serviços de cuidado domiciliar x alguem 1.2303");
+    expect(text).toContain(EXCERPTS[0]!.sha256);
+    expect(text).toContain("**Vigência:** o robô não a interpreta.");
+
+    const github = fakeGithub();
+    sync(github, report);
+    expect(github.takeWrites()).toEqual(["create"]);
+    for (let day = 0; day < 3; day += 1) {
+      sync(github, (await check(reply)).report);
+    }
+    expect(github.takeWrites()).toEqual([]);
+    expect(github.find(CHANGE_ISSUE_TITLE)[0]?.comments).toEqual([]);
+
+    sync(github, (await check({ [LAW_URL]: () => new Response(lawPage({ rows: rows.slice(0, 2) })) })).report);
+    expect(github.find(CHANGE_ISSUE_TITLE)[0]?.comments).toHaveLength(1);
+  });
+
+  it("silencia quando muda só o script, a marcação ou outra parte da página", async () => {
+    const plain = lawPage().toString("latin1").replace(/<\/?(?:font|span)[^<>]*>/g, "");
+    for (const body of [
+      lawPage({ script: "outro acesso" }),
+      lawPage({ otherText: "Redação nova de outro artigo e de outro anexo." }),
+      Buffer.from(plain, "latin1"),
+      // Mesmo texto em UTF-8 e com entidades no lugar dos acentos.
+      Buffer.from(lawPage().toString("latin1"), "utf8"),
+      Buffer.from(lawPage().toString("latin1").replaceAll("ç", "&ccedil;").replaceAll("ã", "&#227;"), "latin1"),
+    ]) {
+      const { report } = await check({ [LAW_URL]: () => new Response(new Uint8Array(body)) });
+      expect(report).toMatchObject({ complete: true, changes: [], failures: [] });
+    }
+  });
+
+  it("lê a redação atual do art. 141, I, e ignora a tachada", async () => {
+    const item141 = `<strike>${ITEM_141}</strike></p><p>I &ndash; serviço de educação desportiva e paradesportiva;`;
+    const { report } = await check({ [LAW_URL]: () => new Response(lawPage({ item141 })) });
+    expect(report.changes).toHaveLength(1);
+    expect(report.changes[0]!.lines.join("\n")).toContain("- I – serviço de educação desportiva e paradesportiva;");
+  });
+
+  it("trecho que some da página é falha de leitura, e não silêncio, sem esconder os outros", async () => {
+    const page = lawPage({ item141: "I - outro texto;" }).toString("latin1").replace(/name="anexo3">\s/, 'name="x">');
+    const { report } = await check({ [LAW_URL]: () => new Response(Buffer.from(page, "latin1")) });
+    expect(report.failures).toEqual([
+      expect.objectContaining({ kind: "format", url: EXCERPTS[0]!.url, message: "o trecho não foi encontrado na página" }),
+    ]);
+    expect(report.complete).toBe(false);
+    expect(report.changes.map(({ id }) => id)).toEqual(["lei:lc-214-2025-art-141-i"]);
+
+    const maintenance = await check({ [LAW_URL]: "<html>Em manutenção</html>" });
+    expect(maintenance.report.changes).toEqual([]);
+    expect(maintenance.report.failures).toEqual([
+      expect.objectContaining({ kind: "format", message: "a página não traz o texto da lei" }),
+    ]);
+  });
+
+  it("norma nova no Senado ligada à CR109 avisa com nome e data, uma vez só", async () => {
+    const reply = { [NORMS_URL]: normsPage([OLD_NORM, NEW_NORM]) };
+    const { report, otherNorms } = await check(reply);
+    expect(report.changes.map(({ title }) => title)).toEqual([
+      "LC 214/2025: Lei Complementar nº 999 de 28/12/2026 atinge dispositivo ligado à CR109",
+    ]);
+    expect(report.changes[0]!.lines).toEqual(
+      expect.arrayContaining([
+        "- **Data:** 28/12/2026",
+        "- **Dispositivo:** Anexo 3: Alteração",
+        "- **Dispositivo:** Art. 130: Alteração",
+      ]),
+    );
+    expect(otherNorms).toEqual([]);
+
+    const github = fakeGithub();
+    sync(github, report);
+    sync(github, (await check(reply)).report);
+    expect(github.takeWrites()).toEqual(["create"]);
+  });
+
+  it("decisão que só aparece na lista de dispositivos também avisa", async () => {
+    const ruling = {
+      ...NEW_NORM,
+      name: "Acórdão da Ação Direta de Inconstitucionalidade nº 9.999 de 03/08/2026",
+      onlyInDevices: true,
+    };
+    const { report } = await check({ [NORMS_URL]: normsPage([OLD_NORM, ruling]) });
+    expect(report.changes[0]!.title).toContain("Acórdão da Ação Direta");
+    expect(report.changes[0]!.lines).toContain("- **Data:** 03/08/2026");
+  });
+
+  it("alteração fora da CR109 fica só no resumo", async () => {
+    const other = { ...NEW_NORM, devices: ["Art. 14 ", "Art. 1301 ", "Anexo 1 ", "Anexo 20 "] };
+    const correlated = { ...NEW_NORM, code: "45000002", name: "Decreto nº 9 de 28/12/2026", devices: [], kind: "Declaração de Legislação Correlata" };
+    const result = await check({ [NORMS_URL]: normsPage([OLD_NORM, other, correlated]) });
+    expect(result.report).toMatchObject({ complete: true, changes: [] });
+    expect(result.otherNorms).toEqual([other.name, correlated.name]);
+    expect(formatSummary(result as never)).toContain(`sem relação com a CR109\n\n- ${other.name}\n`);
+    const github = fakeGithub();
+    sync(github, result.report);
+    expect(github.takeWrites()).toEqual([]);
+  });
+
+  it("alteração sem dispositivo informado e dispositivo novo em norma conhecida também avisam", async () => {
+    const unknown = await check({ [NORMS_URL]: normsPage([OLD_NORM, { ...NEW_NORM, devices: [] }]) });
+    expect(unknown.report.changes[0]!.lines).toContain("- **Dispositivo:** dispositivos não informados pelo Senado");
+    const extended = { ...OLD_NORM, devices: [...OLD_NORM.devices, "Anexo 11 "] };
+    const known = await check({ [NORMS_URL]: normsPage([extended]) });
+    expect(known.report.changes.map(({ id }) => id)).toEqual([`norma:${OLD_NORM.code}`]);
+  });
+
+  it.each([
+    ["Art. 129", true],
+    ["Art. 138, § 9, Inciso 2", true],
+    ["Art. 130-A", true],
+    ["Anexo 11", true],
+    ["Título 4, Capítulo 3", true],
+    ["Art. 13", false],
+    ["Art. 1299", false],
+    ["Art. 140", false],
+    ["Anexo 1", false],
+    ["Anexo 089 Art. 4, § 1", false],
+  ])("dispositivo %s ligado à CR109: %s", (device, expected) => {
+    expect(isRelatedDevice(device)).toBe(expected);
+  });
+
+  it("ficha de outra lei, vazia ou sem norma já registrada é falha, e não ausência de alteração", async () => {
+    const replies: readonly [Reply, string][] = [
+      ["<html>erro</html>", "a resposta não é JSON"],
+      [normsPage([OLD_NORM], { tipo: "LCP", numero: "123" }), "a ficha não é a da LC 214/2025"],
+      [{}, "a ficha não é a da LC 214/2025"],
+      [normsPage([]), "a ficha não traz nenhuma norma posterior"],
+      [
+        normsPage([{ ...NEW_NORM, devices: ["Art. 1 "] }]),
+        `a lista veio sem uma norma já registrada: ${OLD_NORM.name}`,
+      ],
+    ];
+    for (const [reply, message] of replies) {
+      const { report } = await check({ [NORMS_URL]: reply });
+      expect(report.failures).toEqual([expect.objectContaining({ kind: "format", message })]);
+      expect(report).toMatchObject({ complete: false, changes: [] });
+    }
+  });
+
+  it("avisa quando o texto que declara o Anexo VIII preliminar muda ou sai", async () => {
+    const files = [file(`${PORTAL}rtc/conhecido.pdf`, "Conhecido")];
+    const table = "<table><tr><td><p>Anexo VIII v1.03.00</p></td></tr></table>";
+    const same = await check({ [folderUrl("rtc")]: page(files, `${ANNEX_HTML}${table}`) });
+    expect(same.report.changes).toEqual([]);
+
+    const github = fakeGithub();
+    const changed = await check({ [folderUrl("rtc")]: page(files, "<p>O Anexo VIII passa a valer.</p>") });
+    expect(changed.report.changes[0]).toMatchObject({ title: "Aviso de que o Anexo VIII é preliminar mudou de texto" });
+    expect(changed.report.changes[0]!.lines).toContain("- **Agora:** O Anexo VIII passa a valer.");
+    sync(github, changed.report);
+    const removed = await check({ [folderUrl("rtc")]: page(files, `<p>Outro texto.</p>${table}`) });
+    expect(removed.report.changes[0]).toMatchObject({ title: "Aviso de que o Anexo VIII é preliminar saiu da página" });
+    sync(github, removed.report);
+    expect(github.takeWrites()).toEqual(["create", "comment", "edit"]);
+
+    const empty = await check({ [folderUrl("rtc")]: page(files) });
+    expect(empty.report).toMatchObject({ complete: false, changes: [] });
+  });
+
+  it.each([
+    [LAW_URL, "https://exemplo.invalid/lcp214.htm"],
+    [LAW_URL, "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm"],
+    [LAW_URL, "https://www.gov.br/nfse/pt-br"],
+    [NORMS_URL, "https://legis.senado.leg.br/dadosabertos/legislacao/1"],
+    [NORMS_URL, "http://legis.senado.leg.br/dadosabertos/legislacao/40180341"],
+  ])("%s nunca abre o redirecionamento para %s", async (url, location) => {
+    const { report, requested } = await check({
+      [url]: () => new Response(null, { status: 302, headers: { location } }),
+    });
+    expect(requested).not.toContain(location);
+    expect(report.failures).toEqual([
+      expect.objectContaining({
+        kind: "blocked",
+        message: "redirecionamento para fora dos domínios oficiais",
+        detail: expect.stringContaining(location),
+      }),
+    ]);
+    expect(report.changes).toEqual([]);
+  });
+
+  it("timeout persistente no Planalto e no Senado abre só a issue de acesso, com a etapa", async () => {
+    const down = () => Promise.reject(Object.assign(new Error("tempo"), { name: "TimeoutError" }));
+    const probeFn = async () => ({ isReachable: false, detail: "DNS ok, 192.0.2.1; TCP: sem resposta em 10 s" });
+    const { report, requested } = await check({ [LAW_URL]: down, [NORMS_URL]: down }, BEFORE_RELEASE_4, {
+      rounds: 1,
+      probeFn,
+    });
+    expect(only("www.planalto.gov.br", requested)).toHaveLength(FETCH_LIMITS.maxAttempts);
+    expect(report.changes).toEqual([]);
+    expect(report.failures.map(({ url }) => url)).toEqual([LAW_URL, NORMS_URL]);
+
+    const github = fakeGithub();
+    sync(github, report);
+    expect(github.takeWrites()).toEqual(["create"]);
+    const [issue] = github.find(FAILURE_ISSUE_TITLE);
+    expect(issue?.body).toContain("tempo esgotado; DNS ok, 192.0.2.1; TCP: sem resposta em 10 s.");
+    expect(github.find(CHANGE_ISSUE_TITLE)).toEqual([]);
+
+    // Repetição não comenta, leitura parcial não fecha, leitura completa fecha.
+    sync(github, report);
+    sync(github, (await check({ [LAW_URL]: down })).report);
+    expect([issue?.open, issue?.comments]).toEqual([true, []]);
+    sync(github, (await check()).report);
+    expect(issue?.open).toBe(false);
+  });
+
+  it("página da lei acima do limite é interrompida e registrada", async () => {
+    const huge = () => new Response("x", { headers: { "content-length": String(MAX_LAW_BYTES + 1) } });
+    const { report } = await check({ [LAW_URL]: huge });
+    expect(report.failures).toEqual([
+      expect.objectContaining({ kind: "blocked", message: "arquivo acima do limite de 12 MB" }),
+    ]);
+  });
+
+  it("o que está registrado reproduz os seis hashes do pacote", () => {
+    const excerpts = readRegisteredExcerpts();
+    expect(excerpts.map(({ id, title, sha256, url }) => [id, title, sha256, url])).toEqual(
+      LEGAL_EXCERPTS.map(({ id, title, excerptSha256, sourceUrl }) => [id, title, excerptSha256, sourceUrl]),
+    );
+    expect(excerpts).toHaveLength(6);
+    const { excerpts: rows, norms } = readKnownLaw(excerpts);
+    for (const { id, sha256 } of excerpts) {
+      expect(hashRows(rows[id]), id).toBe(sha256);
+    }
+    expect(norms.some(({ related }: { related: string[] }) => related.length > 0)).toBe(true);
+    expect(() => parseRegisteredExcerpts('excerptSha256: "abc"')).toThrow(/fora do formato/);
+    expect(() => parseKnownLaw('{"norms":[]}', excerpts)).toThrow(/lista de normas/);
+    expect(() => parseKnownLaw(JSON.stringify({ norms, excerpts: {} }), excerpts)).toThrow(/sem as linhas/);
   });
 });
