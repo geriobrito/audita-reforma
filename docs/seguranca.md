@@ -19,7 +19,7 @@ Este documento resume o que o projeto protege, quais controles já estão ativos
   - CI em matriz Node 20 e 22 rodando `npm ci`, `npm audit --audit-level=moderate`, `build`, `typecheck`, `lint` e `test`.
   - CodeQL (SAST para JavaScript/TypeScript), Dependency Review (bloqueia PR com vulnerabilidade moderada ou pior), OpenSSF Scorecard (com publicação de resultados e SARIF) e Dependabot semanal limitado a atualizações `minor` e `patch`.
   - Todas as GitHub Actions fixadas por SHA completo do commit, com `permissions` mínimas, `persist-credentials: false`, `concurrency` e `timeout-minutes` em todos os jobs.
-- **Robôs das fontes oficiais** (`atualiza-tabelas.yml`, com `le-fontes-nfe.yml`, e `atualiza-fontes-nfse.yml`):
+- **Robôs das fontes oficiais** (`atualiza-tabelas.yml` e `atualiza-fontes-nfse.yml`, com a leitura comum em `le-fontes.yml`):
   - Tratam página e arquivo baixados como entrada hostil: só abrem endereços oficiais em lista fixa, inclusive nos redirecionamentos, com limite de tamanho e de tempo.
   - Leem com permissão somente de leitura. No robô da NF-e, a importação e os testes também rodam sem permissão de escrita, e só arquivos de uma lista fixa chegam ao job que abre o pull request.
   - Escrevem em issue ou pull request só a partir da `main`, com o `GITHUB_TOKEN` da execução, sem PAT nem segredo adicional. Nada entra na `main` sem revisão e merge do mantenedor.
