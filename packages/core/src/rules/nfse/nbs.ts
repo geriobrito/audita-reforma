@@ -61,12 +61,11 @@ export function evaluateNbs(
   const nbs = formatNbs(nbsCode);
   // O nome oficial termina com o artigo ou o anexo, que a mensagem já cita com link.
   const label = `cClassTrib "${code}" (${classTrib.name.replace(/ \([^()]*\)$/, "")})`;
-  const citation = listNbsArticles(list).join("; ");
   if (list.coverage === "partial") {
     const notice = createNfseNotice({
       id: "partialNbsList",
       group: "cNBS",
-      reason: `A NBS ${nbs} da nota não está entre as que a lei traz para o ${label}, mas a lei não informa a NBS ${describeItemsWithoutNbs(list)}. Por isso, não dá para afirmar se os dois códigos combinam (${citation})`,
+      reason: `A NBS ${nbs} da nota não está entre as que a lei traz para o ${label}, mas a lei não informa a NBS ${describeItemsWithoutNbs(list)}. Por isso, não dá para afirmar se os dois códigos combinam (${listNbsArticles(list).join("; ")})`,
       action: NFSE_NOTICE_ACTIONS.partialNbsList(code),
     });
     return { findings: [], notices: [notice] };
@@ -79,7 +78,7 @@ export function evaluateNbs(
   const finding = createFinding(id, {
     itemNumber: null,
     field: "cNBS",
-    message: `A NBS ${nbs} da nota ${mismatch} pela lei para o ${label}. Os dois códigos não combinam, e a nota não mostra qual deles está errado (${citation}).`,
+    message: `A NBS ${nbs} da nota ${mismatch} pela lei para o ${label}. Os dois códigos não combinam, e a nota não mostra qual deles está errado.`,
     expected,
     found: `NBS ${nbs}`,
     legalBasis: buildCr109LegalBasis(layout, list),

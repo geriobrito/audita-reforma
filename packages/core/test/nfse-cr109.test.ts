@@ -40,7 +40,7 @@ describe("CR109 — NBS que não combina com o cClassTrib", () => {
       itemNumber: null,
       field: "cNBS",
       message:
-        'A NBS 1.1401.16.00 da nota não está entre as previstas pela lei para o cClassTrib "200029" (Fornecimento dos serviços de saúde humana). Os dois códigos não combinam, e a nota não mostra qual deles está errado (LC 214/2025, art. 130; LC 214/2025, Anexo III).',
+        'A NBS 1.1401.16.00 da nota não está entre as previstas pela lei para o cClassTrib "200029" (Fornecimento dos serviços de saúde humana). Os dois códigos não combinam, e a nota não mostra qual deles está errado.',
       expected: "NBS relacionada no Anexo III da LC 214/2025",
       found: "NBS 1.1401.16.00",
       action:
@@ -61,7 +61,7 @@ describe("CR109 — NBS que não combina com o cClassTrib", () => {
       severity: "warning",
       field: "cNBS",
       message:
-        'A NBS 1.2205.13.00 da nota não é a 1.2205.12.00, exigida pela lei para o cClassTrib "200041" (Fornecimento de serviço de educação desportiva). Os dois códigos não combinam, e a nota não mostra qual deles está errado (LC 214/2025, art. 141, I).',
+        'A NBS 1.2205.13.00 da nota não é a 1.2205.12.00, exigida pela lei para o cClassTrib "200041" (Fornecimento de serviço de educação desportiva). Os dois códigos não combinam, e a nota não mostra qual deles está errado.',
       expected: "NBS 1.2205.12.00",
       found: "NBS 1.2205.13.00",
     });
@@ -71,8 +71,10 @@ describe("CR109 — NBS que não combina com o cClassTrib", () => {
 
   it("a base legal abre o artigo e o anexo", () => {
     const urls = (options: NfseOptions) =>
-      nbsFindings(options).flatMap(({ message }) =>
-        splitLegalCitations(message).flatMap(({ link }) => (link ? [link.url] : [])),
+      nbsFindings(options).flatMap(({ legalBasis }) =>
+        legalBasis.articles
+          .flatMap(splitLegalCitations)
+          .flatMap(({ link }) => (link ? [link.url] : [])),
       );
     const law = "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm";
     expect(urls(WRONG_HEALTH)).toEqual([`${law}#art130`, `${law}#anexo3`]);
