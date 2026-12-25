@@ -14,6 +14,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **Alíquota de janeiro e fevereiro de 2027:** o aviso agora diz que o comunicado orienta destacar 10,4% de CBS e 0,1% de IBS. A ferramenta continua sem comparar a alíquota nesses dois meses, porque ainda falta o ato da Receita Federal e do CGIBS.
 - **Importação e combustíveis com tributação monofásica:** o aviso da falta do grupo, nesses dois meses, cita a discussão no STF e também o comunicado, que diz que o cronograma está mantido.
 - **Continua aviso, não erro:** comunicado orienta, mas não cria obrigação. A situação das notas não muda.
+- **Fontes da NF-e acompanhadas em dias úteis:** um robô confere de segunda a sexta as tabelas, as notas técnicas, os avisos e o cronograma oficiais, e avisa o projeto quando algo muda. Antes, a conferência era semanal e só das tabelas. Nenhuma regra muda sozinha: cada atualização é revisada antes.
 
 ### Alterado
 
@@ -21,6 +22,8 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **CR001 e CR007**: mudam o texto e o "O que fazer" dos avisos de importação e de tributação monofásica sem o grupo e do aviso de alíquota não conferida, nas notas de 01/01 a 28/02/2027. No aviso de item sem CFOP válido, muda só o texto.
 - **`@audita-reforma/core`**: `splitLegalCitations()` liga o "Comunicado Conjunto RFB/CGIBS de 23/12/2026" à página do Ministério da Fazenda.
 - **Documentação**: comunicado registrado em `docs/fontes-simples.md` e `docs/fontes-nfse.md`, e citado nos READMEs e na página de perguntas frequentes.
+- **Robô da NF-e**: roda em dias úteis e acompanha também notas técnicas, informes, atos, avisos do Portal e o cronograma da Receita Federal. As mudanças ficam em issues únicas, com a falha de acesso em issue separada. Se a rede de uma máquina do GitHub não conectar aos sites oficiais, a leitura recomeça em outra, até três vezes, e a execução só fica verde com todas as fontes lidas. Detalhes no README de `packages/dados`.
+- **Permissões do robô da NF-e**: a importação e os testes rodam sem permissão de escrita, e o pull request é aberto por um job separado.
 
 ### Corrigido
 

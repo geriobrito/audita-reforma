@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MAX_DOCUMENT_BYTES, runCheck } from "../scripts/nfse/check.mjs";
-import { FETCH_LIMITS } from "../scripts/nfse/fetcher.mjs";
 import {
   CHANGE_ISSUE_TITLE,
   FAILURE_ISSUE_TITLE,
@@ -13,7 +12,9 @@ import { REGISTRY_PATH, readKnown } from "../scripts/nfse/known.mjs";
 import { hashNoticeText } from "../scripts/nfse/portal.mjs";
 import { parseRegistry } from "../scripts/nfse/registry.mjs";
 import { formatSummary } from "../scripts/nfse/report.mjs";
+import { FETCH_LIMITS } from "../scripts/robot/fetcher.mjs";
 import { FOLDER_PAGES, NOTICES_PAGE, SCHEDULE_PAGE, isAllowedUrl, toApiUrl } from "../scripts/nfse/sources.mjs";
+import { fakeGithub } from "./fake-github.js";
 
 const PORTAL = "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/";
 const NT_URL = `${PORTAL}rtc/nt-009-v1-02.pdf`;
@@ -165,59 +166,6 @@ const withNewFile = (content: Reply = "PK sintético"): Record<string, Reply> =>
   [`${NEW_XSD_URL}/@@download/file`]: content,
 });
 const networkError = () => Promise.reject(new TypeError("fetch failed", { cause: { code: "ECONNRESET" } }));
-
-interface Issue {
-  readonly number: number;
-  readonly title: string;
-  body: string;
-  readonly author: { readonly login: string };
-  open: boolean;
-  readonly comments: string[];
-}
-
-/** GitHub simulado: guarda as issues em memória e registra cada escrita. */
-function fakeGithub(initial: readonly Partial<Issue>[] = []) {
-  const issues: Issue[] = initial.map((issue, index) => ({
-    number: index + 1,
-    title: "",
-    body: "",
-    author: { login: "app/github-actions" },
-    open: true,
-    comments: [],
-    ...issue,
-  }));
-  const writes: string[] = [];
-  const gh = (args: readonly string[], input = "") => {
-    const [, action, target] = args;
-    if (action === "list") {
-      return JSON.stringify(issues.filter((issue) => issue.open));
-    }
-    writes.push(String(action));
-    if (action === "create") {
-      issues.push({
-        number: issues.length + 1,
-        title: args[args.indexOf("--title") + 1] ?? "",
-        body: input,
-        author: { login: "app/github-actions" },
-        open: true,
-        comments: [],
-      });
-      return "";
-    }
-    const issue = issues.find(({ number }) => String(number) === target)!;
-    if (action === "edit") {
-      issue.body = input;
-    } else if (action === "comment") {
-      issue.comments.push(input);
-    } else if (action === "close") {
-      issue.open = false;
-    }
-    return "";
-  };
-  const find = (title: string) => issues.filter((issue) => issue.title === title);
-  const takeWrites = () => writes.splice(0);
-  return { gh, find, takeWrites };
-}
 
 /** Passa pelo mesmo caminho do workflow: JSON na saída do job, lido pelo job de aviso. */
 const sync = (github: ReturnType<typeof fakeGithub>, report: Report) =>
@@ -428,6 +376,64 @@ describe("robô da NFS-e: Release 4", () => {
 
     sync(github, (await check(both)).report);
     expect(issue?.comments).toHaveLength(1);
+  });
+});
+
+describe("robô da NFS-e: textos e pedidos completos", () => {
+  // Retrato do comportamento: mexer no motor comum não pode mudar issue, resumo nem pedido.
+  it("mantém o texto das issues, do comentário e do resumo", async () => {
+    const github = fakeGithub();
+    sync(github, (await check(withNewFile())).report);
+    const external = '<a href="https://exemplo.invalid/leiaute.pdf">Leiaute</a>';
+    const second = await check(
+      {
+        ...withNewFile(),
+        [NT_DOWNLOAD]: "%PDF-1.7 outro conteúdo",
+        [ACT_URL]: networkError,
+        [SCHEDULE_URL]: schedule(release4("30/12/2026")),
+        [folderUrl("rtc")]: page([file(`${PORTAL}rtc/conhecido.pdf`, "Conhecido")], external),
+        [folderUrl("producao-restrita")]: page([]),
+        [NOTICES_URL]: page([
+          news(NOTICE_URL, "Releases em produção"),
+          news("https://www.gov.br/nfse/pt-br/noticias/visita", "Comitê visita Belo Horizonte"),
+        ]),
+      },
+      AFTER_RELEASE_4,
+    );
+    sync(github, second.report);
+    const [change] = github.find(CHANGE_ISSUE_TITLE);
+    const [failure] = github.find(FAILURE_ISSUE_TITLE);
+    const text = [
+      "=== Issue de mudança ===",
+      change?.body,
+      "=== Comentário ===",
+      ...(change?.comments ?? []),
+      "=== Issue de acesso ===",
+      failure?.body,
+      "=== Resumo ===",
+      formatSummary(second as never),
+    ].join("\n");
+    await expect(text).toMatchFileSnapshot("./snapshots/robo-nfse.txt");
+  });
+
+  it("mantém os cabeçalhos do pedido e nunca segue redirecionamento sozinho", async () => {
+    const replies = portal();
+    const sent: RequestInit[] = [];
+    await run({
+      registry: REGISTRY,
+      known: KNOWN,
+      nowFn: () => BEFORE_RELEASE_4,
+      sleepFn: async () => {},
+      fetchFn: async (url: string, init: RequestInit) => {
+        sent.push(init);
+        const reply = replies[url];
+        return new Response(typeof reply === "string" ? reply : JSON.stringify(reply));
+      },
+    });
+    const accepted = sent.map(({ headers }) => (headers as Record<string, string>).Accept);
+    expect(new Set(accepted)).toEqual(new Set(["application/json", "*/*"]));
+    expect(sent.every(({ headers }) => Object.keys(headers ?? {}).join() === "Accept,User-Agent")).toBe(true);
+    expect(sent.every(({ redirect }) => redirect === "manual")).toBe(true);
   });
 });
 

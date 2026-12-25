@@ -65,7 +65,7 @@ Alguns valores não vêm de planilha, e sim do texto de um ato. Eles são transc
 
 `findCbsReference(data)` devolve os valores do exercício da data informada. A alíquota de referência ainda não é a que vai na nota: em 2027 e 2028, a LC 214/2025, art. 347, manda reduzi-la em 0,1 ponto percentual.
 
-A automação semanal não acompanha esses atos.
+Os robôs não acompanham esses atos.
 
 ## Listas de NBS da LC 214/2025
 
@@ -86,7 +86,7 @@ A lei liga alguns `cClassTrib` de redução a códigos da NBS. `src/nbs-lists.ts
 - **Funções:** `findNbsList(cClassTrib, data)` devolve a lista vigente, e `isNbsInList(lista, nbs)` recebe a NBS com os nove dígitos do XML. Código da lei com menos dígitos, como `1.2302`, vale para todos os que começam por ele.
 - **Proveniência:** `getManifest().legalExcerpts` traz, para cada lista, o endereço com a âncora do trecho, a data da coleta, o `datasetSha256` e o `excerptSha256`. Este último é o hash do texto do trecho, e não o da página, que muda a cada acesso. A forma de calcular está em `LegalExcerptEntry`, em `src/types.ts`.
 
-A automação semanal também não acompanha a lei.
+Os robôs também não acompanham a lei.
 
 ## Semântica de vigência (`ValidityPeriod` e `isValidAtDate`)
 
@@ -132,9 +132,13 @@ def canonical_sha256(records):
 
 Os scripts em `packages/dados/scripts/` não usam nenhuma dependência npm externa (implementam leitura OOXML/ZIP em Node.js puro com limites contra *zip bomb*, *zip slip* e XXE).
 
-- **Verificar se houve mudança nas URLs oficiais ou versão nova na listagem do Portal** (somente leitura):
+- **Conferir se mudou algo nas fontes oficiais da NF-e**, como o robô faz, sem gravar nada:
   ```bash
   npm run check:dados
+  ```
+- **Registrar como revisado o que está hoje nas páginas da NF-e** (regrava `scripts/nfe/known.json`; revise o diff):
+  ```bash
+  npm run sync:nfe --workspace=@audita-reforma/dados
   ```
 - **Reimportar direto do Portal Nacional da NF-e** (a partir da raiz do monorepo):
   ```bash
@@ -151,21 +155,53 @@ Os scripts em `packages/dados/scripts/` não usam nenhuma dependência npm exter
 
 > **Nota sobre TLS e CA pinado**: o certificado atual do Portal Nacional da NF-e (`www.nfe.fazenda.gov.br`) usa a cadeia Let's Encrypt Generation Y (`YR2` → `ISRG Root YR`) sem enviar o cross-sign para `ISRG Root X1`. Para verificação TLS estrita e determinística em qualquer ambiente (inclusive runners `ubuntu-latest`), versionamos os certificados raiz públicos oficiais da ISRG em [`certs/isrg-roots.pem`](./certs/isrg-roots.pem) (proveniência e fingerprints SHA-256 documentados em [`certs/README.md`](./certs/README.md) e verificados em `npm test`). O workflow define `NODE_EXTRA_CA_CERTS=packages/dados/certs/isrg-roots.pem` e o downloader (`scripts/download.mjs`) aplica retry com backoff exponencial (3 tentativas) e fallback para `curl --cacert packages/dados/certs/isrg-roots.pem` sem shell — sempre com TLS estrito ativado.
 
-## Automação semanal e limites
+## Automação: robôs das fontes oficiais
 
-O workflow `.github/workflows/atualiza-tabelas.yml` roda toda segunda-feira às **08:00 (horário de Cuiabá / 12:00 UTC)** e também aceita disparo manual (`workflow_dispatch`):
+Dois robôs acompanham as fontes oficiais. Nenhum deles muda regra, tabela ou documento sozinho: eles avisam por issue ou propõem um pull request, e o mantenedor revisa e faz o merge. Os dois usam só o `GITHUB_TOKEN` da própria execução, sem PAT nem segredo adicional.
 
-- **Sem mudança**: o job `check` roda apenas com `permissions: contents: read`, compara o `sourceSha256` das URLs fixas com o manifesto versionado e encerra verde e silencioso (sem PR e sem issue).
-- **Com mudança**: o job `propose-update` executa o importador oficial, valida `build`, `typecheck`, `lint` e `test`, atualiza a branch `bot/atualiza-tabelas` com `--force-with-lease` e abre (ou atualiza) um único PR contendo hashes antigo/novo e resumo legível de códigos incluídos, removidos e alterados. Nada entra na `main` automaticamente.
-- **Checks no PR do robô**: como o PR é aberto com o `GITHUB_TOKEN` padrão (sem PAT nem segredo adicional), o GitHub não dispara CI e CodeQL automaticamente por proteção anti-recursão. O mantenedor deve **fechar e reabrir o PR** para acionar os checks obrigatórios do ruleset antes de revisar e mergear.
-- **Em caso de falha** (fonte indisponível, erro de hash/parse ou falha nos testes): nenhum PR parcial é aberto e o job `report-failure` abre ou atualiza uma única issue de alerta (`[bot] Falha ao verificar tabelas oficiais IBS/CBS`) com o link dos logs, sem spam.
-- **Versão nova em endereço novo**: o Portal publica cada versão em outro endereço e passa a anterior para "Vigência expirada". O job `check-listing` lê a página Documentos > Diversos e, quando um arquivo do catálogo sai de "Vigentes" ou surge uma tabela de alíquotas de IBS/CBS desconhecida, o job `report-new-version` abre ou atualiza uma única issue (`[bot] Versão nova de tabela oficial IBS/CBS no Portal da NF-e`) com o endereço, o tamanho e o SHA-256 de cada arquivo novo. O conteúdo não é aberto nem gravado.
-- **Só o domínio oficial**: o robô baixa apenas de `https://www.nfe.fazenda.gov.br/`, recusa redirecionamento para outro endereço e interrompe o download que passa do limite (10 MB por arquivo, 2 MB na listagem). Link de "Vigentes" que cita IBS ou CBS e sai desse domínio vira aviso na issue e no PR do robô, e nunca é baixado.
-- **Limite**: o robô só avisa da versão nova. A conferência e a atualização de `packages/dados/scripts/sources.mjs` (seguida de `npm run sync:dados`) continuam humanas.
+### Fontes da NF-e
+
+O workflow [`atualiza-tabelas.yml`](../../.github/workflows/atualiza-tabelas.yml) roda de segunda a sexta às **09:17 UTC (05:17 em Cuiabá)** e aceita disparo manual (`workflow_dispatch`). O GitHub pode atrasar o início. A leitura das páginas fica em [`le-fontes-nfe.yml`](../../.github/workflows/le-fontes-nfe.yml), chamado por ele.
+
+| Página oficial | O que o robô compara |
+| --- | --- |
+| Portal da NF-e, Documentos > Diversos | Arquivos novos, trocados no mesmo endereço, renomeados ou retirados de "Vigentes" |
+| Portal da NF-e, Notas Técnicas e Informes Técnicos | Documento novo, versão nova e documento que saiu de "vigentes" |
+| Portal da NF-e, Atos RFB/CGIBS e Atos Técnicos Conjuntos | Ato novo ou alterado |
+| Portal da NF-e, Avisos | Os 20 avisos mais recentes, por onde o Portal anuncia mudança de data |
+| Receita Federal, cronograma dos documentos fiscais eletrônicos | Cada linha do cronograma |
+
+- **Tabelas:** a issue traz nome do arquivo, versão quando houver, endereço oficial, tamanho, SHA-256 e o que mudou. Nas planilhas que este pacote importa, isso inclui os códigos incluídos, retirados e alterados. Nas outras, só as abas e o número de linhas.
+- **Só o que é da reforma vira issue:** título com IBS, CBS, Imposto Seletivo, `cClassTrib`, crédito presumido, Simples Nacional, split payment ou compra governamental, entre outros termos. Nos Avisos, também conta mudança de data, prazo ou cronograma. O resto aparece só no resumo da execução.
+- **Quatro issues, no máximo:** tabela nova ou alterada; nota técnica, aviso ou cronograma novo; falha de acesso; e falha ao propor a atualização. Cada mudança tem impressão digital gravada no texto da issue, e só conteúdo inédito gera comentário.
+- **Quem fecha:** a issue de falha de acesso é fechada pelo robô, e só quando uma execução completa lê todas as fontes. As outras três, só pelo mantenedor.
+- **Tabela trocada no mesmo endereço:** o robô importa a planilha, roda build, typecheck, lint e testes e propõe um pull request na branch `bot/atualiza-tabelas`. Falha em qualquer etapa vira issue, sem pull request parcial.
+- **Versão nova em outro endereço:** não gera pull request. A issue traz a comparação e o trecho pronto para `scripts/sources.mjs`.
+- **De onde lê:** só de `https://www.nfe.fazenda.gov.br/portal/` e das páginas da reforma do consumo em `https://www.gov.br/receitafederal/`, também nos redirecionamentos. Link da reforma que sai desses endereços aparece no aviso e nunca é aberto.
+- **Até três leituras, cada uma em outra máquina:** às vezes a rede de uma máquina do GitHub não conecta aos sites do governo, e insistir nela não adianta. Se faltar alguma fonte, a leitura recomeça do zero em outra máquina; a terceira espera 5 minutos. Vale a leitura com menos falhas, sem somar uma com a outra.
+- **Execução verde quer dizer que todas as fontes foram lidas.** Se faltar alguma, a execução fica vermelha e a issue de falha de acesso lista o que não foi conferido.
+- **Diagnóstico:** na falha de acesso, o robô informa em que etapa a conexão parou: DNS, TCP, TLS ou resposta do site. Em redirecionamento recusado, informa o destino, que nunca é aberto. Se o domínio nem conecta, as outras fontes dele são marcadas como não lidas, sem nova espera.
+- **Se o GitHub não conseguir acesso por vários dias:** rode `npm run check:dados` no seu computador. É a mesma conferência, direto nas fontes oficiais. Não use espelho nem proxy de terceiros.
+- **Limites de cada leitura:** até 5 tentativas de 15 segundos por arquivo, com no máximo 75 segundos por arquivo e 4 minutos por domínio. O teto é de 20 MB por documento, 10 MB por planilha, 2 MB por página e 15 arquivos novos por execução.
+- **Permissões:** os jobs que baixam, importam e testam só leem o repositório. Os que escrevem não instalam dependências nem abrem planilha, rodam só na `main` e recebem o resultado por artefato.
+- **Fora do alcance:** o robô não lê o conteúdo dos PDFs nem acompanha atos do Diário Oficial que o Portal e a Receita não publiquem nessas páginas.
+
+**Como tratar um aviso**
+
+1. Leia o documento no endereço oficial e decida se alguma regra ou tabela precisa mudar.
+2. Em versão nova de tabela, atualize `scripts/sources.mjs` com o trecho da issue e rode `npm run sync:dados`.
+3. Rode `npm run sync:nfe --workspace=@audita-reforma/dados`. O comando regrava `scripts/nfe/known.json` com tudo o que está nas páginas naquele momento: revise cada linha do diff, porque o que entra na lista deixa de gerar aviso.
+4. Faça o merge e feche a issue. Se ela for fechada sem o passo 3, o robô avisa de novo na execução seguinte.
+
+**No pull request do robô**
+
+- O GitHub não dispara CI e CodeQL em pull request aberto com o `GITHUB_TOKEN`. **Feche e reabra o pull request** para rodar os checks antes de revisar.
+- Pull request fechado sem merge é uma recusa: o robô não propõe de novo o mesmo conteúdo. A issue da tabela continua aberta.
+- O robô não sobrescreve commit de outra pessoa na branch dele. Nesse caso, ele avisa por issue.
 
 ### Fontes da NFS-e nacional
 
-O workflow `.github/workflows/atualiza-fontes-nfse.yml` roda no mesmo horário, sem depender do robô da NF-e. Ele só avisa: nenhuma regra, tabela ou documento é alterado.
+O workflow `.github/workflows/atualiza-fontes-nfse.yml` roda toda segunda-feira às 12:00 UTC (08:00 em Cuiabá), sem depender do robô da NF-e. Ele só avisa: nenhuma regra, tabela ou documento é alterado.
 
 - **O que confere:** tamanho e SHA-256 dos documentos registrados em `docs/fontes-nfse.md`, texto dos comunicados citados lá, cronograma das releases da NT 009, arquivos novos nas pastas técnicas e notícias novas do portal. Os arquivos não são abertos.
 - **De onde lê:** só de `https://www.gov.br/nfse/` e `https://www.cgibs.gov.br/upload/arquivos/`, também nos redirecionamentos. As páginas são lidas pela API pública do portal (`/nfse/++api++/`), em JSON. Outro link é ignorado e listado no resumo da execução.

@@ -1,0 +1,130 @@
+=== Issue de mudança ===
+As fontes oficiais da NFS-e nacional estão diferentes do registrado em `docs/fontes-nfse.md`. **Nenhuma regra foi alterada.**
+
+Parte das fontes não pôde ser lida nesta execução. Veja a issue de falha de acesso.
+
+### Mudanças
+
+<!-- robo-nfse:item 99f63f6957266be3 -->
+#### NT 009, Release 4, produção: adiada de 24/12/2026 para 30/12/2026
+
+- **Endereço:** https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009
+- **Data de produção:** 30/12/2026 (prevista)
+- **Simples Nacional e MEI:** continuam como "não conferido" até a revisão do leiaute e das regras publicados.
+<!-- robo-nfse:fim -->
+
+<!-- robo-nfse:item 75be2db0c45ae161 -->
+#### NT 009, Release 4, produção restrita: prazo de 24/12/2026 venceu sem confirmação na página
+
+- **Endereço:** https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009
+- **Data de produção restrita:** 24/12/2026 (vencida)
+- **Atenção:** a data já passou e a página não diz que foi implantada.
+<!-- robo-nfse:fim -->
+
+<!-- robo-nfse:item 7e7686d3f3f6125e -->
+#### NT 009 v1.02: arquivo diferente no mesmo endereço
+
+- **Endereço:** https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-v1-02.pdf
+- **Versão registrada:** NT 009 v1.02 (publicação: 02/12/2026)
+- **Atualizado no portal em:** não informado
+- **Data de produção:** não informada na página do arquivo; veja o cronograma abaixo
+- **Registrado:** 33 bytes, SHA-256 `d51ed748d87101c053bb1c8f27900517eac984729959f20645d2d1520cabc713`
+- **Agora:** 24 bytes, SHA-256 `6e126d31f62a122ca1683e5821c5333b9ae285a0e43b5d8e396f11bc83c08397`
+<!-- robo-nfse:fim -->
+
+<!-- robo-nfse:item f7086c6da2d3fe6c -->
+#### Arquivo novo: Esquemas XSD v1.03
+
+- **Endereço:** https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.03-20261224.zip
+- **Página:** Documentação atual
+- **Versão pelo nome do arquivo:** 1.03
+- **Atualizado no portal em:** 24/12/2026
+- **Data de produção:** não informada na página do arquivo; veja o cronograma abaixo
+- **Conteúdo:** 13 bytes, SHA-256 `cba36bbec745a263680ac10b2124294fbc7f3465b8846ec300d3359201e46167`
+<!-- robo-nfse:fim -->
+
+### Cronograma da NT 009 na página oficial
+
+| Release | Produção restrita | Produção |
+|---|---|---|
+| Release 3 | 07/12/2026, implantada | 08/12/2026, implantada |
+| Release 4 | 24/12/2026, prevista | 30/12/2026, prevista |
+
+Fonte: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009
+
+### O que fazer
+
+1. Abra o endereço oficial e confira a versão e o SHA-256.
+2. Atualize `docs/fontes-nfse.md` e rode `npm run sync:nfse --workspace=@audita-reforma/dados`. Revise no diff cada item incluído.
+3. Avalie as regras em outro pull request. O robô não altera nenhuma.
+4. Depois do merge, feche esta issue. O robô não a fecha.
+
+<!-- robo-nfse:avisadas 75be2db0c45ae161:540533e78c461dce,7e7686d3f3f6125e:d27258b0805307d0,99f63f6957266be3:482a6bf10e13544e,f7086c6da2d3fe6c:efd137f94e21df9b -->
+
+=== Comentário ===
+Conteúdo novo nesta execução:
+
+- NT 009, Release 4, produção: adiada de 24/12/2026 para 30/12/2026
+- NT 009, Release 4, produção restrita: prazo de 24/12/2026 venceu sem confirmação na página
+- NT 009 v1.02: arquivo diferente no mesmo endereço
+
+Os detalhes estão no texto da issue. Execução: https://github.com/exemplo/exemplo/actions/runs/1
+
+=== Issue de acesso ===
+O robô não conseguiu conferir todas as fontes oficiais da NFS-e nacional. **Isto não é aviso de versão nova.**
+
+Última execução com falha: https://github.com/exemplo/exemplo/actions/runs/1
+
+### Falhas
+
+<!-- robo-nfse:item b5b768c465be352c -->
+#### Produção restrita: formato não reconhecido
+
+- Produção restrita: a página não traz nenhum arquivo. https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita
+<!-- robo-nfse:fim -->
+
+<!-- robo-nfse:item 29e81bb10a031e29 -->
+#### www.cgibs.gov.br: sem acesso
+
+- Ato Conjunto nº 7/2026: falha de conexão (ECONNRESET). https://www.cgibs.gov.br/upload/arquivos/202611/ato-7.pdf
+<!-- robo-nfse:fim -->
+
+### O que fazer
+
+1. **Sem acesso:** abra o endereço no navegador. Se o site estiver fora do ar, basta esperar a próxima execução.
+2. **Formato não reconhecido:** confira a página à mão, porque pode haver mudança ainda não avisada. Depois, ajuste `packages/dados/scripts/nfse/`.
+3. O robô fecha esta issue quando uma execução completa ler todas as fontes.
+
+<!-- robo-nfse:avisadas 29e81bb10a031e29:2a1368445435aee7,b5b768c465be352c:ffb22ecb386d4a8f -->
+
+=== Resumo ===
+## Fontes oficiais da NFS-e nacional
+
+Fontes consultadas: 10. Mudanças: 4. Falhas: 2.
+
+### Mudanças
+
+- NT 009, Release 4, produção: adiada de 24/12/2026 para 30/12/2026
+- NT 009, Release 4, produção restrita: prazo de 24/12/2026 venceu sem confirmação na página
+- NT 009 v1.02: arquivo diferente no mesmo endereço
+- Arquivo novo: Esquemas XSD v1.03
+
+### Falhas de acesso ou de leitura
+
+- Produção restrita: a página não traz nenhum arquivo. https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita
+- Ato Conjunto nº 7/2026: falha de conexão (ECONNRESET). https://www.cgibs.gov.br/upload/arquivos/202611/ato-7.pdf
+
+### Cronograma da NT 009
+
+| Release | Produção restrita | Produção |
+|---|---|---|
+| Release 3 | 07/12/2026, implantada | 08/12/2026, implantada |
+| Release 4 | 24/12/2026, prevista | 30/12/2026, prevista |
+
+### Notícias novas sem relação com o leiaute
+
+- Comitê visita Belo Horizonte: https://www.gov.br/nfse/pt-br/noticias/visita
+
+### Links fora dos domínios permitidos, ignorados e não abertos
+
+- `https://exemplo.invalid/leiaute.pdf`

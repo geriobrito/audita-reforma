@@ -1,19 +1,20 @@
 import { sha256Buffer } from "../parsers.mjs";
+import { FETCH_LIMITS, UnexpectedFormatError, readSources } from "../robot/fetcher.mjs";
+import { limitChanges } from "../robot/items.mjs";
+import { toBrasiliaDate } from "../robot/text.mjs";
 import {
   compareDocuments,
   compareNoticeTexts,
   compareReleases,
   describeNewFile,
   describeNewNotice,
-  limitChanges,
-  toBrasiliaDate,
 } from "./changes.mjs";
-import { FETCH_LIMITS, UnexpectedFormatError, readSources } from "./fetcher.mjs";
 import { hashNoticeText, isRelevantNotice, parseFolder, parseNotices, parseSchedule } from "./portal.mjs";
 import {
   FOLDER_PAGES,
   NOTICES_PAGE,
   SCHEDULE_PAGE,
+  isAllowedUrl,
   toApiUrl,
   toDownloadUrl,
   toPageUrl,
@@ -86,9 +87,9 @@ function buildSources(registry) {
   ];
 }
 
-function toFailure(source, { kind, message }) {
+function toFailure(source, { kind, message, detail }) {
   const host = new URL(source.url).host;
-  return { kind, host, source: source.title, url: source.page, message };
+  return { kind, host, source: source.title, url: source.page, message, detail };
 }
 
 /** Lê o conteúdo já obtido de cada página; a que falhou fica de fora. */
@@ -142,7 +143,7 @@ async function inspectNewFiles(files, options) {
  * (`failures`); `complete` só é verdadeiro quando nenhuma leitura falhou.
  */
 export async function runCheck({ registry, known, limits = FETCH_LIMITS, ...rest }) {
-  const options = { limits, ...rest };
+  const options = { limits, ...rest, isAllowedUrl };
   const nowFn = options.nowFn ?? Date.now;
   const sources = buildSources(registry);
   const results = await readSources(sources, options);
@@ -194,7 +195,7 @@ export async function runCheck({ registry, known, limits = FETCH_LIMITS, ...rest
 /** O que existe hoje no portal, para o mantenedor revisar e registrar. Exige todas as páginas lidas. */
 export async function takeSnapshot({ registry, ...options }) {
   const sources = buildPageSources(registry);
-  const results = await readSources(sources, options);
+  const results = await readSources(sources, { ...options, isAllowedUrl });
   const failed = sources.filter(({ id }) => !results.get(id).ok);
   if (failed.length > 0) {
     const reasons = failed.map((source) => `${source.title}: ${results.get(source.id).message}`);

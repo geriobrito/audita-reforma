@@ -144,11 +144,11 @@ export function formatUpdatePrBody({
   const lines = [
     "## O que este PR faz",
     "",
-    "Propõe a atualização automática das tabelas oficiais de IBS/CBS detectada pelo workflow agendado a partir das URLs fixas do catálogo (`packages/dados/scripts/sources.mjs`).",
+    "Propõe a atualização automática das tabelas oficiais de IBS/CBS detectada pelo robô da NF-e: o Portal trocou o arquivo em um endereço do catálogo (`packages/dados/scripts/sources.mjs`).",
     "",
     "> [!IMPORTANT]",
     "> **Ação obrigatória do mantenedor antes de revisar e mergear:**",
-    "> O job `propose-update` já executou `npm run build`, `npm run typecheck`, `npm run lint` e `npm test` antes de abrir/atualizar este PR. Porém, como PRs abertos com o `GITHUB_TOKEN` padrão não disparam CI e CodeQL automaticamente (proteção anti-recursão do GitHub), **feche e reabra este PR** para acionar os checks obrigatórios do ruleset antes do merge.",
+    "> O job `build-update` já executou `npm run build`, `npm run typecheck`, `npm run lint` e `npm test` antes de abrir/atualizar este PR. Porém, como PRs abertos com o `GITHUB_TOKEN` padrão não disparam CI e CodeQL automaticamente (proteção anti-recursão do GitHub), **feche e reabra este PR** para acionar os checks obrigatórios do ruleset antes do merge.",
     "",
     "### Tabelas e hashes alterados",
     "",
@@ -246,7 +246,7 @@ export function formatUpdatePrBody({
   lines.push(
     "## Checklist obrigatório",
     "",
-    "- [x] `npm run build`, `npm run typecheck`, `npm run lint` e `npm test` passaram no job `propose-update`.",
+    "- [x] `npm run build`, `npm run typecheck`, `npm run lint` e `npm test` passaram no job `build-update`.",
     "- [ ] Mantenedor fechou e reabriu este PR para disparar CI e CodeQL obrigatórios.",
     "- [x] Nenhum XML real de cliente foi adicionado (apenas fixtures sintéticas em `fixtures/`).",
     "- [x] Nenhum dado fiscal (alíquota, CST ou `cClassTrib`) foi inventado ou adicionado sem fonte oficial no manifesto de `packages/dados`.",

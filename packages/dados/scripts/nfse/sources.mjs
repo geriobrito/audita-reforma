@@ -1,3 +1,5 @@
+import { isInsideLocations } from "../robot/locations.mjs";
+
 /** Endereços oficiais acompanhados pelo robô da NFS-e nacional. */
 export const PORTAL_ORIGIN = "https://www.gov.br";
 
@@ -28,20 +30,8 @@ export const SCHEDULE_PAGE = {
 
 export const NOTICES_PAGE = { id: "noticias", title: "Notícias", path: "/nfse/pt-br/noticias" };
 
-/** O protocolo, o domínio, a porta e a pasta precisam ser os esperados. */
 export function isAllowedUrl(url) {
-  if (!URL.canParse(url)) {
-    return false;
-  }
-  const { origin, hostname, pathname, username, password } = new URL(url);
-  return ALLOWED_LOCATIONS.some(
-    ({ host, path }) =>
-      origin === `https://${host}` &&
-      hostname === host &&
-      pathname.startsWith(path) &&
-      username === "" &&
-      password === "",
-  );
+  return isInsideLocations(url, ALLOWED_LOCATIONS);
 }
 
 export function toPageUrl(path) {

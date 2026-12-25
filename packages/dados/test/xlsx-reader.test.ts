@@ -1,4 +1,3 @@
-import { deflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import {
   canonicalStringify as scriptCanonicalStringify,
@@ -8,53 +7,7 @@ import {
 } from "../scripts/parsers.mjs";
 import { assertSafeXml, readZipEntries } from "../scripts/xlsx-reader.mjs";
 import { canonicalStringify as runtimeCanonicalStringify } from "../src/index.js";
-
-function buildStoredOrDeflatedZip(entries: Array<{ name: string; content: Buffer; deflate?: boolean }>): Buffer {
-  const localParts: Buffer[] = [];
-  const centralParts: Buffer[] = [];
-  let offset = 0;
-
-  for (const entry of entries) {
-    const nameBuf = Buffer.from(entry.name, "utf8");
-    const method = entry.deflate ? 8 : 0;
-    const payload = entry.deflate ? deflateRawSync(entry.content) : entry.content;
-
-    const local = Buffer.alloc(30 + nameBuf.length);
-    local.writeUInt32LE(0x04034b50, 0);
-    local.writeUInt16LE(20, 4);
-    local.writeUInt16LE(method, 8);
-    local.writeUInt32LE(payload.length, 18);
-    local.writeUInt32LE(entry.content.length, 22);
-    local.writeUInt16LE(nameBuf.length, 26);
-    nameBuf.copy(local, 30);
-
-    localParts.push(local, payload);
-
-    const central = Buffer.alloc(46 + nameBuf.length);
-    central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(20, 4);
-    central.writeUInt16LE(20, 6);
-    central.writeUInt16LE(method, 10);
-    central.writeUInt32LE(payload.length, 20);
-    central.writeUInt32LE(entry.content.length, 24);
-    central.writeUInt16LE(nameBuf.length, 28);
-    central.writeUInt32LE(offset, 42);
-    nameBuf.copy(central, 46);
-
-    centralParts.push(central);
-    offset += local.length + payload.length;
-  }
-
-  const centralDir = Buffer.concat(centralParts);
-  const eocd = Buffer.alloc(22);
-  eocd.writeUInt32LE(0x06054b50, 0);
-  eocd.writeUInt16LE(entries.length, 8);
-  eocd.writeUInt16LE(entries.length, 10);
-  eocd.writeUInt32LE(centralDir.length, 12);
-  eocd.writeUInt32LE(offset, 16);
-
-  return Buffer.concat([...localParts, centralDir, eocd]);
-}
+import { buildStoredOrDeflatedZip } from "./xlsx-builder.js";
 
 describe("packages/dados/scripts — segurança OOXML e parsers exatos", () => {
   it("rejeita caminhos com travessia de diretório (zip slip)", () => {
