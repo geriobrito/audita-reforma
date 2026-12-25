@@ -8,7 +8,12 @@ import {
   groupByCause,
   isOtherDocumentError,
 } from "@audita-reforma/core";
-import type { BatchInvoiceReport, OccurrenceScope, TaxName } from "@audita-reforma/core";
+import type {
+  AuditFinding,
+  BatchInvoiceReport,
+  OccurrenceScope,
+  TaxName,
+} from "@audita-reforma/core";
 import { CauseList } from "./CauseList";
 import { NoticeList } from "./FindingList";
 import { InvoiceStatusHeader } from "./InvoiceStatusHeader";
@@ -52,6 +57,8 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
   // O aviso ligado a uma causa aparece nela; os outros, no cartão do tributo ou na nota inteira.
   const { causes, otherNotices } = groupByCause(invoice);
   const documentNotices = otherNotices.filter((notice) => getNoticeScope(notice).isDocumentWide);
+  const hasFinding = (severity: AuditFinding["severity"], tax: TaxName) =>
+    findings.some((item) => item.severity === severity && reaches(getFindingScope(item), tax));
 
   return (
     <div className="detail-panel">
@@ -78,9 +85,8 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
             reportedDifferenceCents={
               summary.tax === "IBS" ? invoice.ibsDifferenceCents : invoice.cbsDifferenceCents
             }
-            hasFinding={findings.some((item) =>
-              reaches(getFindingScope(item), summary.tax),
-            )}
+            hasError={hasFinding("error", summary.tax)}
+            hasWarning={hasFinding("warning", summary.tax)}
             hasDocumentNotice={documentNotices.some((item) =>
               reaches(getNoticeScope(item), summary.tax),
             )}

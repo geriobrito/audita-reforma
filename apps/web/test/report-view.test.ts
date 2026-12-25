@@ -377,6 +377,41 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     }
   });
 
+  it("NBS que não combina com o cClassTrib: aviso, sem falar em divergência", async () => {
+    const [html = ""] = await renderDetails("nfse-cr109-saude-fora-do-anexo-iii");
+    expect(html).toContain("Avisos por causa");
+    expect(html).toContain("1 aviso em 1 causa.");
+    expect(html).toContain('<span class="severity-tag severity-tag--warning">aviso</span>');
+    expect(html).toContain('<span class="code-pill code-pill--warning">CR109</span>');
+    expect(html).toContain("A regra aceita");
+    expect(html).toContain("não mostra qual deles está errado");
+    expect(html).toContain('href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#anexo3"');
+    expect(html).not.toContain("Divergências por causa");
+    for (const tax of ["IBS", "CBS"] as const) {
+      expect(statusOf(html, tax)).toBe("Não conferido em parte");
+      expect(card(html, tax)).toContain("Há aviso que atinge");
+      expect(card(html, tax)).not.toContain("Há divergência");
+    }
+  });
+
+  it("divergência e aviso na mesma nota: conta cada um à parte", async () => {
+    const xml = fs
+      .readFileSync(path.join(FIXTURES_DIR, "nfse-cr109-saude-fora-do-anexo-iii.xml"), "utf8")
+      .replace("<vCBS>3.09</vCBS>", "<vCBS>7.72</vCBS>");
+    const file = { name: "a.xml", size: xml.length, text: () => Promise.resolve(xml) };
+    const report = await auditWebFiles([file], { yieldEvery: 0 });
+    const html = renderToStaticMarkup(
+      createElement(InvoiceDetailPanel, { invoice: report.invoices[0]!, occurrenceLimit: 10 }),
+    );
+    expect(html).toContain("1 divergência e 1 aviso de códigos que não combinam.");
+    expect(html).toContain("Divergências e avisos por causa");
+    expect(html).toContain("1 divergência e 1 aviso em 2 causas.");
+    expect(card(html, "CBS")).toContain("Há divergência que atinge a CBS");
+    expect(card(html, "IBS")).not.toContain("Há divergência");
+    const table = renderToStaticMarkup(createElement(InvoiceTable, { report }));
+    expect(table).toContain("1 divergência · 1 aviso");
+  });
+
   it("em todas as fixtures, cada achado e aviso aparece uma vez e nunca sob cartão verde", async () => {
     const names = fs
       .readdirSync(FIXTURES_DIR)

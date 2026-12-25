@@ -15,8 +15,10 @@ interface TaxCardProps {
   readonly notices: readonly AuditNotice[];
   /** Soma das diferenças acima da tolerância, já apontadas nos achados. */
   readonly reportedDifferenceCents: bigint;
-  /** Há achado que atinge este tributo; o detalhe fica na lista de causas. */
-  readonly hasFinding: boolean;
+  /** Há divergência que atinge este tributo; o detalhe fica na lista de causas. */
+  readonly hasError: boolean;
+  /** Há achado de aviso que atinge este tributo; o detalhe também fica na lista de causas. */
+  readonly hasWarning: boolean;
   /** Há aviso da nota inteira que atinge este tributo. */
   readonly hasDocumentNotice: boolean;
 }
@@ -130,7 +132,8 @@ export function TaxCard({
   hasItems,
   notices,
   reportedDifferenceCents,
-  hasFinding,
+  hasError,
+  hasWarning,
   hasDocumentNotice,
 }: TaxCardProps) {
   const { tax, status, itemCount } = summary;
@@ -159,9 +162,14 @@ export function TaxCard({
       {status === "conforme" && (
         <p className="tax-card__note">Nenhuma divergência {phrases.inTax}.</p>
       )}
-      {hasFinding && (
+      {hasError && (
         <p className="tax-card__note">
           Há divergência que atinge {phrases.theTax}: veja as causas acima.
+        </p>
+      )}
+      {hasWarning && (
+        <p className="tax-card__note">
+          Há aviso que atinge {phrases.theTax}: veja as causas acima.
         </p>
       )}
       {hasDocumentNotice && (

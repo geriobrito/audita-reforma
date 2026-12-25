@@ -42,6 +42,17 @@ function describePlace(
   return documentType === "NFS-e" ? "NFS-e" : wholeDocument;
 }
 
+/** Achados da nota, com os avisos à parte: eles não são divergência. */
+function describeFindingCounts({ findingsCount, warningsCount = 0 }: BatchInvoiceReport): string {
+  const errorsCount = findingsCount - warningsCount;
+  if (warningsCount === 0) {
+    return `Divergências (${errorsCount})`;
+  }
+  return errorsCount === 0
+    ? `Avisos (${warningsCount})`
+    : `Divergências (${errorsCount}) e avisos (${warningsCount})`;
+}
+
 /** Uma causa, com todos os campos que ela atinge e o que ficou sem conferir por causa dela. */
 function* generateCauseLines(
   cause: FindingCause,
@@ -50,7 +61,7 @@ function* generateCauseLines(
 ): Generator<string, void, undefined> {
   const title = cause.title !== null ? ` — ${cause.title}` : "";
   const place = describePlace(cause.itemNumber, invoice.documentType, "Total da NF-e");
-  yield `    Causa ${cause.number}${title} | ${place} | ${cause.severity === "error" ? "erro" : "alerta"}`;
+  yield `    Causa ${cause.number}${title} | ${place} | ${cause.severity === "error" ? "erro" : "aviso"}`;
   yield `      ${describeCauseImpact(cause, invoice.omittedOccurrences)}`;
   for (const finding of cause.findings) {
     const { expectedLabel, expected, found, difference } = describeFindingComparison(finding);
@@ -96,7 +107,7 @@ function* generateInvoiceLines(
       invoice.omittedOccurrences > 0
         ? ""
         : `, em ${causes.length} ${causes.length === 1 ? "causa" : "causas"}`;
-    yield `  Divergências (${invoice.findingsCount})${causeCount}:`;
+    yield `  ${describeFindingCounts(invoice)}${causeCount}:`;
     for (const cause of causes) {
       yield* generateCauseLines(cause, invoice, registry);
     }

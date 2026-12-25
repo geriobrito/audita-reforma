@@ -1,12 +1,13 @@
 import { describeCauseImpact } from "@audita-reforma/core";
 import type { BatchInvoiceReport, FindingCause } from "@audita-reforma/core";
+import { countFindings, describeDivergences, describeWarnings } from "../invoice-status";
 import { FindingList, NoticeList } from "./FindingList";
 
 interface CauseListProps {
   readonly causes: readonly FindingCause[];
   readonly invoice: Pick<
     BatchInvoiceReport,
-    "documentType" | "findingsCount" | "omittedOccurrences"
+    "documentType" | "findingsCount" | "warningsCount" | "omittedOccurrences"
   >;
 }
 
@@ -22,20 +23,32 @@ function describePlace(
 
 function describeCount(
   causeCount: number,
-  { findingsCount, omittedOccurrences }: CauseListProps["invoice"],
+  invoice: CauseListProps["invoice"],
 ): string {
-  const findings = `${findingsCount} ${findingsCount === 1 ? "divergência" : "divergências"}`;
+  const { errors, warnings } = countFindings(invoice);
+  const findings = [
+    ...(errors > 0 ? [describeDivergences(errors)] : []),
+    ...(warnings > 0 ? [describeWarnings(warnings)] : []),
+  ].join(" e ");
   // Com o detalhe cortado, o número de causas da nota inteira não é conhecido.
-  return omittedOccurrences > 0
+  return invoice.omittedOccurrences > 0
     ? `${findings}.`
     : `${findings} em ${causeCount} ${causeCount === 1 ? "causa" : "causas"}.`;
 }
 
-/** Divergências da nota: cada causa reúne todos os campos que o mesmo problema atinge. */
+function getTitle(invoice: CauseListProps["invoice"]): string {
+  const { errors, warnings } = countFindings(invoice);
+  if (warnings === 0) {
+    return "Divergências por causa";
+  }
+  return errors === 0 ? "Avisos por causa" : "Divergências e avisos por causa";
+}
+
+/** Achados da nota: cada causa reúne todos os campos que o mesmo problema atinge. */
 export function CauseList({ causes, invoice }: CauseListProps) {
   return (
     <div className="detail-block">
-      <h3 className="detail-panel__title">Divergências por causa</h3>
+      <h3 className="detail-panel__title">{getTitle(invoice)}</h3>
       <p className="detail-panel__notice-hint">{describeCount(causes.length, invoice)}</p>
       <ol className="cause-list">
         {causes.map((cause) => (
@@ -48,7 +61,9 @@ export function CauseList({ causes, invoice }: CauseListProps) {
               <span className="cause__place">
                 {describePlace(cause.itemNumber, invoice.documentType)}
               </span>
-              <span className="severity-tag">{cause.severity === "error" ? "erro" : "alerta"}</span>
+              <span className={`severity-tag severity-tag--${cause.severity}`}>
+                {cause.severity === "error" ? "erro" : "aviso"}
+              </span>
             </div>
             <p className="cause__impact">
               {describeCauseImpact(cause, invoice.omittedOccurrences)}

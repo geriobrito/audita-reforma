@@ -194,6 +194,33 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(run("nfse-valida-1.02").stdout).toContain("[OK]");
   });
 
+  it("NBS que não combina com o cClassTrib: aviso, com código de saída 0", () => {
+    const run = (file: string) => invokeCliInMemory(["conferir", file], { cwd: REPO_ROOT });
+    const fixture = path.join(FIXTURES_DIR, "nfse-cr109-saude-fora-do-anexo-iii.xml");
+    const warned = run(fixture);
+    expect(warned.exitCode).toBe(0);
+    expect(warned.stdout).toContain("[NÃO CONFERIDO]");
+    expect(warned.stdout).toContain(
+      [
+        "  Avisos (1), em 1 causa:",
+        "    Causa 1 | NFS-e | aviso",
+        "      Esta causa não entra na soma do impacto em reais.",
+        "      - [CR109] Campo: cNBS",
+      ].join("\n"),
+    );
+    expect(warned.stdout).toContain(
+      "A regra aceita: NBS relacionada no Anexo III da LC 214/2025 | Encontrado: NBS 1.1401.16.00 | Diferença: não se aplica",
+    );
+    expect(warned.stdout).not.toContain("Divergências (");
+
+    const mixedPath = path.join(createTempDir("audita-nbs-"), "nota.xml");
+    const xml = fs.readFileSync(fixture, "utf8").replace("<vCBS>3.09</vCBS>", "<vCBS>7.72</vCBS>");
+    fs.writeFileSync(mixedPath, xml, "utf8");
+    const mixed = run(mixedPath);
+    expect(mixed.exitCode).toBe(1);
+    expect(mixed.stdout).toContain("  Divergências (1) e avisos (1), em 2 causas:\n");
+  });
+
   it("arquivo que não é NF-e: diz o que é, sem código no texto e com o código no CSV e no JSON", () => {
     const dir = createTempDir("audita-modelo-");
     const nfce = fs
