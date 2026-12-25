@@ -1,4 +1,8 @@
-import { describeFindingComparison, formatLegalBasisSummary } from "@audita-reforma/core";
+import {
+  describeFindingComparison,
+  describeRejection,
+  formatLegalBasisSummary,
+} from "@audita-reforma/core";
 import type { AuditFinding, AuditNotice } from "@audita-reforma/core";
 import { LegalText } from "./LegalText";
 
@@ -45,6 +49,11 @@ export function FindingList({ findings }: { readonly findings: readonly AuditFin
           </p>
           <FindingValues finding={finding} />
           <p className="finding-message">{finding.message}</p>
+          {finding.rejection && (
+            <p className="finding-rejection">
+              <strong>Rejeição prevista:</strong> {describeRejection(finding.rejection)}
+            </p>
+          )}
           <ActionLine action={finding.action} />
           <p className="finding-basis">
             <strong>Fundamentação:</strong>{" "}
