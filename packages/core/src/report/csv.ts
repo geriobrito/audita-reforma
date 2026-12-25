@@ -1,5 +1,5 @@
 import type { AuditFinding, AuditNotice } from "../types.js";
-import { indexCauses } from "./causes.js";
+import { numberCauses } from "./causes.js";
 import {
   describeDuplicateInvoice,
   describeInvoiceOmission,
@@ -112,7 +112,11 @@ function buildInvoiceColumns(invoice: BatchInvoiceReport): CsvRecord {
   };
 }
 
-function buildFindingColumns(finding: AuditFinding, legalBasisId: string): CsvRecord {
+function buildFindingColumns(
+  finding: AuditFinding,
+  legalBasisId: string,
+  cause: number | undefined,
+): CsvRecord {
   const { differenceCents, itemNumber } = finding;
   return {
     tipo_registro: finding.severity === "error" ? "divergencia" : "aviso",
@@ -128,10 +132,11 @@ function buildFindingColumns(finding: AuditFinding, legalBasisId: string): CsvRe
     fundamentacao: legalBasisId,
     mensagem: finding.message,
     o_que_fazer: finding.action,
+    causa: cause?.toString() ?? "",
   };
 }
 
-function buildNoticeColumns(notice: AuditNotice): CsvRecord {
+function buildNoticeColumns(notice: AuditNotice, cause: number | undefined): CsvRecord {
   return {
     tipo_registro: "aviso",
     codigo: notice.code,
@@ -140,6 +145,7 @@ function buildNoticeColumns(notice: AuditNotice): CsvRecord {
     campo: notice.group,
     mensagem: notice.message,
     o_que_fazer: notice.action,
+    causa: cause?.toString() ?? "",
   };
 }
 
@@ -178,21 +184,13 @@ function* generateCsvRows(
       });
       continue;
     }
-    const causeByFinding = new Map<number, string>();
-    const causeByNotice = new Map<number, string>();
-    for (const { cause, findingIndexes, noticeIndexes } of indexCauses(invoice)) {
-      findingIndexes.forEach((index) => causeByFinding.set(index, String(cause.number)));
-      noticeIndexes.forEach((index) => causeByNotice.set(index, String(cause.number)));
-    }
+    const { byFinding, byNotice } = numberCauses(invoice);
     for (const [index, finding] of invoice.findings.entries()) {
       const legalBasisId = registry.register(finding.ruleCode, finding.legalBasis);
-      yield row({
-        ...buildFindingColumns(finding, legalBasisId),
-        causa: causeByFinding.get(index) ?? "",
-      });
+      yield row(buildFindingColumns(finding, legalBasisId, byFinding.get(index)));
     }
     for (const [index, notice] of invoice.notices.entries()) {
-      yield row({ ...buildNoticeColumns(notice), causa: causeByNotice.get(index) ?? "" });
+      yield row(buildNoticeColumns(notice, byNotice.get(index)));
     }
     if (invoice.omittedOccurrences > 0) {
       yield row({

@@ -88,8 +88,9 @@ function linkOccurrences(occurrences: readonly (AuditFinding | AuditNotice)[]): 
     return root;
   };
   const join = (a: number, b: number): void => {
-    const [first, last] = [findRoot(a), findRoot(b)].sort((x, y) => x - y) as [number, number];
-    parents[last] = first;
+    const rootA = findRoot(a);
+    const rootB = findRoot(b);
+    parents[Math.max(rootA, rootB)] = Math.min(rootA, rootB);
   };
 
   const keys = occurrences.map(getCauseKey);
@@ -118,9 +119,10 @@ function linkOccurrences(occurrences: readonly (AuditFinding | AuditNotice)[]): 
   return occurrences.map((_, index) => findRoot(index));
 }
 
-/** Agrupa como groupByCause, com a posição de cada ocorrência na nota. */
-export function indexCauses(invoice: GroupedInvoice): readonly IndexedCause[] {
-  const { findings, notices, omittedOccurrences } = invoice;
+type OccurrenceGroup = Pick<IndexedCause, "findingIndexes" | "noticeIndexes">;
+
+/** Posições das ocorrências de cada causa, na ordem das causas. */
+function groupOccurrences({ findings, notices }: GroupedInvoice): readonly OccurrenceGroup[] {
   if (findings.length === 0) {
     return [];
   }
@@ -139,7 +141,27 @@ export function indexCauses(invoice: GroupedInvoice): readonly IndexedCause[] {
       group.noticeIndexes.push(index - findings.length);
     }
   });
-  return [...groups.values()].map(({ findingIndexes, noticeIndexes }, position) => {
+  return [...groups.values()];
+}
+
+/** Número da causa de cada ocorrência da nota. Aviso sem ligação com achado não tem causa. */
+export function numberCauses(invoice: GroupedInvoice): {
+  readonly byFinding: ReadonlyMap<number, number>;
+  readonly byNotice: ReadonlyMap<number, number>;
+} {
+  const byFinding = new Map<number, number>();
+  const byNotice = new Map<number, number>();
+  groupOccurrences(invoice).forEach(({ findingIndexes, noticeIndexes }, position) => {
+    findingIndexes.forEach((index) => byFinding.set(index, position + 1));
+    noticeIndexes.forEach((index) => byNotice.set(index, position + 1));
+  });
+  return { byFinding, byNotice };
+}
+
+/** Agrupa como groupByCause, com a posição de cada ocorrência na nota. */
+export function indexCauses(invoice: GroupedInvoice): readonly IndexedCause[] {
+  const { findings, notices, omittedOccurrences } = invoice;
+  return groupOccurrences(invoice).map(({ findingIndexes, noticeIndexes }, position) => {
     const causeFindings = findingIndexes.map((index) => findings[index]!);
     const causeNotices = noticeIndexes.map((index) => notices[index]!);
     return {

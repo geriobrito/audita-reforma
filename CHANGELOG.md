@@ -22,6 +22,10 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **`@audita-reforma/core`**: `splitLegalCitations()` liga o "Comunicado Conjunto RFB/CGIBS de 23/12/2026" à página do Ministério da Fazenda.
 - **Documentação**: comunicado registrado em `docs/fontes-simples.md` e `docs/fontes-nfse.md`, e citado nos READMEs e na página de perguntas frequentes.
 
+### Corrigido
+
+- **Exportação de lotes grandes mais rápida**: num lote com 200 mil ocorrências, o JSON sai em cerca de 30% menos tempo e o CSV, em 60% menos. Parte da lentidão entrou na 0.5.0, com o agrupamento por causa. O conteúdo dos arquivos não muda.
+
 ## [0.5.1] — 2026-12-25
 
 ### Para quem confere notas

@@ -1,3 +1,4 @@
+import { constants } from "node:buffer";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_BATCH_LIMITS,
@@ -6,12 +7,13 @@ import {
   createBatchCollector,
   createErrorInvoiceReport,
   createInvoiceReportFromAudit,
+  createLegalBasisRegistry,
   formatReportAsCsv,
   formatReportAsJson,
   generateReportCsv,
   generateReportJson,
 } from "../src/index.js";
-import type { AuditResult, BatchAuditReport, LegalBasis } from "../src/index.js";
+import type { AuditFinding, AuditResult, BatchAuditReport, LegalBasis } from "../src/index.js";
 import { DEFAULT_TOTAL, buildGIbsCbs, buildNfe } from "./nfe-builder.js";
 import { loadFixture } from "./support/tax-adjustment-xml.js";
 
@@ -115,34 +117,95 @@ function readCsv(report: BatchAuditReport): ReadonlyArray<Record<string, string>
   });
 }
 
+/** Tamanho somado e o da maior parte, em caracteres, sem guardar o relatório na memória. */
+function measureParts(parts: Iterable<string>): { readonly total: number; readonly largest: number } {
+  let total = 0;
+  let largest = 0;
+  for (const { length } of parts) {
+    total += length;
+    largest = Math.max(largest, length);
+  }
+  return { total, largest };
+}
+
 describe("lote grande: 423 notas de 990 itens (837.963 achados)", () => {
   const large = auditLargeNote();
   const invoices = Array.from({ length: 423 }, (_, index) => toInvoice(`n${index}.xml`, large));
 
-  it("exporta JSON e CSV sem estourar o tamanho máximo de string", () => {
+  const report = buildBatchReport(invoices);
+  const unlimited = buildBatchReport(invoices.slice(0, 120), "teste", Number.POSITIVE_INFINITY);
+  /** Folga para um lote com mensagens mais longas do que as deste. */
+  const MAX_LENGTH = constants.MAX_STRING_LENGTH / 4;
+
+  it("exporta JSON sem estourar o tamanho máximo de string", () => {
     expect(large.findings).toHaveLength(1981);
-    const report = buildBatchReport(invoices);
-    const json = parseJson(report);
+    const text = formatReportAsJson(report);
+    expect(text.length).toBeLessThan(MAX_LENGTH);
+    const json = JSON.parse(text) as JsonReport;
     expect(json.invoices).toHaveLength(423);
     expect(json.summary.divergentCount).toBe(423);
     expect(json.summary.totalOccurrences).toBe(837_963);
     expect(json.summary.omittedOccurrences).toBe(837_963 - DEFAULT_BATCH_LIMITS.maxOccurrences);
-    expect(formatReportAsCsv(report).length).toBeGreaterThan(1_000_000);
   });
 
-  it("entrega o relatório em partes pequenas, mesmo sem limite de ocorrências", () => {
-    const report = buildBatchReport(invoices.slice(0, 120), "teste", Number.POSITIVE_INFINITY);
-    expect(report.summary.omittedOccurrences).toBe(0);
-    for (const generate of [generateReportJson, generateReportCsv]) {
-      let total = 0;
-      let largest = 0;
-      for (const part of generate(report)) {
-        total += part.length;
-        largest = Math.max(largest, part.length);
-      }
-      expect(total).toBeGreaterThan(20_000_000);
-      expect(largest).toBeLessThan(1_100_000);
-    }
+  it("exporta CSV sem estourar o tamanho máximo de string", () => {
+    const { length } = formatReportAsCsv(report);
+    expect(length).toBeGreaterThan(1_000_000);
+    expect(length).toBeLessThan(MAX_LENGTH);
+  });
+
+  it.each([
+    ["JSON", generateReportJson],
+    ["CSV", generateReportCsv],
+  ])("entrega o %s em partes pequenas, mesmo sem limite de ocorrências", (_format, generate) => {
+    expect(unlimited.summary.omittedOccurrences).toBe(0);
+    const { total, largest } = measureParts(generate(unlimited));
+    expect(total).toBeGreaterThan(20_000_000);
+    expect(largest).toBeLessThan(1_100_000);
+  });
+});
+
+describe("relatório maior do que uma string comporta", () => {
+  // O lote acima fica longe do máximo do V8. Mensagens de 64 Ki passam dele com poucos achados. Só
+  // o CSV, porque JSON.stringify levaria mais de 1 s nesse volume; as partes dos dois saem de
+  // joinInParts, e o tamanho das do JSON é conferido acima.
+  it("sai em partes, porque uma string única estouraria", () => {
+    const messageLength = 64 * 1024;
+    const [finding] = auditLargeNote().findings;
+    const findings = Array.from<AuditFinding>({
+      length: Math.ceil(constants.MAX_STRING_LENGTH / messageLength),
+    }).fill({ ...finding!, message: "x".repeat(messageLength) });
+    const invoice = { ...toInvoice("n.xml", auditNote()), findings, findingsCount: findings.length };
+    const { total, largest } = measureParts(generateReportCsv(buildBatchReport([invoice])));
+    expect(total).toBeGreaterThan(constants.MAX_STRING_LENGTH);
+    expect(largest).toBeLessThan(1_200_000);
+  });
+});
+
+describe("código de cada fundamentação", () => {
+  const basis = auditNote({ cbsValue: "14.00" }).findings[0]!.legalBasis;
+  const table = { sourceId: "t", sourceSha256: "1" } as LegalBasis["officialTable"] & object;
+  const variants: readonly LegalBasis[] = [
+    basis,
+    { ...basis, articles: [...basis.articles, "outro"] },
+    { ...basis, articles: ["outro", ...basis.articles.slice(1)] },
+    { ...basis, legislation: "outra" },
+    { ...basis, technicalNote: "outra" },
+    { ...basis, schemaProvenance: { ...basis.schemaProvenance, sha256: "outro" } },
+    { ...basis, officialTable: table },
+    { ...basis, officialTable: { ...table, sourceId: "u" } },
+    { ...basis, officialTable: { ...table, sourceSha256: "2" } },
+  ];
+
+  it("repete o código só para a mesma fundamentação, em sequência ou alternada", () => {
+    const { register, entries } = createLegalBasisRegistry();
+    const expected = variants.map((_, index) => `CR004-${index + 1}`);
+    const registerAll = () => variants.map((item) => register("CR004", structuredClone(item)));
+    expect(registerAll()).toEqual(expected);
+    expect(registerAll()).toEqual(expected);
+    expect([basis, basis].map((item) => register("CR005", item))).toEqual(["CR005-1", "CR005-1"]);
+    expect(register("CR004", basis)).toBe("CR004-1");
+    expect(entries()).toHaveLength(variants.length + 1);
   });
 });
 
