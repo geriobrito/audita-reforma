@@ -637,21 +637,36 @@ describe("robô da NFS-e: domínios", () => {
 });
 
 describe("robô da NFS-e: estado registrado e workflow", () => {
-  it("só escreve em issues no job de aviso, na main, por agendamento ou disparo manual", () => {
-    const path = new URL("../../../.github/workflows/atualiza-fontes-nfse.yml", import.meta.url);
-    const workflow = fs.readFileSync(path, "utf8").replaceAll("\r\n", "\n");
+  it("roda em dias úteis, lê em até três máquinas e só escreve em issues no job de aviso, na main", () => {
+    const readWorkflow = (name: string) =>
+      fs
+        .readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), "utf8")
+        .replaceAll("\r\n", "\n");
+    const workflow = readWorkflow("atualiza-fontes-nfse.yml");
     const [header = "", jobs = ""] = workflow.split("\njobs:\n");
-    const [checkJob = "", notifyJob = ""] = jobs.split("\n  notify:\n");
-
-    expect(header).toMatch(/^on:\n {2}schedule:\n(?: {4}.*\n)+ {2}workflow_dispatch:\n\npermissions:\n {2}contents: read\n/m);
-    expect(workflow).not.toMatch(/pull_request|\bpush:|\bPAT\b/);
+    const [readJobs = "", notifyJob = ""] = jobs.split("\n  notify:\n");
+    expect(header).toContain('- cron: "17 9 * * 1-5"');
+    expect(header.match(/cron:/g)).toHaveLength(1);
+    expect(header).toContain("\npermissions:\n  contents: read\n");
+    expect(workflow).not.toMatch(/pull_request|\bpush:|\bPAT\b|npm (?:ci|install|run|test)/);
+    expect(readJobs).not.toMatch(/permissions:|secrets\.|GH_TOKEN|: write/);
+    expect(notifyJob).toContain("    permissions:\n      contents: read\n      issues: write\n");
     expect(workflow.match(/: write\b/g)).toHaveLength(1);
-    expect(checkJob).not.toMatch(/permissions:|secrets\.|GH_TOKEN/);
-    expect(notifyJob).toContain("issues: write");
+    expect(new Set(workflow.match(/secrets\.\w+/g))).toEqual(new Set(["secrets.GITHUB_TOKEN"]));
     expect(notifyJob).toContain(
       "if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')",
     );
-    expect(workflow.match(/secrets\.\w+/g)).toEqual(["secrets.GITHUB_TOKEN"]);
+
+    // As etapas de leitura são as mesmas do robô da NF-e; muda só o nome do robô.
+    const nfe = readWorkflow("atualiza-tabelas.yml");
+    const nfeReadJobs = nfe.slice(nfe.indexOf("  # Às vezes a rede"), nfe.indexOf("\n  build-update:\n"));
+    const toCommon = (text: string) => text.replace(/^ {6}can_propose: .*\n/m, "").replace(/\bnfs?e\b/g, "robo");
+    expect(toCommon(readJobs).trim()).toBe(toCommon(nfeReadJobs).trim());
+    const scripts = [...workflow.matchAll(/node (packages\/\S+\.mjs)/g)].map(([, script]) => script ?? "");
+    expect(scripts).toHaveLength(2);
+    for (const script of scripts) {
+      expect(fs.existsSync(new URL(`../../../${script}`, import.meta.url))).toBe(true);
+    }
   });
 
   const registry = parseRegistry(fs.readFileSync(REGISTRY_PATH, "utf8"));
