@@ -1,9 +1,13 @@
-name: Leitura das fontes oficiais da NF-e
+name: Leitura das fontes oficiais
 
-# Uma tentativa de leitura, sempre em uma máquina nova. Só é chamado pelo atualiza-tabelas.yml
+# Uma tentativa de leitura, sempre em uma máquina nova. Só é chamado pelos workflows dos dois robôs
 on:
   workflow_call:
     inputs:
+      robot:
+        description: Robô que chama, nfe ou nfse
+        required: true
+        type: string
       attempt:
         description: Número da tentativa
         required: true
@@ -49,13 +53,14 @@ jobs:
         id: check
         env:
           ATTEMPT: ${{ inputs.attempt }}
+          ROBOT: ${{ inputs.robot }}
           NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/packages/dados/certs/isrg-roots.pem
-        run: node packages/dados/scripts/check-nfe.mjs --report-file "$RUNNER_TEMP/leitura-$ATTEMPT.json"
+        run: node "packages/dados/scripts/check-$ROBOT.mjs" --report-file "$RUNNER_TEMP/leitura-$ATTEMPT.json"
 
       - name: Guardar a leitura
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: leitura-nfe-${{ inputs.attempt }}
+          name: leitura-${{ inputs.robot }}-${{ inputs.attempt }}
           path: ${{ runner.temp }}/leitura-${{ inputs.attempt }}.json
           if-no-files-found: error
           overwrite: true

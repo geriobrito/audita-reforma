@@ -194,7 +194,7 @@ describe("workflow do robô da NF-e", () => {
       .readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), "utf8")
       .replaceAll("\r\n", "\n");
   const workflow = readWorkflow("atualiza-tabelas.yml");
-  const reader = readWorkflow("le-fontes-nfe.yml");
+  const reader = readWorkflow("le-fontes.yml");
   const [header = "", jobsText = ""] = workflow.split("\njobs:\n");
   const jobs = Object.fromEntries(
     `\n${jobsText.replace(/^ {2}#.*\n/gm, "")}`.split(/\n(?= {2}[a-z][a-z0-9-]+:\n)/).slice(1).map((job) => [/^\s*([a-z][a-z0-9-]+):/.exec(job)?.[1] ?? "", job]),
@@ -224,7 +224,8 @@ describe("workflow do robô da NF-e", () => {
   it("tenta em até três máquinas, uma por vez, e só se a anterior não leu tudo", () => {
     for (const attempt of [1, 2, 3]) {
       const job = jobs[`read-${attempt}`];
-      expect(job).toContain("\n    uses: ./.github/workflows/le-fontes-nfe.yml\n");
+      expect(job).toContain("\n    uses: ./.github/workflows/le-fontes.yml\n");
+      expect(job).toContain("\n      robot: nfe\n");
       expect(job).toContain(`\n      attempt: ${attempt}\n`);
     }
     expect(jobs["read-2"]).toContain("needs: read-1\n    if: ${{ !cancelled() && needs.read-1.outputs.complete != 'true' }}");
@@ -279,7 +280,11 @@ describe("workflow do robô da NF-e", () => {
 
   it("só chama scripts que existem", () => {
     const scripts = [...(workflow + reader).matchAll(/node (packages\/\S+\.mjs)/g)].map(([, script]) => script ?? "");
-    expect(scripts).toHaveLength(5);
+    expect(scripts).toHaveLength(4);
+    for (const robot of ["nfe", "nfse"]) {
+      scripts.push(`packages/dados/scripts/check-${robot}.mjs`);
+    }
+    expect(reader).toContain('node "packages/dados/scripts/check-$ROBOT.mjs"');
     for (const script of scripts) {
       expect(fs.existsSync(new URL(`../../../${script}`, import.meta.url))).toBe(true);
     }

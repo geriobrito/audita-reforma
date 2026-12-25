@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { chooseReading, formatChoice } from "../scripts/nfe/choose.mjs";
+import { chooseReading, formatChoice } from "../scripts/robot/choose.mjs";
 
-describe("robô da NF-e: escolha entre as tentativas", () => {
+describe("robôs: escolha entre as tentativas", () => {
   const reading = (attempt: number, failures: number | null) => ({
     attempt,
     report:
