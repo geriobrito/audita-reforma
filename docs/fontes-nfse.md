@@ -191,7 +191,7 @@ Também há fonte para dois avisos fora do cálculo:
 
 ## 8. Fontes e proveniência
 
-Um robô semanal compara as tabelas desta seção, os comunicados e o cronograma da seção 3.1 com as páginas oficiais. Ele lê este arquivo, por isso as linhas precisam manter o formato. Detalhes em [packages/dados/README.md](../packages/dados/README.md).
+Um robô compara, de segunda a sexta, as tabelas desta seção, os comunicados e o cronograma da seção 3.1 com as páginas oficiais. Ele também acompanha a LC 214/2025 ([seção 9.5](fontes-correlacao-nfse.md#95-robô-das-fontes) das fontes de correlação). Ele lê este arquivo, por isso as linhas precisam manter o formato. Detalhes em [packages/dados/README.md](../packages/dados/README.md).
 
 Coleta em 22/12/2026. Os arquivos não foram incluídos no repositório. A coluna "Publicação" traz a data do documento ou a do nome do arquivo quando a publicação não foi confirmada.
 

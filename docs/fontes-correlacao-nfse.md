@@ -272,7 +272,7 @@ Só se o Anexo VIII, ou outra tabela, for ratificado por ato conjunto ou virar r
 | 2 | Leitura de `cNBS`, sem regra nova | Feita |
 | 3 | Regra F1 e F2, com entrada no registro de regras | Feita: `CR109` |
 | 4 | "Não conferido" das listas parciais | Feita: aviso `cNBS`, que também cobre a contradição 1 da seção 10 |
-| 5 | Vigilância das fontes novas pelo robô | Etapa 1 |
+| 5 | Vigilância das fontes novas pelo robô | Feita para a LC 214 e o aviso do Anexo VIII (9.5) |
 | 6 | cIndOp inexistente (F6) | Decisão C5 |
 | 7 | Redução possivelmente não aplicada (4.3) | Decisão C6 |
 
@@ -322,19 +322,30 @@ Cada linha da lista precisa apontar o dispositivo e guardar o texto como está n
 - As fixtures atuais mantêm o resultado. Qualquer mudança é listada no PR.
 - Só XML sintético.
 
-### 9.5 Robô semanal
+### 9.5 Robô das fontes
 
-Os Anexos B, C, I, VII e VIII já são vigiados, porque estão registrados em [fontes-nfse.md](fontes-nfse.md). O robô **não lê este documento**. Falta vigiar:
+O robô da NFS-e roda de segunda a sexta e só avisa: nenhuma lista ou regra muda sozinha. Os Anexos B, C, I, VII e VIII já eram vigiados, porque estão registrados em [fontes-nfse.md](fontes-nfse.md). O robô **não lê este documento**.
 
-| Fonte | Como comparar |
+| Fonte da CR109 | O que o robô compara | O que gera aviso |
+|---|---|---|
+| [LC 214/2025 no Planalto](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm) | Os seis trechos registrados em `packages/dados/src/nbs-lists.ts`: Anexos II, III, IX, X e XI e art. 141, I. O texto é normalizado e o hash é o do pacote | Trecho diferente, com as linhas que entraram e saíram |
+| [Dados abertos do Senado](https://legis.senado.leg.br/dadosabertos/legislacao/40180341) | Normas e decisões que atingiram a lei, por dispositivo | Norma nova nos arts. 129, 130, 138, 139, 141 ou 142, ou nesses anexos, com nome e data |
+| [Página da RTC](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc) | O texto que declara o Anexo VIII preliminar | Texto alterado ou retirado. **Nesse caso, reabrir a decisão C3**, da qual dependem as NBS `1.2201.11.00` e `1.2303.00.00` |
+
+- **Fora da CR109:** as outras alterações da LC 214 aparecem só no resumo da execução.
+- **Vigência:** o robô não a interpreta. Quem lê a norma e decide é o mantenedor.
+- **Duas fontes, porque nenhuma basta:** o Planalto mostra o texto atual, mas não diz qual norma o mudou. O Senado diz a norma, mas pode demorar a registrá-la.
+- **Na dúvida, avisa:** alteração sem dispositivo informado pelo Senado conta como ligada à CR109. Trecho não encontrado ou lista incompleta é falha de leitura, e não "sem mudança".
+- **Página do Planalto:** ela muda a cada acesso, por um script de segurança. Por isso o hash é o de cada trecho, nunca o da página.
+
+Continuam fora do robô:
+
+| Fonte | Como seria comparada |
 |---|---|
-| LC 214, arts. 129, 130, 138, 139, 141, 142 e 492 e Anexos II, III, IX, X e XI | Texto normalizado de cada trecho, nunca o hash da página |
+| LC 214, art. 492 | Texto do artigo |
 | Decreto nº 12.955 e resoluções do CGIBS que o acompanham | Texto dos artigos citados e listagem de atos novos |
 | Página da NBS no MDIC e resoluções do comitê gestor | Listagem de arquivos novos |
-| Aviso do Anexo VIII na página da RTC | Texto do aviso. **Se ele sair ou mudar, reabrir a decisão C3** |
 | Atos do CGIBS | Listagem de atos novos. Hoje só aparecem se o portal da NFS-e noticiar |
-
-Isso exige liberar `www.planalto.gov.br/ccivil_03/`, `www.gov.br/mdic/` e as listagens do CGIBS no robô, com os mesmos limites de tamanho e de redirecionamento. O robô continua só avisando.
 
 ## 10. Contradições e lacunas
 

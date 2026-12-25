@@ -1,12 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { chooseReading, formatChoice } from "./nfe/choose.mjs";
-import { parseReport } from "./nfe/issues.mjs";
+import { parseReport as parseNfeReport } from "./nfe/issues.mjs";
+import { parseReport as parseNfseReport } from "./nfse/issues.mjs";
+import { chooseReading, formatChoice } from "./robot/choose.mjs";
 
-const [readingsDir, reportFile] = process.argv.slice(2);
-if (readingsDir === undefined || reportFile === undefined) {
-  throw new Error("Uso: choose-nfe.mjs <pasta das leituras> <arquivo do resultado>");
+const PARSERS = { nfe: parseNfeReport, nfse: parseNfseReport };
+
+const [robot, readingsDir, reportFile] = process.argv.slice(2);
+if (!Object.hasOwn(PARSERS, robot ?? "") || readingsDir === undefined || reportFile === undefined) {
+  throw new Error("Uso: choose-reading.mjs <nfe|nfse> <pasta das leituras> <arquivo do resultado>");
 }
 
 const names = fs.existsSync(readingsDir) ? fs.readdirSync(readingsDir) : [];
@@ -15,7 +18,7 @@ const readings = names.flatMap((name) => {
   const file = path.join(readingsDir, name);
   return attempt === undefined
     ? []
-    : [{ attempt: Number(attempt), report: parseReport(fs.readFileSync(file, "utf8")) }];
+    : [{ attempt: Number(attempt), report: PARSERS[robot](fs.readFileSync(file, "utf8")) }];
 });
 const chosen = chooseReading(readings);
 if (chosen !== null) {

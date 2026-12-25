@@ -26,7 +26,7 @@ export function formatSchedule(releases) {
 export function formatChangeIssue(report, previousBody = "") {
   return mergeItems(ROBOT, report.changes, previousBody, (current, earlier, marker) =>
     joinLines([
-      "As fontes oficiais da NFS-e nacional estão diferentes do registrado em `docs/fontes-nfse.md`. **Nenhuma regra foi alterada.**",
+      "As fontes oficiais da NFS-e nacional, ou os trechos da LC 214/2025 usados pela CR109, estão diferentes do que o projeto já revisou. **Nenhuma regra foi alterada.**",
       "",
       ...(report.failures.length > 0
         ? ["Parte das fontes não pôde ser lida nesta execução. Veja a issue de falha de acesso.", ""]
@@ -46,9 +46,11 @@ export function formatChangeIssue(report, previousBody = "") {
       "### O que fazer",
       "",
       "1. Abra o endereço oficial e confira a versão e o SHA-256.",
-      "2. Atualize `docs/fontes-nfse.md` e rode `npm run sync:nfse --workspace=@audita-reforma/dados`. Revise no diff cada item incluído.",
-      "3. Avalie as regras em outro pull request. O robô não altera nenhuma.",
-      "4. Depois do merge, feche esta issue. O robô não a fecha.",
+      "2. **Portal da NFS-e:** atualize `docs/fontes-nfse.md`.",
+      "3. **LC 214/2025:** leia a norma e a vigência, e revise as listas e os hashes de `packages/dados/src/nbs-lists.ts`.",
+      "4. Rode `npm run sync:nfse --workspace=@audita-reforma/dados` para registrar o que foi revisado. Revise no diff cada item incluído.",
+      "5. Avalie as regras em outro pull request. O robô não altera nenhuma.",
+      "6. Depois do merge, feche esta issue. O robô não a fecha.",
       "",
       marker,
     ]),
@@ -60,13 +62,15 @@ export function formatFailureIssue(items, runUrl, previousBody = "") {
     robot: ROBOT,
     sources: "da NFS-e nacional",
     scriptsPath: "packages/dados/scripts/nfse/",
+    accessHint:
+      " Se ele abrir normalmente, a rede do GitHub é que não conectou nas três tentativas: rode `npm run check:nfse --workspace=@audita-reforma/dados` no seu computador, que faz a mesma conferência.",
     items,
     runUrl,
     previousBody,
   });
 }
 
-export function formatSummary({ report, allChanges, externalLinks, otherNotices }) {
+export function formatSummary({ report, allChanges, externalLinks, otherNotices, otherNorms }) {
   const list = (items) => (items.length > 0 ? items : ["- Nenhum item."]);
   return joinLines([
     "## Fontes oficiais da NFS-e nacional",
@@ -84,6 +88,10 @@ export function formatSummary({ report, allChanges, externalLinks, otherNotices 
     "### Cronograma da NT 009",
     "",
     ...formatSchedule(report.releases),
+    "",
+    "### Outras alterações da LC 214/2025, sem relação com a CR109",
+    "",
+    ...list(otherNorms.map((name) => `- ${name}`)),
     "",
     "### Notícias novas sem relação com o leiaute",
     "",

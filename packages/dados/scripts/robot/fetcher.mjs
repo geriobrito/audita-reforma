@@ -81,10 +81,12 @@ async function request(url, options, { fallbackFn, timeLeft }) {
 
 async function readSource(
   source,
-  { isAllowedUrl, fetchFn, fallbackFn, sleepFn, nowFn, limits, hostDeadline },
+  { isAllowedUrl, fetchFn, fallbackFn, sleepFn, nowFn, limits: commonLimits, hostDeadline },
 ) {
+  const limits = { ...commonLimits, ...source.limits };
+  const isAllowed = source.isAllowedUrl ?? isAllowedUrl;
   const assertUrl = (url) => {
-    if (!isAllowedUrl(url)) {
+    if (!isAllowed(url)) {
       throw new BlockedDownloadError("endereço fora dos domínios oficiais permitidos");
     }
   };
@@ -162,7 +164,8 @@ function defaultSleep(ms) {
 /**
  * Lê todas as fontes e, com `rounds: 2`, repete uma vez só as que falharam. Recusa por tamanho ou
  * domínio não muda em minutos, por isso não é repetida. Cada robô informa em `isAllowedUrl` os
- * endereços que pode abrir; a conferência vale também para cada redirecionamento.
+ * endereços que pode abrir; a conferência vale também para cada redirecionamento. A fonte pode trazer
+ * a própria lista em `isAllowedUrl` e os próprios tempos em `limits`.
  */
 export async function readSources(
   sources,

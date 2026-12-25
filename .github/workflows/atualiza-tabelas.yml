@@ -18,24 +18,27 @@ jobs:
   # adianta. Cada tentativa roda em outra máquina, uma por vez, e só se a anterior não leu tudo.
   read-1:
     name: Tentativa 1
-    uses: ./.github/workflows/le-fontes-nfe.yml
+    uses: ./.github/workflows/le-fontes.yml
     with:
+      robot: nfe
       attempt: 1
 
   read-2:
     name: Tentativa 2
     needs: read-1
     if: ${{ !cancelled() && needs.read-1.outputs.complete != 'true' }}
-    uses: ./.github/workflows/le-fontes-nfe.yml
+    uses: ./.github/workflows/le-fontes.yml
     with:
+      robot: nfe
       attempt: 2
 
   read-3:
     name: Tentativa 3
     needs: read-2
     if: ${{ !cancelled() && needs.read-2.result != 'skipped' && needs.read-2.outputs.complete != 'true' }}
-    uses: ./.github/workflows/le-fontes-nfe.yml
+    uses: ./.github/workflows/le-fontes.yml
     with:
+      robot: nfe
       attempt: 3
       wait-seconds: 300
 
@@ -70,7 +73,7 @@ jobs:
 
       - name: Escolher a leitura com menos falhas
         id: choose
-        run: node packages/dados/scripts/choose-nfe.mjs "$RUNNER_TEMP/leituras" "$RUNNER_TEMP/report.json"
+        run: node packages/dados/scripts/choose-reading.mjs nfe "$RUNNER_TEMP/leituras" "$RUNNER_TEMP/report.json"
 
       - name: Guardar o resultado para os jobs seguintes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -2,8 +2,8 @@ name: Fontes oficiais da NFS-e
 
 on:
   schedule:
-    # Segunda-feira às 08:00 no horário de Cuiabá (UTC-4) = 12:00 UTC
-    - cron: "0 12 * * 1"
+    # Dias úteis às 09:17 UTC (05:17 em Cuiabá). Fora da hora cheia, em que o GitHub mais atrasa
+    - cron: "17 9 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -14,12 +14,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Às vezes a rede de uma máquina do GitHub não conecta aos sites do governo, e insistir nela não
+  # adianta. Cada tentativa roda em outra máquina, uma por vez, e só se a anterior não leu tudo.
+  read-1:
+    name: Tentativa 1
+    uses: ./.github/workflows/le-fontes.yml
+    with:
+      robot: nfse
+      attempt: 1
+
+  read-2:
+    name: Tentativa 2
+    needs: read-1
+    if: ${{ !cancelled() && needs.read-1.outputs.complete != 'true' }}
+    uses: ./.github/workflows/le-fontes.yml
+    with:
+      robot: nfse
+      attempt: 2
+
+  read-3:
+    name: Tentativa 3
+    needs: read-2
+    if: ${{ !cancelled() && needs.read-2.result != 'skipped' && needs.read-2.outputs.complete != 'true' }}
+    uses: ./.github/workflows/le-fontes.yml
+    with:
+      robot: nfse
+      attempt: 3
+      wait-seconds: 300
+
   check:
-    name: Conferir fontes oficiais (somente leitura)
+    name: Escolher a leitura mais completa (somente leitura)
+    needs: [read-1, read-2, read-3]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
     outputs:
-      report: ${{ steps.check.outputs.report }}
+      complete: ${{ steps.choose.outputs.complete }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,9 +61,44 @@ jobs:
         with:
           node-version: 22
 
-      - name: Comparar as páginas oficiais com docs/fontes-nfse.md
-        id: check
-        run: node packages/dados/scripts/check-nfse.mjs
+      - name: Baixar as leituras
+        # Sem nenhuma leitura, o passo seguinte registra que nada foi conferido
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: leitura-nfse-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/leituras
+
+      - name: Escolher a leitura com menos falhas
+        id: choose
+        run: node packages/dados/scripts/choose-reading.mjs nfse "$RUNNER_TEMP/leituras" "$RUNNER_TEMP/report.json"
+
+      - name: Guardar o resultado para os jobs seguintes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: resultado-nfse
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 7
+
+  all-read:
+    name: Todas as fontes foram lidas?
+    needs: check
+    # Deixa a execução vermelha quando falta fonte: verde quer dizer que tudo foi conferido
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Falhar se alguma fonte não foi lida
+        env:
+          COMPLETE: ${{ needs.check.outputs.complete }}
+        run: |
+          if [ "$COMPLETE" != "true" ]; then
+            echo "::error::Parte das fontes oficiais não foi lida. Veja o resumo da execução. Isto não quer dizer que nada mudou."
+            exit 1
+          fi
 
   notify:
     name: Atualizar as issues do robô
@@ -56,10 +121,18 @@ jobs:
         with:
           node-version: 22
 
+      - name: Baixar o resultado da verificação
+        # Sem o resultado, o passo seguinte avisa que a verificação não terminou
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: resultado-nfse
+          path: ${{ runner.temp }}/resultado
+
       - name: Abrir, atualizar ou fechar as issues
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          REPORT: ${{ needs.check.outputs.report }}
+          REPORT_FILE: ${{ runner.temp }}/resultado/report.json
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node packages/dados/scripts/notify-nfse.mjs

@@ -1,5 +1,5 @@
 === Issue de mudança ===
-As fontes oficiais da NFS-e nacional estão diferentes do registrado em `docs/fontes-nfse.md`. **Nenhuma regra foi alterada.**
+As fontes oficiais da NFS-e nacional, ou os trechos da LC 214/2025 usados pela CR109, estão diferentes do que o projeto já revisou. **Nenhuma regra foi alterada.**
 
 Parte das fontes não pôde ser lida nesta execução. Veja a issue de falha de acesso.
 
@@ -55,9 +55,11 @@ Fonte: https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoe
 ### O que fazer
 
 1. Abra o endereço oficial e confira a versão e o SHA-256.
-2. Atualize `docs/fontes-nfse.md` e rode `npm run sync:nfse --workspace=@audita-reforma/dados`. Revise no diff cada item incluído.
-3. Avalie as regras em outro pull request. O robô não altera nenhuma.
-4. Depois do merge, feche esta issue. O robô não a fecha.
+2. **Portal da NFS-e:** atualize `docs/fontes-nfse.md`.
+3. **LC 214/2025:** leia a norma e a vigência, e revise as listas e os hashes de `packages/dados/src/nbs-lists.ts`.
+4. Rode `npm run sync:nfse --workspace=@audita-reforma/dados` para registrar o que foi revisado. Revise no diff cada item incluído.
+5. Avalie as regras em outro pull request. O robô não altera nenhuma.
+6. Depois do merge, feche esta issue. O robô não a fecha.
 
 <!-- robo-nfse:avisadas 75be2db0c45ae161:540533e78c461dce,7e7686d3f3f6125e:d27258b0805307d0,99f63f6957266be3:482a6bf10e13544e,f7086c6da2d3fe6c:efd137f94e21df9b -->
 
@@ -91,7 +93,7 @@ O robô não conseguiu conferir todas as fontes oficiais da NFS-e nacional. **Is
 
 ### O que fazer
 
-1. **Sem acesso:** abra o endereço no navegador. Se o site estiver fora do ar, basta esperar a próxima execução.
+1. **Sem acesso:** abra o endereço no navegador. Se o site estiver fora do ar, basta esperar a próxima execução. Se ele abrir normalmente, a rede do GitHub é que não conectou nas três tentativas: rode `npm run check:nfse --workspace=@audita-reforma/dados` no seu computador, que faz a mesma conferência.
 2. **Formato não reconhecido:** confira a página à mão, porque pode haver mudança ainda não avisada. Depois, ajuste `packages/dados/scripts/nfse/`.
 3. O robô fecha esta issue quando uma execução completa ler todas as fontes.
 
@@ -100,7 +102,7 @@ O robô não conseguiu conferir todas as fontes oficiais da NFS-e nacional. **Is
 === Resumo ===
 ## Fontes oficiais da NFS-e nacional
 
-Fontes consultadas: 10. Mudanças: 4. Falhas: 2.
+Fontes consultadas: 12. Mudanças: 4. Falhas: 2.
 
 ### Mudanças
 
@@ -120,6 +122,10 @@ Fontes consultadas: 10. Mudanças: 4. Falhas: 2.
 |---|---|---|
 | Release 3 | 07/12/2026, implantada | 08/12/2026, implantada |
 | Release 4 | 24/12/2026, prevista | 30/12/2026, prevista |
+
+### Outras alterações da LC 214/2025, sem relação com a CR109
+
+- Nenhum item.
 
 ### Notícias novas sem relação com o leiaute
 

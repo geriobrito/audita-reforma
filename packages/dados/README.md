@@ -86,7 +86,7 @@ A lei liga alguns `cClassTrib` de redução a códigos da NBS. `src/nbs-lists.ts
 - **Funções:** `findNbsList(cClassTrib, data)` devolve a lista vigente, e `isNbsInList(lista, nbs)` recebe a NBS com os nove dígitos do XML. Código da lei com menos dígitos, como `1.2302`, vale para todos os que começam por ele.
 - **Proveniência:** `getManifest().legalExcerpts` traz, para cada lista, o endereço com a âncora do trecho, a data da coleta, o `datasetSha256` e o `excerptSha256`. Este último é o hash do texto do trecho, e não o da página, que muda a cada acesso. A forma de calcular está em `LegalExcerptEntry`, em `src/types.ts`.
 
-Os robôs também não acompanham a lei.
+O [robô da NFS-e](#fontes-da-nfs-e-nacional) confere esses trechos e avisa quando a lei muda. As listas só mudam por revisão do mantenedor.
 
 ## Semântica de vigência (`ValidityPeriod` e `isValidAtDate`)
 
@@ -136,6 +136,10 @@ Os scripts em `packages/dados/scripts/` não usam nenhuma dependência npm exter
   ```bash
   npm run check:dados
   ```
+- **Conferir se mudou algo nas fontes da NFS-e e nos trechos da LC 214**, sem gravar nada:
+  ```bash
+  npm run check:nfse --workspace=@audita-reforma/dados
+  ```
 - **Registrar como revisado o que está hoje nas páginas da NF-e** (regrava `scripts/nfe/known.json`; revise o diff):
   ```bash
   npm run sync:nfe --workspace=@audita-reforma/dados
@@ -161,7 +165,7 @@ Dois robôs acompanham as fontes oficiais. Nenhum deles muda regra, tabela ou do
 
 ### Fontes da NF-e
 
-O workflow [`atualiza-tabelas.yml`](../../.github/workflows/atualiza-tabelas.yml) roda de segunda a sexta às **09:17 UTC (05:17 em Cuiabá)** e aceita disparo manual (`workflow_dispatch`). O GitHub pode atrasar o início. A leitura das páginas fica em [`le-fontes-nfe.yml`](../../.github/workflows/le-fontes-nfe.yml), chamado por ele.
+O workflow [`atualiza-tabelas.yml`](../../.github/workflows/atualiza-tabelas.yml) roda de segunda a sexta às **09:17 UTC (05:17 em Cuiabá)** e aceita disparo manual (`workflow_dispatch`). O GitHub pode atrasar o início. A leitura das páginas fica em [`le-fontes.yml`](../../.github/workflows/le-fontes.yml), usado pelos dois robôs.
 
 | Página oficial | O que o robô compara |
 | --- | --- |
@@ -201,14 +205,18 @@ O workflow [`atualiza-tabelas.yml`](../../.github/workflows/atualiza-tabelas.yml
 
 ### Fontes da NFS-e nacional
 
-O workflow `.github/workflows/atualiza-fontes-nfse.yml` roda toda segunda-feira às 12:00 UTC (08:00 em Cuiabá), sem depender do robô da NF-e. Ele só avisa: nenhuma regra, tabela ou documento é alterado.
+O workflow `.github/workflows/atualiza-fontes-nfse.yml` roda de segunda a sexta às **09:17 UTC (05:17 em Cuiabá)**, sem depender do robô da NF-e, e aceita disparo manual. Ele só avisa: nenhuma regra, tabela ou documento é alterado.
 
 - **O que confere:** tamanho e SHA-256 dos documentos registrados em `docs/fontes-nfse.md`, texto dos comunicados citados lá, cronograma das releases da NT 009, arquivos novos nas pastas técnicas e notícias novas do portal. Os arquivos não são abertos.
-- **De onde lê:** só de `https://www.gov.br/nfse/` e `https://www.cgibs.gov.br/upload/arquivos/`, também nos redirecionamentos. As páginas são lidas pela API pública do portal (`/nfse/++api++/`), em JSON. Outro link é ignorado e listado no resumo da execução.
+- **LC 214/2025, só o que a CR109 usa:**
+  - **Texto no Planalto:** compara os seis trechos registrados em `src/nbs-lists.ts` (Anexos II, III, IX, X e XI e art. 141, I) pelo hash do pacote. O aviso mostra as linhas que entraram e saíram. O resto da página, que muda a cada acesso, não conta.
+  - **Normas no Senado:** avisa norma ou decisão nova que atinja os arts. 129, 130, 138, 139, 141 ou 142, ou esses anexos, com nome e data. As outras alterações da lei ficam no resumo da execução. A vigência quem lê é o mantenedor.
+- **Anexo VIII:** avisa se mudar ou sair da página da RTC o texto que o declara preliminar. Dele dependem as duas NBS que a CR109 deixa como "não conferido".
+- **De onde lê:** só de `https://www.gov.br/nfse/`, de `https://www.cgibs.gov.br/upload/arquivos/`, da página da LC 214 no Planalto e da ficha dela nos dados abertos do Senado, também nos redirecionamentos. As páginas da NFS-e são lidas pela API pública do portal (`/nfse/++api++/`), em JSON. Outro link é ignorado e listado no resumo da execução.
 - **Mudança:** abre ou atualiza a issue `[bot] Mudança nas fontes oficiais da NFS-e nacional`. Cada mudança tem impressão digital gravada no texto da issue, e só conteúdo inédito gera comentário. Quem fecha é o mantenedor. Notícia sem termo ligado ao leiaute, como IBS, CBS, nota técnica, release ou Simples Nacional, fica só no resumo.
 - **Release:** implantação, mudança de data, release nova e prazo vencido sem confirmação contam como mudança. Data ou situação em formato desconhecido conta como falha de leitura.
-- **Falha de acesso ou de leitura:** vai para outra issue, `[bot] Falha de acesso às fontes oficiais da NFS-e nacional`. O robô a fecha só quando uma execução completa lê e reconhece todas as fontes.
-- **Limites:** até 5 tentativas por arquivo, de 15 segundos cada, com espera progressiva e no máximo 75 segundos por arquivo e 4 minutos por domínio. Depois de 5 minutos, uma segunda rodada repete só o que falhou. O teto é de 20 MB por documento e 2 MB por página.
+- **Falha de acesso ou de leitura:** vai para outra issue, `[bot] Falha de acesso às fontes oficiais da NFS-e nacional`. O robô a fecha só quando uma execução completa lê e reconhece todas as fontes. As três leituras em máquinas diferentes, a execução vermelha quando falta fonte e a etapa da falha funcionam como no robô da NF-e.
+- **Limites de cada leitura:** até 5 tentativas por arquivo, de 15 segundos cada, com espera progressiva e no máximo 75 segundos por arquivo e 4 minutos por domínio. A página da LC 214, que tem mais de 5 MB, tem 45 segundos por tentativa e 100 no total. O teto é de 20 MB por documento, 12 MB para a lei e 2 MB por página.
 - **Fora do alcance:** ato novo no site do CGIBS só aparece se o portal da NFS-e o noticiar. Arquivo conhecido, mas sem hash em `docs/fontes-nfse.md`, não é comparado.
 
-Para registrar uma mudança já revisada, atualize `docs/fontes-nfse.md` e rode `npm run sync:nfse --workspace=@audita-reforma/dados`. O comando regrava `scripts/nfse/known-files.json` com tudo o que está no portal naquele momento: revise cada linha do diff, porque o que entra na lista deixa de gerar aviso. Para conferir sem gravar, use `npm run check:nfse --workspace=@audita-reforma/dados`.
+Para registrar uma mudança já revisada, atualize `docs/fontes-nfse.md` (ou `src/nbs-lists.ts`, se for a LC 214) e rode `npm run sync:nfse --workspace=@audita-reforma/dados`. O comando regrava `scripts/nfse/known-files.json` e `scripts/nfse/known-law.json` com tudo o que está nas fontes naquele momento. Se o texto da lei mudou, os testes falham até o hash de `src/nbs-lists.ts` ser revisto também. Revise cada linha do diff, porque o que entra na lista deixa de gerar aviso. Para conferir sem gravar, use `npm run check:nfse --workspace=@audita-reforma/dados`.
