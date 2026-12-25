@@ -41,8 +41,7 @@ describe("CR004/CR005 — diferimento: cenários da issue #32", () => {
 
   it("cita a rejeição da NT e a tabela de CST", () => {
     const [finding] = auditNfeXml(loadFixture("nfe-diferimento-ausente.xml")).findings;
-    expect(finding?.message).toContain("rejeição 1061");
-    expect(finding?.message).toContain("UB59-10");
+    expect(finding?.rejection).toMatchObject({ code: "1061", rule: "UB59-10" });
     expect(finding?.message).toContain("grupo gDif da CBS ausente");
     expect(finding?.legalBasis.officialTable?.sourceId).toBe("nfe-it-2025-002-v1.80-cst");
   });
@@ -159,7 +158,7 @@ describe("CR004/CR005 — recálculo de vDif", () => {
       foundCents: 182,
       differenceCents: 2,
     });
-    expect(result.findings[0]?.message).toContain("1062");
+    expect(result.findings[0]?.rejection?.code).toBe("1062");
   });
 
   it("aponta vDif do IBS UF e do IBS Municipal com as rejeições próprias", () => {
@@ -172,7 +171,7 @@ describe("CR004/CR005 — recálculo de vDif", () => {
       cbs: { rate: "0.9000", groups: dif("100.0000", "9.00"), value: "0.00" },
     });
     const deferralFindings = result.findings.filter((f) => f.field.endsWith("vDif"));
-    expect(deferralFindings.map((f) => f.message.match(/rejeição (\d+)/)?.[1])).toEqual([
+    expect(deferralFindings.map((f) => f.rejection?.code)).toEqual([
       "1031",
       "1045",
     ]);

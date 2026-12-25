@@ -20,7 +20,6 @@ import {
   TOLERANCE_CENTS,
   buildTaxSliceContext,
   createTaxValueFinding,
-  describeRejection,
   getTaxSlice,
 } from "./tax-slice.js";
 
@@ -103,7 +102,7 @@ function evaluateIbsItemTotal(
       createFinding("CR005.vIBS", {
         itemNumber,
         field: "IBSCBS.gIBSCBS.vIBS",
-        message: `Item ${itemNumber}: valor total do IBS (${found}) diverge em ${formatCentsBrl(Math.abs(differenceCents))} da soma das parcelas declaradas na nota: ${formula} = ${expected}. ${describeRejection(IBS_TOTAL_VALIDATION)}`,
+        message: `Item ${itemNumber}: valor total do IBS (${found}) diverge em ${formatCentsBrl(Math.abs(differenceCents))} da soma das parcelas declaradas na nota: ${formula} = ${expected}.`,
         expected,
         found,
         expectedCents,

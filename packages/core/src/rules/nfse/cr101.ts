@@ -167,7 +167,7 @@ export function evaluateCr101(
       createFinding("CR101.missingIbsCbs", {
         itemNumber: null,
         field: "IBSCBS",
-        message: `${capitalize(label)}. Contraria a legislação: para este serviço, o destaque é obrigatório desde 01/10/2026, pela data de competência. A nota pode ter sido autorizada mesmo assim: em 2026, a falta do grupo não gera rejeição, mas deixa a nota em desconformidade.`,
+        message: `${capitalize(label)}. Contraria a legislação: para este serviço, o destaque é obrigatório desde 01/10/2026, pela data de competência. A nota pode ter sido autorizada mesmo assim: os comunicados do CGNFS-e dizem que, em 2026, a falta do grupo não gera rejeição, mas deixa a nota em desconformidade.`,
         expected: "Grupo <IBSCBS> com CST, cClassTrib, base, alíquotas e valores",
         found: missing === "group" ? "ausente" : "sem os valores",
         legalBasis: buildCr101LegalBasis(layout),

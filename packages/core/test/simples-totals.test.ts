@@ -77,7 +77,7 @@ describe("CR006 — totais do Simples Nacional", () => {
     const [finding, ...others] = audit(MISSING, 2).findings;
     expect(others).toEqual([]);
     expect(finding).toMatchObject({ ruleCode: "CR006", field: "IBSCBSTot.gTribSN", found: "ausente" });
-    expect(finding?.message).toContain("rejeição 1275 (NT 2026.005 v1.01, regra W59h-10)");
+    expect(finding?.rejection).toMatchObject({ code: "1275", source: "NT 2026.005 v1.01", rule: "W59h-10" });
     expect(finding?.action).toContain("vIBSSN de R$ 0,20 e vCBSSN de R$ 12,00");
   });
 
@@ -85,7 +85,7 @@ describe("CR006 — totais do Simples Nacional", () => {
     const [finding, ...others] = audit(UNDUE).findings;
     expect(others).toEqual([]);
     expect(finding).toMatchObject({ field: "IBSCBSTot.gTribSN", found: "informado" });
-    expect(finding?.message).toContain("rejeição 1276 (NT 2026.005 v1.01, regra W59h-20)");
+    expect(finding?.rejection).toMatchObject({ code: "1276", source: "NT 2026.005 v1.01", rule: "W59h-20" });
   });
 
   it("sem IBSCBSTot, aponta só a falta dele (1119)", () => {

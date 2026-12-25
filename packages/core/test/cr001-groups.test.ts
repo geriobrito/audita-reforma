@@ -8,7 +8,7 @@ import type { NfeOptions } from "./nfe-builder.js";
 function cr001Of(result: AuditResult): readonly string[] {
   return result.findings
     .filter((finding) => finding.ruleCode === "CR001")
-    .map((finding) => `${finding.field} ${/rejeição (\d+)/.exec(finding.message)?.[1]}`);
+    .map((finding) => `${finding.field} ${finding.rejection?.code}`);
 }
 
 function auditGroups(options: NfeOptions): AuditResult {

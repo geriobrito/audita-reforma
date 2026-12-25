@@ -140,7 +140,8 @@ describe.each([NFE, NFSE])("registro: cenários", (document) => {
           expect(id in document.findings).toBe(isFinding);
           if (isFinding) {
             expect(occurrence.severity).toBe(entry.outcome);
-            const { rejection } = occurrence;
+            const { rejection, message } = occurrence;
+            expect(message).not.toMatch(/[Ss]eria rejeitada|prevê rejeição/);
             if (rejection !== undefined) {
               expect(rejections).toContain(rejection.code);
             } else if (!CONDITIONAL_REJECTION.test(id)) {

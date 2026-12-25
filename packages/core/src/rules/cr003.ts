@@ -7,7 +7,6 @@ import { buildCr003LegalBasis } from "./legal-basis.js";
 import { createFinding } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import { sefazRejection } from "./registry/rejections.js";
-import { describeRejection } from "./tax-slice.js";
 
 /**
  * CR003 — Verifica se o cClassTrib informado existe na tabela oficial, é compatível com o CST
@@ -78,7 +77,7 @@ export function evaluateCr003(
       createFinding("CR003.notInNfe", {
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
-        message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) não é permitido na NF-e (modelo 55), segundo a tabela oficial. ${describeRejection(ntRule("UB14-25"))}`,
+        message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) não é permitido na NF-e (modelo 55), segundo a tabela oficial.`,
         expected: "cClassTrib permitido na NF-e (modelo 55)",
         found: cClassTrib,
         legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),

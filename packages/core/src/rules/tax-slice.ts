@@ -17,7 +17,7 @@ import { findStatutoryRate } from "./legal-rates.js";
 import { createFinding } from "./registry/create.js";
 import type { FindingId } from "./registry/create.js";
 import type { SliceCondition } from "./registry/nfe-findings.js";
-import { DEFAULT_NOTE, ntRule } from "./registry/nt-rules.js";
+import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
 import { sefazRejection } from "./registry/rejections.js";
@@ -116,10 +116,6 @@ export function buildTaxSliceContext(
     classTrib,
     legal: buildLegalFacts(name, slice, document, cst, classTrib),
   };
-}
-
-export function describeRejection(validation: NtValidation): string {
-  return `Seria rejeitada hoje pela SEFAZ: rejeição ${validation.rejection} (${validation.note ?? DEFAULT_NOTE}, regra ${validation.rule}).`;
 }
 
 /**
@@ -233,7 +229,7 @@ export function createSliceFinding(
   return createFinding(getFindingId(context.name, condition), {
     itemNumber: context.itemNumber,
     field: `IBSCBS.gIBSCBS.${context.name}.${detail.field}`,
-    message: `Item ${context.itemNumber}: ${detail.problem} ${describeRejection(validation)}`,
+    message: `Item ${context.itemNumber}: ${detail.problem}`,
     expected: detail.expected,
     found: detail.found,
     ...(detail.cents

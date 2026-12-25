@@ -67,7 +67,7 @@ describe("CR104 — CBS da NFS-e", () => {
     const { findings } = audit(options);
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({ field: "IBSCBS.valores.fed.pRedAliqCBS", found });
-    expect(findings[0]?.message).toContain(`regra ${rule}`);
+    expect(findings[0]?.rejection?.code).toBe(rule);
   });
 
   it("aponta o valor quando a redução errada muda o imposto", () => {

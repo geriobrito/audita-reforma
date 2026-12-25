@@ -25,7 +25,6 @@ import type { RequirementContext } from "./requirement-context.js";
 import { describeDateConflict, evaluateSimplesItem } from "./simples.js";
 import { getSimplesModality } from "./simples-regime.js";
 import type { SimplesModality } from "./simples-regime.js";
-import { describeRejection } from "./tax-slice.js";
 import { evaluateUndueIbsCbs, isIbsCbsContentUnchecked } from "./undue-ibscbs.js";
 
 export interface Cr001Evaluation {
@@ -414,7 +413,8 @@ function createGroupFinding(
   detail: {
     readonly field: string;
     readonly problem: string;
-    readonly consequence: string;
+    /** O que dizer além do problema, quando a rejeição prevista não basta. */
+    readonly consequence?: string;
     readonly isMissing: boolean;
     readonly validation: NtValidation;
     readonly action: string;
@@ -425,7 +425,7 @@ function createGroupFinding(
   return createFinding(id, {
     itemNumber,
     field: detail.field,
-    message: `Item ${itemNumber}: ${detail.problem} ${detail.consequence}`,
+    message: `Item ${itemNumber}: ${detail.problem}${detail.consequence !== undefined ? ` ${detail.consequence}` : ""}`,
     expected: detail.isMissing ? `Grupo ${tag} preenchido` : `Grupo ${tag} não informado`,
     found: detail.isMissing ? "ausente" : "informado",
     legalBasis: buildCr001LegalBasis(context.issuedAt ?? undefined, detail.reference),
@@ -498,7 +498,6 @@ function evaluateGroupRule(
         createGroupFinding(`CR001.undue.${rule.group}`, itemNumber, context, {
           field,
           problem: `grupo ${rule.group} (${rule.purpose}) informado, embora ${code} não o admita.`,
-          consequence: describeRejection(rule.notAllowed),
           isMissing: false,
           validation: rule.notAllowed,
           action: FINDING_ACTIONS.undueGroup(actionDetail),
@@ -512,10 +511,12 @@ function evaluateGroupRule(
   const finding = createGroupFinding(`CR001.missing.${rule.group}`, itemNumber, context, {
     field,
     problem: `grupo ${rule.group} (${rule.purpose}) ausente, embora ${code} o exija.`,
-    consequence:
-      rule.group === "gIBSCBSMono"
-        ? "Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1116 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a SEFAZ pode autorizar a nota mesmo assim."
-        : describeRejection(rule.missing),
+    ...(rule.group === "gIBSCBSMono"
+      ? {
+          consequence:
+            "Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1116 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a SEFAZ pode autorizar a nota mesmo assim.",
+        }
+      : {}),
     isMissing: true,
     validation: rule.missing,
     action: FINDING_ACTIONS.missingGroup(actionDetail),
@@ -544,7 +545,6 @@ function evaluateGovPurchaseGroup(
         field,
         problem:
           "grupo gTribCompraGov informado, embora a nota não indique compra governamental (gCompraGov).",
-        consequence: describeRejection(GOV_PURCHASE_VALIDATIONS.notAllowed),
         isMissing: false,
         validation: GOV_PURCHASE_VALIDATIONS.notAllowed,
         action: FINDING_ACTIONS.undueGovGroup,
@@ -562,7 +562,6 @@ function evaluateGovPurchaseGroup(
         field,
         problem:
           "grupo gTribCompraGov ausente, embora a nota indique compra governamental (gCompraGov).",
-        consequence: describeRejection(GOV_PURCHASE_VALIDATIONS.missing),
         isMissing: true,
         validation: GOV_PURCHASE_VALIDATIONS.missing,
         action: FINDING_ACTIONS.missingGovGroup,

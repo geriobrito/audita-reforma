@@ -127,7 +127,7 @@ export function evaluateCr103(
       create(
         "CR103.otherCst",
         {
-          message: `${label} pertence ao CST "${entry.cst}", mas a nota informa CST ${quoteCode("CST", cst)}. O Anexo I da NFS-e prevê rejeição (regra E0959).`,
+          message: `${label} pertence ao CST "${entry.cst}", mas a nota informa CST ${quoteCode("CST", cst)}.`,
           expected: `CST ${entry.cst} para cClassTrib ${cClassTrib}`,
           found: `CST ${describeCode("CST", cst)}`,
           action: NFSE_FINDING_ACTIONS.resolveCodeMismatch(
@@ -146,7 +146,7 @@ export function evaluateCr103(
       create(
         "CR103.notInNfse",
         {
-          message: `${label} não é permitido na NFS-e, segundo a tabela oficial. O Anexo I da NFS-e prevê rejeição (regra E0958).`,
+          message: `${label} não é permitido na NFS-e, segundo a tabela oficial.`,
           expected: "cClassTrib permitido na NFS-e",
           found: cClassTrib,
           action: NFSE_FINDING_ACTIONS.classTribNotInNfse,

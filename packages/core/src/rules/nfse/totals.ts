@@ -21,7 +21,7 @@ function createTotalFinding(
   return createFinding(id, {
     itemNumber: null,
     field,
-    message: `${describe(found, expected)} O Anexo I da NFS-e prevê rejeição (regra ${rule}).`,
+    message: describe(found, expected),
     expected,
     found,
     expectedCents: cents.expected,

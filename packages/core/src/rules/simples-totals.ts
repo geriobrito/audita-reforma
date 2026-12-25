@@ -10,7 +10,6 @@ import type { NoticeId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
 import { sefazRejection } from "./registry/rejections.js";
-import { describeRejection } from "./tax-slice.js";
 
 const NOTE = "NT 2026.005 v1.01";
 /** Só valem desde a produção dos campos do Simples (período simplesFields). */
@@ -69,7 +68,7 @@ function presenceFinding(
       createFinding(isMissing ? "CR006.missingSimplesTotal" : "CR006.undueSimplesTotal", {
         itemNumber: null,
         field: FIELD,
-        message: `${problem} ${describeRejection(validation)}`,
+        message: problem,
         expected,
         found: isMissing ? "ausente" : "informado",
         legalBasis: buildCr006LegalBasis(validation),

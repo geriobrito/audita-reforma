@@ -123,7 +123,7 @@ export function evaluateCr108(content: ParsedNfseContent, layout: NfseLayout): N
       createFinding("CR108.vBC", {
         itemNumber: null,
         field: "IBSCBS.valores.vBC",
-        message: `Base de cálculo do IBS e da CBS (${found}) diverge da recalculada (${expected}): valor do serviço, menos desconto incondicional, ISS, PIS e COFINS. O Anexo I da NFS-e prevê rejeição (regra E1530). O IBS e a CBS foram recalculados sobre a base informada, então o efeito desta diferença não entra no impacto em reais.`,
+        message: `Base de cálculo do IBS e da CBS (${found}) diverge da recalculada (${expected}): valor do serviço, menos desconto incondicional, ISS, PIS e COFINS. O IBS e a CBS foram recalculados sobre a base informada, então o efeito desta diferença não entra no impacto em reais.`,
         expected,
         found,
         expectedCents: base,

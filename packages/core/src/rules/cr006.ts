@@ -4,7 +4,6 @@ import { formatCentsBrl, sumCentsSafe } from "../money.js";
 import type { AuditFinding, ParsedNfe } from "../types.js";
 import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr006LegalBasis } from "./legal-basis.js";
-import { describeRejection } from "./tax-slice.js";
 import { createFinding } from "./registry/create.js";
 import type { FindingId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
@@ -78,7 +77,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
       createFinding("CR006.missingTotals", {
         itemNumber: null,
         field: "IBSCBSTot",
-        message: `Grupo total/IBSCBSTot ausente, embora a nota tenha item com o grupo IBSCBS, mesmo que sem tributação. ${describeRejection(ntRule("W34-20"))}`,
+        message: `Grupo total/IBSCBSTot ausente, embora a nota tenha item com o grupo IBSCBS, mesmo que sem tributação.`,
         expected: "Grupo <IBSCBSTot> informado",
         found: "ausente",
         legalBasis: buildCr006LegalBasis({ rule: "W34-20" }),

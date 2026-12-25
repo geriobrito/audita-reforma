@@ -129,10 +129,6 @@ export function findNoteCodes(content: ParsedNfseContent): NoteCodes {
   return { cst, classTrib: cst !== null && entry?.cst === cst.code ? entry : null };
 }
 
-function describeAnnexRule(rule: string): string {
-  return `O Anexo I da NFS-e prevê rejeição (regra ${rule}).`;
-}
-
 /** Redução da tabela oficial: a do cClassTrib, ou zero quando o CST não a admite. */
 function findOfficialReduction({ codes: { cst, classTrib }, fields }: SliceContext): number | null {
   if (cst === null || classTrib === null) {
@@ -180,7 +176,7 @@ function evaluateReduction(
 ): readonly AuditFinding[] {
   const { fields, slice, codes } = context;
   const { cst, classTrib } = codes;
-  const { ofTax, ratesPath, reductionTag, effectiveTag, rules } = fields;
+  const { ofTax, ratesPath, reductionTag, effectiveTag } = fields;
   const declaredScale4 = slice.reductionRateScale4;
   const field = `${ratesPath}.${reductionTag}`;
   const findings: AuditFinding[] = [];
@@ -199,7 +195,7 @@ function evaluateReduction(
       findings.push(
         createTaxFinding(context, "missingReduction", tableReference, {
           field,
-          message: `Redução de alíquota ${ofTax} ausente, embora o cClassTrib ${code} tenha redução de ${official}. ${describeAnnexRule(rules.missingReduction)}`,
+          message: `Redução de alíquota ${ofTax} ausente, embora o cClassTrib ${code} tenha redução de ${official}.`,
           expected: official,
           found: "ausente",
           action: NFSE_FINDING_ACTIONS.wrongReduction(ofTax, reductionTag, code, officialScale4),
@@ -209,7 +205,7 @@ function evaluateReduction(
       findings.push(
         createTaxFinding(context, "undueReduction", tableReference, {
           field,
-          message: `Redução de alíquota ${ofTax} informada, embora o CST ${cst.code} (${cst.description}) não admita redução. ${describeAnnexRule(rules.undueReduction)}`,
+          message: `Redução de alíquota ${ofTax} informada, embora o CST ${cst.code} (${cst.description}) não admita redução.`,
           expected: "Sem redução",
           found: formatRateScale4Percent(declaredScale4 ?? 0),
           action: NFSE_FINDING_ACTIONS.undueReduction(ofTax, cst.code),
@@ -219,7 +215,7 @@ function evaluateReduction(
       findings.push(
         createTaxFinding(context, "wrongReduction", tableReference, {
           field,
-          message: `Redução de alíquota ${ofTax} (${formatRateScale4Percent(declaredScale4 ?? 0)}) diverge da prevista na tabela oficial para o cClassTrib ${code} (${official}). ${describeAnnexRule(rules.wrongReduction)}`,
+          message: `Redução de alíquota ${ofTax} (${formatRateScale4Percent(declaredScale4 ?? 0)}) diverge da prevista na tabela oficial para o cClassTrib ${code} (${official}).`,
           expected: official,
           found: formatRateScale4Percent(declaredScale4 ?? 0),
           action: NFSE_FINDING_ACTIONS.wrongReduction(ofTax, reductionTag, code, officialScale4),
@@ -249,7 +245,7 @@ function evaluateReduction(
         },
         {
           field: `${ratesPath}.${effectiveTag}`,
-          message: `Alíquota efetiva ${ofTax} (${found}) diverge da recalculada (${expected}). ${describeAnnexRule(rules.wrongEffectiveRate)}`,
+          message: `Alíquota efetiva ${ofTax} (${found}) diverge da recalculada (${expected}).`,
           expected,
           found,
           action: NFSE_FINDING_ACTIONS.wrongEffectiveRate(ofTax, effectiveTag, expectedScale4),
@@ -272,7 +268,7 @@ function evaluateValue(
   officialScale4: number | null,
 ): SliceEvaluation {
   const { fields, slice } = context;
-  const { ofTax, valuePath, valueTag, rules } = fields;
+  const { ofTax, valuePath, valueTag } = fields;
   const reductionScale4 = officialScale4 ?? slice.reductionRateScale4 ?? 0;
   const exactScale4 = calculateEffectiveRateScale4(slice.nominalRateScale4, reductionScale4);
   const roundedScale4 =
@@ -304,7 +300,7 @@ function evaluateValue(
         },
         {
           field: `${valuePath}.${valueTag}`,
-          message: `Valor ${ofTax} (${found}) diverge do recalculado (${expected}) em ${formatCentsBrl(Math.abs(differenceCents))}, acima da tolerância de R$ 0,01. ${describeAnnexRule(rules.value)}`,
+          message: `Valor ${ofTax} (${found}) diverge do recalculado (${expected}) em ${formatCentsBrl(Math.abs(differenceCents))}, acima da tolerância de R$ 0,01.`,
           expected,
           found,
           expectedCents,
@@ -344,7 +340,7 @@ function evaluateNominalRate(
       finding: createFinding(`CR107.${nominalTag}`, {
         itemNumber: null,
         field: `${ratesPath}.${nominalTag}`,
-        message: `${mismatch}. ${describeAnnexRule(rules.nominal)} ${calculation}`,
+        message: `${mismatch}. ${calculation}`,
         expected,
         found,
         legalBasis: buildCr107LegalBasis({

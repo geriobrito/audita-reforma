@@ -48,10 +48,9 @@ describe("CR004/CR005 — redução de alíquota: cenários da issue #32", () =>
       ["IBSCBS.gIBSCBS.gIBSMun.gRed.pRedAliq", "1046", "UB46-10"],
       ["IBSCBS.gIBSCBS.gCBS.gRed.pRedAliq", "1063", "UB65-10"],
     ] as const;
-    for (const [field, rejection, validation] of expected) {
+    for (const [field, code, rule] of expected) {
       const finding = byField.get(field);
-      expect(finding?.message).toContain(`rejeição ${rejection}`);
-      expect(finding?.message).toContain(validation);
+      expect(finding?.rejection).toMatchObject({ code, rule });
       expect(finding?.message).toContain(field.includes("gCBS") ? " da CBS " : " do IBS ");
       expect(finding?.legalBasis.officialTable?.sourceId).toContain("cclasstrib");
       expect(finding?.legalBasis.articles.join(" ")).toContain("Art. 131");
@@ -97,7 +96,7 @@ describe("CR004/CR005 — redução de alíquota: demais casos", () => {
     });
     expect(result.fields).toEqual(["gCBS.gRed.pRedAliq", "gCBS.vCBS"]);
     expect(result.findings[0]).toMatchObject({ expected: "0,0000%", found: "50,0000%" });
-    expect(result.findings[0]?.message).toContain("1063");
+    expect(result.findings[0]?.rejection?.code).toBe("1063");
   });
 
   it("compra governamental: aponta falta de gRed mesmo em CST 000 e com redutor zero", () => {

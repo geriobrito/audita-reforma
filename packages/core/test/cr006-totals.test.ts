@@ -24,8 +24,7 @@ describe("CR006 — IBSCBSTot ausente", () => {
     const findings = cr006Of(options);
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({ field: "IBSCBSTot", found: "ausente" });
-    expect(findings[0]?.message).toContain("rejeição 1119");
-    expect(findings[0]?.message).toContain("W34-20");
+    expect(findings[0]?.rejection).toMatchObject({ code: "1119", rule: "W34-20" });
   });
 
   it("não exige o total quando nenhum item tem IBSCBS", () => {
