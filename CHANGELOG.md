@@ -6,7 +6,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 A seção "Para quem confere notas" abre cada versão e alimenta a página Novidades do site. Ela aceita só uma lista simples, com texto, **negrito** e `código`.
 
-## [Não publicado]
+## [0.5.1] — 2026-12-25
 
 ### Para quem confere notas
 
@@ -18,6 +18,18 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **Novo adiamento da emissão:** o Ato Conjunto RFB/CGIBS nº 27, de 22/12/2026, passou para 01/03/2027 o início do destaque na NFS-e de bens imateriais, condomínio e locações. Na falta do destaque, os avisos de bens imateriais e de locação de bens móveis já mostram a nova data.
 - **Simples Nacional:** a nota de quem não optou pelo regime regular de IBS e CBS só é exigida com o destaque desde 01/03/2027. Na NF-e, a data já era essa. Mudou a base legal citada.
 - **Simples com regime regular de IBS e CBS:** o adiamento não cita essas empresas. A NF-e delas sem o grupo `IBSCBS`, emitida em janeiro ou fevereiro de 2027, agora recebe um aviso, porque nenhum ato esclarece se o grupo já é exigido. Antes, a nota passava sem apontamento.
+- **Quem já conferiu com a 0.5.0:** a situação só pode mudar na NFS-e com um desses sete `cClassTrib` e na NF-e do Simples com regime regular, no caso acima. Nenhum impacto em reais muda.
+
+### Mudanças incompatíveis
+
+Só para quem usa os pacotes no próprio código ou lê os relatórios em outro sistema. Nenhuma função exportada foi removida, e os códigos de saída da CLI não mudam.
+
+- **`findings` pode trazer aviso**: o achado da `CR109` tem `severity` igual a `"warning"` e entra em `findingsCount`. Ter achado não significa mais ter divergência. Para contar só os erros, use `summary.errorCount` ou filtre por `severity`.
+- **`classifyInvoiceStatus()`**: o segundo parâmetro deve somar os achados que são aviso (`summary.warningCount + summary.noticesCount`). Sem a soma, a nota que só tem a `CR109` sai como `ok`.
+- **`RuleCode`** ganha `"CR109"`, e **`NfseNoticeGroup`**, usado em `AuditNotice.group`, ganha `"cNBS"`. Trate os valores novos em `switch` exaustivo.
+- **`DataManifest`** ganha o campo obrigatório `legalExcerpts`. Só muda algo para quem monta esse objeto no próprio código.
+- **Relatório CSV**: a linha `aviso` pode vir com `severidade` igual a `warning`. Antes, era sempre `info`. As colunas não mudam.
+- **Relatório em texto da CLI**: o título do bloco de achados pode ser `Avisos (1)` ou `Divergências (1) e avisos (1)`. Para ler o resultado por programa, use o JSON ou o CSV.
 
 ### Adicionado
 
