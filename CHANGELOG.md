@@ -11,13 +11,16 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 ### Para quem confere notas
 
 - **Simples com regime regular de IBS e CBS, em janeiro e fevereiro de 2027:** o aviso de nota sem o grupo `IBSCBS` agora cita o Comunicado Conjunto RFB/CGIBS de 23/12/2026. Ele só dispensa do destaque as empresas do Simples sem esse regime, o que indica que as demais já devem fazer o destaque.
+- **Alíquota de janeiro e fevereiro de 2027:** o aviso agora diz que o comunicado orienta destacar 10,4% de CBS e 0,1% de IBS. A ferramenta continua sem comparar a alíquota nesses dois meses, porque ainda falta o ato da Receita Federal e do CGIBS.
+- **Importação e combustíveis com tributação monofásica:** o aviso da falta do grupo, nesses dois meses, cita a discussão no STF e também o comunicado, que diz que o cronograma está mantido.
 - **Continua aviso, não erro:** comunicado orienta, mas não cria obrigação. A situação das notas não muda.
 
 ### Alterado
 
 - **CR001**: mudam o texto e o "O que fazer" do aviso de `IBSCBS` ausente no Simples com regime regular, e o texto do aviso de `cClassTrib` incompatível com o Simples, nas notas de 01/01 a 28/02/2027.
+- **CR001 e CR007**: mudam o texto e o "O que fazer" dos avisos de importação e de tributação monofásica sem o grupo e do aviso de alíquota não conferida, nas notas de 01/01 a 28/02/2027. No aviso de item sem CFOP válido, muda só o texto.
 - **`@audita-reforma/core`**: `splitLegalCitations()` liga o "Comunicado Conjunto RFB/CGIBS de 23/12/2026" à página do Ministério da Fazenda.
-- **Documentação**: comunicado registrado em `docs/fontes-simples.md` e `docs/fontes-nfse.md`.
+- **Documentação**: comunicado registrado em `docs/fontes-simples.md` e `docs/fontes-nfse.md`, e citado nos READMEs e na página de perguntas frequentes.
 
 ## [0.5.1] — 2026-12-25
 

@@ -344,6 +344,8 @@ describe("o que fazer — totais e alíquota (CR006 e CR007)", () => {
 
 describe("o que fazer — avisos de grupo ausente ou de proibição incerta", () => {
   const STF = " Acompanhe a decisão do STF sobre a data da obrigação.";
+  const CONSIDER_GROUP =
+    "avalie informar o grupo nas próximas notas, como indica a orientação da Receita Federal e do CGIBS.";
   const NO_CFOP = "Confira o CFOP do item e se a operação é importação.";
   const IMPORT = "Confirme se a operação é importação de bens materiais.";
   const SUPPLY =
@@ -405,7 +407,7 @@ describe("o que fazer — avisos de grupo ausente ou de proibição incerta", ()
       "importação no bimestre adiado",
       withoutIbsCbs({ issuedAt: at("2027-01-15") }, "<CFOP>3102</CFOP>"),
       "IBSCBS",
-      IMPORT + STF,
+      `${IMPORT} Se for, ${CONSIDER_GROUP}${STF}`,
     ],
     [
       "Simples com regime regular no bimestre adiado",
@@ -414,8 +416,7 @@ describe("o que fazer — avisos de grupo ausente ou de proibição incerta", ()
         emit: "<CRT>1</CRT><tpRegimeIBSCBS>1</tpRegimeIBSCBS>",
       }),
       "IBSCBS",
-      "Confirme no Portal do Simples Nacional se o emitente optou pelo regime regular de IBS e CBS. Se optou, avalie informar o grupo nas próximas notas, como indica a orientação da Receita Federal e do CGIBS." +
-        STF,
+      `Confirme no Portal do Simples Nacional se o emitente optou pelo regime regular de IBS e CBS. Se optou, ${CONSIDER_GROUP}${STF}`,
     ],
     [
       "gIBSCBS em devolução",
@@ -441,7 +442,7 @@ describe("o que fazer — avisos de grupo ausente ou de proibição incerta", ()
       "gIBSCBSMono no bimestre adiado",
       monophasic({ issuedAt: at("2027-01-15") }),
       "gIBSCBSMono",
-      MONO + STF,
+      `Confira se o item é combustível da tributação monofásica. Se for, ${CONSIDER_GROUP}${STF}`,
     ],
     [
       "IBSCBS em nota de ajuste antiga",
@@ -579,7 +580,7 @@ describe("o que fazer — avisos de valor, alíquota e dado não conferido", () 
       "bimestre adiado",
       nfe({ issuedAt: at("2027-01-15") }),
       "pCBS",
-      "Acompanhe a decisão do STF e o ato da Receita Federal e do CGIBS. Depois, confira a alíquota da nota.",
+      "Compare a alíquota da nota com a orientação da Receita Federal e do CGIBS, considerando as reduções e as regras próprias da operação. Acompanhe a decisão do STF e o ato que ainda falta. Depois, confira a nota de novo.",
     ],
     ["alíquota não publicada", nfe({ issuedAt: at("2028-06-15") }, RATES_2027), "pCBS", UNPUBLISHED],
     [

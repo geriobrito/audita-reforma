@@ -133,7 +133,9 @@ Sem alíquota oficial para comparar, a nota recebe um único aviso e fica, no m�
 
 ### Notas de 01/01 a 28/02/2027 (texto provisório)
 
-O calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado em 21/12/2026 adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A alíquota a destacar em janeiro e fevereiro aguarda ato da Receita Federal e do CGIBS, e a NT 2025.002 v1.62 manda aceitar até 28/02/2027 tanto as alíquotas de 2026 quanto as de 2027. Por isso, nesse bimestre:
+O calendário de 2027 está em discussão no STF (ADIs 8.053 e 8.071). O acordo homologado em 21/12/2026 adia a cobrança para 01/03/2027, mas ainda depende de referendo do plenário. A NT 2025.002 v1.62 manda aceitar até 28/02/2027 tanto as alíquotas de 2026 quanto as de 2027.
+
+O Comunicado Conjunto RFB/CGIBS de 23/12/2026 orienta destacar, desde 01/01/2027, 10,4% de CBS e 0,1% de IBS, aplicando eventuais redutores. Também diz que o cronograma está mantido, inclusive para o que começa em 01/01/2027. O comunicado orienta, mas não cria obrigação, e a alíquota ainda aguarda ato da Receita Federal e do CGIBS. Por isso, nesse bimestre:
 
 - nenhuma alíquota nominal é comparada, e a nota tributada recebe um único aviso, com essa explicação;
 - importação sem `IBSCBS` e monofásica sem `gIBSCBSMono` geram aviso, e não erro. A partir de 01/03/2027, são erro;

@@ -197,6 +197,7 @@ const REQUIREMENT_NOTICES = {
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
       from("jointAct4", "art. 1º, § 3º"),
+      from("jointNotice1223", "itens 3.1 e 3.2 (só orientação)"),
     ],
     validity: agreed(["postponement"]),
     fields: ["IBSCBS"],
@@ -211,6 +212,7 @@ const REQUIREMENT_NOTICES = {
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
       from("jointAct4", "art. 1º, § 3º"),
+      from("jointNotice1223", "itens 3.1 e 3.2 (só orientação)"),
     ],
     validity: agreed(["postponement"]),
     fields: ["IBSCBS"],
@@ -304,6 +306,7 @@ const REQUIREMENT_NOTICES = {
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
       from("jointAct4", "art. 1º, § 2º"),
+      from("jointNotice1223", "itens 3.1 e 3.2 (só orientação)"),
     ],
     validity: agreed(["postponement"]),
     fields: ["gIBSCBSMono"],
@@ -844,6 +847,7 @@ const RATE_NOTICES = {
     sources: [
       from("stfAgreement", "cláusulas 1.2 a 1.6 e 2.2"),
       from("nt2025002", "cronograma, Observação 1"),
+      from("jointNotice1223", "primeira resposta da parte A (só orientação)"),
     ],
     validity: agreed(["postponement"]),
     fields: ["pCBS"],
