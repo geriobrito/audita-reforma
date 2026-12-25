@@ -1,6 +1,7 @@
 # Audita Reforma
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/geriobrito/audita-reforma/badge)](https://scorecard.dev/viewer/?uri=github.com/geriobrito/audita-reforma)
+[![Fontes oficiais da NF-e](https://github.com/geriobrito/audita-reforma/actions/workflows/atualiza-tabelas.yml/badge.svg?branch=main)](https://github.com/geriobrito/audita-reforma/actions/workflows/atualiza-tabelas.yml)
 
 Auditor open source de XML fiscal da reforma tributária do consumo. Confere em lote os valores de IBS e CBS destacados em documentos fiscais eletrônicos, aponta divergências item a item com fundamentação legal e processa tudo localmente — nenhum XML sai do computador do usuário.
 

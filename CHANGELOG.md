@@ -6,6 +6,17 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 A seção "Para quem confere notas" abre cada versão e alimenta a página Novidades do site. Ela aceita só uma lista simples, com texto, **negrito** e `código`.
 
+## [Não publicado]
+
+### Para quem confere notas
+
+- **Fontes da NF-e acompanhadas em dias úteis:** um robô confere de segunda a sexta as tabelas, as notas técnicas, os avisos e o cronograma oficiais, e avisa o projeto quando algo muda. Antes, a conferência era semanal e só das tabelas. Nenhuma regra muda sozinha: cada atualização é revisada antes.
+
+### Alterado
+
+- **Robô da NF-e**: roda em dias úteis e acompanha também notas técnicas, informes, atos, avisos do Portal e o cronograma da Receita Federal. As mudanças ficam em issues únicas, com a falha de acesso em issue separada. Detalhes no README de `packages/dados`.
+- **Permissões do robô da NF-e**: a importação e os testes rodam sem permissão de escrita, e o pull request é aberto por um job separado.
+
 ## [0.5.1] — 2026-12-25
 
 ### Para quem confere notas
