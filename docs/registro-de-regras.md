@@ -18,7 +18,7 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
 | `decisions.ts` | Pontos em que o código e a fonte não batem, com a resposta do mantenedor ou a pergunta aberta |
 | `windows.ts` | Janelas calculadas a partir de `periods.ts`, como "antes da obrigação" |
 | `cause-links.ts` | Ocorrências que o relatório junta em uma causa, com o título dela |
-| `create.ts` | `createFinding` e `createNotice`, os únicos construtores, e a lista dos achados que são aviso |
+| `create.ts` | `createFinding` e `createNotice`, os únicos construtores, a lista dos achados que são aviso e o motivo do aviso em nota anterior à vigência |
 
 ## Passo a passo
 
@@ -30,6 +30,8 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
    - `unchecked` quando falta dado ou fonte para concluir.
 
    A gravidade é de cada entrada, e não do código da regra: a CR002 tem erro e aviso. Achado que é aviso leva `outcome: "warning"` na entrada, o id em `WARNING_FINDINGS` (`create.ts`) e o motivo na mensagem.
+
+   Na NF-e, a data também conta: o que aparece em qualquer data só é erro desde 01/01/2026, ou desde a produção da regra, se for posterior. Registre o período em `errorSince`. Antes dele, ou em nota sem data, `createFinding` devolve aviso e acrescenta o motivo à mensagem, por isso exige a data de emissão em `issuedAt`.
 4. **Crie a entrada** no arquivo do documento. O id começa pelo código da regra: `CR002.unknown`.
 5. **Gere o achado ou o aviso** com `createFinding` ou `createNotice` e o id da entrada. Se a fonte prevê rejeição, passe-a em `rejection`, com `sefazRejection` ou `annexRejection`, e não a repita na mensagem. Na NFS-e, o aviso sai por `createNfseNotice`.
 6. **Escreva o cenário** em [packages/core/test/registry/](../packages/core/test/registry/): um XML sintético que produza a condição na data pedida. Sem cenário, o projeto não compila.
@@ -47,7 +49,8 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
 | `requiredContext` | Tags sem as quais não dá para afirmar nada |
 | `fields` | Campos em que a ocorrência aparece no relatório |
 | `calculation` | Fórmula e tolerância; `null` se não há conta |
-| `impact` | `summed` se a diferença entra no impacto em reais do lote |
+| `errorSince` | Período em que a condição é erro. Fora dele, ou sem data, é aviso. Vazio: a gravidade não depende da data |
+| `impact` | `summed` se a diferença entra no impacto em reais do lote. Só o erro soma |
 | `action` | Chave do texto de "O que fazer" |
 | `relatedTo` | Outras entradas que a mesma causa pode disparar |
 
@@ -64,11 +67,25 @@ A regra geral é: dúvida sobre exigibilidade não vira erro. As decisões são 
 | G1 | `IBSCBS` em NF-e de ajuste | **Aviso.** Só a NT 2025.002 (UB12-05) o proíbe, e a rejeição 1307 não está ativa. Volta à pauta quando a produção for confirmada |
 | G2 | Total `vBCIBSCBS` | **Aviso.** O campo é facultativo desde a NT 2025.002 v1.60, que retirou a regra W35-10 |
 | G3 | Totais `vCredPresCondSus` do IBS e da CBS | **Aviso.** Não há regra de validação, só o leiaute |
-| G4 | Nota de 2025, sem data ou anterior à produção da regra | **Aviso** antes de 01/01/2026, ou da produção da regra, se posterior; depois, erro. **Ainda não aplicada:** entra em outro pull request |
+| G4 | Nota de 2025, sem data ou anterior à produção da regra | **Aviso** antes de 01/01/2026, ou da produção da regra, se posterior; depois, **erro**. O aviso não soma no impacto em reais. Veja os detalhes abaixo |
 | G5 | Falta do destaque na NFS-e | **Erro.** O Ato Conjunto nº 4/2026 cria a obrigação. As fontes só se contradizem sobre a rejeição E0855 |
-| G6 | CST e `cClassTrib` | Ausente ou inexistente: **erro**. Fora de vigência: **aviso**, porque a tabela traz as datas, mas não há regra de rejeição |
+| G6 | CST e `cClassTrib` | Ausente ou inexistente: **erro**, e o inexistente segue as datas da G4. Fora de vigência: **aviso**, porque a tabela traz as datas, mas não há regra de rejeição |
 | G7 | Janeiro e fevereiro de 2027 | **Aberta** até o plenário do STF decidir. Veja o roteiro abaixo |
 | G8 | Regras do Anexo I da NFS-e, sem data de produção | **Erro** no que a lei ou a tabela oficial sustenta sem o Anexo I. Só o total da nota (`vTotNF`) vira **aviso** |
+
+### G4: notas antes da vigência
+
+O cronograma da NT 2025.002 v1.62 diz que, em 2025, o preenchimento dos campos de IBS e CBS é facultativo e "sem valor jurídico para os novos tributos", e que eles passam a ter valor jurídico a partir de 01/01/2026. É também a data em que a LC 214/2025 passa a produzir efeitos para os dispositivos que sustentam o cálculo (art. 544, VI).
+
+| Início do erro | Condições |
+| --- | --- |
+| 01/01/2026 | 50: grupos indevidos ou ausentes, códigos inexistentes, trocados ou não admitidos na NF-e, cálculo do item e totais |
+| 02/02/2026 | 8, com produção nessa data: falta ou excesso de `gAjusteCompet`, `gCredPresIBSZFM` e `gEstornoCred`, e os dois totais do estorno de crédito |
+
+- **Antes do início, ou em nota sem data de emissão válida:** aviso, com o mesmo esperado, encontrado e diferença, e o motivo no fim da mensagem.
+- **De 10/11 a 31/12/2025:** a rejeição já atuava em nota que trouxesse o grupo, e o relatório continua a mostrá-la. O achado é aviso mesmo assim, porque a própria NT nega valor jurídico a essas notas.
+- **Impacto em reais:** só o erro soma. A diferença do aviso continua visível no achado.
+- **Fora da G4:** a falta do CST ou do `cClassTrib` continua erro em qualquer data, pela G6. As demais condições já têm data de início própria.
 
 ### Roteiro da G7: referendo do STF
 
@@ -93,6 +110,7 @@ O acordo das ADIs 8.053 e 8.071 foi homologado em 21/12/2026, com eficácia imed
 
 - Toda entrada tem fonte ou lacuna, e a lista de lacunas só muda de propósito.
 - A condição aparece nas datas aplicadas e só nelas, com a véspera e o dia de cada limite.
+- As 58 condições da G4 são aviso ou erro conforme a data, na véspera e no dia de cada início e em nota sem data.
 - Campo, gravidade, "O que fazer", rejeição e impacto do relatório são os da entrada, e a lista de achados que são aviso só muda de propósito.
 - Erro da NFS-e tem base na lei, em ato conjunto, na tabela oficial ou no esquema, além do Anexo I.
 - Nenhum achado ou aviso é criado fora de `create.ts`, e nenhuma data de vigência fica fora de `periods.ts`.
