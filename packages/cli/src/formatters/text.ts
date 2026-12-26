@@ -5,11 +5,12 @@ import {
   describeCauseImpact,
   describeFindingComparison,
   describeRejection,
+  getNoticeKind,
   groupByCause,
   isOtherDocumentError,
   joinInParts,
 } from "@audita-reforma/core";
-import type { FindingCause, LegalBasisRegistry } from "@audita-reforma/core";
+import type { AuditNotice, FindingCause, LegalBasisRegistry } from "@audita-reforma/core";
 import type { BatchAuditReport, BatchInvoiceReport } from "../types.js";
 import {
   describeBatchOmission,
@@ -76,8 +77,40 @@ function* generateCauseLines(
     yield `        Fundamentação: ${registry.register(finding.ruleCode, finding.legalBasis)}`;
   }
   for (const notice of cause.notices) {
-    yield `      - [${notice.code}] Não conferido (${notice.group}): ${notice.message}`;
+    const label = getNoticeKind(notice) === "warning" ? "Aviso" : "Não conferido";
+    yield `      - ${label} (${notice.group}): ${notice.message}`;
     yield `        O que fazer: ${notice.action}`;
+  }
+}
+
+/** Avisos e, à parte, o que não foi conferido: só o que não tem ligação com uma causa. */
+function* generateNoticeLines(
+  invoice: BatchInvoiceReport,
+  otherNotices: readonly AuditNotice[],
+): Generator<string, void, undefined> {
+  const { notices, noticesCount, warningNoticesCount = 0, warningsCount = 0 } = invoice;
+  const blocks = [
+    {
+      kind: "warning",
+      // Os achados que são aviso já vieram antes, por causa.
+      title: warningsCount > 0 ? "Outros avisos" : "Avisos",
+      total: warningNoticesCount,
+    },
+    { kind: "unchecked", title: "Não conferido", total: noticesCount - warningNoticesCount },
+  ] as const;
+  for (const { kind, title, total } of blocks) {
+    const isKind = (notice: AuditNotice) => getNoticeKind(notice) === kind;
+    const listed = otherNotices.filter(isKind);
+    if (listed.length === 0) {
+      continue;
+    }
+    const linkedCount = notices.filter(isKind).length - listed.length;
+    yield `  ${title} (${total - linkedCount}):`;
+    for (const notice of listed) {
+      const place = describePlace(notice.itemNumber, invoice.documentType, "Documento");
+      yield `    - ${place} (${notice.group}): ${notice.message}`;
+      yield `      O que fazer: ${notice.action}`;
+    }
   }
 }
 
@@ -117,15 +150,7 @@ function* generateInvoiceLines(
     }
   }
 
-  if (otherNotices.length > 0) {
-    const linkedCount = invoice.notices.length - otherNotices.length;
-    yield `  Avisos — não conferido (${invoice.noticesCount - linkedCount}):`;
-    for (const notice of otherNotices) {
-      const itemLabel = describePlace(notice.itemNumber, invoice.documentType, "Documento");
-      yield `    - [${notice.code}] ${itemLabel} (${notice.group}): ${notice.message}`;
-      yield `      O que fazer: ${notice.action}`;
-    }
-  }
+  yield* generateNoticeLines(invoice, otherNotices);
 
   if (invoice.omittedOccurrences > 0) {
     yield `  Detalhes omitidos: ${describeInvoiceOmission(invoice.omittedOccurrences, occurrenceLimit)}`;
