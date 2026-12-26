@@ -5,7 +5,7 @@ import type {
   TaxStatus,
   TaxSummary,
 } from "@audita-reforma/core";
-import { NoticeList } from "./FindingList";
+import { NoticeBlocks } from "./FindingList";
 
 interface TaxCardProps {
   readonly summary: TaxSummary;
@@ -20,7 +20,9 @@ interface TaxCardProps {
   /** Há achado de aviso que atinge este tributo; o detalhe também fica na lista de causas. */
   readonly hasWarning: boolean;
   /** Há aviso da nota inteira que atinge este tributo. */
-  readonly hasDocumentNotice: boolean;
+  readonly hasDocumentWarning: boolean;
+  /** Há parte não conferida da nota inteira que atinge este tributo. */
+  readonly hasDocumentUnchecked: boolean;
 }
 
 const STATUS: Record<
@@ -28,13 +30,13 @@ const STATUS: Record<
   { readonly symbol: string; readonly label: string; readonly tone: string }
 > = {
   conforme: { symbol: "✓", label: "Conforme", tone: "ok" },
+  aviso: { symbol: "i", label: "Com aviso", tone: "nao_conferido" },
   divergencia: { symbol: "!", label: "Com divergência", tone: "divergencias" },
   divergencia_parcial: {
     symbol: "!",
     label: "Com divergência, não conferido em parte",
     tone: "divergencias",
   },
-  aviso: { symbol: "i", label: "Com aviso", tone: "nao_conferido" },
   nao_conferido_parcial: { symbol: "i", label: "Não conferido em parte", tone: "nao_conferido" },
   nao_conferido: { symbol: "i", label: "Não conferido", tone: "nao_conferido" },
 };
@@ -136,7 +138,8 @@ export function TaxCard({
   reportedDifferenceCents,
   hasError,
   hasWarning,
-  hasDocumentNotice,
+  hasDocumentWarning,
+  hasDocumentUnchecked,
 }: TaxCardProps) {
   const { tax, status, itemCount } = summary;
   const { symbol, label, tone } = STATUS[status];
@@ -174,20 +177,18 @@ export function TaxCard({
           Há aviso que atinge {phrases.theTax}: veja as causas acima.
         </p>
       )}
-      {hasDocumentNotice && (
+      {hasDocumentWarning && (
+        <p className="tax-card__note">
+          Há aviso da nota inteira que atinge {phrases.theTax}: veja abaixo.
+        </p>
+      )}
+      {hasDocumentUnchecked && (
         <p className="tax-card__note">
           Há parte não conferida da nota inteira que atinge {phrases.theTax}: veja abaixo.
         </p>
       )}
 
-      {notices.length > 0 && (
-        <div className="tax-card__block detail-block--notices">
-          <h4 className="tax-card__subtitle detail-panel__title--notice">
-            Não conferido ({notices.length})
-          </h4>
-          <NoticeList notices={notices} />
-        </div>
-      )}
+      <NoticeBlocks notices={notices} place="card" />
     </section>
   );
 }

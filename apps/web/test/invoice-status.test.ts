@@ -9,7 +9,10 @@ import { InvoiceDetailPanel } from "../src/components/InvoiceDetailPanel";
 import { InvoiceTable } from "../src/components/InvoiceTable";
 import { auditWebFiles } from "../src/web-batch";
 
-const FIXTURES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures");
+const FIXTURES_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../fixtures",
+);
 const readFixture = (name: string) =>
   fs.readFileSync(path.join(FIXTURES_DIR, `${name}.xml`), "utf8");
 
@@ -24,7 +27,10 @@ function auditOne(content: string, maxOccurrences?: number): Promise<BatchAuditR
 function renderDetail(report: BatchAuditReport): string {
   const [invoice] = report.invoices;
   return renderToStaticMarkup(
-    createElement(InvoiceDetailPanel, { invoice: invoice!, occurrenceLimit: report.occurrenceLimit }),
+    createElement(InvoiceDetailPanel, {
+      invoice: invoice!,
+      occurrenceLimit: report.occurrenceLimit,
+    }),
   );
 }
 
@@ -53,7 +59,7 @@ describe("@audita-reforma/web — status geral no topo do detalhe", () => {
         "divergencias",
         "!",
         "Nota com divergência",
-        "2 divergências e 1 aviso do que não foi conferido.",
+        "2 divergências e 1 parte não conferida.",
       ),
     ],
     [
@@ -63,7 +69,7 @@ describe("@audita-reforma/web — status geral no topo do detalhe", () => {
         "nao_conferido",
         "i",
         "Nota não conferida",
-        "Nenhuma divergência encontrada, mas há 1 aviso do que não foi conferido.",
+        "Nenhuma divergência encontrada, mas há 1 parte não conferida.",
       ),
     ],
     [
@@ -72,8 +78,8 @@ describe("@audita-reforma/web — status geral no topo do detalhe", () => {
       banner(
         "nao_conferido",
         "i",
-        "Nota não conferida",
-        "Nenhuma divergência encontrada, mas há 1 aviso nos campos conferidos.",
+        "Nota com aviso",
+        "Nenhuma divergência encontrada, mas há 1 aviso.",
       ),
     ],
     [
@@ -82,19 +88,34 @@ describe("@audita-reforma/web — status geral no topo do detalhe", () => {
       banner(
         "nao_conferido",
         "i",
+        "Nota com aviso",
+        "Nenhuma divergência encontrada, mas há 1 aviso.",
+      ),
+    ],
+    [
+      "só com avisos NOT_CHECKED",
+      "nfe-cr007-ibs-divergente",
+      banner(
+        "nao_conferido",
+        "i",
+        "Nota com aviso",
+        "Nenhuma divergência encontrada, mas há 2 avisos.",
+      ),
+    ],
+    [
+      "com avisos e parte não conferida",
+      "nfe-cr007-compra-municipio-divergente",
+      banner(
+        "nao_conferido",
+        "i",
         "Nota não conferida",
-        "Nenhuma divergência encontrada, mas há 1 aviso nos campos conferidos.",
+        "Nenhuma divergência encontrada, mas há 2 avisos e 1 parte não conferida.",
       ),
     ],
     [
       "com divergência e aviso de total",
       "nfe-cr006-total-divergente",
-      banner(
-        "divergencias",
-        "!",
-        "Nota com divergência",
-        "2 divergências e 1 aviso nos campos conferidos.",
-      ),
+      banner("divergencias", "!", "Nota com divergência", "2 divergências e 1 aviso."),
     ],
   ])("nota %s: a faixa é o primeiro elemento do detalhe", async (_label, fixture, expected) => {
     const html = renderDetail(await auditOne(readFixture(fixture)));
@@ -105,6 +126,9 @@ describe("@audita-reforma/web — status geral no topo do detalhe", () => {
     const html = renderDetail(await auditOne(readFixture("nfe-cr004-cbs-divergente"), 0));
     expect(html).toContain('<p class="invoice-status__text">1 divergência.</p>');
     expect(html).toContain("desta nota sem detalhe");
+    const warned = renderDetail(await auditOne(readFixture("nfe-cr007-ibs-divergente"), 0));
+    expect(warned).toContain("Nota com aviso</h3>");
+    expect(warned).toContain("mas há 2 avisos.</p>");
   });
 });
 

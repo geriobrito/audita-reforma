@@ -36,7 +36,7 @@ function getNfeRules(): readonly RuleDocItem[] {
       checks:
         "Verifica se cada item da NF-e traz o grupo <IBSCBS> e exatamente os grupos que o CST e o cClassTrib exigem na tabela oficial: tributação normal, monofásica ou regular, transferência e estorno de crédito, ajuste de competência e crédito presumido da Zona Franca de Manaus. Confere também o grupo de compra governamental. Leva em conta a finalidade da nota (finNFe), o regime que a nota declara (CRT e tpRegimeIBSCBS) e a data de emissão. O cadastro do Simples Nacional não é consultado.",
       triggersWhen:
-        "Falta <IBSCBS> ou outro grupo exigido, ou aparece um grupo que o CST ou o cClassTrib não admite. Gera aviso, e não erro, informar <IBSCBS> em nota de ajuste emitida a partir de 04/12/2026, porque só a NT 2025.002 (regra UB12-05) o proíbe e a rejeição ainda não está ativa, e em nota de MEI. Nos dois casos, o conteúdo dele e os totais não são conferidos, salvo em devolução e retorno por recusa de MEI. No Simples Nacional sem regime regular, a falta do grupo gTribSN é erro em notas emitidas a partir de 01/03/2027, quando o CST exige tributação. As outras combinações de regime e grupos do Simples, o código de atividade (cAtivSN) e o cClassTrib incompatível com o Simples geram aviso. A falta do grupo da tributação monofásica e a falta de <IBSCBS> na importação só são erro em notas emitidas a partir de 01/03/2027; antes disso, geram aviso. Quando não dá para afirmar que o grupo é exigido ou proibido, a nota recebe um aviso NOT_CHECKED em vez de erro.",
+        "Falta <IBSCBS> ou outro grupo exigido, ou aparece um grupo que o CST ou o cClassTrib não admite. Gera aviso, e não erro, informar <IBSCBS> em nota de ajuste emitida a partir de 04/12/2026, porque só a NT 2025.002 (regra UB12-05) o proíbe e a rejeição ainda não está ativa, e em nota de MEI. Nos dois casos, o conteúdo dele e os totais não são conferidos, salvo em devolução e retorno por recusa de MEI. No Simples Nacional sem regime regular, a falta do grupo gTribSN é erro em notas emitidas a partir de 01/03/2027, quando o CST exige tributação. As outras combinações de regime e grupos do Simples, o código de atividade (cAtivSN) e o cClassTrib incompatível com o Simples geram aviso. A falta do grupo da tributação monofásica e a falta de <IBSCBS> na importação só são erro em notas emitidas a partir de 01/03/2027; antes disso, saem como não conferido. O mesmo vale sempre que não dá para afirmar que o grupo é exigido ou proibido.",
       basis: buildCr001LegalBasis(),
     },
     {
@@ -61,9 +61,9 @@ function getNfeRules(): readonly RuleDocItem[] {
       code: "CR004",
       title: "Redução, diferimento e valor da CBS",
       checks:
-        "Compara a redução de alíquota (pRedAliq) com a prevista na tabela oficial para o cClassTrib, confere se o CST admite ou exige redução e diferimento, recalcula o valor diferido (vDif) e a alíquota efetiva (com o redutor de compra governamental) e, com os valores corretos, recalcula o vCBS. O percentual de diferimento (pDif) não consta das tabelas oficiais: o cálculo usa o da nota, e o item recebe um aviso. A redução da base (gRedBC) também não é conferida, porque depende da nota de aquisição do bem: o cálculo usa a da nota, e o item recebe um aviso.",
+        "Compara a redução de alíquota (pRedAliq) com a prevista na tabela oficial para o cClassTrib, confere se o CST admite ou exige redução e diferimento, recalcula o valor diferido (vDif) e a alíquota efetiva (com o redutor de compra governamental) e, com os valores corretos, recalcula o vCBS. O percentual de diferimento (pDif) não consta das tabelas oficiais: o cálculo usa o da nota, e o percentual sai como não conferido. A redução da base (gRedBC) também não é conferida, porque depende da nota de aquisição do bem: o cálculo usa a da nota, e a redução sai como não conferida.",
       triggersWhen:
-        "O grupo gRed ou gDif falta quando é exigido ou aparece quando não é admitido; pRedAliq difere da tabela; pAliqEfet difere da recalculada; vDif ou vCBS diferem do recalculado em mais de R$ 0,01; ou há devolução de tributo (gDevTrib) em nota emitida a partir de 09/12/2026. Antes dessa data, gDevTrib gera aviso, não erro.",
+        "O grupo gRed ou gDif falta quando é exigido ou aparece quando não é admitido; pRedAliq difere da tabela; pAliqEfet difere da recalculada; vDif ou vCBS diferem do recalculado em mais de R$ 0,01; ou há devolução de tributo (gDevTrib) em nota emitida a partir de 09/12/2026. Antes dessa data, gDevTrib sai como não conferido.",
       basis: buildCr004LegalBasis(),
     },
     {
@@ -72,7 +72,7 @@ function getNfeRules(): readonly RuleDocItem[] {
       checks:
         "Faz as mesmas conferências da CR004 em separado para o IBS da UF e do Município e recalcula vIBSUF e vIBSMun (considerando compra governamental). Confere também se vIBS é a soma exata de vIBSUF e vIBSMun declarados no item, menos o crédito presumido quando a tabela oficial manda deduzi-lo (indDeduzCredPres = 1).",
       triggersWhen:
-        "Ocorre, no IBS da UF ou do Município, alguma das situações de redução ou diferimento descritas na CR004; vIBSUF ou vIBSMun diferem do recalculado em mais de R$ 0,01; vIBS difere da soma das parcelas declaradas em qualquer valor (rejeição 1150); ou há devolução de tributo (gDevTrib) em nota emitida a partir de 03/08/2026. Antes dessa data, gDevTrib gera aviso, não erro.",
+        "Ocorre, no IBS da UF ou do Município, alguma das situações de redução ou diferimento descritas na CR004; vIBSUF ou vIBSMun diferem do recalculado em mais de R$ 0,01; vIBS difere da soma das parcelas declaradas em qualquer valor (rejeição 1150); ou há devolução de tributo (gDevTrib) em nota emitida a partir de 03/08/2026. Antes dessa data, gDevTrib sai como não conferido.",
       basis: buildCr005LegalBasis(),
     },
     {
@@ -90,7 +90,7 @@ function getNfeRules(): readonly RuleDocItem[] {
       checks:
         "Compara pIBSUF, pIBSMun e pCBS com as alíquotas da lei e, na CBS, com a tabela oficial do Informe Técnico 2026.002. Em 2026: 0,1% para a UF, 0% para o Município e 0,9% de CBS. De 01/03 a 31/12/2027: 0,05% para a UF, 0,05% para o Município e 10,4% de CBS. Em 2028, só o IBS. Em compra governamental de 2027 e 2028, o IBS vai todo para o ente comprador e, na compra da União, é somado à CBS. Nos códigos de tributação regular, a alíquota do item deve ser zero.",
       triggersWhen:
-        "Uma dessas alíquotas é diferente em nota de 2026, ou a CBS é diferente em nota de 01/03 a 31/12/2027. A alíquota de 2027 em nota de 2026 gera aviso, e não erro, porque a NT 2025.002 v1.62 manda aceitar as dos dois anos até 28/02/2027. Também geram aviso: IBS a partir de 2027, compra governamental a partir de 2027, nota de 2025, nota de homologação, código que a tabela oficial traz como “Sem alíquota” e finalidade ou regime que a NT 2025.002 dispensa dessa conferência. Sem alíquota oficial para comparar, como a CBS a partir de 2028, a nota recebe um único aviso. Em compra governamental, também gera aviso o redutor (pRedutor) diferente de 39,7% de 01/03 a 31/12/2027 e, de 2028 em diante, o redutor que ainda não tem percentual oficial. No Simples Nacional com excesso de sublimite e sem regime regular, gera aviso, a partir de 01/03/2027, a CBS diferente de zero em gIBSCBS.",
+        "Uma dessas alíquotas é diferente em nota de 2026, ou a CBS é diferente em nota de 01/03 a 31/12/2027. A alíquota de 2027 em nota de 2026 gera aviso, e não erro, porque a NT 2025.002 v1.62 manda aceitar as dos dois anos até 28/02/2027. Também geram aviso: IBS a partir de 2027, compra governamental a partir de 2027, nota de 2025, CBS de 2027 em nota de homologação e código que a tabela oficial traz como “Sem alíquota”. Saem como não conferido: a alíquota diferente em nota de homologação de 2026, a finalidade ou o regime que a NT 2025.002 dispensa dessa conferência e a alíquota sem valor oficial para comparar, como a CBS a partir de 2028. Em compra governamental, gera aviso o redutor (pRedutor) diferente de 39,7% de 01/03 a 31/12/2027; de 2028 em diante, ele sai como não conferido, porque ainda não tem percentual oficial. No Simples Nacional com excesso de sublimite e sem regime regular, gera aviso, a partir de 01/03/2027, a CBS diferente de zero em gIBSCBS.",
       basis: buildCr007LegalBasis(),
     },
   ];
@@ -104,7 +104,7 @@ function getNfseRules(): readonly RuleDocItem[] {
       checks:
         "Verifica se a NFS-e com competência a partir de 01/10/2026 traz o grupo IBSCBS, com CST, cClassTrib, base, alíquotas e valores, nos serviços da lista da LC 116/2003.",
       triggersWhen:
-        "Falta o grupo inteiro ou, em CST com tributação, faltam a base, as alíquotas ou os valores. Gera aviso, e não erro, quando não dá para afirmar que o destaque já é exigido: competência anterior a 01/10/2026; nota de homologação; código de serviço inválido; subitens 1.03, 1.05, 1.09 e 16.01 e operações fora da lista, que têm data própria; serviços que podem ser registrados na DeRE; possível plataforma digital; e emitente sem CNPJ. As fontes oficiais se contradizem sobre a rejeição da falta do grupo em 2026.",
+        "Falta o grupo inteiro ou, em CST com tributação, faltam a base, as alíquotas ou os valores. Sai como não conferido, e não erro, quando não dá para afirmar que o destaque já é exigido: competência anterior a 01/10/2026; nota de homologação; código de serviço inválido; subitens 1.03, 1.05, 1.09 e 16.01 e operações fora da lista, que têm data própria; serviços que podem ser registrados na DeRE; possível plataforma digital; e emitente sem CNPJ. As fontes oficiais se contradizem sobre a rejeição da falta do grupo em 2026.",
       basis: buildCr101LegalBasis(),
     },
     {
@@ -131,7 +131,7 @@ function getNfseRules(): readonly RuleDocItem[] {
       checks:
         "Compara a redução de alíquota com a da tabela oficial para o cClassTrib, confere a alíquota efetiva e recalcula o vCBS sobre a base informada.",
       triggersWhen:
-        "A redução falta, é indevida ou difere da tabela; a alíquota efetiva difere da recalculada; ou o vCBS difere em mais de R$ 0,01. Diferimento, tributação regular, crédito presumido e operação com a Zona Franca de Manaus geram aviso.",
+        "A redução falta, é indevida ou difere da tabela; a alíquota efetiva difere da recalculada; ou o vCBS difere em mais de R$ 0,01. Diferimento, tributação regular, crédito presumido e operação com a Zona Franca de Manaus saem como não conferido.",
       basis: buildCr104LegalBasis(),
     },
     {
@@ -158,7 +158,7 @@ function getNfseRules(): readonly RuleDocItem[] {
       checks:
         "Compara as alíquotas da nota com as da lei: 0,1% de IBS estadual, 0% de IBS municipal e 0,9% de CBS.",
       triggersWhen:
-        "Uma dessas alíquotas é diferente. Gera aviso, e não erro, em nota de homologação ou com cClassTrib que não usa a alíquota padrão.",
+        "Uma dessas alíquotas é diferente. Sai como não conferido, e não erro, em nota de homologação ou com cClassTrib que não usa a alíquota padrão.",
       basis: buildCr107LegalBasis(),
     },
     {
@@ -167,7 +167,7 @@ function getNfseRules(): readonly RuleDocItem[] {
       checks:
         "Recalcula a base de 2026: valor do serviço, menos desconto incondicional, ISS, PIS e COFINS.",
       triggersWhen:
-        "A base informada difere da recalculada em qualquer valor. Gera aviso, e não erro, quando há dedução, repasse, reembolso ou outro ajuste, quando falta o ISS, ou quando o PIS e a COFINS estão ausentes, retidos ou ambíguos. A diferença de base não entra no impacto em reais.",
+        "A base informada difere da recalculada em qualquer valor. Sai como não conferido, e não erro, quando há dedução, repasse, reembolso ou outro ajuste, quando falta o ISS, ou quando o PIS e a COFINS estão ausentes, retidos ou ambíguos. Gera aviso quando os descontos e os tributos passam do valor do serviço. A diferença de base não entra no impacto em reais.",
       basis: buildCr108LegalBasis(),
     },
     {
@@ -232,6 +232,12 @@ export function RulesSection() {
         <p className="content-section__lead">
           Todas as regras executam cálculos em centavos inteiros e <code>BigInt</code> (sem ponto
           flutuante) usando exclusivamente os códigos das tabelas oficiais do Portal NF-e.
+        </p>
+        <p className="content-section__lead">
+          <strong>Erro</strong> é o que a lei ou uma regra em vigor sustenta.{" "}
+          <strong>Aviso</strong> é algo na nota que contraria uma orientação ou não combina, sem
+          base suficiente para erro. <strong>Não conferido</strong> é falta de dado ou de fonte: não
+          diz nada contra a nota.
         </p>
         <p className="content-section__lead">
           Na NF-e, as divergências das regras CR001 a CR006 só são erro em nota emitida a partir de

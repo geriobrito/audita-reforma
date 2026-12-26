@@ -67,6 +67,7 @@ describe("@audita-reforma/web", () => {
     expect(html).toContain("Cuiabá/MT");
     expect(html).toContain("não substitui a validação oficial da SEFAZ");
     expect(html).toContain("NOT_CHECKED");
+    expect(html).toContain("não diz nada contra a nota");
 
     // Contato apenas por GitHub (sem formulário e sem e-mail pessoal/WhatsApp)
     expect(html).not.toContain("<form");

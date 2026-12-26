@@ -4,6 +4,7 @@ import {
   describeInvoiceOmission,
   formatIssuedAtPtBr,
   getFindingScope,
+  getNoticeKind,
   getNoticeScope,
   groupByCause,
   isOtherDocumentError,
@@ -12,11 +13,12 @@ import {
 import type {
   AuditFinding,
   BatchInvoiceReport,
+  NoticeKind,
   OccurrenceScope,
   TaxName,
 } from "@audita-reforma/core";
 import { CauseList } from "./CauseList";
-import { NoticeList } from "./FindingList";
+import { DocumentNotices } from "./FindingList";
 import { InvoiceStatusHeader } from "./InvoiceStatusHeader";
 import { TaxCard } from "./TaxCard";
 
@@ -60,6 +62,10 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
   const documentNotices = otherNotices.filter((notice) => getNoticeScope(notice).isDocumentWide);
   const hasFinding = (severity: AuditFinding["severity"], tax: TaxName) =>
     findings.some((item) => item.severity === severity && reaches(getFindingScope(item), tax));
+  const hasDocumentNotice = (kind: NoticeKind, tax: TaxName) =>
+    documentNotices.some(
+      (item) => getNoticeKind(item) === kind && reaches(getNoticeScope(item), tax),
+    );
   // O valor que é só aviso fica fora do impacto, mas a diferença dele também já foi apontada. Com
   // ocorrências omitidas, pode faltar um desses avisos, e a diferença não se explica.
   const warned = sumItemTaxDifferences(findings, "warning");
@@ -98,9 +104,8 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
             reportedDifferenceCents={getReportedDifference(summary.tax)}
             hasError={hasFinding("error", summary.tax)}
             hasWarning={hasFinding("warning", summary.tax)}
-            hasDocumentNotice={documentNotices.some((item) =>
-              reaches(getNoticeScope(item), summary.tax),
-            )}
+            hasDocumentWarning={hasDocumentNotice("warning", summary.tax)}
+            hasDocumentUnchecked={hasDocumentNotice("unchecked", summary.tax)}
           />
         ))}
       </div>
@@ -111,20 +116,7 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
         </p>
       )}
 
-      {documentNotices.length > 0 && (
-        <div className="detail-block detail-block--notices">
-          <h3 className="detail-panel__title detail-panel__title--notice">
-            Avisos da nota inteira — não conferido ({documentNotices.length})
-          </h3>
-          <p className="detail-panel__notice-hint">
-            Avisos <code>NOT_CHECKED</code> indicam o que esta versão não conseguiu conferir: grupos
-            especiais fora do recálculo, grupos ausentes cuja exigência não pôde ser confirmada ou
-            valores sem fonte oficial para comparar. Eles <strong>não</strong> são contabilizados como
-            divergências.
-          </p>
-          <NoticeList notices={documentNotices} />
-        </div>
-      )}
+      <DocumentNotices notices={documentNotices} />
 
       {findings.length + notices.length > 0 && (
         <p className="action-guidance">{ACTION_GUIDANCE}</p>
