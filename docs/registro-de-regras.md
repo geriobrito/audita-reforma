@@ -13,12 +13,12 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
 | `nt-rules.ts` | Regras de validação da NF-e, com a rejeição e a entrada em produção |
 | `rejections.ts` | Rejeição prevista que o achado leva ao relatório, com a situação dela na data da nota |
 | `nfe-findings.ts`, `nfse-findings.ts` | Achados: condições que geram erro ou aviso, com campo, esperado e encontrado |
-| `nfe-notices.ts`, `nfse-notices.ts` | Condições que geram `NOT_CHECKED` |
+| `nfe-notices.ts`, `nfse-notices.ts` | Condições que geram `NOT_CHECKED`: aviso ou não conferido, conforme `outcome` |
 | `nfse-citations.ts` | Texto da citação que cada aviso da NFS-e leva ao relatório |
 | `decisions.ts` | Pontos em que o código e a fonte não batem, com a resposta do mantenedor ou a pergunta aberta |
 | `windows.ts` | Janelas calculadas a partir de `periods.ts`, como "antes da obrigação" |
 | `cause-links.ts` | Ocorrências que o relatório junta em uma causa, com o título dela |
-| `create.ts` | `createFinding` e `createNotice`, os únicos construtores, a lista dos achados que são aviso e o motivo do aviso em nota anterior à vigência |
+| `create.ts` | `createFinding` e `createNotice`, os únicos construtores, as listas dos achados e das ocorrências `NOT_CHECKED` que são aviso e o motivo do aviso em nota anterior à vigência |
 
 ## Passo a passo
 
@@ -30,6 +30,8 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
    - `unchecked` quando falta dado ou fonte para concluir.
 
    A gravidade é de cada entrada, e não do código da regra: a CR002 tem erro e aviso. Achado que é aviso leva `outcome: "warning"` na entrada, o id em `WARNING_FINDINGS` (`create.ts`) e o motivo na mensagem.
+
+   No `NOT_CHECKED`, a natureza também é de cada entrada. `warning` leva o id em `WARNING_NOTICES` (`create.ts`) e sai no relatório como aviso; `unchecked`, como não conferido. Use `warning` só quando a ocorrência aponta algo na nota.
 
    Na NF-e, a data também conta: o que aparece em qualquer data só é erro desde 01/01/2026, ou desde a produção da regra, se for posterior. Registre o período em `errorSince`. Antes dele, ou em nota sem data, `createFinding` devolve aviso e acrescenta o motivo à mensagem, por isso exige a data de emissão em `issuedAt`.
 4. **Crie a entrada** no arquivo do documento. O id começa pelo código da regra: `CR002.unknown`.
@@ -113,6 +115,7 @@ O acordo das ADIs 8.053 e 8.071 foi homologado em 21/12/2026, com eficácia imed
 - A condição aparece nas datas aplicadas e só nelas, com a véspera e o dia de cada limite.
 - As 60 condições da G4 são aviso ou erro conforme a data, na véspera e no dia de cada início e em nota sem data.
 - Campo, gravidade, "O que fazer", rejeição e impacto do relatório são os da entrada, e a lista de achados que são aviso só muda de propósito.
+- A natureza de cada `NOT_CHECKED` no relatório é a da entrada, e a lista dos que são aviso só muda de propósito.
 - Erro da NFS-e tem base na lei, em ato conjunto, na tabela oficial ou no esquema, além do Anexo I.
 - Nenhum achado ou aviso é criado fora de `create.ts`, e nenhuma data de vigência fica fora de `periods.ts`.
 - Toda data e toda rejeição da SEFAZ citada em mensagem está registrada.
