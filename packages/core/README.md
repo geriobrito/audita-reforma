@@ -55,17 +55,17 @@ console.log(buildCr001LegalBasis().articles);
 
 | Regra | O que confere |
 | --- | --- |
-| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro: é o caso da importação e da tributação monofásica sem o grupo em notas emitidas até 28/02/2027. Também aponta `<IBSCBS>` informado em NF-e de ajuste (`finNFe=3`, a partir de 04/12/2026) e a falta de `gTribSN` na nota do Simples Nacional; veja [Simples Nacional e MEI](#simples-nacional-e-mei). |
-| `CR002` | Existência e vigência do `CST` na data de emissão (`dhEmi`) conforme tabela oficial. |
-| `CR003` | Existência, compatibilidade com o `CST`, permissão de uso na NF-e (modelo 55) e vigência do `cClassTrib` em `dhEmi`. |
+| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, gera aviso `NOT_CHECKED`, não erro: é o caso da importação e da tributação monofásica sem o grupo em notas emitidas até 28/02/2027. Também aponta, como aviso, `<IBSCBS>` informado em NF-e de ajuste (`finNFe=3`, a partir de 04/12/2026) e, como erro, a falta de `gTribSN` na nota do Simples Nacional; veja [Simples Nacional e MEI](#simples-nacional-e-mei). |
+| `CR002` | Existência e vigência do `CST` na data de emissão (`dhEmi`) conforme tabela oficial. Fora de vigência é aviso. |
+| `CR003` | Existência, compatibilidade com o `CST`, permissão de uso na NF-e (modelo 55) e vigência do `cClassTrib` em `dhEmi`. Fora de vigência é aviso. |
 | `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
 | `CR005` | IBS da UF e do Município: as mesmas conferências da `CR004` (`gDevTrib` proibido a partir de 03/08/2026) e recálculo de `vIBSUF` e `vIBSMun`, incluindo compra governamental. `vIBS` é conferido contra `vIBSUF + vIBSMun` declarados no item, menos `vCredPres` quando `indDeduzCredPres = 1` (rejeição 1150). |
-| `CR006` | Presença de `total/IBSCBSTot` quando algum item tem `IBSCBS` e totalizadores, inclusive o estorno de crédito, comparados à soma exata dos itens. Total ausente conta como zero; só `vBCIBSCBS` é opcional. Desde 14/12/2026, inclui o total do Simples Nacional (`gTribSN`, rejeições 1275, 1276, 1277 e 1284). |
+| `CR006` | Presença de `total/IBSCBSTot` quando algum item tem `IBSCBS` e totalizadores, inclusive o estorno de crédito, comparados à soma exata dos itens. Total ausente conta como zero; só `vBCIBSCBS` é opcional. A diferença em `vBCIBSCBS` e em `vCredPresCondSus` é aviso, porque a NT não tem regra que os compare com os itens. Desde 14/12/2026, inclui o total do Simples Nacional (`gTribSN`, rejeições 1275, 1276, 1277 e 1284). |
 | `CR007` | Alíquotas nominais (`pIBSUF`, `pIBSMun` e `pCBS`) comparadas com a lei e com a tabela oficial de alíquotas da CBS. É erro nas notas de 2026 e, na CBS, também de 01/03 a 31/12/2027. Nas demais, é aviso; veja a tabela abaixo. |
 
 Os valores recalculados têm tolerância de R$ 0,01. O `vIBS` do item e os totais da `CR006` são somas de valores declarados e são comparados sem tolerância.
 
-Quando o próprio `<IBSCBS>` não deveria estar na nota, a `CR001` gera um único registro por item: erro na NF-e de ajuste e aviso na de MEI. As regras `CR002` a `CR007` e os avisos abaixo não são aplicados à nota. Na devolução e no retorno por recusa emitidos por MEI, o grupo pode ser devido: a nota recebe um aviso, e as outras conferências continuam.
+Quando o próprio `<IBSCBS>` não deveria estar na nota, a `CR001` gera um único aviso por item: achado com `severity: "warning"` na NF-e de ajuste e `NOT_CHECKED` na de MEI. As regras `CR002` a `CR007` e os avisos abaixo não são aplicados à nota. Na devolução e no retorno por recusa emitidos por MEI, o grupo pode ser devido: a nota recebe um aviso, e as outras conferências continuam.
 
 Avisos `NOT_CHECKED` que não dependem de uma regra:
 
@@ -160,11 +160,11 @@ Cada achado cita só os artigos que sustentam aquela conferência. A multa do ar
 | Regra | O que confere |
 | --- | --- |
 | `CR101` | Presença do grupo `IBSCBS`, com base, alíquotas e valores quando o `CST` tem tributação, em nota com competência a partir de 01/10/2026 e serviço da lista da LC 116/2003 (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III, "d"). |
-| `CR102` | Existência e vigência do `CST` na data de competência (`dCompet`). |
-| `CR103` | Existência, compatibilidade com o `CST`, permissão de uso na NFS-e e vigência do `cClassTrib` em `dCompet`. |
+| `CR102` | Existência e vigência do `CST` na data de competência (`dCompet`). Fora de vigência é aviso. |
+| `CR103` | Existência, compatibilidade com o `CST`, permissão de uso na NFS-e e vigência do `cClassTrib` em `dCompet`. Fora de vigência é aviso. |
 | `CR104` | CBS: percentual de redução comparado à tabela oficial, alíquota efetiva e `vCBS`. |
 | `CR105` | IBS estadual e municipal: as mesmas conferências da `CR104`, com `vIBSUF` e `vIBSMun`. |
-| `CR106` | `vIBSTot` = `vIBSUF` + `vIBSMun`, e `vTotNF` = `vLiq`, porque em 2026 o IBS e a CBS ainda não são somados ao total. |
+| `CR106` | `vIBSTot` = `vIBSUF` + `vIBSMun`, e `vTotNF` = `vLiq`, porque em 2026 o IBS e a CBS ainda não são somados ao total. A diferença em `vTotNF` é aviso, porque só o Anexo I a prevê. |
 | `CR107` | Alíquotas nominais de 2026: 0,1% de IBS estadual, 0% de IBS municipal e 0,9% de CBS. É aviso em nota de homologação ou com `cClassTrib` que não usa a alíquota padrão. |
 | `CR108` | Base de 2026: valor do serviço, menos desconto incondicional, ISS, PIS e COFINS (LC 214/2025, art. 12, § 2º). |
 | `CR109` | NBS (`cNBS`) prevista na lei para dois `cClassTrib`: as do Anexo III da LC 214/2025 no `200029` (saúde, art. 130) e a `1.2205.12.00` no `200041` (educação desportiva, art. 141, I). É sempre aviso (`severity: "warning"`): os códigos não combinam, mas a nota não mostra qual está errado. |
@@ -189,7 +189,7 @@ O relatório em lote detalha até 200.000 ocorrências (`DEFAULT_BATCH_LIMITS.ma
 
 `describeBatchImpact(report)` resume o impacto em reais do lote: linhas de IBS, CBS e total (líquida e absoluta, já formatadas), a frase que explica o número e o que ficou fora da soma (`caveats`). O site e a CLI usam os mesmos textos. A soma cobre só o valor do IBS e da CBS (`CR004` e `CR005` na NF-e; `CR104`, `CR105` e o `vIBSTot` da `CR106` na NFS-e), recalculado com a base e a alíquota informadas na nota.
 
-O achado pode ser erro ou aviso (`severity`). Só a `CR109` gera aviso. Ele não conta como divergência: a nota que só tem avisos sai como `nao_conferido`, e `warningsCount` diz quantos achados da nota são aviso.
+O achado pode ser erro ou aviso (`severity`), conforme a condição, e não o código da regra. É aviso (`"warning"`) quando a fonte oficial não basta para erro: `IBSCBS` em NF-e de ajuste (`CR001`), código fora de vigência (`CR002`, `CR003`, `CR102` e `CR103`), totais `vBCIBSCBS` e `vCredPresCondSus` (`CR006`), `vTotNF` (`CR106`) e toda a `CR109`. O aviso não conta como divergência: a nota que só tem avisos sai como `nao_conferido`, e `warningsCount` diz quantos achados da nota são aviso.
 
 Cada achado e cada aviso traz em `action` o que fazer. No achado, é a correção, e o código, o percentual ou o valor indicado vem da tabela oficial, da lei ou do recálculo. No aviso, é só o que conferir. Quando a resposta depende de algo fora da nota, o texto pede a confirmação. Mostre `ACTION_GUIDANCE` junto das ações: ela diz que o texto parte só dos dados da nota e não substitui a análise do contador.
 
