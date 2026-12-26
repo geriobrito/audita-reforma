@@ -32,7 +32,7 @@ export function sefazRejection(
 
 /**
  * Regra do Anexo I da NFS-e que prevê rejeição. A data de produção de cada uma não foi localizada
- * (decisão aberta G8).
+ * (decisão G8).
  */
 export function annexRejection(
   code: string,

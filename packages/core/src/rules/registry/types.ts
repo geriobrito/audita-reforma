@@ -1,7 +1,7 @@
 import type { ValidityPeriod } from "@audita-reforma/dados";
 import type { FINDING_ACTIONS, NOTICE_ACTIONS } from "../actions.js";
 import type { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "../nfse/actions.js";
-import type { OpenDecisionId } from "./open-decisions.js";
+import type { DecisionId } from "./decisions.js";
 import type { SourceId } from "./sources.js";
 
 /**
@@ -115,7 +115,7 @@ interface EntryBase<PeriodName extends string> {
   readonly calculation: Calculation | null;
   /** Entradas que a mesma causa pode disparar junto. */
   readonly relatedTo?: readonly string[];
-  readonly openDecisions?: readonly OpenDecisionId[];
+  readonly decisions?: readonly DecisionId[];
 }
 
 /** O código da regra é o prefixo do id da entrada (por exemplo, "CR001.missingIbsCbs"). */

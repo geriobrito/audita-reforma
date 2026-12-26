@@ -23,11 +23,11 @@ const finding = (
 const DOCUMENT_DUTY = general("lc214", "art. 60, caput, §§ 3º e 6º");
 const CODE_DUTY = general("lc214", "art. 341-G, IV e XIII");
 
-/** A rejeição vale desde a produção da regra; o código aponta em qualquer data (decisão G4). */
+/** A rejeição vale desde a produção da regra; o código ainda aponta em qualquer data (decisão G4). */
 const sinceProduction = (production: PeriodId) =>
   ({
     validity: { decidedBy: "dhEmi", official: [production], applied: "always" },
-    openDecisions: ["G4"],
+    decisions: ["G4"],
   }) as const;
 
 interface GroupEntry {
@@ -109,7 +109,7 @@ const CR001_FINDINGS = {
       applied: ["adjustmentBan"],
     },
     fields: ["IBSCBS"],
-    openDecisions: ["G1"],
+    decisions: ["G1"],
     action: "undueIbsCbs",
   }),
   "CR001.missing.gTribSN": finding({
@@ -153,7 +153,7 @@ const CR001_FINDINGS = {
       applied: ["afterPostponement"],
     },
     fields: ["IBSCBS.gIBSCBSMono"],
-    openDecisions: ["G7"],
+    decisions: ["G7"],
     action: "missingGroup",
   }),
   "CR001.missing.gTransfCred": missingGroup({
@@ -266,7 +266,7 @@ const withoutOwnRejection = {
     },
     applied: "always",
   },
-  openDecisions: ["G6"],
+  decisions: ["G6"],
 } as const;
 
 /** CR002 e CR003: CST e cClassTrib contra as tabelas oficiais. */
@@ -615,7 +615,7 @@ function totalFinding<Field extends string>(tag: Field, item: string, source: To
             official: { unknown: source.reason },
             applied: "always" as const,
           },
-          openDecisions: [source.decision],
+          decisions: [source.decision],
           action: "uncheckedTotal" as const,
         }),
     fields: [`IBSCBSTot.${tag}`],
@@ -794,7 +794,7 @@ const RATE_FINDINGS = {
       formula: "pCBS = alíquota de referência (10,5%) − 0,1 ponto percentual",
       tolerance: "exato",
     },
-    openDecisions: ["G7"],
+    decisions: ["G7"],
     action: "wrongNominalRate",
   }),
   "CR007.regularTaxation": finding({

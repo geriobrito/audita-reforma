@@ -39,8 +39,8 @@ const PRODUCTION_UNKNOWN = {
   },
   applied: ["testYear"],
 } as const;
-const annexRule = { validity: PRODUCTION_UNKNOWN, openDecisions: ["G8"] } as const;
-const withoutOwnRejection = { validity: PRODUCTION_UNKNOWN, openDecisions: ["G6", "G8"] } as const;
+const annexRule = { validity: PRODUCTION_UNKNOWN, decisions: ["G8"] } as const;
+const withoutOwnRejection = { validity: PRODUCTION_UNKNOWN, decisions: ["G6", "G8"] } as const;
 
 /** CR101 a CR103: presença do destaque e códigos. */
 const CODE_FINDINGS = {
@@ -61,7 +61,7 @@ const CODE_FINDINGS = {
       applied: ["nfseCheckedObligation"],
     },
     fields: ["IBSCBS"],
-    openDecisions: ["G5", "G8"],
+    decisions: ["G5", "G8"],
     action: "missingIbsCbs",
   }),
   "CR102.missing": finding({
@@ -364,7 +364,7 @@ const nbsFinding = (detail: Pick<Finding, "title" | "sources" | "action">): Find
     requiredContext: ["cClassTrib", "cNBS", "dCompet"],
     validity: { decidedBy: "dCompet", official: ["lawEffective"], applied: ["testYear"] },
     fields: ["cNBS"],
-    openDecisions: ["G8"],
+    decisions: ["G8"],
     ...detail,
   });
 

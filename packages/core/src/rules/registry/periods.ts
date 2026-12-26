@@ -7,7 +7,7 @@ import type { RegisteredPeriod } from "./types.js";
  * são o primeiro e o último dia. Uma data mudou? Muda aqui, com a fonte, e em nenhum outro lugar.
  *
  * O código lê estes períodos pelo nome. Quando a data oficial e a aplicada diferem, a entrada da
- * regra aponta os dois e registra a decisão aberta.
+ * regra aponta os dois e cita a decisão registrada.
  */
 export const PERIODS = {
   // Lei e atos conjuntos
@@ -185,7 +185,7 @@ export const PERIODS = {
     end: null,
     basis: [{ source: "nt2025002", item: "cronograma, v1.60, regra UB116-10" }],
   },
-  /** Data do cronograma. O texto da UB12-05 diz "implementação futura" (decisão aberta G1). */
+  /** Data do cronograma. O texto da UB12-05 diz "implementação futura" (decisão G1). */
   ntApril2027: {
     start: "2027-04-26",
     end: null,

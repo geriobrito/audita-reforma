@@ -203,7 +203,7 @@ const REQUIREMENT_NOTICES = {
     fields: ["IBSCBS"],
     outcome: "unchecked",
     action: "invalidCfop",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR001.postponedForeignCfop": notice({
     title: "IBSCBS ausente em entrada do exterior, no bimestre adiado",
@@ -218,7 +218,7 @@ const REQUIREMENT_NOTICES = {
     fields: ["IBSCBS"],
     outcome: "unchecked",
     action: "foreignCfop",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR001.hybridPostponed": notice({
     title: "IBSCBS ausente em nota do Simples com regime regular, no bimestre adiado",
@@ -237,7 +237,7 @@ const REQUIREMENT_NOTICES = {
     fields: ["IBSCBS"],
     outcome: "unchecked",
     action: "hybridPostponed",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR001.mirroredGroup": notice({
     title: "gIBSCBS ausente em devolução, retorno por recusa ou perda em estoque",
@@ -312,7 +312,7 @@ const REQUIREMENT_NOTICES = {
     fields: ["gIBSCBSMono"],
     outcome: "unchecked",
     action: "monophasicStart",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR001.lossDebitNote": notice({
     title: "gEstornoCred não admitido pelo código, em nota de débito por perda em estoque",
@@ -673,7 +673,7 @@ const RATE_NOTICES = {
     calculation: { formula: "pRedutor da nota = redutor do Senado", tolerance: "exato" },
     outcome: "warning",
     action: "govReduction",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR007.excessCbs": notice({
     title: "CBS diferente de zero em gIBSCBS no excesso de sublimite",
@@ -749,7 +749,7 @@ const RATE_NOTICES = {
     calculation: RATE_COMPARISON,
     outcome: "warning",
     action: "govPurchaseRate",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR007.zfmCbsRate": notice({
     title: "CBS diferente de zero com o grupo da Zona Franca ou de Área de Livre Comércio",
@@ -761,7 +761,7 @@ const RATE_NOTICES = {
     calculation: { formula: "pCBS = 0", tolerance: "exato" },
     outcome: "warning",
     action: "unexpectedRate",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR007.regularTaxationRate": notice({
     title: "Alíquota diferente de zero com tributação regular, fora de 2026",
@@ -799,7 +799,7 @@ const RATE_NOTICES = {
     calculation: RATE_COMPARISON,
     outcome: "warning",
     action: "unexpectedRate",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR007.testEnvironmentCbs2027": notice({
     title: "CBS diferente da de 2027 em nota de homologação",
@@ -811,7 +811,7 @@ const RATE_NOTICES = {
     calculation: RATE_COMPARISON,
     outcome: "warning",
     action: "unexpectedRate",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR007.rate2025": notice({
     title: "Alíquota diferente da de 2026 em nota de 2025, de preenchimento facultativo",
@@ -838,7 +838,7 @@ const RATE_NOTICES = {
     calculation: RATE_COMPARISON,
     outcome: "warning",
     action: "unexpectedRate",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR007.postponedRates": notice({
     title: "Alíquotas do bimestre adiado, sem número a afirmar",
@@ -853,7 +853,7 @@ const RATE_NOTICES = {
     fields: ["pCBS"],
     outcome: "unchecked",
     action: "postponedRates",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR007.divergentBuyerRate": notice({
     title: "Compra de consórcio ou do Comitê Gestor, em que a lei e a NT divergem",
@@ -868,7 +868,7 @@ const RATE_NOTICES = {
     fields: ["pCBS", "pIBSUF"],
     outcome: "unchecked",
     action: "divergentBuyerRate",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR007.unknownBuyer": notice({
     title: "Compra governamental sem ente comprador válido",
@@ -883,7 +883,7 @@ const RATE_NOTICES = {
     fields: ["pCBS", "pIBSUF"],
     outcome: "unchecked",
     action: "unknownBuyer",
-    openDecisions: ["G7"],
+    decisions: ["G7"],
   }),
   "CR007.unpublishedRate": notice({
     title: "Ano sem alíquota oficial publicada",
