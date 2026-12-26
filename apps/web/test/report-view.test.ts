@@ -421,7 +421,7 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     const html = renderToStaticMarkup(
       createElement(InvoiceDetailPanel, { invoice: report.invoices[0]!, occurrenceLimit: 10 }),
     );
-    expect(html).toContain("1 divergência e 1 aviso de códigos que não combinam.");
+    expect(html).toContain("1 divergência e 1 aviso nos campos conferidos.");
     expect(html).toContain("Divergências e avisos por causa");
     expect(html).toContain("1 divergência e 1 aviso em 2 causas.");
     expect(card(html, "CBS")).toContain("Há divergência que atinge a CBS");

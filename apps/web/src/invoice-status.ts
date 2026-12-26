@@ -43,7 +43,7 @@ export function describeInvoiceStatus(invoice: BatchInvoiceReport): string {
   }
   const { errors, warnings } = countFindings(invoice);
   const notices = [
-    ...(warnings > 0 ? [`${describeWarnings(warnings)} de códigos que não combinam`] : []),
+    ...(warnings > 0 ? [`${describeWarnings(warnings)} nos campos conferidos`] : []),
     ...(noticesCount > 0 ? [`${describeWarnings(noticesCount)} do que não foi conferido`] : []),
   ];
   if (status === "divergencias") {

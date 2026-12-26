@@ -36,7 +36,7 @@ function getNfeRules(): readonly RuleDocItem[] {
       checks:
         "Verifica se cada item da NF-e traz o grupo <IBSCBS> e exatamente os grupos que o CST e o cClassTrib exigem na tabela oficial: tributação normal, monofásica ou regular, transferência e estorno de crédito, ajuste de competência e crédito presumido da Zona Franca de Manaus. Confere também o grupo de compra governamental. Leva em conta a finalidade da nota (finNFe), o regime que a nota declara (CRT e tpRegimeIBSCBS) e a data de emissão. O cadastro do Simples Nacional não é consultado.",
       triggersWhen:
-        "Falta <IBSCBS> ou outro grupo exigido, ou aparece um grupo que o CST ou o cClassTrib não admite. Também é erro informar <IBSCBS> em nota de ajuste emitida a partir de 04/12/2026 (NT 2025.002, regra UB12-05); em nota de MEI, a presença do grupo gera aviso. Nos dois casos, o conteúdo dele e os totais não são conferidos, salvo em devolução e retorno por recusa de MEI. No Simples Nacional sem regime regular, a falta do grupo gTribSN é erro em notas emitidas a partir de 01/03/2027, quando o CST exige tributação. As outras combinações de regime e grupos do Simples, o código de atividade (cAtivSN) e o cClassTrib incompatível com o Simples geram aviso. A falta do grupo da tributação monofásica e a falta de <IBSCBS> na importação só são erro em notas emitidas a partir de 01/03/2027; antes disso, geram aviso. Quando não dá para afirmar que o grupo é exigido ou proibido, a nota recebe um aviso NOT_CHECKED em vez de erro.",
+        "Falta <IBSCBS> ou outro grupo exigido, ou aparece um grupo que o CST ou o cClassTrib não admite. Gera aviso, e não erro, informar <IBSCBS> em nota de ajuste emitida a partir de 04/12/2026, porque só a NT 2025.002 (regra UB12-05) o proíbe e a rejeição ainda não está ativa, e em nota de MEI. Nos dois casos, o conteúdo dele e os totais não são conferidos, salvo em devolução e retorno por recusa de MEI. No Simples Nacional sem regime regular, a falta do grupo gTribSN é erro em notas emitidas a partir de 01/03/2027, quando o CST exige tributação. As outras combinações de regime e grupos do Simples, o código de atividade (cAtivSN) e o cClassTrib incompatível com o Simples geram aviso. A falta do grupo da tributação monofásica e a falta de <IBSCBS> na importação só são erro em notas emitidas a partir de 01/03/2027; antes disso, geram aviso. Quando não dá para afirmar que o grupo é exigido ou proibido, a nota recebe um aviso NOT_CHECKED em vez de erro.",
       basis: buildCr001LegalBasis(),
     },
     {
@@ -45,7 +45,7 @@ function getNfeRules(): readonly RuleDocItem[] {
       checks:
         "Confere se o CST informado existe na tabela oficial do Portal NF-e e se estava vigente na data de emissão da nota (dhEmi).",
       triggersWhen:
-        "O CST está ausente, não consta na tabela oficial carregada ou está fora do período de vigência na data de emissão.",
+        "O CST está ausente ou não consta na tabela oficial carregada. CST fora do período de vigência na data de emissão gera aviso, e não erro: a tabela traz as datas, mas não foi localizada regra de rejeição.",
       basis: buildCr002LegalBasis(),
     },
     {
@@ -54,7 +54,7 @@ function getNfeRules(): readonly RuleDocItem[] {
       checks:
         "Confere se o cClassTrib de 6 dígitos existe na tabela oficial, se pertence ao mesmo CST informado no item, se é permitido na NF-e (modelo 55) e se estava vigente em dhEmi.",
       triggersWhen:
-        "O cClassTrib está ausente, não existe na tabela oficial, pertence a outro CST, não é permitido na NF-e ou estava fora de vigência na data de emissão.",
+        "O cClassTrib está ausente, não existe na tabela oficial, pertence a outro CST ou não é permitido na NF-e. Código fora de vigência na data de emissão gera aviso, e não erro, como na CR002.",
       basis: buildCr003LegalBasis(),
     },
     {
@@ -81,7 +81,7 @@ function getNfeRules(): readonly RuleDocItem[] {
       checks:
         "Soma os itens da nota e compara com os totalizadores de IBSCBSTot (vBCIBSCBS quando informado, vDif, vDevTrib, vIBSUF, vIBSMun, vIBS, vCBS, vCredPres, vCredPresCondSus e o estorno de crédito). Total não informado conta como zero. Em notas emitidas a partir de 14/12/2026, compara também o total do Simples Nacional (gTribSN).",
       triggersWhen:
-        "O grupo IBSCBSTot está ausente e algum item tem o grupo IBSCBS, mesmo sem tributação, ou algum totalizador difere da soma exata dos itens. No Simples Nacional, também quando o total gTribSN falta ou aparece sem o grupo nos itens (rejeições 1275 e 1276).",
+        "O grupo IBSCBSTot está ausente e algum item tem o grupo IBSCBS, mesmo sem tributação, ou algum totalizador difere da soma exata dos itens. No Simples Nacional, também quando o total gTribSN falta ou aparece sem o grupo nos itens (rejeições 1275 e 1276). A diferença em vBCIBSCBS e em vCredPresCondSus gera aviso, e não erro, porque a NT 2025.002 não tem regra de validação que os compare com os itens.",
       basis: buildCr006LegalBasis(),
     },
     {
@@ -112,7 +112,8 @@ function getNfseRules(): readonly RuleDocItem[] {
       title: "Validade e vigência do CST",
       checks:
         "Confere se o CST existe na tabela oficial e se está vigente na data de competência (dCompet).",
-      triggersWhen: "O CST está ausente, não consta na tabela oficial ou está fora de vigência.",
+      triggersWhen:
+        "O CST está ausente ou não consta na tabela oficial. Fora de vigência, gera aviso, e não erro, porque não foi localizada regra de rejeição.",
       basis: buildCr102LegalBasis(),
     },
     {
@@ -121,7 +122,7 @@ function getNfseRules(): readonly RuleDocItem[] {
       checks:
         "Confere se o cClassTrib existe na tabela oficial, pertence ao CST da nota, é permitido na NFS-e e está vigente na data de competência.",
       triggersWhen:
-        "O cClassTrib está ausente, não existe, é de outro CST, não é permitido na NFS-e ou está fora de vigência.",
+        "O cClassTrib está ausente, não existe, é de outro CST ou não é permitido na NFS-e. Fora de vigência, gera aviso, e não erro, como na CR102.",
       basis: buildCr103LegalBasis(),
     },
     {
@@ -148,7 +149,7 @@ function getNfseRules(): readonly RuleDocItem[] {
       checks:
         "Confere se vIBSTot é a soma do IBS estadual com o municipal e se vTotNF é igual ao valor líquido (vLiq). Em 2026, o IBS e a CBS ainda não são somados ao total.",
       triggersWhen:
-        "vIBSTot difere da soma em mais de R$ 0,01, ou vTotNF difere do valor líquido em qualquer valor.",
+        "vIBSTot difere da soma em mais de R$ 0,01. A diferença entre vTotNF e o valor líquido, em qualquer valor, gera aviso, e não erro, porque só o Anexo I da NFS-e prevê essa igualdade.",
       basis: buildCr106LegalBasis(),
     },
     {
