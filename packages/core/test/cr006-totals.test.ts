@@ -163,7 +163,7 @@ describe("CR006 — totais sem regra de validação", () => {
     const { tax: reached } = getFindingScope(findings[0]!);
     for (const { tax, status, recalculatedCents } of taxes) {
       const isReached = reached === null || reached === tax;
-      expect(status).toBe(isReached ? "nao_conferido_parcial" : "conforme");
+      expect(status).toBe(isReached ? "aviso" : "conforme");
       expect(recalculatedCents).not.toBeNull();
     }
   });

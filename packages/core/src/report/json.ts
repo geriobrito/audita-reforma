@@ -1,4 +1,5 @@
 import type { AuditFinding, AuditNotice } from "../types.js";
+import { getNoticeKind } from "../rules/tax-summary.js";
 import { getExpectedKind, indexCauses } from "./causes.js";
 import type { IndexedCause } from "./causes.js";
 import { formatBigIntCentsBrl, formatTaxId } from "./format-helpers.js";
@@ -121,8 +122,9 @@ function buildJsonFinding(finding: AuditFinding, registry: LegalBasisRegistry): 
   };
 }
 
-function buildJsonNotice({ code, itemNumber, group, message, action }: AuditNotice): object {
-  return { code, itemNumber, group, message, action };
+function buildJsonNotice(notice: AuditNotice): object {
+  const { code, itemNumber, group, message, action } = notice;
+  return { code, itemNumber, group, message, action, kind: getNoticeKind(notice) };
 }
 
 /** Causa da nota, com a posição (a partir de 0) dos achados e avisos dela em cada lista. */

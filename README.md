@@ -12,7 +12,7 @@ Auditor open source de XML fiscal da reforma tributária do consumo. Confere em 
 ## O que confere
 
 - **NF-e (modelo 55):** regras `CR001` a `CR007`. No Simples Nacional, confere os grupos e os totais, mas não os percentuais, que dependem da receita de 12 meses. As fontes estão em [docs/fontes-simples.md](docs/fontes-simples.md).
-- **NFS-e do padrão nacional (leiautes 1.01 e 1.02):** regras `CR101` a `CR109`, para prestador do regime regular e competência até 31/12/2026. A ligação entre a NBS e o `cClassTrib` só é conferida em dois códigos, `200029` (saúde) e `200041` (educação desportiva), e gera aviso, não erro. Simples Nacional, MEI, casos especiais e competência de 2027 em diante recebem o aviso "não conferido". As fontes estão em [docs/fontes-nfse.md](docs/fontes-nfse.md).
+- **NFS-e do padrão nacional (leiautes 1.01 e 1.02):** regras `CR101` a `CR109`, para prestador do regime regular e competência até 31/12/2026. A ligação entre a NBS e o `cClassTrib` só é conferida em dois códigos, `200029` (saúde) e `200041` (educação desportiva), e gera aviso, não erro. Simples Nacional, MEI, casos especiais e competência de 2027 em diante saem como "não conferido". As fontes estão em [docs/fontes-nfse.md](docs/fontes-nfse.md).
 
 As regras estão descritas no [README do núcleo](packages/core/README.md).
 
@@ -24,7 +24,7 @@ A calculadora oficial da Receita Federal é uma API voltada a sistemas emissores
 
 O calendário de 2027 está em discussão no STF, nas ADIs 8.053 e 8.071. Um acordo homologado em 21/12/2026 adia o início da cobrança para 01/03/2027, mas ainda depende de referendo do plenário. Para esses dois meses, o [Comunicado Conjunto RFB/CGIBS de 23/12/2026](https://www.gov.br/fazenda/pt-br/canais_atendimento/imprensa/notas-conjuntas/comite-gestor-do-IBS-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria) orienta destacar 10,4% de CBS e 0,1% de IBS e diz que o cronograma de emissão está mantido. Comunicado orienta, mas não cria obrigação, e a alíquota ainda aguarda ato da Receita Federal e do CGIBS.
 
-Até que esse ato saia, a ferramenta não compara a alíquota das notas desse bimestre e, na dúvida sobre a obrigação, gera aviso em vez de erro. As demais conferências continuam. Acompanhe na [issue #43](https://github.com/geriobrito/audita-reforma/issues/43).
+Até que esse ato saia, a ferramenta não compara a alíquota das notas desse bimestre e, na dúvida sobre a obrigação, marca "não conferido" em vez de erro. As demais conferências continuam. Acompanhe na [issue #43](https://github.com/geriobrito/audita-reforma/issues/43).
 
 ## O que está sendo construído
 

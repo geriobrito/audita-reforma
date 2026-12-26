@@ -12,7 +12,10 @@ import {
 } from "../src/index.js";
 import type { BatchImpact, BatchInvoiceReport } from "../src/index.js";
 
-const FIXTURES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures");
+const FIXTURES_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../fixtures",
+);
 
 const read = (name: string) => fs.readFileSync(path.join(FIXTURES_DIR, `${name}.xml`), "utf8");
 const toInvoice = (name: string, xml = read(name)) =>
@@ -95,6 +98,12 @@ describe("impacto em reais do lote", () => {
     expect(amounts(impact)[2]).toBe("Total +R$ 0,60 | R$ 0,60");
     expect(impact.explanation).toContain("só na nota com divergência de valor.");
     expect(impact.caveats).toEqual(["1 nota não conferida ficou fora da soma."]);
+  });
+
+  it("nota com divergência e só avisos não tem parte por conferir", () => {
+    const invoice = toInvoice("nfe-cr001-simples-2027-sem-gibscbs");
+    expect(invoice).toMatchObject({ noticesCount: 1, warningNoticesCount: 1 });
+    expect(impactOf(invoice).caveats).toEqual([`1 nota tem ${OUTSIDE_SUM}`]);
   });
 
   it("achado que é aviso não soma; a diferença dele sai só quando pedida", () => {
@@ -191,6 +200,8 @@ describe("impacto em reais do lote", () => {
       toInvoice("nfe-compra-governamental-reducao-zerada"),
       toInvoice("nfe-cr007-compra-estado-2028"),
     ];
-    expect(describeBatchImpact(buildBatchReport(invoices, "teste", 0))).toEqual(impactOf(...invoices));
+    expect(describeBatchImpact(buildBatchReport(invoices, "teste", 0))).toEqual(
+      impactOf(...invoices),
+    );
   });
 });

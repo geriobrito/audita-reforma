@@ -70,6 +70,8 @@ export interface BatchInvoiceReport {
   readonly noticesCount: number;
   /** Quantos dos achados são aviso, e não erro; ausente quando não há nenhum. */
   readonly warningsCount?: number;
+  /** Quantos dos avisos (noticesCount) têm a natureza "warning"; ausente quando não há nenhum. */
+  readonly warningNoticesCount?: number;
   /** Achados e avisos sem detalhe, porque o lote passou do limite de ocorrências. */
   readonly omittedOccurrences: number;
   readonly error: BatchInvoiceError | null;

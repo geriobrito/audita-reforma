@@ -7,12 +7,24 @@ export const STATUS_SYMBOL: Readonly<Record<InvoiceAuditStatus, string>> = {
   erro: "×",
 };
 
-export const STATUS_TITLE: Readonly<Record<InvoiceAuditStatus, string>> = {
+const STATUS_TITLE: Readonly<Record<InvoiceAuditStatus, string>> = {
   ok: "Nota conforme",
   divergencias: "Nota com divergência",
   nao_conferido: "Nota não conferida",
   erro: "Arquivo não conferido",
 };
+
+/** Avisos NOT_CHECKED da nota: os que são aviso e, à parte, o que não foi conferido. */
+function countNotices({ noticesCount, warningNoticesCount = 0 }: BatchInvoiceReport) {
+  return { warnings: warningNoticesCount, unchecked: noticesCount - warningNoticesCount };
+}
+
+/** Título do detalhe. Sem nada por conferir, a nota só tem avisos. */
+export function getStatusTitle(invoice: BatchInvoiceReport): string {
+  return invoice.status === "nao_conferido" && countNotices(invoice).unchecked === 0
+    ? "Nota com aviso"
+    : STATUS_TITLE[invoice.status];
+}
 
 /** Achados da nota: divergências e, à parte, os que são aviso. */
 export function countFindings({
@@ -28,6 +40,21 @@ export const describeDivergences = (count: number): string =>
 export const describeWarnings = (count: number): string =>
   `${count} ${count === 1 ? "aviso" : "avisos"}`;
 
+const describeUnchecked = (count: number): string =>
+  `${count} ${count === 1 ? "parte não conferida" : "partes não conferidas"}`;
+
+/** Ocorrências da nota: divergências, avisos e partes não conferidas, sem as que não existem. */
+export function describeOccurrences(invoice: BatchInvoiceReport): readonly string[] {
+  const { errors, warnings } = countFindings(invoice);
+  const notices = countNotices(invoice);
+  const allWarnings = warnings + notices.warnings;
+  return [
+    ...(errors > 0 ? [describeDivergences(errors)] : []),
+    ...(allWarnings > 0 ? [describeWarnings(allWarnings)] : []),
+    ...(notices.unchecked > 0 ? [describeUnchecked(notices.unchecked)] : []),
+  ];
+}
+
 /** "A", "A e B" ou "A, B e C". */
 function join(parts: readonly string[]): string {
   return parts.length < 2
@@ -37,19 +64,15 @@ function join(parts: readonly string[]): string {
 
 /** Frase do topo do detalhe. Usa os totais da nota, que incluem as ocorrências sem detalhe. */
 export function describeInvoiceStatus(invoice: BatchInvoiceReport): string {
-  const { status, error, noticesCount } = invoice;
+  const { status, error } = invoice;
   if (error !== null) {
     return error.message;
   }
-  const { errors, warnings } = countFindings(invoice);
-  const notices = [
-    ...(warnings > 0 ? [`${describeWarnings(warnings)} nos campos conferidos`] : []),
-    ...(noticesCount > 0 ? [`${describeWarnings(noticesCount)} do que não foi conferido`] : []),
-  ];
+  const occurrences = describeOccurrences(invoice);
   if (status === "divergencias") {
-    return `${join([describeDivergences(errors), ...notices])}.`;
+    return `${join(occurrences)}.`;
   }
-  return notices.length > 0
-    ? `Nenhuma divergência encontrada, mas há ${join(notices)}.`
+  return occurrences.length > 0
+    ? `Nenhuma divergência encontrada, mas há ${join(occurrences)}.`
     : "Nenhuma divergência nem aviso nas regras conferidas.";
 }

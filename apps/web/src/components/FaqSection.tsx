@@ -66,45 +66,53 @@ export function FaqSection() {
 
         <details className="faq-item">
           <summary className="faq-item__question">
-            O que significa o status &ldquo;Não conferido&rdquo; (NOT_CHECKED)?
+            Qual é a diferença entre &ldquo;Aviso&rdquo; e &ldquo;Não conferido&rdquo;?
           </summary>
           <div className="faq-item__answer">
             <p>
-              Significa que a nota não apresentou divergência nas regras ativas, mas contém algum
-              grupo especial (como tributação monofásica ou código de crédito presumido não
-              tabelado) cujo recálculo automático ainda está fora do escopo desta versão, ou não
-              traz o grupo de IBS/CBS sem que seja possível confirmar se ele era exigido (como em
-              devoluções e combustíveis). Também recebe o aviso a nota com devolução de tributo (
-              <code>gDevTrib</code>) emitida antes de esse grupo ser proibido, com data de emissão
-              inválida ou com tags que o esquema oficial não prevê, e a nota com diferimento, porque
-              as tabelas oficiais não trazem o percentual (<code>pDif</code>), ou com redução da base (
-              <code>gRedBC</code>), que depende da nota de aquisição do bem. Alíquota diferente da prevista é
-              erro em nota de 2026 e, na CBS, também de 01/03 a 31/12/2027. É aviso no IBS a partir de
-              2027 e na nota de 2026 com a alíquota de 2027, porque a NT 2025.002 v1.62 manda aceitar
-              as dos dois anos até 28/02/2027. Em vez de gerar um alerta falso, o sistema separa esses casos como aviso{" "}
-              <code>NOT_CHECKED</code> para revisão manual do contador.
+              <strong>Aviso</strong> é algo na nota que contraria uma orientação oficial ou não
+              combina com outro dado dela, mas a fonte não basta para dizer que é erro.{" "}
+              <strong>Não conferido</strong> é o que a ferramenta não conseguiu conferir, por falta
+              de dado ou de fonte oficial: não diz nada contra a nota. Nenhum dos dois conta como
+              divergência nem entra no impacto em reais, e o detalhe da nota os mostra em listas
+              separadas.
             </p>
             <p>
-              Sai assim também a nota que só tem avisos nos campos conferidos: algo não bate, mas a fonte
-              oficial não basta para dizer que é erro. É o caso do grupo <code>IBSCBS</code> em nota de
+              A nota sem divergência que só tem avisos recebe o título &ldquo;Nota com aviso&rdquo;.
+              Se há também item não conferido, o título é &ldquo;Nota não conferida&rdquo;. No resumo e no
+              filtro da lista, as duas entram em &ldquo;Não conferidas&rdquo;. Nos arquivos
+              exportados, a coluna <code>natureza</code> (CSV) e o campo <code>kind</code> (JSON) separam
+              o que tem o código <code>NOT_CHECKED</code>.
+            </p>
+            <p>
+              <strong>Exemplos de aviso.</strong> É o caso do grupo <code>IBSCBS</code> em nota de
               ajuste, do CST ou <code>cClassTrib</code> fora de vigência, de totais que nenhuma regra de
               validação compara com os itens (<code>vBCIBSCBS</code> e <code>vCredPresCondSus</code>) e,
-              na NFS-e, do total da nota (<code>vTotNF</code>) diferente do valor líquido. O aviso mostra o
-              que se esperava e o que veio na nota, e não entra no impacto em reais.
+              na NFS-e, do total da nota (<code>vTotNF</code>) diferente do valor líquido e da NBS que
+              não combina com o <code>cClassTrib</code> (CR109). Alíquota diferente da prevista é erro
+              em nota de 2026 e, na CBS, também de 01/03 a 31/12/2027. É aviso no IBS a partir de 2027
+              e na nota de 2026 com a alíquota de 2027, porque a NT 2025.002 v1.62 manda aceitar as dos
+              dois anos até 28/02/2027.
             </p>
             <p>
-              Também sai assim a NF-e anterior a 01/01/2026 com divergência nos grupos, nos códigos, no
-              cálculo ou nos totais. Segundo a NT 2025.002, o preenchimento do IBS e da CBS era
+              Também é aviso a divergência nos grupos, nos códigos, no cálculo ou nos totais de NF-e
+              anterior a 01/01/2026. Segundo a NT 2025.002, o preenchimento do IBS e da CBS era
               facultativo e sem valor jurídico para os novos tributos. O mesmo vale para a nota sem data
               de emissão válida.
             </p>
             <p>
-              Na NFS-e, sai assim ainda a nota em que a NBS não combina com o <code>cClassTrib</code>{" "}
-              (CR109) ou não pôde ser comparada com ele, porque a lei não informa a NBS de parte dos
-              serviços ou porque as fontes oficiais divergem.
+              <strong>Exemplos de não conferido.</strong> Grupo especial ainda fora do recálculo, como
+              a tributação monofásica; crédito presumido com código fora da tabela; falta do grupo de
+              IBS/CBS sem que se possa confirmar se ele era exigido, como em devoluções e combustíveis;
+              devolução de tributo (<code>gDevTrib</code>) em nota anterior à proibição; data de emissão
+              inválida; e tags que o esquema oficial não prevê. O percentual de diferimento (
+              <code>pDif</code>) não está nas tabelas oficiais, e a redução da base (
+              <code>gRedBC</code>) depende da nota de aquisição do bem. Na NFS-e, há a NBS que não pôde
+              ser comparada com o <code>cClassTrib</code>, porque a lei não informa a de parte dos
+              serviços ou porque as fontes oficiais divergem. Confira esses pontos à parte.
             </p>
             <p>
-              Esse status é esperado nas notas tributadas de janeiro e fevereiro de 2027 (veja a
+              &ldquo;Não conferido&rdquo; é esperado nas notas tributadas de janeiro e fevereiro de 2027 (veja a
               próxima pergunta) e nas notas tributadas a partir de 2028, porque a alíquota da CBS
               desse ano ainda não foi publicada. Também é esperado nas compras de consórcio público e
               do Comitê Gestor do IBS a partir de 2027, em que a lei e a Nota Técnica indicam
@@ -122,8 +130,8 @@ export function FaqSection() {
               Em 2026, a base do IBS e da CBS é o valor do serviço menos o desconto incondicional, o
               ISS, o PIS e a COFINS. A ferramenta só confere essa conta quando a nota traz todos esses
               valores sem dúvida. Se há dedução, repasse ou reembolso, se o PIS e a COFINS não foram
-              informados ou se aparecem como retidos, a nota recebe um aviso. Nesse caso, o IBS e a CBS
-              são recalculados sobre a base informada.
+              informados ou se aparecem como retidos, a base sai como não conferida. Nesse caso, o IBS e a
+              CBS são recalculados sobre a base informada.
             </p>
           </div>
         </details>
@@ -150,7 +158,7 @@ export function FaqSection() {
             <p>
               Por isso, nas notas desse bimestre a alíquota não é comparada, e a nota tributada sai
               como &ldquo;Não conferida&rdquo;. A falta do grupo de IBS/CBS na importação e a do
-              grupo da tributação monofásica geram aviso, e não erro. As demais conferências
+              grupo da tributação monofásica saem como não conferido, e não erro. As demais conferências
               continuam. Este texto é provisório e será atualizado quando houver decisão.
             </p>
             <p>

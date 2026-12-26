@@ -1,7 +1,7 @@
 import { describeCauseImpact } from "@audita-reforma/core";
 import type { BatchInvoiceReport, FindingCause } from "@audita-reforma/core";
 import { countFindings, describeDivergences, describeWarnings } from "../invoice-status";
-import { FindingList, NoticeList } from "./FindingList";
+import { FindingList, NoticeBlocks } from "./FindingList";
 
 interface CauseListProps {
   readonly causes: readonly FindingCause[];
@@ -69,14 +69,7 @@ export function CauseList({ causes, invoice }: CauseListProps) {
               {describeCauseImpact(cause, invoice.omittedOccurrences)}
             </p>
             <FindingList findings={cause.findings} />
-            {cause.notices.length > 0 && (
-              <div className="detail-block--notices cause__notices">
-                <h5 className="tax-card__subtitle detail-panel__title--notice">
-                  Não conferido ({cause.notices.length})
-                </h5>
-                <NoticeList notices={cause.notices} />
-              </div>
-            )}
+            <NoticeBlocks notices={cause.notices} place="cause" />
           </li>
         ))}
       </ol>

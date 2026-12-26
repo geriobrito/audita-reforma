@@ -9,8 +9,10 @@ import type { AuditFinding } from "../../src/index.js";
 import { getRuleEntryId } from "../../src/rules/registry/create.js";
 import { NFE_FINDINGS } from "../../src/rules/registry/nfe-findings.js";
 import type { NfeFindingId } from "../../src/rules/registry/nfe-findings.js";
+import { NFE_NOTICES } from "../../src/rules/registry/nfe-notices.js";
 import { NFSE_FINDINGS } from "../../src/rules/registry/nfse-findings.js";
-import type { FindingEntry } from "../../src/rules/registry/types.js";
+import { NFSE_NOTICES } from "../../src/rules/registry/nfse-notices.js";
+import type { FindingEntry, NoticeEntry } from "../../src/rules/registry/types.js";
 import type { EntryPeriodId } from "../../src/rules/registry/windows.js";
 import { NFE_FINDING_SCENARIOS } from "./nfe-finding-scenarios.js";
 
@@ -32,6 +34,40 @@ describe("gravidade dos achados", () => {
       "CR106.vTotNF",
       "CR109.healthNbs",
       "CR109.sportsEducationNbs",
+    ]);
+  });
+});
+
+describe("natureza dos avisos NOT_CHECKED", () => {
+  // Que a natureza do relatório é a do registro, coverage.test.ts confere.
+  it("a lista dos que apontam algo na nota só muda de propósito", () => {
+    const entries = Object.entries<NoticeEntry<EntryPeriodId>>({ ...NFE_NOTICES, ...NFSE_NOTICES });
+    const warnings = entries.filter(([, { outcome }]) => outcome === "warning");
+    expect(entries).toHaveLength(108);
+    expect(warnings.map(([id]) => id)).toEqual([
+      "CR001.lossDebitNote",
+      "CR001.meiGuidance",
+      "CR001.meiWaiver",
+      "CR001.unexpectedSimplesGroup",
+      "CR001.simplesIbsMissing",
+      "CR001.simplesIbsUnexpected",
+      "CR001.unexpectedRegularGroup",
+      "CR001.unexpectedActivityCode",
+      "CR001.missingActivityCode",
+      "CR001.incompatibleSimplesCode",
+      "CR001.inconsistentRegime",
+      "CR007.govReductionMismatch",
+      "CR007.excessCbs",
+      "CR007.accepted2027Rate",
+      "CR007.govPurchaseRate",
+      "CR007.zfmCbsRate",
+      "CR007.regularTaxationRate",
+      "CR007.nonStandardRate",
+      "CR007.testEnvironmentCbs2027",
+      "CR007.rate2025",
+      "CR007.transitionIbsRate",
+      "NFSE.untaxedValue",
+      "NFSE.negativeBase",
     ]);
   });
 });

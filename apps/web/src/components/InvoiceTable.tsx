@@ -6,12 +6,7 @@ import {
   isOtherDocumentError,
 } from "@audita-reforma/core";
 import type { BatchAuditReport, BatchInvoiceReport } from "@audita-reforma/core";
-import {
-  STATUS_SYMBOL,
-  countFindings,
-  describeDivergences,
-  describeWarnings,
-} from "../invoice-status";
+import { STATUS_SYMBOL, describeOccurrences } from "../invoice-status";
 import { filterInvoicesByStatus } from "../web-batch";
 import type { StatusFilter } from "../web-batch";
 import { InvoiceDetailPanel } from "./InvoiceDetailPanel";
@@ -26,12 +21,7 @@ function summarizeInvoiceOccurrences(invoice: BatchInvoiceReport): string {
       ? "Não é NF-e nem NFS-e nacional"
       : `Erro ${invoice.error.code}`;
   }
-  const { errors, warnings } = countFindings(invoice);
-  const noticesCount = warnings + invoice.noticesCount;
-  const parts = [
-    ...(errors > 0 ? [describeDivergences(errors)] : []),
-    ...(noticesCount > 0 ? [describeWarnings(noticesCount)] : []),
-  ];
+  const parts = describeOccurrences(invoice);
   return parts.length > 0 ? parts.join(" · ") : "Sem divergências";
 }
 

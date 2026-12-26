@@ -34,6 +34,33 @@ const WARNING_FINDINGS: ReadonlySet<FindingId> = new Set<FindingId>([
   "CR109.sportsEducationNbs",
 ]);
 
+/** NOT_CHECKED que é aviso: algo na nota não combina. Os outros só dizem o que não foi conferido. */
+const WARNING_NOTICES: ReadonlySet<NoticeId> = new Set<NoticeId>([
+  "CR001.lossDebitNote",
+  "CR001.meiGuidance",
+  "CR001.meiWaiver",
+  "CR001.unexpectedSimplesGroup",
+  "CR001.simplesIbsMissing",
+  "CR001.simplesIbsUnexpected",
+  "CR001.unexpectedRegularGroup",
+  "CR001.unexpectedActivityCode",
+  "CR001.missingActivityCode",
+  "CR001.incompatibleSimplesCode",
+  "CR001.inconsistentRegime",
+  "CR007.govReductionMismatch",
+  "CR007.excessCbs",
+  "CR007.accepted2027Rate",
+  "CR007.govPurchaseRate",
+  "CR007.zfmCbsRate",
+  "CR007.regularTaxationRate",
+  "CR007.nonStandardRate",
+  "CR007.testEnvironmentCbs2027",
+  "CR007.rate2025",
+  "CR007.transitionIbsRate",
+  "NFSE.untaxedValue",
+  "NFSE.negativeBase",
+]);
+
 /** Regras da NT 2025.002 que entraram em produção depois de 01/01/2026, quando a condição vira erro. */
 const ERROR_SINCE_FEBRUARY: ReadonlySet<FindingId> = new Set<NfeFindingId>([
   "CR001.missing.gAjusteCompet",
@@ -90,8 +117,15 @@ export function createFinding(
   return finding;
 }
 
-export function createNotice(id: NoticeId, detail: Omit<AuditNotice, "code">): AuditNotice {
-  const notice: AuditNotice = { code: "NOT_CHECKED", ...detail };
+export function createNotice(
+  id: NoticeId,
+  detail: Omit<AuditNotice, "code" | "kind">,
+): AuditNotice {
+  const notice: AuditNotice = {
+    code: "NOT_CHECKED",
+    ...detail,
+    ...(WARNING_NOTICES.has(id) ? { kind: "warning" } : {}),
+  };
   entryIds.set(notice, id);
   return notice;
 }

@@ -138,7 +138,7 @@ export interface FindingEntry<PeriodName extends string> extends EntryBase<Perio
 export interface NoticeEntry<PeriodName extends string> extends EntryBase<PeriodName> {
   /**
    * warning: algo na nota contraria uma orientação oficial, sem base para erro. unchecked: faltou
-   * dado ou fonte para concluir. No relatório, os dois saem como NOT_CHECKED.
+   * dado ou fonte para concluir. No relatório, os dois saem como NOT_CHECKED, com a natureza em `kind`.
    */
   readonly outcome: "warning" | "unchecked";
   readonly impact: "notSummed";

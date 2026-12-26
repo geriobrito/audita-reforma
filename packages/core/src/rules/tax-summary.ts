@@ -1,6 +1,7 @@
 import type {
   AuditFinding,
   AuditNotice,
+  NoticeKind,
   ParsedIbsCbsDetails,
   ParsedTaxSlice,
   RuleCode,
@@ -52,6 +53,10 @@ export function getNoticeScope(notice: AuditNotice): OccurrenceScope {
   return { tax, isDocumentWide: tax === null };
 }
 
+export function getNoticeKind({ kind }: Pick<AuditNotice, "kind">): NoticeKind {
+  return kind ?? "unchecked";
+}
+
 function affects({ tax }: OccurrenceScope, target: TaxName): boolean {
   return tax === null || tax === target;
 }
@@ -85,8 +90,8 @@ function findStatus(
     return isPartial ? "divergencia_parcial" : "divergencia";
   }
   // O aviso não prova erro, mas também não permite dizer que está conforme.
-  if (!isPartial && !hasWarning) {
-    return "conforme";
+  if (!isPartial) {
+    return hasWarning ? "aviso" : "conforme";
   }
   return recalculatedItemCount > 0 ? "nao_conferido_parcial" : "nao_conferido";
 }
@@ -106,11 +111,15 @@ function summarizeTax(
   const isFullyRecalculated = recalculated.length === details.length;
 
   const reaching = findings.filter((finding) => affects(getFindingScope(finding), tax));
+  const noticeKinds = notices
+    .filter((notice) => affects(getNoticeScope(notice), tax))
+    .map(getNoticeKind);
   const hasError = reaching.some(({ severity }) => severity === "error");
-  const hasWarning = reaching.some(({ severity }) => severity === "warning");
+  const hasWarning =
+    reaching.some(({ severity }) => severity === "warning") || noticeKinds.includes("warning");
   const isPartial =
     !isFullyRecalculated ||
-    notices.some((notice) => affects(getNoticeScope(notice), tax)) ||
+    noticeKinds.includes("unchecked") ||
     findings.some(({ ruleCode }) => CODE_RULES.has(ruleCode));
 
   const slices = SLICES[tax].map(({ label, get }) => ({ label, slices: details.map(get) }));

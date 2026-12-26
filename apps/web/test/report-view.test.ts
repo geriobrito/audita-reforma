@@ -12,7 +12,10 @@ import { InvoiceTable } from "../src/components/InvoiceTable";
 import { createExportPayload, exportReport } from "../src/export-file";
 import { auditWebFiles } from "../src/web-batch";
 
-const FIXTURES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures");
+const FIXTURES_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../fixtures",
+);
 const divergent = fs.readFileSync(path.join(FIXTURES_DIR, "nfe-cr004-cbs-divergente.xml"), "utf8");
 const OTHER_KEY = "51261200000000000191550010000000991000000990";
 
@@ -35,7 +38,12 @@ function auditBatch(maxOccurrences?: number): Promise<BatchAuditReport> {
 function renderSummary(report: BatchAuditReport): string {
   const noop = () => undefined;
   return renderToStaticMarkup(
-    createElement(BatchSummaryCards, { report, onExportCsv: noop, onExportJson: noop, onClear: noop }),
+    createElement(BatchSummaryCards, {
+      report,
+      onExportCsv: noop,
+      onExportJson: noop,
+      onClear: noop,
+    }),
   );
 }
 
@@ -179,7 +187,7 @@ describe("@audita-reforma/web — somas, nota repetida e detalhes omitidos", () 
 
 describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () => {
   const CAUSES = "Divergências por causa";
-  const DOCUMENT_NOTICES = "Avisos da nota inteira";
+  const DOCUMENT_NOTICES = /(?:Avisos da|Não conferido na) nota inteira \(/;
 
   async function renderDetails(...names: readonly string[]): Promise<readonly string[]> {
     const report = await auditFixtures(...names);
@@ -192,7 +200,10 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
 
   /** Conteúdo do cartão de um tributo. */
   function card(html: string, tax: TaxName): string {
-    return new RegExp(`<section class="tax-card" aria-label="${tax}: .*?</section>`).exec(html)?.[0] ?? "";
+    return (
+      new RegExp(`<section class="tax-card" aria-label="${tax}: .*?</section>`).exec(html)?.[0] ??
+      ""
+    );
   }
 
   /** Causas da nota, cada uma com os seus achados e avisos. */
@@ -230,7 +241,7 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(html).toContain("Nenhuma divergência na CBS.");
     expect(html).not.toContain("<h4");
     expect(html).not.toContain(CAUSES);
-    expect(html).not.toContain(DOCUMENT_NOTICES);
+    expect(html).not.toMatch(DOCUMENT_NOTICES);
   });
 
   it("a rejeição prevista vem entre a mensagem e o que fazer, só em achado que a tem", async () => {
@@ -286,7 +297,9 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
       "Conforme",
       "Com divergência",
     ]);
-    expect(card(onlyCbs, "CBS")).toContain("Há divergência que atinge a CBS: veja as causas acima.");
+    expect(card(onlyCbs, "CBS")).toContain(
+      "Há divergência que atinge a CBS: veja as causas acima.",
+    );
     expect(card(onlyCbs, "CBS")).toContain("Parte da diferença está dentro da tolerância");
     expect(card(onlyCbs, "IBS")).not.toContain("Há divergência");
     expect([statusOf(onlyIbs, "IBS"), statusOf(onlyIbs, "CBS")]).toEqual([
@@ -333,13 +346,42 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     }
   });
 
-  it("aviso ligado à causa aparece dentro dela, como não conferido", async () => {
+  it("aviso ligado à causa aparece dentro dela", async () => {
     const [html = ""] = await renderDetails("nfe-simples-puro-com-regime-regular");
     const [cause = ""] = listCauses(html);
-    expect(cause).toContain("Não conferido (1)");
+    expect(cause).toContain("Avisos (1)");
     expect(cause).toContain("<code>gIBSCBS</code>");
-    expect(html.split("Não conferido (")).toHaveLength(2);
-    expect(html).not.toContain(DOCUMENT_NOTICES);
+    expect(html.split("Avisos (")).toHaveLength(2);
+    expect(html).not.toContain("Não conferido (");
+    expect(html).not.toMatch(DOCUMENT_NOTICES);
+  });
+
+  it("avisos e não conferido em listas separadas, com o que cada uma quer dizer", async () => {
+    // Em ordem alfabética, como o relatório.
+    const [reducer = "", mixed = "", onlyWarnings = ""] = await renderDetails(
+      "nfe-calendario-compra-governamental-redutor-divergente",
+      "nfe-cr007-compra-municipio-divergente",
+      "nfe-cr007-ibs-divergente",
+    );
+    // O que atinge os dois tributos fica na nota inteira, e o cartão avisa.
+    const position = reducer.indexOf("Avisos da nota inteira (1)");
+    expect(position).toBeGreaterThan(reducer.lastIndexOf("</section>"));
+    expect(position).toBeLessThan(reducer.indexOf("Não conferido na nota inteira (1)"));
+    expect(reducer).toContain("não basta para dizer que é erro. Não conta como divergência.");
+    expect(reducer).toContain("Não aponta problema na nota nem conta como divergência.");
+    const ibs = card(reducer, "IBS");
+    expect(ibs).toContain("Há aviso da nota inteira que atinge o IBS: veja abaixo.");
+    expect(ibs).toContain("Há parte não conferida da nota inteira que atinge o IBS: veja abaixo.");
+
+    // O que atinge um só fica no cartão dele.
+    expect(card(mixed, "IBS")).toContain("Avisos (2)");
+    expect(card(mixed, "IBS")).not.toContain("Há aviso da nota inteira");
+    expect(mixed).toContain("Não conferido na nota inteira (1)");
+    expect(mixed).not.toContain("Avisos da nota inteira");
+
+    expect(statusOf(onlyWarnings, "IBS")).toBe("Com aviso");
+    expect(statusOf(onlyWarnings, "CBS")).toBe("Conforme");
+    expect(onlyWarnings).not.toContain("ão conferid");
   });
 
   it("parte não conferida: status em amarelo e motivo na nota inteira", async () => {
@@ -350,7 +392,7 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
       expect(card(html, tax)).toContain("veja abaixo.");
       expect(card(html, tax)).not.toContain("Nenhuma divergência");
     }
-    expect(html.indexOf(DOCUMENT_NOTICES)).toBeGreaterThan(html.lastIndexOf("</section>"));
+    expect(html.search(DOCUMENT_NOTICES)).toBeGreaterThan(html.lastIndexOf("</section>"));
   });
 
   it("as causas vêm antes dos cartões, que apontam para elas", async () => {
@@ -395,7 +437,7 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(valueRow(card(html, "CBS"), "Redução da base (informada)")).toEqual(["R$ 6.000,00"]);
     expect(card(html, "CBS")).toContain("Não conferido (1)");
     expect(card(html, "IBS")).not.toContain("gRedBC");
-    expect(html).not.toContain(DOCUMENT_NOTICES);
+    expect(html).not.toMatch(DOCUMENT_NOTICES);
   });
 
   it("NFS-e: mostra a competência e não fala em itens nem em total da NF-e", async () => {
@@ -426,7 +468,9 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(html).toContain('<span class="code-pill code-pill--warning">CR109</span>');
     expect(html).toContain("A regra aceita");
     expect(html).toContain("não mostra qual deles está errado");
-    expect(html).toContain('href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#anexo3"');
+    expect(html).toContain(
+      'href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#anexo3"',
+    );
     expect(html).not.toContain("Divergências por causa");
     for (const tax of ["IBS", "CBS"] as const) {
       expect(statusOf(html, tax)).toBe("Não conferido em parte");
@@ -444,7 +488,7 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     const html = renderToStaticMarkup(
       createElement(InvoiceDetailPanel, { invoice: report.invoices[0]!, occurrenceLimit: 10 }),
     );
-    expect(html).toContain("1 divergência e 1 aviso nos campos conferidos.");
+    expect(html).toContain("1 divergência e 1 aviso.");
     expect(html).toContain("Divergências e avisos por causa");
     expect(html).toContain("1 divergência e 1 aviso em 2 causas.");
     expect(card(html, "CBS")).toContain("Há divergência que atinge a CBS");
@@ -468,8 +512,12 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
       expect(count(/<li><strong>/g), invoice.displayPath).toBe(invoice.notices.length);
 
       // O texto é o do núcleo, uma vez por ocorrência, e a orientação geral aparece uma vez por nota.
-      const shown = [...html.matchAll(/<p class="action-line"><strong>O que fazer:<\/strong> (.*?)<\/p>/g)];
-      const actions = [...invoice.findings, ...invoice.notices].map(({ action }) => escapeHtml(action));
+      const shown = [
+        ...html.matchAll(/<p class="action-line"><strong>O que fazer:<\/strong> (.*?)<\/p>/g),
+      ];
+      const actions = [...invoice.findings, ...invoice.notices].map(({ action }) =>
+        escapeHtml(action),
+      );
       expect(shown.map((match) => match[1]).sort(), invoice.displayPath).toEqual(actions.sort());
       expect(html.split(escapeHtml(ACTION_GUIDANCE)), invoice.displayPath).toHaveLength(
         actions.length > 0 ? 2 : 1,

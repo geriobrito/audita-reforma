@@ -17,7 +17,7 @@ export interface FindingCause {
   readonly severity: FindingSeverity;
   /** Os mesmos objetos da nota, na ordem original. */
   readonly findings: readonly AuditFinding[];
-  /** Partes não conferidas ligadas à causa. */
+  /** Avisos e partes não conferidas ligados à causa. */
   readonly notices: readonly AuditNotice[];
   /**
    * Parte desta causa no impacto da nota (ver sumItemTaxDifferences). null quando nenhum campo dela

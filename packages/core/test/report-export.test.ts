@@ -12,8 +12,15 @@ import {
   formatReportAsJson,
   generateReportCsv,
   generateReportJson,
+  getNoticeKind,
 } from "../src/index.js";
-import type { AuditFinding, AuditResult, BatchAuditReport, LegalBasis } from "../src/index.js";
+import type {
+  AuditFinding,
+  AuditNotice,
+  AuditResult,
+  BatchAuditReport,
+  LegalBasis,
+} from "../src/index.js";
 import { DEFAULT_TOTAL, buildGIbsCbs, buildNfe } from "./nfe-builder.js";
 import { loadFixture } from "./support/tax-adjustment-xml.js";
 
@@ -430,7 +437,7 @@ describe("CSV do relatório", () => {
     ]);
     const [header] = formatReportAsCsv(report).split("\r\n");
     expect(header).toMatch(
-      /;repetida_de;o_que_fazer;tipo_documento;data_competencia;causa;rejeicao;situacao_rejeicao$/,
+      /;repetida_de;o_que_fazer;tipo_documento;data_competencia;causa;rejeicao;situacao_rejeicao;natureza$/,
     );
     const rows = readCsv(report);
     const actions = [...wrong.findings, ...wrong.findings, ...special.findings, ...special.notices];
@@ -448,6 +455,63 @@ describe("CSV do relatório", () => {
     expect(others.every((row) => row.o_que_fazer === "")).toBe(true);
   });
 
+  it("a natureza, na última coluna, separa divergência, aviso e não conferido", () => {
+    const early = loadFixture("nfe-cr004-cbs-divergente.xml").replace("2026-12-15T", "2025-12-15T");
+    const report = buildBatchReport([
+      ...["nfe-valida", "nfe-cr004-cbs-divergente", "nfe-cr007-compra-municipio-divergente"].map(
+        (name) => toInvoice(name, auditNfeXml(loadFixture(`${name}.xml`))),
+      ),
+      toInvoice("2025", auditNfeXml(early)),
+    ]);
+    const rows = readCsv(report).filter(({ arquivo }) => arquivo !== "");
+    expect(
+      rows.map((row) => [
+        row.tipo_registro,
+        row.severidade,
+        row.campo?.split(".").at(-1),
+        row.natureza,
+      ]),
+    ).toEqual([
+      ["ok", "", "", ""],
+      ["divergencia", "error", "vCBS", "divergencia"],
+      ["aviso", "info", "gTribCompraGov", "nao_conferido"],
+      ["aviso", "info", "pIBSUF", "aviso"],
+      ["aviso", "info", "pIBSMun", "aviso"],
+      ["nota_repetida", "info", "", ""],
+      ["aviso", "warning", "cClassTrib", "aviso"],
+      ["aviso", "warning", "vCBS", "aviso"],
+      ["aviso", "warning", "cClassTrib", "aviso"],
+    ]);
+
+    // No JSON, só o aviso NOT_CHECKED tem natureza; no achado, quem diz é a gravidade.
+    const { schemaVersion, invoices } = JSON.parse(formatReportAsJson(report)) as {
+      schemaVersion: number;
+      invoices: Record<"findings" | "notices", Record<string, unknown>[]>[];
+    };
+    expect(schemaVersion).toBe(2);
+    expect(invoices[2]?.notices.map(({ code, kind }) => [code, kind])).toEqual([
+      ["NOT_CHECKED", "unchecked"],
+      ["NOT_CHECKED", "warning"],
+      ["NOT_CHECKED", "warning"],
+    ]);
+    expect(invoices.flatMap(({ findings }) => findings).some((item) => "kind" in item)).toBe(false);
+  });
+
+  it("aviso sem natureza vale como não conferido", () => {
+    const invoice = toInvoice("a", auditNfeXml(loadFixture("nfe-cr007-ibs-divergente.xml")));
+    const notices = invoice.notices.map((notice): AuditNotice => {
+      const { code, itemNumber, group, message, action } = notice;
+      return { code, itemNumber, group, message, action };
+    });
+    const report = buildBatchReport([{ ...invoice, notices }]);
+    expect(notices.map(getNoticeKind)).toEqual(["unchecked", "unchecked"]);
+    expect(readCsv(report).map(({ natureza }) => natureza)).toEqual([
+      "nao_conferido",
+      "nao_conferido",
+    ]);
+    expect(formatReportAsJson(report)).not.toContain('"kind":"warning"');
+  });
+
   it("traz o número da causa, sem aspas, nos achados e nos avisos dela", () => {
     const rows = readCsv(buildCausesReport()).filter(({ tipo_registro }) =>
       ["divergencia", "aviso"].includes(tipo_registro!),
@@ -460,7 +524,7 @@ describe("CSV do relatório", () => {
       ["nfe-cr003-cclasstrib-incompativel.xml", "divergencia", "2"],
       ["nfe-compra-governamental-com-reducao.xml", "aviso", ""],
     ]);
-    expect(formatReportAsCsv(buildCausesReport())).toMatch(/;"NF-e";;1;;\r\n/);
+    expect(formatReportAsCsv(buildCausesReport())).toMatch(/;"NF-e";;1;;;"aviso"\r\n/);
   });
 
   it("traz a rejeição prevista nas duas últimas colunas, só em achado que a tem", () => {

@@ -86,7 +86,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
         "    - 53 notas não conferidas ficaram fora da soma.",
         "    - 24 notas têm divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.",
         "    - 1 NFS-e tem base de cálculo divergente, que não entra na soma: o impacto dela pode ser maior.",
-        "    - 5 notas com divergência também têm partes não conferidas.",
+        "    - 3 notas com divergência também têm partes não conferidas.",
         "",
         "  Total de notas     : 100",
       ].join("\n"),
@@ -170,9 +170,33 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
 
   it("mostra o aviso ligado dentro da causa, uma única vez", () => {
     const stdout = runFixture("nfe-simples-puro-com-regime-regular.xml");
-    expect(stdout.match(/\[NOT_CHECKED\]/g)).toHaveLength(1);
-    expect(stdout).toContain("      - [NOT_CHECKED] Não conferido (gIBSCBS): Item 1:");
-    expect(stdout).not.toContain("Avisos — não conferido");
+    expect(stdout.match(/\(gIBSCBS\): Item 1:/g)).toHaveLength(1);
+    expect(stdout).toContain("      - Aviso (gIBSCBS): Item 1:");
+    expect(stdout).not.toMatch(/^ {2}(?:Avisos|Outros avisos|Não conferido) \(/m);
+  });
+
+  it("separa os avisos do que não foi conferido, nesta ordem", () => {
+    const stdout = runFixture("nfe-cr007-compra-municipio-divergente.xml");
+    const headings = stdout.match(/^ {2}\S.* \(\d+\):$|^ {4}- .*? \(\w+\):/gm);
+    expect(headings).toEqual([
+      "  Avisos (2):",
+      "    - Item 1 (pIBSUF):",
+      "    - Item 1 (pIBSMun):",
+      "  Não conferido (1):",
+      "    - Item 1 (gTribCompraGov):",
+    ]);
+    expect(stdout).not.toContain("NOT_CHECKED");
+
+    // Com achados que são aviso, listados antes por causa, os demais são "outros".
+    const dir = createTempDir("audita-avisos-");
+    const xml = fs
+      .readFileSync(path.join(FIXTURES_DIR, "nfe-cr007-ibs-divergente.xml"), "utf8")
+      .replace(/<vBCIBSCBS>[^<]*</, "<vBCIBSCBS>1.00<");
+    fs.writeFileSync(path.join(dir, "nota.xml"), xml, "utf8");
+    const mixed = invokeCliInMemory(["conferir", dir], { cwd: dir });
+    expect(mixed.exitCode).toBe(0);
+    expect(mixed.stdout).toContain("  Avisos (1), em 1 causa:\n");
+    expect(mixed.stdout).toContain("  Outros avisos (2):\n");
   });
 
   it("traz o que fazer em cada achado e aviso, e a orientação geral uma única vez", () => {
@@ -186,10 +210,10 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
       [...findings, ...notices].map(({ action }) => action),
     );
     expect(actions.length).toBeGreaterThan(50);
-    // Mesma ordem e mesmo texto do núcleo, um por ocorrência: o do achado fica dentro da causa.
-    expect([...stdout.matchAll(/^ {6,8}O que fazer: (.*)$/gm)].map((line) => line[1])).toEqual(
-      actions,
-    );
+    // Mesmo texto do núcleo, um por ocorrência. A ordem muda: em cada nota, os avisos vêm antes.
+    expect(
+      [...stdout.matchAll(/^ {6,8}O que fazer: (.*)$/gm)].map((line) => line[1]).sort(),
+    ).toEqual(actions.sort());
     expect(stdout.split(ACTION_GUIDANCE)).toHaveLength(2);
     expect(stdout.indexOf(ACTION_GUIDANCE)).toBeLessThan(stdout.indexOf("RESUMO FINAL"));
   });
@@ -206,7 +230,9 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     const notChecked = run("nfse-simples-nacional");
     expect(notChecked.exitCode).toBe(0);
     expect(notChecked.stdout).toContain("[NÃO CONFERIDO]");
-    expect(notChecked.stdout).toContain("[NOT_CHECKED] NFS-e (opSimpNac): NFS-e não conferida:");
+    expect(notChecked.stdout).toContain(
+      "  Não conferido (1):\n    - NFS-e (opSimpNac): NFS-e não conferida:",
+    );
 
     expect(run("nfse-valida-1.02").stdout).toContain("[OK]");
   });
@@ -367,8 +393,8 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir });
     expect(exitCode).toBe(0);
     expect(stdout).toContain("[NÃO CONFERIDO] monofasica.xml");
-    expect(stdout).toContain("Avisos — não conferido (1):");
-    expect(stdout).toContain("[NOT_CHECKED]");
+    expect(stdout).toContain("  Não conferido (1):\n    - Item 1 (gIBSCBSMono):");
+    expect(stdout).not.toContain("Avisos (");
     expect(stdout).toContain("Com divergências   : 0");
     expect(stdout).toContain("Não conferidas     : 1");
   });
@@ -410,7 +436,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     const csvWithoutBom = csvRaw.slice(1);
     const lines = csvWithoutBom.trim().split("\r\n");
     expect(lines[0]).toBe(
-      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de;o_que_fazer;tipo_documento;data_competencia;causa;rejeicao;situacao_rejeicao",
+      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de;o_que_fazer;tipo_documento;data_competencia;causa;rejeicao;situacao_rejeicao;natureza",
     );
     // Verifica neutralização de formula injection + aspas dobradas RFC 4180
     expect(csvWithoutBom).toContain(`"'=CMD|"" /C calc""!A0;EMPRESA"`);

@@ -71,7 +71,9 @@ function buildCaveats(report: BatchAuditReport): readonly string[] {
   const outsideSumCount = divergent.filter(
     (invoice) => !hasValueDifference(invoice) && !hasBaseDivergence(invoice),
   ).length;
-  const partialCount = divergent.filter((invoice) => invoice.noticesCount > 0).length;
+  const partialCount = divergent.filter(
+    ({ noticesCount, warningNoticesCount = 0 }) => noticesCount > warningNoticesCount,
+  ).length;
   const count = (value: number, singular: string, plural: string): readonly string[] =>
     value === 0 ? [] : [`${formatCount(value, singular, plural)}.`];
   return [

@@ -14,7 +14,10 @@ import {
 import type { AuditResult, TaxName, TaxStatus, TaxSummary } from "../src/index.js";
 import { buildGIbsCbs, buildNfe } from "./nfe-builder.js";
 
-const FIXTURES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures");
+const FIXTURES_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../fixtures",
+);
 const FIXTURES = fs.readdirSync(FIXTURES_DIR).filter((name) => /\.xml$/.test(name));
 
 const auditFixture = (name: string): AuditResult =>
@@ -52,7 +55,16 @@ describe("situação do IBS e da CBS na nota", () => {
     ["nfe-data-emissao-ilegivel", "nao_conferido_parcial", "nao_conferido_parcial"],
     ["nfe-cr001-importacao-sem-ibscbs", "nao_conferido", "nao_conferido"],
     ["nfe-simples-puro", "nao_conferido", "nao_conferido"],
-    ["nfe-cr001-simples-2027-sem-gibscbs", "divergencia_parcial", "divergencia_parcial"],
+    // Há aviso, mas nada ficou sem conferir.
+    ["nfe-cr001-simples-2027-sem-gibscbs", "divergencia", "divergencia"],
+    ["nfe-cr007-ibs-divergente", "aviso", "conforme"],
+    ["nfse-cr106-total-divergente", "aviso", "aviso"],
+    // Um aviso e um grupo que não é recalculado.
+    [
+      "nfe-calendario-compra-governamental-redutor-divergente",
+      "nao_conferido_parcial",
+      "nao_conferido_parcial",
+    ],
     ["nfse-valida-1.02", "conforme", "conforme"],
     ["nfse-nao-tributada", "conforme", "conforme"],
     ["nfse-cr101-sem-destaque", "divergencia", "divergencia"],
@@ -110,9 +122,9 @@ describe("situação do IBS e da CBS na nota", () => {
     expect(statuses(audit("2028-06-15", transition))).toEqual(["pCBS CBS"]);
     expect(statuses(audit("2029-06-15", transition))).toEqual(["pCBS nota"]);
     expect(statuses(audit("2027-01-15", transition))).toEqual(["pCBS nota"]);
-    expect(statuses(audit("2027-06-15", { ...transition, cbsRate: "10.4000", ibsMunRate: "0.0000" }))).toEqual([
-      "pIBSMun IBS",
-    ]);
+    expect(
+      statuses(audit("2027-06-15", { ...transition, cbsRate: "10.4000", ibsMunRate: "0.0000" })),
+    ).toEqual(["pIBSMun IBS"]);
   });
 });
 
@@ -207,6 +219,7 @@ describe("resumo por tributo no relatório do lote", () => {
       "group",
       "message",
       "action",
+      "kind",
     ]);
   });
 });

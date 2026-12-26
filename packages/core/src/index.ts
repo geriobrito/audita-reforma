@@ -47,7 +47,7 @@ export {
   buildCr108LegalBasis,
   buildCr109LegalBasis,
 } from "./rules/nfse/legal-basis.js";
-export { getFindingScope, getNoticeScope } from "./rules/tax-summary.js";
+export { getFindingScope, getNoticeKind, getNoticeScope } from "./rules/tax-summary.js";
 export type { OccurrenceScope } from "./rules/tax-summary.js";
 export {
   NFE_SCHEMA_PROVENANCE,
@@ -73,6 +73,7 @@ export type {
   FindingSeverity,
   LegalBasis,
   NfseNoticeGroup,
+  NoticeKind,
   OfficialTableProvenance,
   ParseOptions,
   ParsedCredPresOper,

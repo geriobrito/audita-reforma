@@ -48,13 +48,17 @@ describe("NFS-e no relatório do lote", () => {
     ]);
   });
 
-  it("identifica o documento e a competência no fim do CSV, antes da causa e da rejeição", () => {
+  it("identifica o documento e a competência no fim do CSV, antes da causa, da rejeição e da natureza", () => {
     const report = buildBatchReport([NFE, toInvoice({ cbs: { value: "8.72" } })]);
     const lines = formatReportAsCsv(report).trim().split("\r\n");
-    expect(lines[0]).toMatch(/;o_que_fazer;tipo_documento;data_competencia;causa;rejeicao;situacao_rejeicao$/);
-    expect(lines[1]).toMatch(/;"NF-e";;;;$/);
-    expect(lines[2]).toMatch(/;"CR104";.*;"NFS-e";"2026-12-15";1;"E1582 \(Anexo I da NFS-e\)";"sem_data"$/);
-    expect(lines[3]).toMatch(/^;.*"fundamentacao".*;;;;$/);
+    expect(lines[0]).toMatch(
+      /;o_que_fazer;tipo_documento;data_competencia;causa;rejeicao;situacao_rejeicao;natureza$/,
+    );
+    expect(lines[1]).toMatch(/;"NF-e";;;;;$/);
+    expect(lines[2]).toMatch(
+      /;"CR104";.*;"NFS-e";"2026-12-15";1;"E1582 \(Anexo I da NFS-e\)";"sem_data";"divergencia"$/,
+    );
+    expect(lines[3]).toMatch(/^;.*"fundamentacao".*;;;;;$/);
   });
 
   it("nota repetida soma uma vez só", () => {
