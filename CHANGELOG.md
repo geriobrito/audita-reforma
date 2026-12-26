@@ -10,12 +10,16 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ### Para quem confere notas
 
-- **Menos erro onde a fonte oficial não basta:** quatro situações passam de divergência a aviso. O relatório continua mostrando o que se esperava, o que veio na nota e o motivo de ser só aviso.
+- **Menos erro onde a fonte oficial não basta:** cinco situações passam de divergência a aviso. O relatório continua mostrando o que se esperava, o que veio na nota e o motivo de ser só aviso.
 - **Nota de ajuste com o grupo de IBS e CBS:** só a NT 2025.002 o proíbe, e a rejeição ainda não está ativa. Sai a frase "Contraria a legislação".
-- **Código fora de vigência:** vale para o CST e o `cClassTrib`. A tabela oficial traz as datas, mas não foi localizada regra de rejeição. Isso também tira o erro das notas anteriores a 01/01/2026 com código válido, porque a tabela só começa nessa data. Código ausente ou inexistente continua erro.
+- **Código fora de vigência:** vale para o CST e o `cClassTrib`. A tabela oficial traz as datas, mas não foi localizada regra de rejeição. Código ausente ou inexistente continua erro, na NF-e só nas datas do próximo item.
+- **NF-e anterior a 01/01/2026 ou sem data de emissão válida:** as divergências de grupos, códigos, cálculo e totais passam a ser aviso, inclusive a falta do CST ou do `cClassTrib`. Segundo a NT 2025.002, em 2025 o preenchimento era facultativo e "sem valor jurídico para os novos tributos". As regras de ajuste de competência, estorno de crédito e crédito presumido da Zona Franca de Manaus só geram erro desde 02/02/2026, quando entraram em produção.
+- **Aviso não soma no impacto em reais:** a diferença de uma nota de 2025 continua visível na nota, mas não entra na soma do lote.
 - **Totais que nenhuma regra compara com os itens:** `vBCIBSCBS` e `vCredPresCondSus`, na NF-e. Os outros totais continuam erro.
 - **Total da NFS-e diferente do valor líquido:** é o campo `vTotNF`. Só o Anexo I da NFS-e prevê essa igualdade.
-- **Quem já conferiu com a 0.5.1:** a nota que só tinha um desses problemas deixa de sair como "com divergência" e passa a "não conferida". Nenhum valor do impacto em reais muda.
+- **Quem já conferiu com a 0.5.1:** a nota que só tinha um desses problemas deixa de sair como "com divergência" e passa a "não conferida". O impacto em reais só muda em lote com NF-e anterior a 2026 ou sem data.
+- **Rejeição prevista em linha própria:** a divergência mostra o código da rejeição que a nota técnica ou o Anexo I da NFS-e prevê e a situação dela na data da nota: em produção, ainda não ativa, sem data localizada ou com fontes que se contradizem.
+- **Prevista não é o mesmo que rejeitada:** sai a frase "Seria rejeitada hoje pela SEFAZ", porque a nota pode já estar autorizada. As rejeições do valor do imposto só aparecem quando ele também não fecha com a redução e o diferimento informados na nota.
 - **Simples com regime regular de IBS e CBS, em janeiro e fevereiro de 2027:** o aviso de nota sem o grupo `IBSCBS` agora cita o Comunicado Conjunto RFB/CGIBS de 23/12/2026. Ele só dispensa do destaque as empresas do Simples sem esse regime, o que indica que as demais já devem fazer o destaque.
 - **Alíquota de janeiro e fevereiro de 2027:** o aviso agora diz que o comunicado orienta destacar 10,4% de CBS e 0,1% de IBS. A ferramenta continua sem comparar a alíquota nesses dois meses, porque ainda falta o ato da Receita Federal e do CGIBS.
 - **Importação e combustíveis com tributação monofásica:** o aviso da falta do grupo, nesses dois meses, cita a discussão no STF e também o comunicado, que diz que o cronograma está mantido.
@@ -27,18 +31,30 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 Só para quem usa os pacotes no próprio código, lê os relatórios em outro sistema ou roda a CLI em automação. Nenhuma função exportada foi removida, e nenhum campo ou coluna muda de lugar.
 
-- **Código de saída da CLI**: o lote em que esses quatro problemas são os únicos sai com `0`, e não mais com `1`. Para tratar os avisos, leia `nao_conferido` e `severity` no JSON ou no CSV.
-- **`severity` não depende mais do código da regra**: `CR001`, `CR002`, `CR003`, `CR006`, `CR102`, `CR103` e `CR106` podem gerar `"error"` ou `"warning"`. Antes, só a `CR109` gerava `"warning"`. Filtre por `severity`, e não por `ruleCode`.
+- **Código de saída da CLI**: o lote em que esses cinco problemas são os únicos sai com `0`, e não mais com `1`. Para tratar os avisos, leia `nao_conferido` e `severity` no JSON ou no CSV.
+- **`severity` não depende mais do código da regra**: `CR001` a `CR006`, `CR102`, `CR103` e `CR106` podem gerar `"error"` ou `"warning"`. Antes, só a `CR109` gerava `"warning"`. Filtre por `severity`, e não por `ruleCode`.
+- **As somas de diferença só contam erro**: `ibsDifferenceCents`, `cbsDifferenceCents`, os valores absolutos, o `impact` das causas e `sumItemTaxDifferences()` deixam de fora o achado com `severity: "warning"`. Para somar os avisos à parte, passe `"warning"` no segundo parâmetro da função.
+- **Frase "Seria rejeitada hoje pela SEFAZ"**: não está mais em `message`, assim como "O Anexo I da NFS-e prevê rejeição". Quem filtra por esses textos deve ler `rejection` no JSON ou `rejeicao` no CSV.
+- **CSV com duas colunas no fim**: `rejeicao` e `situacao_rejeicao` vêm depois de `causa`, que deixa de ser a última. As outras não mudam de lugar.
+
+### Adicionado
+
+- **JSON**: `rejection` em cada achado, com `code`, `rule`, `source`, `status` (`active`, `inactive`, `undated` ou `conflicting`) e `productionSince`, ou `null` quando nenhuma rejeição foi encontrada.
+- **CSV**: `rejeicao` traz o código com a fonte, e `situacao_rejeicao` vale `ativa`, `ainda_nao_ativa`, `sem_data` ou `fontes_divergem`.
+- **CLI e site**: linha "Rejeição prevista", entre a mensagem e o "O que fazer".
+- **`@audita-reforma/core`**: campo opcional `rejection` em `AuditFinding`, função `describeRejection()` e tipos `FindingRejection` e `RejectionStatus`.
 
 ### Alterado
 
 - **CR001**: `IBSCBS` em NF-e de ajuste emitida desde 04/12/2026 é aviso, com novo texto e novo "O que fazer".
 - **CR002, CR003, CR102 e CR103**: código fora de vigência é aviso, com o motivo na mensagem.
 - **CR006**: diferença em `vBCIBSCBS` e nos dois `vCredPresCondSus` é aviso, com novo texto e novo "O que fazer".
+- **CR001 a CR006**: os achados que valem para qualquer data são aviso em NF-e anterior a 01/01/2026 (52 condições, entre elas a falta do CST ou do `cClassTrib`) ou a 02/02/2026 (8), e em nota sem data válida. O motivo vem no fim da mensagem; esperado, encontrado e diferença não mudam.
 - **CR106**: diferença em `vTotNF` é aviso, com o motivo na mensagem. A diferença em `vIBSTot` continua erro.
+- **CR101**: na falta do grupo, a rejeição E0855 aparece com a ressalva de que as fontes oficiais se contradizem, e a mensagem atribui aos comunicados do CGNFS-e a informação de que não há rejeição em 2026.
 - **Situação do IBS e da CBS**: aviso em um total impede "conforme", mas não acrescenta "não conferido em parte" ao tributo que já tem divergência.
 - **Site**: a faixa da nota diz "avisos nos campos conferidos", no lugar de "avisos de códigos que não combinam", e as páginas de regras e de perguntas explicam cada aviso.
-- **Registro de regras**: gravidade por condição, e decisões G1 a G8 em `docs/registro-de-regras.md`, com o roteiro para o referendo do STF.
+- **Registro de regras**: gravidade por condição e por data, e decisões G1 a G8 em `docs/registro-de-regras.md`, com o roteiro para o referendo do STF.
 - **CR001**: mudam o texto e o "O que fazer" do aviso de `IBSCBS` ausente no Simples com regime regular, e o texto do aviso de `cClassTrib` incompatível com o Simples, nas notas de 01/01 a 28/02/2027.
 - **CR001 e CR007**: mudam o texto e o "O que fazer" dos avisos de importação e de tributação monofásica sem o grupo e do aviso de alíquota não conferida, nas notas de 01/01 a 28/02/2027. No aviso de item sem CFOP válido, muda só o texto.
 - **`@audita-reforma/core`**: `splitLegalCitations()` liga o "Comunicado Conjunto RFB/CGIBS de 23/12/2026" à página do Ministério da Fazenda.

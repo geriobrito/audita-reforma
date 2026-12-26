@@ -18,8 +18,7 @@ import type {
 import type { TaxLegalReference } from "../legal-basis.js";
 import { findStatutoryRate } from "../legal-rates.js";
 import { createFinding } from "../registry/create.js";
-import type { FindingId } from "../registry/create.js";
-import type { NfseSliceCondition } from "../registry/nfse-findings.js";
+import type { NfseFindingId, NfseSliceCondition } from "../registry/nfse-findings.js";
 import { annexRejection } from "../registry/rejections.js";
 import { TOLERANCE_CENTS } from "../tax-slice.js";
 import type { TaxSliceName } from "../tax-slice.js";
@@ -139,7 +138,7 @@ function findOfficialReduction({ codes: { cst, classTrib }, fields }: SliceConte
     : 0;
 }
 
-function getFindingId(name: TaxSliceName, condition: NfseSliceCondition): FindingId {
+function getFindingId(name: TaxSliceName, condition: NfseSliceCondition): NfseFindingId {
   return name === "gCBS" ? `CR104.gCBS.${condition}` : `CR105.${name}.${condition}`;
 }
 

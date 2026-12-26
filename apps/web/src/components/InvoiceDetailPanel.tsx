@@ -7,6 +7,7 @@ import {
   getNoticeScope,
   groupByCause,
   isOtherDocumentError,
+  sumItemTaxDifferences,
 } from "@audita-reforma/core";
 import type {
   AuditFinding,
@@ -59,6 +60,18 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
   const documentNotices = otherNotices.filter((notice) => getNoticeScope(notice).isDocumentWide);
   const hasFinding = (severity: AuditFinding["severity"], tax: TaxName) =>
     findings.some((item) => item.severity === severity && reaches(getFindingScope(item), tax));
+  // O valor que é só aviso fica fora do impacto, mas a diferença dele também já foi apontada. Com
+  // ocorrências omitidas, pode faltar um desses avisos, e a diferença não se explica.
+  const warned = sumItemTaxDifferences(findings, "warning");
+  const isDifferenceKnown = invoice.omittedOccurrences === 0 || !invoice.warningsCount;
+  const getReportedDifference = (tax: TaxName): bigint | null => {
+    if (!isDifferenceKnown) {
+      return null;
+    }
+    return tax === "IBS"
+      ? invoice.ibsDifferenceCents + warned.ibsDifferenceCents
+      : invoice.cbsDifferenceCents + warned.cbsDifferenceCents;
+  };
 
   return (
     <div className="detail-panel">
@@ -82,9 +95,7 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
             summary={summary}
             hasItems={!isNfse}
             notices={otherNotices.filter((item) => belongsToCard(getNoticeScope(item), summary.tax))}
-            reportedDifferenceCents={
-              summary.tax === "IBS" ? invoice.ibsDifferenceCents : invoice.cbsDifferenceCents
-            }
+            reportedDifferenceCents={getReportedDifference(summary.tax)}
             hasError={hasFinding("error", summary.tax)}
             hasWarning={hasFinding("warning", summary.tax)}
             hasDocumentNotice={documentNotices.some((item) =>

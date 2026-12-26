@@ -191,6 +191,7 @@ export function evaluateUndueIbsCbs(
     case "undue":
       return {
         finding: createFinding("CR001.undueIbsCbs", {
+          issuedAt: status.issuedAt,
           itemNumber,
           field: "IBSCBS",
           message: `Item ${itemNumber}: grupo IBSCBS informado em ${REASON_LABELS.adjustment}. ${explainAdjustment(status.issuedAt)} O conteúdo do grupo não foi conferido.`,

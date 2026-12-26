@@ -1,6 +1,6 @@
 import { getManifest } from "@audita-reforma/dados";
 import { CORE_VERSION } from "../rules/index.js";
-import type { AuditFinding, AuditResult } from "../types.js";
+import type { AuditFinding, AuditResult, FindingSeverity } from "../types.js";
 import { DEFAULT_BATCH_LIMITS } from "./types.js";
 import type {
   BatchAuditReport,
@@ -44,15 +44,19 @@ function absolute(value: bigint): bigint {
  *   equivale à diferença entre o total e o valor recalculado.
  * Ignora vDif, que já se reflete no imposto, CR006, para não misturar totalização com apuração, e
  * CR108, porque o imposto da NFS-e é recalculado sobre a base informada.
+ * O impacto é só dos erros. Passe "warning" para somar à parte os achados que são aviso.
  */
-export function sumItemTaxDifferences(findings: readonly AuditFinding[]): ItemTaxDifferences {
+export function sumItemTaxDifferences(
+  findings: readonly AuditFinding[],
+  severity: FindingSeverity = "error",
+): ItemTaxDifferences {
   let ibsDifferenceCents = 0n;
   let cbsDifferenceCents = 0n;
   let ibsAbsoluteDifferenceCents = 0n;
   let cbsAbsoluteDifferenceCents = 0n;
 
   for (const finding of findings) {
-    if (finding.differenceCents === undefined) {
+    if (finding.severity !== severity || finding.differenceCents === undefined) {
       continue;
     }
     const difference = BigInt(finding.differenceCents);

@@ -15,8 +15,7 @@ import { buildCr004LegalBasis, buildCr005LegalBasis } from "./legal-basis.js";
 import type { RuleTableReference, TaxLegalReference } from "./legal-basis.js";
 import { findStatutoryRate } from "./legal-rates.js";
 import { createFinding } from "./registry/create.js";
-import type { FindingId } from "./registry/create.js";
-import type { SliceCondition } from "./registry/nfe-findings.js";
+import type { NfeFindingId, SliceCondition } from "./registry/nfe-findings.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
@@ -139,7 +138,7 @@ function buildSliceLegalBasis(
   return name === "gCBS" ? buildCr004LegalBasis(taxReference) : buildCr005LegalBasis(taxReference);
 }
 
-function getFindingId(name: TaxSliceName, condition: SliceCondition): FindingId {
+function getFindingId(name: TaxSliceName, condition: SliceCondition): NfeFindingId {
   return name === "gCBS" ? `CR004.gCBS.${condition}` : `CR005.${name}.${condition}`;
 }
 
@@ -190,6 +189,7 @@ export function createTaxValueFinding(
   const found = formatCentsBrl(cents.found);
   const reference: TaxLegalReference = { ...legal, differenceCents };
   return createFinding(getFindingId(name, "value"), {
+    issuedAt: legal.issuedAt,
     itemNumber,
     field: `IBSCBS.gIBSCBS.${name}.${valueTag}`,
     message: `Item ${itemNumber}: valor ${valueLabel} (${found}) diverge do recalculado (${expected}) em ${formatCentsBrl(Math.abs(differenceCents))}, acima da tolerância de R$ 0,01.`,
@@ -227,6 +227,7 @@ export function createSliceFinding(
   },
 ): AuditFinding {
   return createFinding(getFindingId(context.name, condition), {
+    issuedAt: context.legal.issuedAt,
     itemNumber: context.itemNumber,
     field: `IBSCBS.gIBSCBS.${context.name}.${detail.field}`,
     message: `Item ${context.itemNumber}: ${detail.problem}`,

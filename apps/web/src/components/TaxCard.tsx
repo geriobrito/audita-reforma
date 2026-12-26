@@ -13,8 +13,8 @@ interface TaxCardProps {
   readonly hasItems: boolean;
   /** Avisos só deste tributo, sem ligação com uma causa. */
   readonly notices: readonly AuditNotice[];
-  /** Soma das diferenças acima da tolerância, já apontadas nos achados. */
-  readonly reportedDifferenceCents: bigint;
+  /** Soma das diferenças acima da tolerância, já apontadas nos achados; null quando não se sabe. */
+  readonly reportedDifferenceCents: bigint | null;
   /** Há divergência que atinge este tributo; o detalhe fica na lista de causas. */
   readonly hasError: boolean;
   /** Há achado de aviso que atinge este tributo; o detalhe também fica na lista de causas. */
@@ -68,12 +68,13 @@ function describeRecalculated(summary: TaxSummary): string {
 /** Explica os centavos que separam os dois valores e não geram achado. */
 function describeTolerance(
   summary: TaxSummary,
-  reportedDifferenceCents: bigint,
+  reportedDifferenceCents: bigint | null,
   hasItems: boolean,
 ): string | null {
   const { declaredCents, recalculatedCents } = summary;
   if (
     recalculatedCents === null ||
+    reportedDifferenceCents === null ||
     declaredCents - recalculatedCents === reportedDifferenceCents
   ) {
     return null;

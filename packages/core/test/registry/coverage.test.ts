@@ -86,6 +86,15 @@ function listDates(span: Span<EntryPeriodId>, needsDate: boolean) {
   return { inside, outside };
 }
 
+/** Erro que ainda não valia na data da nota, ou nota sem data: sai como aviso (decisão G4). */
+function isEarly(entry: Entry, date: string | null): boolean {
+  if (!("errorSince" in entry) || entry.errorSince === undefined) {
+    return false;
+  }
+  const { start } = getPeriod(entry.errorSince);
+  return date === null || (start !== null && date < start);
+}
+
 const EXPIRED_CODES: Readonly<Record<string, "cst" | "cClassTrib">> = {
   "CR002.expired": "cst",
   "CR003.expired": "cClassTrib",
@@ -139,7 +148,7 @@ describe.each([NFE, NFSE])("registro: cenários", (document) => {
           // O achado tem gravidade e impacto; o aviso NOT_CHECKED, não.
           expect(id in document.findings).toBe(isFinding);
           if (isFinding) {
-            expect(occurrence.severity).toBe(entry.outcome);
+            expect(occurrence.severity).toBe(isEarly(entry, date) ? "warning" : entry.outcome);
             const { rejection, message } = occurrence;
             expect(message).not.toMatch(/[Ss]eria rejeitada|prevê rejeição/);
             if (rejection !== undefined) {
@@ -160,7 +169,9 @@ describe.each([NFE, NFSE])("registro: cenários", (document) => {
           if (isFinding) {
             const { ibsDifferenceCents, cbsDifferenceCents } = sumItemTaxDifferences([occurrence]);
             const isSummed = ibsDifferenceCents !== 0n || cbsDifferenceCents !== 0n;
-            expect(isSummed ? "summed" : "notSummed").toBe(entry.impact);
+            expect(isSummed ? "summed" : "notSummed").toBe(
+              isEarly(entry, date) ? "notSummed" : entry.impact,
+            );
           }
         }
       }

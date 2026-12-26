@@ -25,6 +25,7 @@ export function evaluateCr003(
   if (cClassTrib === null) {
     return [
       createFinding("CR003.missing", {
+        issuedAt,
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
         message: `Item ${item.itemNumber}: campo cClassTrib ausente dentro do grupo IBSCBS.`,
@@ -40,6 +41,7 @@ export function evaluateCr003(
   if (!classEntry) {
     return [
       createFinding("CR003.unknown", {
+        issuedAt,
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
         message: `Item ${item.itemNumber}: cClassTrib ${quoteCode("cClassTrib", cClassTrib)} não existe na tabela oficial de IBS/CBS.`,
@@ -57,6 +59,7 @@ export function evaluateCr003(
   if (cst !== null && classEntry.cst !== cst) {
     findings.push(
       createFinding("CR003.otherCst", {
+        issuedAt,
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
         message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) pertence ao CST "${classEntry.cst}", mas o item informa CST ${quoteCode("CST", cst)}.`,
@@ -76,6 +79,7 @@ export function evaluateCr003(
   if (!classEntry.documents.nfe) {
     findings.push(
       createFinding("CR003.notInNfe", {
+        issuedAt,
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
         message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" (${classEntry.name}) não é permitido na NF-e (modelo 55), segundo a tabela oficial.`,
@@ -93,6 +97,7 @@ export function evaluateCr003(
     const endLabel = classEntry.validity.end ?? "sem término";
     findings.push(
       createFinding("CR003.expired", {
+        issuedAt,
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
         message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" estava fora de vigência na data de emissão ${issuedAt} (vigência oficial: ${startLabel} a ${endLabel}). ${OUT_OF_VALIDITY_REASON}`,

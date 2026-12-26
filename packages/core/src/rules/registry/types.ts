@@ -125,7 +125,12 @@ export interface FindingEntry<PeriodName extends string> extends EntryBase<Perio
    * não mostra qual está errado.
    */
   readonly outcome: "error" | "warning";
-  /** summed: a diferença entra no impacto em reais do lote. */
+  /**
+   * Período em que a condição é erro. Fora dele, ou em nota sem data, sai como aviso, que não soma no
+   * impacto (decisão G4). Ausente: a gravidade não depende da data.
+   */
+  readonly errorSince?: PeriodName;
+  /** summed: a diferença entra no impacto em reais do lote, quando a condição é erro. */
   readonly impact: "summed" | "notSummed";
   readonly action: keyof typeof FINDING_ACTIONS | keyof typeof NFSE_FINDING_ACTIONS;
 }

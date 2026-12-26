@@ -8,6 +8,7 @@ import {
   createErrorInvoiceReport,
   createInvoiceReportFromAudit,
   describeBatchImpact,
+  sumItemTaxDifferences,
 } from "../src/index.js";
 import type { BatchImpact, BatchInvoiceReport } from "../src/index.js";
 
@@ -27,6 +28,13 @@ function impactOf(...invoices: readonly BatchInvoiceReport[]): BatchImpact {
 
 const amounts = (impact: BatchImpact) =>
   impact.rows.map(({ label, net, absolute }) => `${label} ${net} | ${absolute}`);
+
+const NO_DIFFERENCE = {
+  ibsDifferenceCents: 0n,
+  cbsDifferenceCents: 0n,
+  ibsAbsoluteDifferenceCents: 0n,
+  cbsAbsoluteDifferenceCents: 0n,
+};
 
 const OUTSIDE_SUM =
   "divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.";
@@ -62,6 +70,39 @@ describe("impacto em reais do lote", () => {
       "1 nota com divergência também tem partes não conferidas.",
       "1 arquivo com erro não pôde ser conferido.",
     ]);
+  });
+
+  it("valor errado em nota anterior a 2026 é aviso: a diferença aparece, mas não soma", () => {
+    const [current, early] = ["2026-12-15", "2025-12-15"].map((date) =>
+      toInvoice(
+        "nfe-reducao-ausente",
+        read("nfe-reducao-ausente").replace("2026-12-15T", `${date}T`),
+      ),
+    );
+    expect(current?.status).toBe("divergencias");
+    expect(early).toMatchObject({ status: "nao_conferido", ...NO_DIFFERENCE });
+    const listCents = (invoice?: BatchInvoiceReport) =>
+      invoice?.findings.flatMap(({ field, differenceCents }) =>
+        differenceCents === undefined ? [] : [[field, differenceCents]],
+      );
+    expect(listCents(current)?.length).toBeGreaterThan(0);
+    expect(listCents(early)).toEqual(listCents(current));
+    expect(sumItemTaxDifferences(early!.findings, "warning")).toEqual(
+      sumItemTaxDifferences(current!.findings),
+    );
+
+    const impact = impactOf(early!, toInvoice("nfe-cr004-cbs-divergente"));
+    expect(amounts(impact)[2]).toBe("Total +R$ 0,60 | R$ 0,60");
+    expect(impact.explanation).toContain("só na nota com divergência de valor.");
+    expect(impact.caveats).toEqual(["1 nota não conferida ficou fora da soma."]);
+  });
+
+  it("achado que é aviso não soma; a diferença dele sai só quando pedida", () => {
+    const { findings } = toInvoice("nfe-cr004-cbs-divergente");
+    const warnings = findings.map((finding) => ({ ...finding, severity: "warning" as const }));
+    expect(sumItemTaxDifferences(findings).cbsDifferenceCents).toBe(60n);
+    expect(sumItemTaxDifferences(warnings)).toEqual(NO_DIFFERENCE);
+    expect(sumItemTaxDifferences(warnings, "warning")).toEqual(sumItemTaxDifferences(findings));
   });
 
   it("lote limpo: zero, sem ressalva", () => {
