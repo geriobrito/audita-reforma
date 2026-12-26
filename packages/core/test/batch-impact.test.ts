@@ -8,6 +8,7 @@ import {
   createErrorInvoiceReport,
   createInvoiceReportFromAudit,
   describeBatchImpact,
+  sumItemTaxDifferences,
 } from "../src/index.js";
 import type { BatchImpact, BatchInvoiceReport } from "../src/index.js";
 
@@ -27,6 +28,13 @@ function impactOf(...invoices: readonly BatchInvoiceReport[]): BatchImpact {
 
 const amounts = (impact: BatchImpact) =>
   impact.rows.map(({ label, net, absolute }) => `${label} ${net} | ${absolute}`);
+
+const NO_DIFFERENCE = {
+  ibsDifferenceCents: 0n,
+  cbsDifferenceCents: 0n,
+  ibsAbsoluteDifferenceCents: 0n,
+  cbsAbsoluteDifferenceCents: 0n,
+};
 
 const OUTSIDE_SUM =
   "divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.";
@@ -62,6 +70,14 @@ describe("impacto em reais do lote", () => {
       "1 nota com divergência também tem partes não conferidas.",
       "1 arquivo com erro não pôde ser conferido.",
     ]);
+  });
+
+  it("achado que é aviso não soma; a diferença dele sai só quando pedida", () => {
+    const { findings } = toInvoice("nfe-cr004-cbs-divergente");
+    const warnings = findings.map((finding) => ({ ...finding, severity: "warning" as const }));
+    expect(sumItemTaxDifferences(findings).cbsDifferenceCents).toBe(60n);
+    expect(sumItemTaxDifferences(warnings)).toEqual(NO_DIFFERENCE);
+    expect(sumItemTaxDifferences(warnings, "warning")).toEqual(sumItemTaxDifferences(findings));
   });
 
   it("lote limpo: zero, sem ressalva", () => {
