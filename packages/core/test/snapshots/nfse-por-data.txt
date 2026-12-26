@@ -58,7 +58,7 @@ cClassTrib de outro CST
 cClassTrib fora da NFS-e e vencido
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
   2026-01-01 | 9ce12fbf6043 | CR103 IBSCBS.cClassTrib
-  2026-08-02 a 2026-12-31 | 55bfb22d677e | CR103 IBSCBS.cClassTrib, CR103 IBSCBS.cClassTrib
+  2026-08-02 a 2026-12-31 | e08914c2e0db | CR103 IBSCBS.cClassTrib, CR103 IBSCBS.cClassTrib
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 alíquotas e valores errados

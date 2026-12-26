@@ -298,6 +298,7 @@ const CODE_FINDINGS = {
   }),
   "CR002.expired": finding({
     title: "CST fora da vigência da tabela oficial na emissão",
+    outcome: "warning",
     regimes: REGIMES.taxed,
     requiredContext: ["CST", "dhEmi"],
     sources: [from("cstTable", "vigência do código"), DOCUMENT_DUTY, CODE_DUTY, NO_CODE_REJECTION],
@@ -361,6 +362,7 @@ const CODE_FINDINGS = {
   }),
   "CR003.expired": finding({
     title: "cClassTrib fora da vigência da tabela oficial na emissão",
+    outcome: "warning",
     regimes: REGIMES.taxed,
     requiredContext: ["cClassTrib", "dhEmi"],
     sources: [

@@ -62,13 +62,18 @@ describe("CR103 — cClassTrib da NFS-e", () => {
   });
 
   it("usa a data de competência para conferir a vigência", () => {
-    const messages = (competence: string) =>
-      codeFindings({ cst: "220", cClassTrib: "220001", competence }).map(({ message }) => message);
-    expect(messages("2026-12-15")).toEqual([
-      expect.stringContaining("não é permitido na NFS-e"),
-      expect.stringContaining("fora de vigência na data de competência, 15/12/2026"),
+    const findingsAt = (competence: string) =>
+      codeFindings({ cst: "220", cClassTrib: "220001", competence });
+    expect(findingsAt("2026-12-15")).toMatchObject([
+      { severity: "error", message: expect.stringContaining("não é permitido na NFS-e") },
+      {
+        severity: "warning",
+        message: expect.stringMatching(
+          /fora de vigência na data de competência, 15\/12\/2026.*É aviso, e não erro/,
+        ),
+      },
     ]);
-    expect(messages("2026-01-01")).toHaveLength(1);
+    expect(findingsAt("2026-01-01")).toHaveLength(1);
   });
 
   it("aponta código ausente", () => {

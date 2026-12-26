@@ -27,9 +27,13 @@ describe("gravidade dos achados", () => {
     const warnings = ENTRIES.filter(([, { outcome }]) => outcome === "warning");
     expect(warnings.map(([id]) => id)).toEqual([
       "CR001.undueIbsCbs",
+      "CR002.expired",
+      "CR003.expired",
       "CR006.IBSCBSTot.vBCIBSCBS",
       "CR006.IBSCBSTot.gIBS.vCredPresCondSus",
       "CR006.IBSCBSTot.gCBS.vCredPresCondSus",
+      "CR102.expired",
+      "CR103.expired",
       "CR109.healthNbs",
       "CR109.sportsEducationNbs",
     ]);

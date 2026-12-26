@@ -3,6 +3,7 @@ import type { IsoDate, ValidityPeriod } from "@audita-reforma/dados";
 import { formatIsoDateBr } from "../../calendar-date.js";
 import type { AuditFinding, ParsedNfseDeclaration } from "../../types.js";
 import { describeCode, quoteCode } from "../../xml/official-format.js";
+import { OUT_OF_VALIDITY_REASON } from "../cr002.js";
 import { createFinding } from "../registry/create.js";
 import type { FindingId } from "../registry/create.js";
 import { annexRejection } from "../registry/rejections.js";
@@ -69,7 +70,7 @@ export function evaluateCr102(
   }
   if (!isValidAtDate(entry.validity, competence)) {
     return create("CR102.expired", {
-      message: `CST "${cst}" fora de vigência na data de competência, ${formatIsoDateBr(competence)} (vigência oficial: ${describeValidity(entry.validity)}).`,
+      message: `CST "${cst}" fora de vigência na data de competência, ${formatIsoDateBr(competence)} (vigência oficial: ${describeValidity(entry.validity)}). ${OUT_OF_VALIDITY_REASON}`,
       expected: `CST vigente em ${formatIsoDateBr(competence)}`,
       found: `${cst} (vigência ${describeValidity(entry.validity)})`,
       action: NFSE_FINDING_ACTIONS.outOfValidity("CST", competence),
@@ -161,7 +162,7 @@ export function evaluateCr103(
       create(
         "CR103.expired",
         {
-          message: `${label} fora de vigência na data de competência, ${formatIsoDateBr(competence)} (vigência oficial: ${describeValidity(entry.validity)}).`,
+          message: `${label} fora de vigência na data de competência, ${formatIsoDateBr(competence)} (vigência oficial: ${describeValidity(entry.validity)}). ${OUT_OF_VALIDITY_REASON}`,
           expected: `cClassTrib vigente em ${formatIsoDateBr(competence)}`,
           found: `${cClassTrib} (vigência ${describeValidity(entry.validity)})`,
           action: NFSE_FINDING_ACTIONS.outOfValidity("cClassTrib", competence),

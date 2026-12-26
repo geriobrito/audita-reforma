@@ -88,6 +88,7 @@ const CODE_FINDINGS = {
   }),
   "CR102.expired": finding({
     title: "CST fora da vigência da tabela oficial na competência",
+    outcome: "warning",
     requiredContext: ["CST", "dCompet"],
     sources: [from("cstTable", "vigência do código"), DOCUMENT_DUTY, NO_CODE_REJECTION],
     ...withoutOwnRejection,
@@ -135,6 +136,7 @@ const CODE_FINDINGS = {
   }),
   "CR103.expired": finding({
     title: "cClassTrib fora da vigência da tabela oficial na competência",
+    outcome: "warning",
     requiredContext: ["cClassTrib", "dCompet"],
     sources: [from("classTribTable", "vigência do código"), DOCUMENT_DUTY, NO_CODE_REJECTION],
     ...withoutOwnRejection,
