@@ -60,8 +60,11 @@ describe("registro: nada por fora", () => {
   });
 
   it("data de vigência só fica em periods.ts", () => {
-    // sources.ts guarda o dia da consulta; publishedAt é a publicação do esquema.
-    const allowed = ["rules/registry/periods.ts", "rules/registry/sources.ts"];
+    // sources.ts guarda o dia da consulta, e decisions.ts, o da decisão; publishedAt é a publicação do
+    // esquema.
+    const allowed = ["periods.ts", "sources.ts", "decisions.ts"].map(
+      (name) => `rules/registry/${name}`,
+    );
     const dates = [
       ...find(/["'`]20\d{2}(?:-\d{2}){0,2}["'`T]/, allowed),
       ...find(/(?:[=<>]|\bcase)\s*20[2-9]\d\b/, allowed),

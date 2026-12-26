@@ -67,13 +67,33 @@ describe("@audita-reforma/web — status geral no topo do detalhe", () => {
       ),
     ],
     [
-      "só com aviso de códigos que não combinam",
+      "só com aviso em campo conferido",
       "nfse-cr109-saude-fora-do-anexo-iii",
       banner(
         "nao_conferido",
         "i",
         "Nota não conferida",
-        "Nenhuma divergência encontrada, mas há 1 aviso de códigos que não combinam.",
+        "Nenhuma divergência encontrada, mas há 1 aviso nos campos conferidos.",
+      ),
+    ],
+    [
+      "de ajuste com o grupo, que é só aviso",
+      "nfe-cr001-ajuste-com-ibscbs",
+      banner(
+        "nao_conferido",
+        "i",
+        "Nota não conferida",
+        "Nenhuma divergência encontrada, mas há 1 aviso nos campos conferidos.",
+      ),
+    ],
+    [
+      "com divergência e aviso de total",
+      "nfe-cr006-total-divergente",
+      banner(
+        "divergencias",
+        "!",
+        "Nota com divergência",
+        "2 divergências e 1 aviso nos campos conferidos.",
       ),
     ],
   ])("nota %s: a faixa é o primeiro elemento do detalhe", async (_label, fixture, expected) => {

@@ -56,7 +56,7 @@ describe("o que fazer — grupos (CR001)", () => {
 
   it("IBSCBS indevido em nota de ajuste", () => {
     expect(findingActions(nfe({ ide: "<finNFe>3</finNFe>" }), "IBSCBS")).toEqual([
-      "Retire o grupo IBSCBS de todos os itens e também os totais (IBSCBSTot). Se os totais ficarem sem nenhum item com IBSCBS, a nota pode ser rejeitada (rejeição 1118).",
+      "Confirme a finalidade da nota. Se for mesmo de ajuste, avalie retirar o grupo IBSCBS de todos os itens e também os totais (IBSCBSTot), como prevê a NT 2025.002. Se os totais ficarem sem nenhum item com IBSCBS, a nota pode ser rejeitada (rejeição 1118).",
     ]);
   });
 

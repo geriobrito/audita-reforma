@@ -17,9 +17,23 @@ type TotalField = FindingId extends infer Id
     : never
   : never;
 
+/** Por que a diferença é aviso, e não erro, quando só o leiaute descreve o total. */
+interface LayoutOnlyTotal {
+  readonly warningReason: string;
+}
+
+const OPTIONAL_BASE: LayoutOnlyTotal = {
+  warningReason:
+    "desde a NT 2025.002 v1.60 este total é facultativo e nenhuma regra de validação o compara com os itens",
+};
+const UNVALIDATED_TOTAL: LayoutOnlyTotal = {
+  warningReason:
+    "nenhuma regra de validação da NT 2025.002 compara este total com a soma dos itens",
+};
+
 /**
- * Compara um total com a soma dos itens. Total não informado (null) conta como zero. `rule` é a regra
- * da NT que confere o total; null quando só o leiaute o descreve.
+ * Compara um total com a soma dos itens. Total não informado (null) conta como zero. `basis` é a regra
+ * da NT que confere o total ou, quando só o leiaute o descreve, o motivo de ser aviso.
  */
 export function compareTotalField(
   issuedAt: IsoDate | null,
@@ -27,29 +41,35 @@ export function compareTotalField(
   label: string,
   declaredCents: number | null,
   expectedCents: number,
-  rule: NtRuleId | null,
+  basis: NtRuleId | LayoutOnlyTotal,
 ): AuditFinding | null {
   const foundCents = declaredCents ?? 0;
   const diffCents = foundCents - expectedCents;
   if (diffCents === 0) {
     return null;
   }
-  const validation = rule !== null ? ntRule(rule) : null;
-  const problem =
-    declaredCents === null
-      ? `Total ${label} ausente em IBSCBSTot, embora a soma dos itens seja ${formatCentsBrl(expectedCents)}.`
-      : `Total ${label} em IBSCBSTot (${formatCentsBrl(foundCents)}) diverge da soma dos itens (${formatCentsBrl(expectedCents)}) em ${formatCentsBrl(Math.abs(diffCents))}.`;
+  const validation = typeof basis === "string" ? ntRule(basis) : null;
+  const isMissing = declaredCents === null;
+  const problem = isMissing
+    ? `Total ${label} ausente em IBSCBSTot, embora a soma dos itens seja ${formatCentsBrl(expectedCents)}.`
+    : `Total ${label} em IBSCBSTot (${formatCentsBrl(foundCents)}) diverge da soma dos itens (${formatCentsBrl(expectedCents)}) em ${formatCentsBrl(Math.abs(diffCents))}.`;
   return createFinding(`CR006.${field}`, {
     itemNumber: null,
     field,
-    message: problem,
+    message:
+      typeof basis === "string"
+        ? problem
+        : `${problem} É aviso, e não erro, porque ${basis.warningReason}.`,
     expected: formatCentsBrl(expectedCents),
-    found: declaredCents === null ? "ausente" : formatCentsBrl(foundCents),
+    found: isMissing ? "ausente" : formatCentsBrl(foundCents),
     expectedCents,
     foundCents,
     differenceCents: diffCents,
     legalBasis: buildCr006LegalBasis(validation ?? { rule: "IBSCBSTot" }),
-    action: FINDING_ACTIONS.wrongTotal(label, expectedCents, declaredCents === null),
+    action:
+      validation !== null
+        ? FINDING_ACTIONS.wrongTotal(label, expectedCents, isMissing)
+        : FINDING_ACTIONS.uncheckedTotal(label, expectedCents, isMissing),
     ...(validation !== null ? { rejection: sefazRejection(validation, issuedAt) } : {}),
   });
 }
@@ -170,7 +190,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
         "da base de cálculo (vBCIBSCBS)",
         totals.baseCents,
         sumBase,
-        null,
+        OPTIONAL_BASE,
       ),
     );
   }
@@ -247,7 +267,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
       "de crédito presumido sob condição suspensiva do IBS (vCredPresCondSus)",
       ibs?.suspendedPresumedCreditCents ?? null,
       sumIbsCredPresCondSus,
-      null,
+      UNVALIDATED_TOTAL,
     ),
   );
   checks.push(
@@ -289,7 +309,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
       "de crédito presumido sob condição suspensiva da CBS (vCredPresCondSus)",
       cbs?.suspendedPresumedCreditCents ?? null,
       sumCbsCredPresCondSus,
-      null,
+      UNVALIDATED_TOTAL,
     ),
   );
   checks.push(

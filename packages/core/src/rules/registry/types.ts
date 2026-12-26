@@ -1,7 +1,7 @@
 import type { ValidityPeriod } from "@audita-reforma/dados";
 import type { FINDING_ACTIONS, NOTICE_ACTIONS } from "../actions.js";
 import type { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "../nfse/actions.js";
-import type { OpenDecisionId } from "./open-decisions.js";
+import type { DecisionId } from "./decisions.js";
 import type { SourceId } from "./sources.js";
 
 /**
@@ -115,12 +115,15 @@ interface EntryBase<PeriodName extends string> {
   readonly calculation: Calculation | null;
   /** Entradas que a mesma causa pode disparar junto. */
   readonly relatedTo?: readonly string[];
-  readonly openDecisions?: readonly OpenDecisionId[];
+  readonly decisions?: readonly DecisionId[];
 }
 
 /** O código da regra é o prefixo do id da entrada (por exemplo, "CR001.missingIbsCbs"). */
 export interface FindingEntry<PeriodName extends string> extends EntryBase<PeriodName> {
-  /** warning: os dados da nota não combinam, mas ela não mostra qual deles está errado. */
+  /**
+   * warning: a nota contraria uma fonte que não basta para erro, ou os dados dela não combinam e ela
+   * não mostra qual está errado.
+   */
   readonly outcome: "error" | "warning";
   /** summed: a diferença entra no impacto em reais do lote. */
   readonly impact: "summed" | "notSummed";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auditNfeXml } from "../src/index.js";
+import { auditNfeXml, getFindingScope } from "../src/index.js";
 import type { AuditFinding } from "../src/index.js";
 import { DEFAULT_TOTAL, EMPTY_TOTAL, buildGIbsCbs, buildNfe } from "./nfe-builder.js";
 import type { NfeOptions } from "./nfe-builder.js";
@@ -121,5 +121,56 @@ describe("totais reconhecidos, mas não conferidos", () => {
       }),
     );
     expect(notices.map((notice) => notice.itemNumber)).toEqual([1]);
+  });
+});
+
+describe("CR006 — totais sem regra de validação", () => {
+  const withTotal = (from: string, to: string) => {
+    const total = DEFAULT_TOTAL.replace(from, to);
+    expect(total).not.toBe(DEFAULT_TOTAL);
+    return auditNfeXml(buildNfe({ ...TAXED, total }));
+  };
+
+  it.each([
+    [
+      "IBSCBSTot.vBCIBSCBS",
+      ["<vBCIBSCBS>1000.00", "<vBCIBSCBS>999.00"],
+      { expectedCents: 100_000, foundCents: 99_900, differenceCents: -100 },
+      "este total é facultativo",
+    ],
+    [
+      "IBSCBSTot.gIBS.vCredPresCondSus",
+      ["0.00</vCredPresCondSus></gIBS>", "5.00</vCredPresCondSus></gIBS>"],
+      { expectedCents: 0, foundCents: 500, differenceCents: 500 },
+      "nenhuma regra de validação da NT 2025.002",
+    ],
+    [
+      "IBSCBSTot.gCBS.vCredPresCondSus",
+      ["0.00</vCredPresCondSus></gCBS>", "5.00</vCredPresCondSus></gCBS>"],
+      { expectedCents: 0, foundCents: 500, differenceCents: 500 },
+      "nenhuma regra de validação da NT 2025.002",
+    ],
+  ] as const)("%s: aviso com os valores e o motivo", (field, [from, to], cents, reason) => {
+    const { findings, summary, taxes } = withTotal(from, to);
+    expect(summary).toMatchObject({ errorCount: 0, warningCount: 1, isValid: true });
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({ field, severity: "warning", ...cents });
+    expect(findings[0]).not.toHaveProperty("rejection");
+    expect(findings[0]?.message).toContain("É aviso, e não erro, porque");
+    expect(findings[0]?.message).toContain(reason);
+    expect(findings[0]?.action).toMatch(/^Confira os itens\. Se estiverem certos, corrija o total/);
+    // O imposto foi recalculado, mas o aviso impede dizer que está conforme.
+    const { tax: reached } = getFindingScope(findings[0]!);
+    for (const { tax, status, recalculatedCents } of taxes) {
+      const isReached = reached === null || reached === tax;
+      expect(status).toBe(isReached ? "nao_conferido_parcial" : "conforme");
+      expect(recalculatedCents).not.toBeNull();
+    }
+  });
+
+  it("o total com regra de validação continua erro", () => {
+    const { findings } = withTotal("<vCBS>9.00", "<vCBS>8.00");
+    expect(findings).toMatchObject([{ field: "IBSCBSTot.gCBS.vCBS", severity: "error" }]);
+    expect(findings[0]?.message).not.toContain("É aviso");
   });
 });

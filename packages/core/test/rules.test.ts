@@ -80,7 +80,23 @@ describe("@audita-reforma/core — regras CR001 a CR007 com fixtures sintéticas
     const expired = auditNfeXml(
       baseXml.replace("2026-12-15T10:30:00-04:00", "2026-06-15T10:30:00-04:00"),
     );
-    expect(expired.findings.filter(isValidityFinding)).toHaveLength(1);
+    // Vencido é aviso; não ser permitido na NF-e continua erro.
+    expect(expired.findings.filter(isValidityFinding)).toMatchObject([
+      { severity: "warning", message: expect.stringContaining("É aviso, e não erro") },
+    ]);
+    expect(
+      expired.findings.filter((f) => f.ruleCode === "CR003" && !isValidityFinding(f)),
+    ).toMatchObject([{ severity: "error" }]);
+
+    // Nota anterior à vigência da tabela, com código que é válido desde 01/01/2026.
+    const early = auditNfeXml(
+      loadFixture("nfe-valida.xml").replace("2026-12-15T10:30:00-04:00", "2025-12-31T10:30:00-04:00"),
+    );
+    expect(early.findings.filter(isValidityFinding)).toMatchObject([
+      { itemNumber: 1, severity: "warning" },
+      { itemNumber: 2, severity: "warning" },
+    ]);
+    expect(early.summary).toMatchObject({ errorCount: 0, isValid: true });
   });
 
   it("CR004 — detecta CBS divergente (> 1 centavo), tolera 1 centavo e recalcula pAliqEfet mesmo com erro no XML", () => {

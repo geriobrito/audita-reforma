@@ -8,6 +8,10 @@ import { createFinding } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import { sefazRejection } from "./registry/rejections.js";
 
+/** Por que o código fora de vigência é aviso, na NF-e e na NFS-e. */
+export const OUT_OF_VALIDITY_REASON =
+  "É aviso, e não erro, porque a tabela oficial traz as datas, mas não foi localizada regra de rejeição para código fora delas.";
+
 /**
  * CR002 — Verifica se o CST informado existe na tabela oficial de @audita-reforma/dados
  * e se estava vigente na data de emissão da nota (dhEmi).
@@ -59,7 +63,7 @@ export function evaluateCr002(
       createFinding("CR002.expired", {
         itemNumber: item.itemNumber,
         field: "IBSCBS.CST",
-        message: `Item ${item.itemNumber}: CST "${cst}" estava fora de vigência na data de emissão ${issuedAt} (vigência oficial: ${startLabel} a ${endLabel}).`,
+        message: `Item ${item.itemNumber}: CST "${cst}" estava fora de vigência na data de emissão ${issuedAt} (vigência oficial: ${startLabel} a ${endLabel}). ${OUT_OF_VALIDITY_REASON}`,
         expected: `CST vigente em ${issuedAt}`,
         found: `${cst} (vigência ${startLabel} a ${endLabel})`,
         legalBasis: buildCr002LegalBasis(),

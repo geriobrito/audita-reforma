@@ -85,7 +85,15 @@ export function FaqSection() {
               <code>NOT_CHECKED</code> para revisão manual do contador.
             </p>
             <p>
-              Na NFS-e, sai assim também a nota em que a NBS não combina com o <code>cClassTrib</code>{" "}
+              Sai assim também a nota que só tem avisos nos campos conferidos: algo não bate, mas a fonte
+              oficial não basta para dizer que é erro. É o caso do grupo <code>IBSCBS</code> em nota de
+              ajuste, do CST ou <code>cClassTrib</code> fora de vigência, de totais que nenhuma regra de
+              validação compara com os itens (<code>vBCIBSCBS</code> e <code>vCredPresCondSus</code>) e,
+              na NFS-e, do total da nota (<code>vTotNF</code>) diferente do valor líquido. O aviso mostra o
+              que se esperava e o que veio na nota, e não entra no impacto em reais.
+            </p>
+            <p>
+              Na NFS-e, sai assim ainda a nota em que a NBS não combina com o <code>cClassTrib</code>{" "}
               (CR109) ou não pôde ser comparada com ele, porque a lei não informa a NBS de parte dos
               serviços ou porque as fontes oficiais divergem.
             </p>

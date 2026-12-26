@@ -141,15 +141,18 @@ describe("CR001 — IBSCBS indevido não se repete em outros achados", () => {
 });
 
 describe("CR001 — IBSCBS indevido: mensagem e fundamentação", () => {
-  it("ajuste: contraria a legislação, e a rejeição 1307 ainda não está ativa", () => {
-    const [finding] = audit({ ide: ADJUSTMENT }).findings;
+  it("ajuste: é aviso, porque só a NT o prevê e a rejeição 1307 ainda não está ativa", () => {
+    const { findings, summary } = audit({ ide: ADJUSTMENT });
+    const [finding] = findings;
+    expect(summary).toMatchObject({ errorCount: 0, warningCount: 1, isValid: true });
     expect(finding).toMatchObject({
-      severity: "error",
+      severity: "warning",
       itemNumber: 1,
       expected: "Grupo <IBSCBS> não informado",
       found: "informado",
     });
-    expect(finding?.message).toContain("Contraria a legislação");
+    expect(finding?.message).not.toContain("Contraria a legislação");
+    expect(finding?.message).toContain("É aviso, e não erro");
     expect(finding?.message).toContain("UB12-05");
     expect(finding?.message).toContain("rejeição 1307 ainda não está ativa em produção");
     expect(finding?.message).not.toContain("Seria rejeitada hoje");
@@ -169,7 +172,7 @@ describe("CR001 — IBSCBS indevido: mensagem e fundamentação", () => {
     expect(noticeAt("2027-01-01")?.message).toContain("art. 106, § 1º, V");
   });
 
-  it("ajuste de MEI: erro só pelo motivo do ajuste; em 15/11/2026, aviso do MEI", () => {
+  it("ajuste de MEI: só o motivo do ajuste; em 15/11/2026, aviso do MEI", () => {
     const auditAt = (date: string) => audit({ emit: MEI, ide: ADJUSTMENT, issuedAt: at(date) });
     const [finding] = auditAt("2026-12-15").findings;
     expect(finding?.message).toMatch(/UB12-05.*1307/);

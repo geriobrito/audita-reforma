@@ -25,16 +25,27 @@ describe("CR106 — totais da NFS-e", () => {
       expectedCents: 86,
       foundCents: 88,
       differenceCents: 2,
+      severity: "error",
     });
     expect(findings[0]?.legalBasis.technicalNote).toContain("regra E1556");
     expect(taxes.map(({ status }) => status)).toEqual(["divergencia", "conforme"]);
   });
 
   it("compara o total da nota com o valor líquido, sem tolerância", () => {
-    const { findings } = audit({ net: "1000.00", total: "1000.01" });
+    const { findings, summary } = audit({ net: "1000.00", total: "1000.01" });
     expect(findings).toHaveLength(1);
-    expect(findings[0]).toMatchObject({ ruleCode: "CR106", field: "IBSCBS.totCIBS.vTotNF" });
+    expect(findings[0]).toMatchObject({
+      ruleCode: "CR106",
+      field: "IBSCBS.totCIBS.vTotNF",
+      expectedCents: 100_000,
+      foundCents: 100_001,
+      differenceCents: 1,
+    });
     expect(findings[0]?.rejection?.code).toBe("E1555");
+    // Só o Anexo I prevê a igualdade: é aviso, com o motivo.
+    expect(findings[0]?.severity).toBe("warning");
+    expect(findings[0]?.message).toContain("É aviso, e não erro, porque só o Anexo I da NFS-e");
+    expect(summary).toMatchObject({ errorCount: 0, warningCount: 1, isValid: true });
   });
 
   it("confere o total da nota sem tributação", () => {

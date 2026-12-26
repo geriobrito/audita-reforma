@@ -68,7 +68,7 @@ export const FINDING_ACTIONS = {
       hasMisplacedGroup ? "troque gIBSCBS por gTribSN no item" : "inclua gTribSN no item"
     }, com o percentual e o valor de ${taxes} no Simples, e ajuste os totais (IBSCBSTot). Se não, corrija o CRT e o tpRegimeIBSCBS.`,
   undueIbsCbs:
-    "Retire o grupo IBSCBS de todos os itens e também os totais (IBSCBSTot). Se os totais ficarem sem nenhum item com IBSCBS, a nota pode ser rejeitada (rejeição 1118).",
+    "Confirme a finalidade da nota. Se for mesmo de ajuste, avalie retirar o grupo IBSCBS de todos os itens e também os totais (IBSCBSTot), como prevê a NT 2025.002. Se os totais ficarem sem nenhum item com IBSCBS, a nota pode ser rejeitada (rejeição 1118).",
   missingGroup: ({ group, purpose, source, code }: GroupDetail) =>
     `Confirme o ${source} do item. Se o ${source} ${code} estiver certo, inclua o grupo ${group} (${purpose}), exigido pela tabela oficial. Se não, ${fixCodes(source)}.`,
   undueGroup: ({ group, purpose, source, code }: GroupDetail) =>
@@ -165,6 +165,9 @@ export const FINDING_ACTIONS = {
   missingTotals: "Inclua os totais de IBS e CBS (IBSCBSTot), com a soma dos itens.",
   wrongTotal: (label: string, expectedCents: number, isMissing: boolean) =>
     `${isMissing ? "Inclua" : "Corrija"} o total ${label}${isMissing ? ", de" : " para"} ${formatCentsBrl(expectedCents)}, soma dos itens. Se algum item mudar, refaça a soma.`,
+  /** Total que nenhuma regra de validação confere: a diferença é aviso. */
+  uncheckedTotal: (label: string, expectedCents: number, isMissing: boolean) =>
+    `Confira os itens. Se estiverem certos, ${isMissing ? "inclua" : "corrija"} o total ${label}${isMissing ? ", de" : " para"} ${formatCentsBrl(expectedCents)}, soma dos itens.`,
 
   missingSimplesTotal: (ibsCents: number, cbsCents: number) =>
     `Inclua o grupo gTribSN nos totais (IBSCBSTot), com vIBSSN de ${formatCentsBrl(ibsCents)} e vCBSSN de ${formatCentsBrl(cbsCents)}, soma dos itens. Se algum item mudar, refaça a soma.`,

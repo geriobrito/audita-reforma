@@ -44,7 +44,8 @@ describe("situação do IBS e da CBS na nota", () => {
     ["nfe-cr001-sem-ibscbs", "divergencia", "divergencia"],
     ["nfe-cr006-total-divergente", "divergencia", "divergencia"],
     ["nfe-cr002-cst-invalido", "divergencia_parcial", "divergencia_parcial"],
-    ["nfe-cr001-ajuste-com-ibscbs", "divergencia_parcial", "divergencia_parcial"],
+    // É aviso, e o conteúdo do grupo não é conferido.
+    ["nfe-cr001-ajuste-com-ibscbs", "nao_conferido", "nao_conferido"],
     ["nfe-compra-governamental-reducao-zerada", "divergencia_parcial", "divergencia_parcial"],
     ["nfe-cr007-compra-estado-2027", "nao_conferido_parcial", "nao_conferido_parcial"],
     ["nfe-calendario-tributada-janeiro-2027", "nao_conferido_parcial", "nao_conferido_parcial"],

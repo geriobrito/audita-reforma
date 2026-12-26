@@ -10,8 +10,8 @@ import { NFE_NOTICES } from "../../src/rules/registry/nfe-notices.js";
 import { NFSE_FINDINGS } from "../../src/rules/registry/nfse-findings.js";
 import { NFSE_NOTICES } from "../../src/rules/registry/nfse-notices.js";
 import { NT_RULES } from "../../src/rules/registry/nt-rules.js";
-import { OPEN_DECISIONS } from "../../src/rules/registry/open-decisions.js";
-import type { OpenDecision } from "../../src/rules/registry/open-decisions.js";
+import { DECISIONS } from "../../src/rules/registry/decisions.js";
+import type { RuleDecision } from "../../src/rules/registry/decisions.js";
 import { SOURCES } from "../../src/rules/registry/sources.js";
 import type { FindingEntry, NoticeEntry, SourceRef } from "../../src/rules/registry/types.js";
 import type { EntryPeriodId } from "../../src/rules/registry/windows.js";
@@ -25,10 +25,8 @@ const ENTRIES: Readonly<Record<string, Entry>> = { ...FINDINGS, ...NOTICES };
 
 const listRefs = ({ sources }: Entry): readonly SourceRef[] =>
   sources.filter((source) => "source" in source);
-const covers = (entry: Entry, topic: OpenDecision["covers"][number]): boolean =>
-  (entry.openDecisions ?? []).some((id) =>
-    (OPEN_DECISIONS[id] as OpenDecision).covers.includes(topic),
-  );
+const covers = (entry: Entry, topic: RuleDecision["covers"][number]): boolean =>
+  (entry.decisions ?? []).some((id) => (DECISIONS[id] as RuleDecision).covers.includes(topic));
 
 const ntRules: readonly { readonly rejection: string; readonly production: unknown }[] =
   Object.values(NT_RULES);
@@ -63,7 +61,7 @@ describe.each(Object.entries(ENTRIES))("registro: %s", (_id, entry) => {
     }
   });
 
-  it("vigência oficial e aplicada só diferem com decisão aberta", () => {
+  it("vigência oficial e aplicada só diferem com decisão registrada", () => {
     const { official, applied } = entry.validity;
     if (typeof official === "object" && "unknown" in official) {
       expect(official.unknown.length).toBeGreaterThan(20);
@@ -81,29 +79,30 @@ describe.each(Object.entries(ENTRIES))("registro: %s", (_id, entry) => {
 });
 
 describe("registro: regras gerais", () => {
-  it("erro sem lei, ato, resolução ou rejeição ativa tem decisão aberta", () => {
+  it("erro sem lei, ato, resolução ou rejeição ativa tem decisão registrada", () => {
     const withoutAuthority = Object.entries(FINDINGS).filter(
-      ([, entry]) => !listRefs(entry).some(isAuthority),
+      ([, entry]) => entry.outcome === "error" && !listRefs(entry).some(isAuthority),
     );
     expect(
       withoutAuthority.filter(([, entry]) => !covers(entry, "missingAuthority")).map(([id]) => id),
     ).toEqual([]);
-    // A lista só muda de propósito: cada linha é um erro que aguarda decisão do mantenedor.
+    // A lista só muda de propósito: cada linha é um erro mantido pela decisão G6.
     expect(withoutAuthority.map(([id]) => id)).toEqual([
-      "CR001.undueIbsCbs",
       "CR002.missing",
-      "CR002.expired",
       "CR003.missing",
-      "CR003.expired",
-      "CR006.IBSCBSTot.vBCIBSCBS",
-      "CR006.IBSCBSTot.gIBS.vCredPresCondSus",
-      "CR006.IBSCBSTot.gCBS.vCredPresCondSus",
       "CR102.missing",
       "CR102.unknown",
-      "CR102.expired",
       "CR103.missing",
-      "CR103.expired",
     ]);
+  });
+
+  it("erro da NFS-e não se apoia só no Anexo I, que não tem data de produção", () => {
+    const annexOnly = Object.entries<Entry>(NFSE_FINDINGS).filter(
+      ([, entry]) =>
+        entry.outcome === "error" &&
+        !listRefs(entry).some((ref) => ref.isGeneral !== true && ref.source !== "nfseAnnexI"),
+    );
+    expect(annexOnly.map(([id]) => id)).toEqual([]);
   });
 
   it("a lista de lacunas só muda de propósito", () => {
@@ -143,9 +142,9 @@ describe("registro: regras gerais", () => {
     ]);
   });
 
-  it("toda decisão aberta está em pelo menos uma entrada", () => {
-    const used = new Set(Object.values(ENTRIES).flatMap(({ openDecisions = [] }) => openDecisions));
-    expect([...used].sort()).toEqual(Object.keys(OPEN_DECISIONS).sort());
+  it("toda decisão está em pelo menos uma entrada", () => {
+    const used = new Set(Object.values(ENTRIES).flatMap(({ decisions = [] }) => decisions));
+    expect([...used].sort()).toEqual(Object.keys(DECISIONS).sort());
   });
 
   it("os códigos são os do catálogo do site", () => {

@@ -7,10 +7,10 @@ import type { EntryPeriodId } from "./windows.js";
 
 type Finding = FindingEntry<EntryPeriodId>;
 
-/** Todo achado é erro. Só o valor do imposto do item soma no impacto. */
+/** Erro, salvo quando a entrada diz que é aviso. Só o valor do imposto do item soma no impacto. */
 const finding = (
   entry: Omit<Finding, "document" | "outcome" | "impact" | "calculation"> &
-    Partial<Pick<Finding, "impact" | "calculation">>,
+    Partial<Pick<Finding, "outcome" | "impact" | "calculation">>,
 ): Finding => ({
   document: "NF-e",
   outcome: "error",
@@ -23,11 +23,11 @@ const finding = (
 const DOCUMENT_DUTY = general("lc214", "art. 60, caput, §§ 3º e 6º");
 const CODE_DUTY = general("lc214", "art. 341-G, IV e XIII");
 
-/** A rejeição vale desde a produção da regra; o código aponta em qualquer data (decisão G4). */
+/** A rejeição vale desde a produção da regra; o código ainda aponta em qualquer data (decisão G4). */
 const sinceProduction = (production: PeriodId) =>
   ({
     validity: { decidedBy: "dhEmi", official: [production], applied: "always" },
-    openDecisions: ["G4"],
+    decisions: ["G4"],
   }) as const;
 
 interface GroupEntry {
@@ -96,6 +96,7 @@ const CR001_FINDINGS = {
   }),
   "CR001.undueIbsCbs": finding({
     title: "IBSCBS informado em NF-e de ajuste",
+    outcome: "warning",
     regimes: REGIMES.all,
     requiredContext: ["finNFe", "dhEmi"],
     sources: [nt("UB12-05"), DOCUMENT_DUTY],
@@ -108,7 +109,7 @@ const CR001_FINDINGS = {
       applied: ["adjustmentBan"],
     },
     fields: ["IBSCBS"],
-    openDecisions: ["G1"],
+    decisions: ["G1"],
     action: "undueIbsCbs",
   }),
   "CR001.missing.gTribSN": finding({
@@ -152,7 +153,7 @@ const CR001_FINDINGS = {
       applied: ["afterPostponement"],
     },
     fields: ["IBSCBS.gIBSCBSMono"],
-    openDecisions: ["G7"],
+    decisions: ["G7"],
     action: "missingGroup",
   }),
   "CR001.missing.gTransfCred": missingGroup({
@@ -265,7 +266,7 @@ const withoutOwnRejection = {
     },
     applied: "always",
   },
-  openDecisions: ["G6"],
+  decisions: ["G6"],
 } as const;
 
 /** CR002 e CR003: CST e cClassTrib contra as tabelas oficiais. */
@@ -297,6 +298,7 @@ const CODE_FINDINGS = {
   }),
   "CR002.expired": finding({
     title: "CST fora da vigência da tabela oficial na emissão",
+    outcome: "warning",
     regimes: REGIMES.taxed,
     requiredContext: ["CST", "dhEmi"],
     sources: [from("cstTable", "vigência do código"), DOCUMENT_DUTY, CODE_DUTY, NO_CODE_REJECTION],
@@ -360,6 +362,7 @@ const CODE_FINDINGS = {
   }),
   "CR003.expired": finding({
     title: "cClassTrib fora da vigência da tabela oficial na emissão",
+    outcome: "warning",
     regimes: REGIMES.taxed,
     requiredContext: ["cClassTrib", "dhEmi"],
     sources: [
@@ -588,7 +591,7 @@ type TotalSource =
       readonly decision: "G2" | "G3";
     };
 
-/** Total conferido contra a soma exata dos itens. */
+/** Total conferido contra a soma exata dos itens. Sem regra de validação, a diferença é só aviso. */
 function totalFinding<Field extends string>(tag: Field, item: string, source: TotalSource) {
   const entry = finding({
     title: `Total ${tag} diferente da soma dos itens`,
@@ -598,8 +601,10 @@ function totalFinding<Field extends string>(tag: Field, item: string, source: To
       ? {
           sources: [nt(source.rule), DOCUMENT_DUTY] as const,
           ...sinceProduction(source.production),
+          action: "wrongTotal" as const,
         }
       : {
+          outcome: "warning" as const,
           sources: [
             from("nt2025002", `leiaute, campo ${source.layoutField}`),
             DOCUMENT_DUTY,
@@ -610,11 +615,11 @@ function totalFinding<Field extends string>(tag: Field, item: string, source: To
             official: { unknown: source.reason },
             applied: "always" as const,
           },
-          openDecisions: [source.decision],
+          decisions: [source.decision],
+          action: "uncheckedTotal" as const,
         }),
     fields: [`IBSCBSTot.${tag}`],
     calculation: { formula: `${tag} = soma de ${item} dos itens`, tolerance: "exato" },
-    action: "wrongTotal",
   });
   return { [`CR006.IBSCBSTot.${tag}`]: entry } as {
     readonly [Id in `CR006.IBSCBSTot.${Field}`]: Finding;
@@ -789,7 +794,7 @@ const RATE_FINDINGS = {
       formula: "pCBS = alíquota de referência (10,5%) − 0,1 ponto percentual",
       tolerance: "exato",
     },
-    openDecisions: ["G7"],
+    decisions: ["G7"],
     action: "wrongNominalRate",
   }),
   "CR007.regularTaxation": finding({
@@ -814,7 +819,7 @@ const RATE_FINDINGS = {
   }),
 } as const;
 
-/** Achados da NF-e: um id por condição que gera erro. */
+/** Achados da NF-e: um id por condição, com a gravidade dela. */
 export const NFE_FINDINGS = {
   ...CR001_FINDINGS,
   ...CODE_FINDINGS,

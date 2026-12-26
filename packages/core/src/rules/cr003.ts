@@ -3,6 +3,7 @@ import type { IsoDate } from "@audita-reforma/dados";
 import type { AuditFinding, ParsedNfeItem } from "../types.js";
 import { describeCode, quoteCode } from "../xml/official-format.js";
 import { FINDING_ACTIONS } from "./actions.js";
+import { OUT_OF_VALIDITY_REASON } from "./cr002.js";
 import { buildCr003LegalBasis } from "./legal-basis.js";
 import { createFinding } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
@@ -94,7 +95,7 @@ export function evaluateCr003(
       createFinding("CR003.expired", {
         itemNumber: item.itemNumber,
         field: "IBSCBS.cClassTrib",
-        message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" estava fora de vigência na data de emissão ${issuedAt} (vigência oficial: ${startLabel} a ${endLabel}).`,
+        message: `Item ${item.itemNumber}: cClassTrib "${cClassTrib}" estava fora de vigência na data de emissão ${issuedAt} (vigência oficial: ${startLabel} a ${endLabel}). ${OUT_OF_VALIDITY_REASON}`,
         expected: `cClassTrib vigente em ${issuedAt}`,
         found: `${cClassTrib} (vigência ${startLabel} a ${endLabel})`,
         legalBasis: buildCr003LegalBasis(classEntry.legalBasis.lc214Article),

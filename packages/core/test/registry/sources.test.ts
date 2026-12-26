@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getManifest } from "@audita-reforma/dados";
-import { OPEN_DECISIONS } from "../../src/rules/registry/open-decisions.js";
+import { DECISIONS } from "../../src/rules/registry/decisions.js";
 import { SOURCES } from "../../src/rules/registry/sources.js";
 import type { OfficialSource } from "../../src/rules/registry/types.js";
 
@@ -45,11 +45,20 @@ describe("registro: fontes oficiais", () => {
     ]);
   });
 
-  it("toda decisão aberta diz a pergunta e o que o código faz hoje", () => {
-    for (const { question, currentBehavior, covers } of Object.values(OPEN_DECISIONS)) {
+  it("toda decisão diz a pergunta, o que o código faz hoje e a resposta, se houver", () => {
+    for (const { question, currentBehavior, decision, covers } of Object.values(DECISIONS)) {
       expect(question).toMatch(/\?/);
       expect(currentBehavior).toMatch(/\.$/);
       expect(covers.length).toBeGreaterThan(0);
+      if (decision !== null) {
+        expect(decision.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(decision.result).toMatch(/\.$/);
+      }
     }
+  });
+
+  it("só a pergunta sobre o referendo do STF continua aberta", () => {
+    const open = Object.entries(DECISIONS).filter(([, { decision }]) => decision === null);
+    expect(open.map(([id]) => id)).toEqual(["G7"]);
   });
 });
