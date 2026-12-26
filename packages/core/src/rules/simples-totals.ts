@@ -66,6 +66,7 @@ function presenceFinding(
   return {
     findings: [
       createFinding(isMissing ? "CR006.missingSimplesTotal" : "CR006.undueSimplesTotal", {
+        issuedAt,
         itemNumber: null,
         field: FIELD,
         message: problem,

@@ -1,5 +1,5 @@
 import { findClassTrib, findCst } from "@audita-reforma/dados";
-import type { CstEntry } from "@audita-reforma/dados";
+import type { CstEntry, IsoDate } from "@audita-reforma/dados";
 import { formatIsoDateBr, toCalendarDate } from "../calendar-date.js";
 import type {
   AuditFinding,
@@ -140,6 +140,7 @@ function buildMissingGroupFinding(
   modality: SimplesModality,
   cst: CstEntry,
   hasRegularGroup: boolean,
+  issuedAt: IsoDate | null,
 ): AuditFinding {
   const taxes = EXPECTED_SIMPLES_TAXES[modality]?.hasIbs === true ? "IBS e CBS" : "CBS";
   const misplaced =
@@ -147,6 +148,7 @@ function buildMissingGroupFinding(
       ? " A nota trouxe gIBSCBS no lugar dele: é o mesmo problema, detalhado em um aviso do item."
       : "";
   return createFinding("CR001.missing.gTribSN", {
+    issuedAt,
     itemNumber,
     field: "IBSCBS.gTribSN",
     message: `Item ${itemNumber}: grupo do Simples Nacional (gTribSN) ausente. A nota declara ${describeModality(modality)}, e o CST ${cst.code} (${cst.description}) exige tributação. Contraria a legislação: desde 01/03/2027, a NF-e do optante informa percentuais e valores de ${taxes} no Simples.${misplaced} As notas técnicas não preveem rejeição para essa falta, por isso a SEFAZ pode autorizar a nota mesmo assim.`,
@@ -162,6 +164,7 @@ function evaluateMissingSimplesGroup(
   modality: SimplesModality,
   ibsCbs: ParsedIbsCbsGroup,
   cst: CstEntry | undefined,
+  issuedAt: IsoDate | null,
 ): SimplesEvaluation {
   const expected = EXPECTED_SIMPLES_TAXES[modality];
   // CST 620: a falta de gIBSCBSMono é apontada à parte, e gTribSN não é devido.
@@ -169,7 +172,13 @@ function evaluateMissingSimplesGroup(
     return NOTHING;
   }
   if (cst?.flags.requiresTaxation === true && expected.isRequired) {
-    const finding = buildMissingGroupFinding(itemNumber, modality, cst, ibsCbs.details !== null);
+    const finding = buildMissingGroupFinding(
+      itemNumber,
+      modality,
+      cst,
+      ibsCbs.details !== null,
+      issuedAt,
+    );
     return { findings: [finding], notices: [] };
   }
   const reason =
@@ -350,7 +359,13 @@ export function evaluateSimplesItem(
       );
     }
   } else {
-    missing = evaluateMissingSimplesGroup(itemNumber, modality, ibsCbs, cst);
+    missing = evaluateMissingSimplesGroup(
+      itemNumber,
+      modality,
+      ibsCbs,
+      cst,
+      toCalendarDate(document.issuedAt),
+    );
   }
 
   // Com CST que não admite gIBSCBS, ele já é erro (rejeição 1021).

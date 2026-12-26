@@ -254,6 +254,29 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(position).toBeLessThan(html.indexOf("Fundamentação:"));
   });
 
+  it("valor errado em nota de 2025: o cartão não diz que a diferença é só tolerância", async () => {
+    const early = divergent.replace("2026-12-15T", "2025-12-15T");
+    const file = { name: "nota.xml", size: early.length, text: () => Promise.resolve(early) };
+    const render = (report: BatchAuditReport) =>
+      renderToStaticMarkup(
+        createElement(InvoiceDetailPanel, {
+          invoice: report.invoices[0]!,
+          occurrenceLimit: report.occurrenceLimit,
+        }),
+      );
+    const html = render(await auditWebFiles([file], { yieldEvery: 0 }));
+    expect(statusOf(html, "CBS")).toBe("Não conferido em parte");
+    expect(card(html, "CBS")).toContain("Há aviso que atinge a CBS: veja as causas acima.");
+    // O mesmo texto da nota de 2026: só os centavos que nenhum achado aponta são tolerância.
+    expect(card(html, "CBS")).toContain("Parte da diferença está dentro da tolerância");
+    expect(card(html, "CBS")).not.toContain("Diferença dentro da tolerância");
+    // Sem todos os avisos, não dá para saber de onde vem a diferença.
+    const omitted = render(
+      await auditWebFiles([file], { yieldEvery: 0, limits: { maxOccurrences: 0 } }),
+    );
+    expect(card(omitted, "CBS")).not.toContain("tolerância");
+  });
+
   it("divergência num tributo só muda apenas o cartão dele", async () => {
     const [onlyCbs = "", onlyIbs = ""] = await renderDetails(
       "nfe-cr004-cbs-divergente",

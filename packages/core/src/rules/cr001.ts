@@ -15,7 +15,8 @@ import { buildCr001LegalBasis } from "./legal-basis.js";
 import type { RuleTableReference } from "./legal-basis.js";
 import { POSTPONED_OBLIGATION_REASON, isInPostponedPeriod } from "./postponement.js";
 import { createFinding, createNotice } from "./registry/create.js";
-import type { FindingId, NoticeId } from "./registry/create.js";
+import type { NoticeId } from "./registry/create.js";
+import type { NfeFindingId } from "./registry/nfe-findings.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
@@ -407,7 +408,7 @@ function isGroupPresent(ibsCbs: ParsedIbsCbsGroup, group: GroupRule["group"]): b
 }
 
 function createGroupFinding(
-  id: FindingId,
+  id: NfeFindingId,
   itemNumber: number,
   context: RequirementContext,
   detail: {
@@ -423,6 +424,7 @@ function createGroupFinding(
 ): AuditFinding {
   const tag = `<${detail.field.split(".").at(-1)}>`;
   return createFinding(id, {
+    issuedAt: context.issuedAt,
     itemNumber,
     field: detail.field,
     message: `Item ${itemNumber}: ${detail.problem}${detail.consequence !== undefined ? ` ${detail.consequence}` : ""}`,
@@ -591,6 +593,7 @@ export function evaluateCr001(
       createFinding(
         isSimplesIssuer(context) ? "CR001.missingIbsCbsSimples" : "CR001.missingIbsCbs",
         {
+          issuedAt,
           itemNumber,
           field: "IBSCBS",
           message: buildMissingIbsCbsMessage(itemNumber, issuedAt),

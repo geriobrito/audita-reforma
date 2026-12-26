@@ -238,6 +238,18 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(mixed.stdout).toContain("  Divergências (1) e avisos (1), em 2 causas:\n");
   });
 
+  it("valor errado em nota de 2025: aviso com a diferença, fora do impacto e com código de saída 0", () => {
+    const dir = createTempDir("audita-antes-da-vigencia-");
+    const xml = fs.readFileSync(path.join(FIXTURES_DIR, "nfe-cr004-cbs-divergente.xml"), "utf8");
+    fs.writeFileSync(path.join(dir, "nota.xml"), xml.replace("2026-12-15T", "2025-12-15T"));
+    const { exitCode, stdout } = invokeCliInMemory(["conferir", dir], { cwd: dir });
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("É aviso, e não erro, porque a nota é anterior a 01/01/2026");
+    expect(stdout).toContain("Esperado: R$ 0,90 | Encontrado: R$ 1,50 | Diferença: +R$ 0,60");
+    expect(stdout).toContain("Esta causa não entra na soma do impacto em reais.");
+    expect(stdout).toMatch(/Total\s+R\$ 0,00\s+R\$ 0,00/);
+  });
+
   it("arquivo que não é NF-e: diz o que é, sem código no texto e com o código no CSV e no JSON", () => {
     const dir = createTempDir("audita-modelo-");
     const nfce = fs

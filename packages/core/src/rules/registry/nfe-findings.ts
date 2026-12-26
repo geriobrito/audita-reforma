@@ -23,10 +23,17 @@ const finding = (
 const DOCUMENT_DUTY = general("lc214", "art. 60, caput, §§ 3º e 6º");
 const CODE_DUTY = general("lc214", "art. 341-G, IV e XIII");
 
-/** A rejeição vale desde a produção da regra; o código ainda aponta em qualquer data (decisão G4). */
-const sinceProduction = (production: PeriodId) =>
+/** Produção das regras da NT que, sozinhas, sustentam a condição. */
+type NtProduction = "ntGeneral" | "ntFebruary2026";
+
+/**
+ * A condição aparece em qualquer data, mas só é erro desde 01/01/2026, quando o grupo passa a ter valor
+ * jurídico, ou desde a produção da regra, se for posterior (decisão G4).
+ */
+const sinceProduction = (production: NtProduction) =>
   ({
     validity: { decidedBy: "dhEmi", official: [production], applied: "always" },
+    errorSince: production === "ntFebruary2026" ? production : "lawEffective",
     decisions: ["G4"],
   }) as const;
 
@@ -36,7 +43,7 @@ interface GroupEntry {
   /** Código do item que decide, com a tabela que traz o indicador. */
   readonly source: "CST" | "cClassTrib";
   readonly rule: NtRuleId;
-  readonly production: PeriodId;
+  readonly production: NtProduction;
 }
 
 const tableOf = (source: GroupEntry["source"], group: string) =>
@@ -584,7 +591,7 @@ const TAX_FINDINGS = {
 } as const;
 
 type TotalSource =
-  | { readonly rule: NtRuleId; readonly production: PeriodId }
+  | { readonly rule: NtRuleId; readonly production: NtProduction }
   | {
       readonly layoutField: string;
       readonly reason: string;

@@ -29,6 +29,7 @@ export function evaluateCr002(
   if (cst === null) {
     return [
       createFinding("CR002.missing", {
+        issuedAt,
         itemNumber: item.itemNumber,
         field: "IBSCBS.CST",
         message: `Item ${item.itemNumber}: campo CST ausente dentro do grupo IBSCBS.`,
@@ -44,6 +45,7 @@ export function evaluateCr002(
   if (!cstEntry) {
     return [
       createFinding("CR002.unknown", {
+        issuedAt,
         itemNumber: item.itemNumber,
         field: "IBSCBS.CST",
         message: `Item ${item.itemNumber}: CST ${quoteCode("CST", cst)} não existe na tabela oficial de IBS/CBS.`,
@@ -61,6 +63,7 @@ export function evaluateCr002(
     const endLabel = cstEntry.validity.end ?? "sem término";
     return [
       createFinding("CR002.expired", {
+        issuedAt,
         itemNumber: item.itemNumber,
         field: "IBSCBS.CST",
         message: `Item ${item.itemNumber}: CST "${cst}" estava fora de vigência na data de emissão ${issuedAt} (vigência oficial: ${startLabel} a ${endLabel}). ${OUT_OF_VALIDITY_REASON}`,

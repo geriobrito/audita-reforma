@@ -1,8 +1,11 @@
+import type { IsoDate } from "@audita-reforma/dados";
+import { formatIsoDateBr } from "../../calendar-date.js";
 import type { AuditFinding, AuditNotice, RuleCode } from "../../types.js";
 import type { NfeFindingId } from "./nfe-findings.js";
 import type { NfeNoticeId } from "./nfe-notices.js";
 import type { NfseFindingId } from "./nfse-findings.js";
 import type { NfseNoticeId } from "./nfse-notices.js";
+import { PERIODS, isInPeriod } from "./periods.js";
 
 /**
  * Únicos construtores de achados e avisos: exigem o id de uma entrada do registro. O registro entra
@@ -16,7 +19,7 @@ export type RuleEntryId = FindingId | NoticeId;
 /** Entrada que gerou cada ocorrência. Interno: o id não sai no relatório. */
 const entryIds = new WeakMap<AuditFinding | AuditNotice, RuleEntryId>();
 
-/** Achados que são aviso, e não erro. O teste severity.test.ts confere a lista com o registro. */
+/** Achados que são aviso, e não erro, em qualquer data. O teste severity.test.ts confere a lista com o registro. */
 const WARNING_FINDINGS: ReadonlySet<FindingId> = new Set<FindingId>([
   "CR001.undueIbsCbs",
   "CR002.expired",
@@ -31,14 +34,63 @@ const WARNING_FINDINGS: ReadonlySet<FindingId> = new Set<FindingId>([
   "CR109.sportsEducationNbs",
 ]);
 
+/** Erros que a decisão G4 não alcança: a falta do código é erro em qualquer data (decisão G6). */
+const ERROR_ON_ANY_DATE: ReadonlySet<FindingId> = new Set<NfeFindingId>([
+  "CR002.missing",
+  "CR003.missing",
+]);
+
+/** Regras da NT 2025.002 que entraram em produção depois de 01/01/2026, quando a condição vira erro. */
+const ERROR_SINCE_FEBRUARY: ReadonlySet<FindingId> = new Set<NfeFindingId>([
+  "CR001.missing.gAjusteCompet",
+  "CR001.missing.gCredPresIBSZFM",
+  "CR001.missing.gEstornoCred",
+  "CR001.undue.gAjusteCompet",
+  "CR001.undue.gCredPresIBSZFM",
+  "CR001.undue.gEstornoCred",
+  "CR006.IBSCBSTot.gEstornoCred.vIBSEstCred",
+  "CR006.IBSCBSTot.gEstornoCred.vCBSEstCred",
+]);
+
+/**
+ * Por que o achado da NF-e, que seria erro, é só aviso na data da nota; null quando é erro (decisão G4).
+ * O teste severity.test.ts confere as duas listas com o registro.
+ */
+function explainEarlyWarning(id: NfeFindingId, issuedAt: IsoDate | null): string | null {
+  const start = ERROR_SINCE_FEBRUARY.has(id) ? "ntFebruary2026" : "lawEffective";
+  if (ERROR_ON_ANY_DATE.has(id) || isInPeriod(start, issuedAt)) {
+    return null;
+  }
+  const since = formatIsoDateBr(PERIODS[start].start);
+  if (issuedAt === null) {
+    return `a nota não tem data de emissão válida, e este ponto só é erro em nota emitida a partir de ${since}`;
+  }
+  return isInPeriod("lawEffective", issuedAt)
+    ? `a regra da NT 2025.002 que confere este ponto só entrou em produção em ${since}, depois da emissão da nota`
+    : `a nota é anterior a ${formatIsoDateBr(PERIODS.lawEffective.start)}: segundo a NT 2025.002, o preenchimento do IBS e da CBS era facultativo e sem valor jurídico para os novos tributos`;
+}
+
+type FindingDetail = Omit<AuditFinding, "ruleCode" | "severity">;
+/** Na NF-e, a gravidade depende da data de emissão, já validada; null é nota sem data válida. */
+type NfeFindingDetail = FindingDetail & { readonly issuedAt: IsoDate | null };
+
+const isNfeFinding = (id: FindingId): id is NfeFindingId => !id.startsWith("CR1");
+
+export function createFinding(id: NfeFindingId, detail: NfeFindingDetail): AuditFinding;
+export function createFinding(id: NfseFindingId, detail: FindingDetail): AuditFinding;
 export function createFinding(
   id: FindingId,
-  detail: Omit<AuditFinding, "ruleCode" | "severity">,
+  { issuedAt = null, ...detail }: FindingDetail & Partial<NfeFindingDetail>,
 ): AuditFinding {
+  const isWarning = WARNING_FINDINGS.has(id);
+  const reason = !isWarning && isNfeFinding(id) ? explainEarlyWarning(id, issuedAt) : null;
   const finding: AuditFinding = {
     ruleCode: id.slice(0, id.indexOf(".")) as RuleCode,
-    severity: WARNING_FINDINGS.has(id) ? "warning" : "error",
+    severity: isWarning || reason !== null ? "warning" : "error",
     ...detail,
+    ...(reason !== null
+      ? { message: `${detail.message} É aviso, e não erro, porque ${reason}.` }
+      : {}),
   };
   entryIds.set(finding, id);
   return finding;

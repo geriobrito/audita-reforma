@@ -100,6 +100,7 @@ function evaluateIbsItemTotal(
   return {
     findings: [
       createFinding("CR005.vIBS", {
+        issuedAt,
         itemNumber,
         field: "IBSCBS.gIBSCBS.vIBS",
         message: `Item ${itemNumber}: valor total do IBS (${found}) diverge em ${formatCentsBrl(Math.abs(differenceCents))} da soma das parcelas declaradas na nota: ${formula} = ${expected}.`,

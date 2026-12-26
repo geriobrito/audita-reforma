@@ -47,7 +47,7 @@ export const DECISIONS = {
     question:
       "Grupos, códigos, cálculo e totais devem gerar erro em nota de 2025, sem data ou anterior à produção da regra?",
     currentBehavior:
-      "Erro em qualquer data, e também sem data quando a regra não depende dela. A decisão ainda não foi aplicada: entra em mudança própria.",
+      "Erro desde 01/01/2026 ou, em oito condições, desde 02/02/2026. Antes disso ou sem data, aviso com o motivo.",
     decision: {
       date: "2026-12-25",
       result:

@@ -5,13 +5,13 @@ import type { AuditFinding, ParsedNfe } from "../types.js";
 import { FINDING_ACTIONS } from "./actions.js";
 import { buildCr006LegalBasis } from "./legal-basis.js";
 import { createFinding } from "./registry/create.js";
-import type { FindingId } from "./registry/create.js";
+import type { NfeFindingId } from "./registry/nfe-findings.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtRuleId } from "./registry/nt-rules.js";
 import { sefazRejection } from "./registry/rejections.js";
 
 /** Total conferido contra a soma dos itens: o caminho do campo é o do registro. */
-type TotalField = FindingId extends infer Id
+type TotalField = NfeFindingId extends infer Id
   ? Id extends `CR006.${infer Field extends `IBSCBSTot.${string}`}`
     ? Field
     : never
@@ -54,6 +54,7 @@ export function compareTotalField(
     ? `Total ${label} ausente em IBSCBSTot, embora a soma dos itens seja ${formatCentsBrl(expectedCents)}.`
     : `Total ${label} em IBSCBSTot (${formatCentsBrl(foundCents)}) diverge da soma dos itens (${formatCentsBrl(expectedCents)}) em ${formatCentsBrl(Math.abs(diffCents))}.`;
   return createFinding(`CR006.${field}`, {
+    issuedAt,
     itemNumber: null,
     field,
     message:
@@ -95,6 +96,7 @@ export function evaluateCr006(nfe: ParsedNfe): readonly AuditFinding[] {
     }
     return [
       createFinding("CR006.missingTotals", {
+        issuedAt,
         itemNumber: null,
         field: "IBSCBSTot",
         message: `Grupo total/IBSCBSTot ausente, embora a nota tenha item com o grupo IBSCBS, mesmo que sem tributação.`,
