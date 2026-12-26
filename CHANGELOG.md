@@ -6,39 +6,41 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 A seção "Para quem confere notas" abre cada versão e alimenta a página Novidades do site. Ela aceita só uma lista simples, com texto, **negrito** e `código`.
 
-## [Não publicado]
+## [0.6.0] — 2026-12-26
 
 ### Para quem confere notas
 
-- **Avisos separados do que não foi conferido:** aviso é algo na nota que contraria uma orientação ou não combina. Não conferido é falta de dado ou de fonte, sem dizer nada contra a nota. O site e a CLI mostram os dois em listas separadas.
-- **Nota com aviso:** é o novo título da nota que só tem avisos, no lugar de "Nota não conferida". No cartão do IBS e da CBS, a situação passa a "Com aviso", no lugar de "Não conferido em parte". No resumo e no filtro, essas notas continuam em "Não conferidas", e nenhuma contagem muda.
+- **Rejeição prevista em linha própria:** quando a nota técnica ou o Anexo I da NFS-e prevê rejeição para o problema, o relatório mostra o código e a situação dela na data da nota: em produção, ainda não ativa, sem data localizada ou com fontes que se contradizem.
+- **Prevista não é o mesmo que rejeitada:** sai a frase "Seria rejeitada hoje pela SEFAZ", porque a nota pode já estar autorizada. As rejeições do valor do imposto só aparecem quando ele também não fecha com a redução e o diferimento informados na nota.
 - **Menos erro onde a fonte oficial não basta:** cinco situações passam de divergência a aviso. O relatório continua mostrando o que se esperava, o que veio na nota e o motivo de ser só aviso.
 - **Nota de ajuste com o grupo de IBS e CBS:** só a NT 2025.002 o proíbe, e a rejeição ainda não está ativa. Sai a frase "Contraria a legislação".
 - **Código fora de vigência:** vale para o CST e o `cClassTrib`. A tabela oficial traz as datas, mas não foi localizada regra de rejeição. Código ausente ou inexistente continua erro, na NF-e só nas datas do próximo item.
 - **NF-e anterior a 01/01/2026 ou sem data de emissão válida:** as divergências de grupos, códigos, cálculo e totais passam a ser aviso, inclusive a falta do CST ou do `cClassTrib`. Segundo a NT 2025.002, em 2025 o preenchimento era facultativo e "sem valor jurídico para os novos tributos". As regras de ajuste de competência, estorno de crédito e crédito presumido da Zona Franca de Manaus só geram erro desde 02/02/2026, quando entraram em produção.
-- **Aviso não soma no impacto em reais:** a diferença de uma nota de 2025 continua visível na nota, mas não entra na soma do lote.
 - **Totais que nenhuma regra compara com os itens:** `vBCIBSCBS` e `vCredPresCondSus`, na NF-e. Os outros totais continuam erro.
 - **Total da NFS-e diferente do valor líquido:** é o campo `vTotNF`. Só o Anexo I da NFS-e prevê essa igualdade.
+- **Aviso não soma no impacto em reais:** a diferença de uma nota de 2025 continua visível na nota, mas não entra na soma do lote.
+- **Avisos separados do que não foi conferido:** aviso é algo na nota que contraria uma orientação ou não combina. Não conferido é falta de dado ou de fonte, sem dizer nada contra a nota. O site e a CLI mostram os dois em listas separadas.
+- **Nota com aviso:** é o novo título da nota que só tem avisos, no lugar de "Nota não conferida". No cartão do IBS e da CBS, a situação passa a "Com aviso", no lugar de "Não conferido em parte". No resumo e no filtro, essas notas continuam em "Não conferidas".
 - **Quem já conferiu com a 0.5.1:** a nota que só tinha um desses problemas deixa de contar como divergência e recebe o título "Nota com aviso", ou "Nota não conferida" se algo ficou sem conferir. O impacto em reais só muda em lote com NF-e anterior a 2026 ou sem data.
-- **Rejeição prevista em linha própria:** a divergência mostra o código da rejeição que a nota técnica ou o Anexo I da NFS-e prevê e a situação dela na data da nota: em produção, ainda não ativa, sem data localizada ou com fontes que se contradizem.
-- **Prevista não é o mesmo que rejeitada:** sai a frase "Seria rejeitada hoje pela SEFAZ", porque a nota pode já estar autorizada. As rejeições do valor do imposto só aparecem quando ele também não fecha com a redução e o diferimento informados na nota.
 - **Simples com regime regular de IBS e CBS, em janeiro e fevereiro de 2027:** o aviso de nota sem o grupo `IBSCBS` agora cita o Comunicado Conjunto RFB/CGIBS de 23/12/2026. Ele só dispensa do destaque as empresas do Simples sem esse regime, o que indica que as demais já devem fazer o destaque.
 - **Alíquota de janeiro e fevereiro de 2027:** o aviso agora diz que o comunicado orienta destacar 10,4% de CBS e 0,1% de IBS. A ferramenta continua sem comparar a alíquota nesses dois meses, porque ainda falta o ato da Receita Federal e do CGIBS.
 - **Importação e combustíveis com tributação monofásica:** o aviso da falta do grupo, nesses dois meses, cita a discussão no STF e também o comunicado, que diz que o cronograma está mantido.
-- **Continua aviso, não erro:** comunicado orienta, mas não cria obrigação. A situação das notas não muda.
-- **Fontes da NF-e acompanhadas em dias úteis:** um robô confere de segunda a sexta as tabelas, as notas técnicas, os avisos e o cronograma oficiais, e avisa o projeto quando algo muda. Antes, a conferência era semanal e só das tabelas. Nenhuma regra muda sozinha: cada atualização é revisada antes.
-- **Fontes da NFS-e e da LC 214 acompanhadas em dias úteis:** o robô da NFS-e deixa de ser semanal e passa a conferir também os trechos da lei usados na conferência de NBS e `cClassTrib`, e as normas que os alteram.
+- **Continua aviso, não erro:** comunicado orienta, mas não cria obrigação. Por causa dele, a situação das notas não muda.
+- **Fontes oficiais acompanhadas em dias úteis:** os robôs, que rodavam uma vez por semana, agora rodam de segunda a sexta. O da NF-e passa a acompanhar também as notas técnicas, os avisos e o cronograma oficiais, além das tabelas. O da NFS-e passa a acompanhar os trechos da LC 214/2025 usados na conferência de NBS e `cClassTrib`. Nenhuma regra muda sozinha: cada atualização é revisada antes.
 
 ### Mudanças incompatíveis
 
-Só para quem usa os pacotes no próprio código, lê os relatórios em outro sistema ou roda a CLI em automação. Nenhuma função exportada foi removida, e nenhum campo ou coluna muda de lugar.
+**Atenção, quem roda a CLI em automação.** Confira estes dois pontos antes de atualizar:
 
-- **Código de saída da CLI**: o lote em que esses cinco problemas são os únicos sai com `0`, e não mais com `1`. Para tratar os avisos, leia `nao_conferido` e `severity` no JSON ou no CSV.
+- **O código de saída pode passar de `1` para `0`**: é o caso do lote em que os únicos problemas são os cinco que viraram aviso, listados no resumo acima. Uma automação que só olha o código de saída deixa de acusar essas notas. Elas saem com a situação `nao_conferido`, com `severity` igual a `warning` no JSON e `natureza` igual a `aviso` no CSV.
+- **O texto do relatório muda**: o bloco "Avisos — não conferido" vira dois, "Avisos" e "Não conferido", e as linhas não trazem mais `[NOT_CHECKED]`. Dentro da causa, a linha começa com "Aviso" ou "Não conferido". Entra a linha "Rejeição prevista" e sai a frase "Seria rejeitada hoje pela SEFAZ". Em automação, leia o JSON ou o CSV.
+
+Os demais são para quem lê os relatórios em outro sistema ou usa os pacotes no próprio código. Nenhuma função exportada foi removida, nenhum campo ou coluna muda de lugar, e o `schemaVersion` do JSON continua 2.
+
 - **`severity` não depende mais do código da regra**: `CR001` a `CR006`, `CR102`, `CR103` e `CR106` podem gerar `"error"` ou `"warning"`. Antes, só a `CR109` gerava `"warning"`. Filtre por `severity`, e não por `ruleCode`.
 - **As somas de diferença só contam erro**: `ibsDifferenceCents`, `cbsDifferenceCents`, os valores absolutos, o `impact` das causas e `sumItemTaxDifferences()` deixam de fora o achado com `severity: "warning"`. Para somar os avisos à parte, passe `"warning"` no segundo parâmetro da função.
 - **Frase "Seria rejeitada hoje pela SEFAZ"**: não está mais em `message`, assim como "O Anexo I da NFS-e prevê rejeição". Quem filtra por esses textos deve ler `rejection` no JSON ou `rejeicao` no CSV.
 - **CSV com três colunas no fim**: `rejeicao`, `situacao_rejeicao` e `natureza` vêm depois de `causa`, que deixa de ser a última. As outras não mudam de lugar, e `tipo_registro` e `severidade` continuam com os mesmos valores.
-- **Texto da CLI**: o bloco "Avisos — não conferido" vira dois, "Avisos" e "Não conferido", e as linhas não trazem mais `[NOT_CHECKED]`. Dentro da causa, a linha começa com "Aviso" ou "Não conferido". Em automação, leia o JSON ou o CSV.
 - **`taxes[].status`**: novo valor `"aviso"`, para o tributo conferido por inteiro, sem erro e com aviso. Antes, ele saía como `"nao_conferido_parcial"` ou `"nao_conferido"`, e o que tinha erro e só avisos, como `"divergencia_parcial"`; agora sai como `"divergencia"`.
 
 ### Adicionado
