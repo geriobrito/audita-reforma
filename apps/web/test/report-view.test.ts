@@ -336,8 +336,12 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
       "nfe-cr006-total-divergente",
       "nfe-cr002-cst-invalido",
     );
+    // Só na nota com o total da base divergente, que é aviso, a lista junta divergências e avisos.
+    const mixed = details.filter((html) => html.includes("Divergências e avisos por causa"));
+    expect(mixed).toHaveLength(1);
+    expect(mixed[0]).toContain("vBCIBSCBS");
     for (const html of details) {
-      const position = html.indexOf(CAUSES);
+      const position = html.search(/Divergências (?:e avisos )?por causa/);
       expect(position).toBeGreaterThan(-1);
       expect(position).toBeLessThan(html.indexOf('class="tax-card"'));
       expect(card(html, "IBS")).toContain("Há divergência que atinge o IBS: veja as causas acima.");

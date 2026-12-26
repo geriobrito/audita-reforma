@@ -589,7 +589,7 @@ type TotalSource =
       readonly decision: "G2" | "G3";
     };
 
-/** Total conferido contra a soma exata dos itens. */
+/** Total conferido contra a soma exata dos itens. Sem regra de validação, a diferença é só aviso. */
 function totalFinding<Field extends string>(tag: Field, item: string, source: TotalSource) {
   const entry = finding({
     title: `Total ${tag} diferente da soma dos itens`,
@@ -599,8 +599,10 @@ function totalFinding<Field extends string>(tag: Field, item: string, source: To
       ? {
           sources: [nt(source.rule), DOCUMENT_DUTY] as const,
           ...sinceProduction(source.production),
+          action: "wrongTotal" as const,
         }
       : {
+          outcome: "warning" as const,
           sources: [
             from("nt2025002", `leiaute, campo ${source.layoutField}`),
             DOCUMENT_DUTY,
@@ -612,10 +614,10 @@ function totalFinding<Field extends string>(tag: Field, item: string, source: To
             applied: "always" as const,
           },
           openDecisions: [source.decision],
+          action: "uncheckedTotal" as const,
         }),
     fields: [`IBSCBSTot.${tag}`],
     calculation: { formula: `${tag} = soma de ${item} dos itens`, tolerance: "exato" },
-    action: "wrongTotal",
   });
   return { [`CR006.IBSCBSTot.${tag}`]: entry } as {
     readonly [Id in `CR006.IBSCBSTot.${Field}`]: Finding;

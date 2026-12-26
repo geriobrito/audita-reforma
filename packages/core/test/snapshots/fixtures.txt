@@ -34,7 +34,7 @@ nfe-cr004-cbs-divergente.xml | f8a32da84513 | CR004 IBSCBS.gIBSCBS.gCBS.vCBS
 nfe-cr005-ibs-divergente.xml | ab8a67e6d937 | CR005 IBSCBS.gIBSCBS.gIBSUF.vIBSUF
 nfe-cr006-estorno-divergente.xml | de61725c8889 | CR006 IBSCBSTot.gEstornoCred.vIBSEstCred, CR006 IBSCBSTot.gEstornoCred.vCBSEstCred, ~gEstornoCred
 nfe-cr006-nao-tributada-sem-total.xml | a274e7d7468f | CR006 IBSCBSTot
-nfe-cr006-total-divergente.xml | 763782b3beb5 | CR006 IBSCBSTot.vBCIBSCBS, CR006 IBSCBSTot.gIBS.vIBS, CR006 IBSCBSTot.gCBS.vCBS
+nfe-cr006-total-divergente.xml | 4c2a9db9705b | CR006 IBSCBSTot.vBCIBSCBS, CR006 IBSCBSTot.gIBS.vIBS, CR006 IBSCBSTot.gCBS.vCBS
 nfe-cr006-total-vazio.xml | ae270dc15a51 | CR006 IBSCBSTot.gIBS.gIBSUF.vIBSUF, CR006 IBSCBSTot.gIBS.vIBS, CR006 IBSCBSTot.gCBS.vCBS
 nfe-cr007-compra-consorcio-2027.xml | ae4900c3cd76 | ~gTribCompraGov, ~pCBS
 nfe-cr007-compra-estado-2027.xml | da7d0b840f05 | ~gTribCompraGov
@@ -98,5 +98,5 @@ nfse-transcrita.xml | 5573d6dea220 | ~tpEmis
 nfse-tributacao-regular.xml | c15e26d949d4 | ~gTribRegular
 nfse-valida-1.01.xml | ffaca07a822f | ok
 nfse-valida-1.02.xml | 9235cf392822 | ok
-lote em JSON | 1a19af5c1105
-lote em CSV | 775107e4064a
+lote em JSON | 63f85d5c4918
+lote em CSV | 0c1b7fd63956

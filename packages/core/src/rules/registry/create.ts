@@ -19,6 +19,9 @@ const entryIds = new WeakMap<AuditFinding | AuditNotice, RuleEntryId>();
 /** Achados que são aviso, e não erro. O teste severity.test.ts confere a lista com o registro. */
 const WARNING_FINDINGS: ReadonlySet<FindingId> = new Set<FindingId>([
   "CR001.undueIbsCbs",
+  "CR006.IBSCBSTot.vBCIBSCBS",
+  "CR006.IBSCBSTot.gIBS.vCredPresCondSus",
+  "CR006.IBSCBSTot.gCBS.vCredPresCondSus",
   "CR109.healthNbs",
   "CR109.sportsEducationNbs",
 ]);

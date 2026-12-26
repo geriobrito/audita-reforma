@@ -13,8 +13,11 @@ import type {
 const MAX_LISTED_RATES = 3;
 /** Regras da NFS-e nacional: CR101 em diante. */
 const NFSE_RULE = /^CR1/;
-/** Regras de CST e cClassTrib: sem códigos válidos, redução e alíquota não são comparadas. */
-const CODE_RULES: ReadonlySet<RuleCode> = new Set(["CR002", "CR003", "CR102", "CR103"]);
+/**
+ * Regras de código: sem CST e cClassTrib válidos, redução e alíquota não são comparadas. A CR109 deixa
+ * em dúvida o cClassTrib, e com ele a redução usada no recálculo.
+ */
+const CODE_RULES: ReadonlySet<RuleCode> = new Set(["CR002", "CR003", "CR102", "CR103", "CR109"]);
 
 /** Onde mostrar um achado ou aviso, e que tributo ele atinge. */
 export interface OccurrenceScope {
@@ -74,13 +77,15 @@ const getEffectiveRate = (slice: ParsedTaxSlice) =>
 
 function findStatus(
   hasError: boolean,
+  hasWarning: boolean,
   isPartial: boolean,
   recalculatedItemCount: number,
 ): TaxStatus {
   if (hasError) {
     return isPartial ? "divergencia_parcial" : "divergencia";
   }
-  if (!isPartial) {
+  // O aviso não prova erro, mas também não permite dizer que está conforme.
+  if (!isPartial && !hasWarning) {
     return "conforme";
   }
   return recalculatedItemCount > 0 ? "nao_conferido_parcial" : "nao_conferido";
@@ -102,17 +107,16 @@ function summarizeTax(
 
   const reaching = findings.filter((finding) => affects(getFindingScope(finding), tax));
   const hasError = reaching.some(({ severity }) => severity === "error");
+  const hasWarning = reaching.some(({ severity }) => severity === "warning");
   const isPartial =
     !isFullyRecalculated ||
     notices.some((notice) => affects(getNoticeScope(notice), tax)) ||
-    findings.some(({ ruleCode }) => CODE_RULES.has(ruleCode)) ||
-    // O aviso não prova erro, mas deixa em dúvida a redução usada no recálculo.
-    reaching.some(({ severity }) => severity === "warning");
+    findings.some(({ ruleCode }) => CODE_RULES.has(ruleCode));
 
   const slices = SLICES[tax].map(({ label, get }) => ({ label, slices: details.map(get) }));
   return {
     tax,
-    status: findStatus(hasError, isPartial, recalculated.length),
+    status: findStatus(hasError, hasWarning, isPartial, recalculated.length),
     itemCount: details.length,
     recalculatedItemCount: recalculated.length,
     baseCents: sumBigInt(details.map(({ baseCents }) => baseCents)),

@@ -165,6 +165,9 @@ export const FINDING_ACTIONS = {
   missingTotals: "Inclua os totais de IBS e CBS (IBSCBSTot), com a soma dos itens.",
   wrongTotal: (label: string, expectedCents: number, isMissing: boolean) =>
     `${isMissing ? "Inclua" : "Corrija"} o total ${label}${isMissing ? ", de" : " para"} ${formatCentsBrl(expectedCents)}, soma dos itens. Se algum item mudar, refaça a soma.`,
+  /** Total que nenhuma regra de validação confere: a diferença é aviso. */
+  uncheckedTotal: (label: string, expectedCents: number, isMissing: boolean) =>
+    `Confira os itens. Se estiverem certos, ${isMissing ? "inclua" : "corrija"} o total ${label}${isMissing ? ", de" : " para"} ${formatCentsBrl(expectedCents)}, soma dos itens.`,
 
   missingSimplesTotal: (ibsCents: number, cbsCents: number) =>
     `Inclua o grupo gTribSN nos totais (IBSCBSTot), com vIBSSN de ${formatCentsBrl(ibsCents)} e vCBSSN de ${formatCentsBrl(cbsCents)}, soma dos itens. Se algum item mudar, refaça a soma.`,
