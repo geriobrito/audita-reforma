@@ -93,6 +93,13 @@ export function FaqSection() {
               que se esperava e o que veio na nota, e não entra no impacto em reais.
             </p>
             <p>
+              Também sai assim a NF-e anterior a 01/01/2026 com divergência nos grupos, nos códigos, no
+              cálculo ou nos totais. Segundo a NT 2025.002, o preenchimento do IBS e da CBS era
+              facultativo e sem valor jurídico para os novos tributos. O mesmo vale para a nota sem data
+              de emissão válida. A falta do CST ou do <code>cClassTrib</code> dentro do grupo continua
+              erro em qualquer data.
+            </p>
+            <p>
               Na NFS-e, sai assim ainda a nota em que a NBS não combina com o <code>cClassTrib</code>{" "}
               (CR109) ou não pôde ser comparada com ele, porque a lei não informa a NBS de parte dos
               serviços ou porque as fontes oficiais divergem.

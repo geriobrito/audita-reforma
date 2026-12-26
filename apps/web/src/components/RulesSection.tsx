@@ -233,6 +233,13 @@ export function RulesSection() {
           Todas as regras executam cálculos em centavos inteiros e <code>BigInt</code> (sem ponto
           flutuante) usando exclusivamente os códigos das tabelas oficiais do Portal NF-e.
         </p>
+        <p className="content-section__lead">
+          Na NF-e, as divergências das regras CR001 a CR006 só são erro em nota emitida a partir de
+          01/01/2026, quando os campos passam a ter valor jurídico para os novos tributos (NT
+          2025.002), ou da data própria da regra, se for posterior. Em nota anterior ou sem data
+          válida, são aviso e não entram no impacto em reais. A exceção é a falta do CST ou do
+          cClassTrib dentro do grupo, erro em qualquer data.
+        </p>
       </div>
 
       {groups.map(({ title, rules }) => (
