@@ -1,123 +1,123 @@
 válida, leiaute 1.01
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
-  2026-01-01 a 2026-12-31 | 23ad5f6edeb2 | ok
+  2026-01-01 a 2026-12-31 | 4856487c10eb | ok
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 válida, leiaute 1.02
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
-  2026-01-01 a 2026-12-31 | 23ad5f6edeb2 | ok
+  2026-01-01 a 2026-12-31 | 4856487c10eb | ok
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 redução de 60%
   2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
-  2026-01-01 a 2026-12-31 | c1e5c2d3d72c | ok
+  2026-01-01 a 2026-12-31 | 2ca9532b759c | ok
   2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
   sem data | 84aadd1dab36 | ~dCompet
 redução ausente
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
-  2026-01-01 a 2026-12-31 | 83595aac49cc | CR104 IBSCBS.valores.fed.pRedAliqCBS, CR104 IBSCBS.totCIBS.gCBS.vCBS, CR105 IBSCBS.valores.uf.pRedAliqUF, CR105 IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF, CR105 IBSCBS.valores.mun.pRedAliqMun
+  2026-01-01 a 2026-12-31 | cbb7dc8ade93 | CR104 IBSCBS.valores.fed.pRedAliqCBS, CR104 IBSCBS.totCIBS.gCBS.vCBS, CR105 IBSCBS.valores.uf.pRedAliqUF, CR105 IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF, CR105 IBSCBS.valores.mun.pRedAliqMun
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 redução errada
   2024-12-31 a 2025-12-31 | 7a44df816e01 | ~dCompet
-  2026-01-01 a 2026-12-31 | 172efa4c1e2c | CR104 IBSCBS.valores.fed.pRedAliqCBS, CR104 IBSCBS.valores.fed.pAliqEfetCBS, CR104 IBSCBS.totCIBS.gCBS.vCBS, CR105 IBSCBS.valores.uf.pRedAliqUF, CR105 IBSCBS.valores.uf.pAliqEfetUF, CR105 IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF, CR105 IBSCBS.valores.mun.pRedAliqMun, CR105 IBSCBS.valores.mun.pAliqEfetMun
+  2026-01-01 a 2026-12-31 | ed4e6091619c | CR104 IBSCBS.valores.fed.pRedAliqCBS, CR104 IBSCBS.valores.fed.pAliqEfetCBS, CR104 IBSCBS.totCIBS.gCBS.vCBS, CR105 IBSCBS.valores.uf.pRedAliqUF, CR105 IBSCBS.valores.uf.pAliqEfetUF, CR105 IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF, CR105 IBSCBS.valores.mun.pRedAliqMun, CR105 IBSCBS.valores.mun.pAliqEfetMun
   2027-01-01 a 2029-01-01 | 58c11e28d429 | ~dCompet
   sem data | 31e09f2a6891 | ~dCompet
 redução indevida
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
-  2026-01-01 a 2026-12-31 | 7b42fad120fd | CR104 IBSCBS.valores.fed.pRedAliqCBS, CR104 IBSCBS.valores.fed.pAliqEfetCBS, CR105 IBSCBS.valores.uf.pRedAliqUF, CR105 IBSCBS.valores.uf.pAliqEfetUF, CR105 IBSCBS.valores.mun.pRedAliqMun
+  2026-01-01 a 2026-12-31 | 903ee718cd6d | CR104 IBSCBS.valores.fed.pRedAliqCBS, CR104 IBSCBS.valores.fed.pAliqEfetCBS, CR105 IBSCBS.valores.uf.pRedAliqUF, CR105 IBSCBS.valores.uf.pAliqEfetUF, CR105 IBSCBS.valores.mun.pRedAliqMun
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 sem o grupo
   2024-12-31 a 2025-12-31 | 07d6a16dae8c | ~dCompet
-  2026-01-01 a 2026-09-30 | 3af71c5e4189 | ~IBSCBS
+  2026-01-01 a 2026-09-30 | fb8d0f4f4bc5 | ~IBSCBS
   2026-10-01 a 2026-12-31 | 40bbcd70db3d | CR101 IBSCBS
   2027-01-01 a 2029-01-01 | 2b3a89b8010e | ~dCompet
   sem data | 23774056a5d6 | ~dCompet
 sem os valores
   2024-12-31 a 2025-12-31 | 07d6a16dae8c | ~dCompet
-  2026-01-01 a 2026-09-30 | 112c5c4b7987 | ~IBSCBS
+  2026-01-01 a 2026-09-30 | cfbdebfe0c65 | ~IBSCBS
   2026-10-01 a 2026-12-31 | 56dec8154647 | CR101 IBSCBS
   2027-01-01 a 2029-01-01 | 2b3a89b8010e | ~dCompet
   sem data | 23774056a5d6 | ~dCompet
 sem códigos
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
-  2026-01-01 a 2026-12-31 | 49bacbc083b8 | CR102 IBSCBS.CST, CR103 IBSCBS.cClassTrib
+  2026-01-01 a 2026-12-31 | ca29a99908a0 | CR102 IBSCBS.CST, CR103 IBSCBS.cClassTrib
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 códigos inexistentes
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
-  2026-01-01 a 2026-12-31 | c0fcc7c9b055 | CR102 IBSCBS.CST, CR103 IBSCBS.cClassTrib
+  2026-01-01 a 2026-12-31 | dd886d423ffa | CR102 IBSCBS.CST, CR103 IBSCBS.cClassTrib
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 cClassTrib de outro CST
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
-  2026-01-01 a 2026-12-31 | 47446e809149 | CR103 IBSCBS.cClassTrib
+  2026-01-01 a 2026-12-31 | 78eedd5cdedf | CR103 IBSCBS.cClassTrib
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 cClassTrib fora da NFS-e e vencido
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
   2026-01-01 | 9ce12fbf6043 | CR103 IBSCBS.cClassTrib
-  2026-08-02 a 2026-12-31 | e08914c2e0db | CR103 IBSCBS.cClassTrib, CR103 IBSCBS.cClassTrib
+  2026-02-01 a 2026-12-31 | c809f44f5387 | CR103 IBSCBS.cClassTrib, CR103 IBSCBS.cClassTrib
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 alíquotas e valores errados
   2024-12-31 a 2025-12-31 | 382f0ca0e5f8 | ~dCompet
-  2026-01-01 a 2026-12-31 | 82ba4569f6c0 | CR107 IBSCBS.valores.fed.pCBS, CR104 IBSCBS.totCIBS.gCBS.vCBS, CR107 IBSCBS.valores.uf.pIBSUF, CR105 IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF, CR107 IBSCBS.valores.mun.pIBSMun, CR105 IBSCBS.totCIBS.gIBS.gIBSMunTot.vIBSMun, CR106 IBSCBS.totCIBS.gIBS.vIBSTot, CR106 IBSCBS.totCIBS.vTotNF, CR108 IBSCBS.valores.vBC
+  2026-01-01 a 2026-12-31 | 1907fef68bde | CR107 IBSCBS.valores.fed.pCBS, CR104 IBSCBS.totCIBS.gCBS.vCBS, CR107 IBSCBS.valores.uf.pIBSUF, CR105 IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF, CR107 IBSCBS.valores.mun.pIBSMun, CR105 IBSCBS.totCIBS.gIBS.gIBSMunTot.vIBSMun, CR106 IBSCBS.totCIBS.gIBS.vIBSTot, CR106 IBSCBS.totCIBS.vTotNF, CR108 IBSCBS.valores.vBC
   2027-01-01 a 2029-01-01 | 9781c5f291df | ~dCompet
   sem data | 6f11499d84b1 | ~dCompet
 alíquota errada em homologação
   2024-12-31 a 2025-12-31 | 40da499f96f6 | ~dCompet
-  2026-01-01 a 2026-12-31 | 4650ddc6c927 | ~pCBS
+  2026-01-01 a 2026-12-31 | 61b6c8e5bc45 | ~pCBS
   2027-01-01 a 2029-01-01 | c7263f097853 | ~dCompet
   sem data | 6a502a112185 | ~dCompet
 sem tributação com valores
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
-  2026-01-01 a 2026-12-31 | e11c24d7c5a6 | ~gIBSCBS
+  2026-01-01 a 2026-12-31 | 8986677b44a3 | ~gIBSCBS
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 crédito presumido, diferimento e ZFM
   2024-12-31 a 2025-12-31 | d9b5cac837ce | ~dCompet
-  2026-01-01 a 2026-12-31 | 50d47255feaf | ~cCredPres, ~pDif, ~indZFMALC, ~naoReconhecido
+  2026-01-01 a 2026-12-31 | 2a619338f40c | ~cCredPres, ~pDif, ~indZFMALC, ~naoReconhecido
   2027-01-01 a 2029-01-01 | c2941e120ff1 | ~dCompet
   sem data | 7a1ca7a6b1da | ~dCompet
 base com ajuste
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
-  2026-01-01 a 2026-12-31 | eaef47dc9ed0 | ~vBC
+  2026-01-01 a 2026-12-31 | bc6f2b2cbe3f | ~vBC
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 saúde com NBS de fora do Anexo III
   2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
-  2026-01-01 a 2026-12-31 | ac68e32d44e9 | CR109 cNBS
+  2026-01-01 a 2026-12-31 | b1e2c2776c7f | CR109 cNBS
   2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
   sem data | 84aadd1dab36 | ~dCompet
 saúde com NBS do Anexo III
   2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
-  2026-01-01 a 2026-12-31 | c1e5c2d3d72c | ok
+  2026-01-01 a 2026-12-31 | 2ca9532b759c | ok
   2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
   sem data | 84aadd1dab36 | ~dCompet
 educação desportiva com outra NBS
   2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
-  2026-01-01 a 2026-12-31 | cda357d26c6c | CR109 cNBS
+  2026-01-01 a 2026-12-31 | 9bc045c86e7e | CR109 cNBS
   2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
   sem data | 84aadd1dab36 | ~dCompet
 educação com NBS fora da lista incompleta
   2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
-  2026-01-01 a 2026-12-31 | b6e3c14bad3e | ~cNBS
+  2026-01-01 a 2026-12-31 | 07eee0ee386e | ~cNBS
   2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
   sem data | 84aadd1dab36 | ~dCompet
 saúde com NBS em que as fontes divergem
   2024-12-31 a 2025-12-31 | c81484232bf3 | ~dCompet
-  2026-01-01 a 2026-12-31 | 6ba038013c5a | ~cNBS
+  2026-01-01 a 2026-12-31 | e8912c1fea22 | ~cNBS
   2027-01-01 a 2029-01-01 | 27ce5b4debc2 | ~dCompet
   sem data | 84aadd1dab36 | ~dCompet
 MEI, transcrita e avulsa
   2024-12-31 a 2025-12-31 | 60a6bfbe9daa | ~opSimpNac, ~dCompet, ~tpEmis, ~cStat
-  2026-01-01 a 2026-12-31 | f2cbc0be6bd1 | ~opSimpNac, ~tpEmis, ~cStat
+  2026-01-01 a 2026-12-31 | 4b95d5388538 | ~opSimpNac, ~tpEmis, ~cStat
   2027-01-01 a 2029-01-01 | b081b66554d6 | ~opSimpNac, ~dCompet, ~tpEmis, ~cStat
   sem data | 76b76c6625e0 | ~opSimpNac, ~dCompet, ~tpEmis, ~cStat
 Simples, tomador e nota de crédito
   2024-12-31 a 2025-12-31 | 2855d20a4e95 | ~opSimpNac, ~dCompet, ~tpEmit, ~finNFSe
-  2026-01-01 a 2026-12-31 | 711673c3c946 | ~opSimpNac, ~tpEmit, ~finNFSe
+  2026-01-01 a 2026-12-31 | d55213211001 | ~opSimpNac, ~tpEmit, ~finNFSe
   2027-01-01 a 2029-01-01 | 367aa0f9eaf7 | ~opSimpNac, ~dCompet, ~tpEmit, ~finNFSe
   sem data | 8a23b34300ff | ~opSimpNac, ~dCompet, ~tpEmit, ~finNFSe
