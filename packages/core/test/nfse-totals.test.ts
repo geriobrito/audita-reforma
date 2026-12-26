@@ -121,9 +121,8 @@ describe("CR108 — base de cálculo da NFS-e", () => {
     expect(notices).toHaveLength(1);
     expect(notices[0]).toMatchObject({ code: "NOT_CHECKED", group: "vBC" });
     expect(notices[0]?.message).toContain(reason);
-    expect(taxes.map(({ status }) => status)).toEqual([
-      "nao_conferido_parcial",
-      "nao_conferido_parcial",
-    ]);
+    // Só os descontos maiores que o serviço são problema da nota; no resto, falta dado para a base.
+    const status = reason === "passam do valor" ? "aviso" : "nao_conferido_parcial";
+    expect(taxes.map((tax) => tax.status)).toEqual([status, status]);
   });
 });

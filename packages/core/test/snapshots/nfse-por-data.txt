@@ -73,7 +73,7 @@ alíquota errada em homologação
   sem data | 6a502a112185 | ~dCompet
 sem tributação com valores
   2024-12-31 a 2025-12-31 | c841edf48e13 | ~dCompet
-  2026-01-01 a 2026-12-31 | 8986677b44a3 | ~gIBSCBS
+  2026-01-01 a 2026-12-31 | 58321eae07ed | ~gIBSCBS
   2027-01-01 a 2029-01-01 | b9f17b5d25ff | ~dCompet
   sem data | 5c27c0541ce9 | ~dCompet
 crédito presumido, diferimento e ZFM

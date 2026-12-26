@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { auditNfseXml, auditXml, sumItemTaxDifferences } from "../../src/index.js";
+import { auditNfseXml, auditXml, getNoticeKind, sumItemTaxDifferences } from "../../src/index.js";
 import type { AuditFinding, AuditNotice, AuditResult } from "../../src/index.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "../../src/rules/actions.js";
 import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "../../src/rules/nfse/actions.js";
@@ -156,6 +156,8 @@ describe.each([NFE, NFSE])("registro: cenários", (document) => {
             } else if (!CONDITIONAL_REJECTION.test(id)) {
               expect(rejections).toEqual([]);
             }
+          } else {
+            expect(getNoticeKind(occurrence)).toBe(entry.outcome);
           }
           const action = ACTIONS[entry.document][isFinding ? "finding" : "notice"][entry.action];
           if (typeof action === "string") {

@@ -418,8 +418,16 @@ export type NfseNoticeGroup =
   | "vBC"
   | "indZFMALC";
 
+/**
+ * Natureza do aviso. warning: algo na nota contraria uma orientação ou não combina, sem base para
+ * erro. unchecked: faltou dado ou fonte para conferir, o que não diz nada contra a nota.
+ */
+export type NoticeKind = "warning" | "unchecked";
+
 export interface AuditNotice {
   readonly code: "NOT_CHECKED";
+  /** Ausente vale "unchecked"; leia com getNoticeKind. */
+  readonly kind?: NoticeKind;
   readonly itemNumber: number | null;
   /** Tributo a que o aviso se restringe; ausente quando ele atinge o IBS e a CBS. */
   readonly tax?: TaxName;
@@ -473,9 +481,13 @@ export interface AuditSummary {
   readonly isValid: boolean;
 }
 
-/** Situação de um tributo na nota. "parcial": parte dele não foi conferida. */
+/**
+ * Situação de um tributo na nota. "parcial": parte dele não foi conferida. "aviso": foi todo conferido,
+ * sem erro, mas com aviso.
+ */
 export type TaxStatus =
   | "conforme"
+  | "aviso"
   | "divergencia"
   | "divergencia_parcial"
   | "nao_conferido_parcial"

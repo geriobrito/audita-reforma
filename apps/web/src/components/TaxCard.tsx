@@ -34,6 +34,7 @@ const STATUS: Record<
     label: "Com divergência, não conferido em parte",
     tone: "divergencias",
   },
+  aviso: { symbol: "i", label: "Com aviso", tone: "nao_conferido" },
   nao_conferido_parcial: { symbol: "i", label: "Não conferido em parte", tone: "nao_conferido" },
   nao_conferido: { symbol: "i", label: "Não conferido", tone: "nao_conferido" },
 };
