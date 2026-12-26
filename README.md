@@ -1,3 +1,5 @@
+[English](README.en.md)
+
 # Audita Reforma
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/geriobrito/audita-reforma/badge)](https://scorecard.dev/viewer/?uri=github.com/geriobrito/audita-reforma)
