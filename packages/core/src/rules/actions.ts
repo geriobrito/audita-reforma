@@ -68,7 +68,7 @@ export const FINDING_ACTIONS = {
       hasMisplacedGroup ? "troque gIBSCBS por gTribSN no item" : "inclua gTribSN no item"
     }, com o percentual e o valor de ${taxes} no Simples, e ajuste os totais (IBSCBSTot). Se não, corrija o CRT e o tpRegimeIBSCBS.`,
   undueIbsCbs:
-    "Retire o grupo IBSCBS de todos os itens e também os totais (IBSCBSTot). Se os totais ficarem sem nenhum item com IBSCBS, a nota pode ser rejeitada (rejeição 1118).",
+    "Confirme a finalidade da nota. Se for mesmo de ajuste, avalie retirar o grupo IBSCBS de todos os itens e também os totais (IBSCBSTot), como prevê a NT 2025.002. Se os totais ficarem sem nenhum item com IBSCBS, a nota pode ser rejeitada (rejeição 1118).",
   missingGroup: ({ group, purpose, source, code }: GroupDetail) =>
     `Confirme o ${source} do item. Se o ${source} ${code} estiver certo, inclua o grupo ${group} (${purpose}), exigido pela tabela oficial. Se não, ${fixCodes(source)}.`,
   undueGroup: ({ group, purpose, source, code }: GroupDetail) =>

@@ -25,6 +25,10 @@ describe("gravidade dos achados", () => {
 
   it("a lista de avisos só muda de propósito", () => {
     const warnings = ENTRIES.filter(([, { outcome }]) => outcome === "warning");
-    expect(warnings.map(([id]) => id)).toEqual(["CR109.healthNbs", "CR109.sportsEducationNbs"]);
+    expect(warnings.map(([id]) => id)).toEqual([
+      "CR001.undueIbsCbs",
+      "CR109.healthNbs",
+      "CR109.sportsEducationNbs",
+    ]);
   });
 });

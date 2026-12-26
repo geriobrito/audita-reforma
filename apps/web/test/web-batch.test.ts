@@ -48,15 +48,15 @@ describe("@audita-reforma/web — conferência local em lote e exportação", ()
     expect(progressCalls).toEqual(Array.from({ length: 100 }, (_, index) => index + 1));
     expect(report.summary.totalInvoices).toBe(100);
     expect(report.summary.okCount).toBe(12);
-    expect(report.summary.divergentCount).toBe(37);
-    expect(report.summary.notCheckedCount).toBe(51);
+    expect(report.summary.divergentCount).toBe(36);
+    expect(report.summary.notCheckedCount).toBe(52);
     expect(report.summary.errorCount).toBe(0);
     expect(report.summary.totalIbsDifferenceCents).toBe(166n);
     expect(report.summary.totalCbsDifferenceCents).toBe(3022n);
 
     expect(filterInvoicesByStatus(report.invoices, "todos")).toHaveLength(100);
     expect(filterInvoicesByStatus(report.invoices, "ok")).toHaveLength(12);
-    expect(filterInvoicesByStatus(report.invoices, "divergencias")).toHaveLength(37);
+    expect(filterInvoicesByStatus(report.invoices, "divergencias")).toHaveLength(36);
     expect(filterInvoicesByStatus(report.invoices, "erro")).toHaveLength(0);
   });
 

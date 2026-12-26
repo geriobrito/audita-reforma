@@ -9,7 +9,7 @@ nfe-calendario-tributada-marco-2027.xml | bc3993366530 | ok
 nfe-compra-governamental-com-reducao.xml | d5155fbc76f2 | ~gTribCompraGov
 nfe-compra-governamental-reducao-zerada.xml | a9310703f5b1 | CR004 IBSCBS.gIBSCBS.gCBS.gRed.pRedAliq, CR004 IBSCBS.gIBSCBS.gCBS.vCBS, CR005 IBSCBS.gIBSCBS.gIBSUF.gRed.pRedAliq, CR005 IBSCBS.gIBSCBS.gIBSUF.vIBSUF, CR005 IBSCBS.gIBSCBS.gIBSMun.gRed.pRedAliq, ~gTribCompraGov
 nfe-compra-governamental-sem-reducao.xml | cdbd40fb6443 | ~gTribCompraGov
-nfe-cr001-ajuste-com-ibscbs.xml | 1db27b2d9cc8 | CR001 IBSCBS
+nfe-cr001-ajuste-com-ibscbs.xml | 953e44911747 | CR001 IBSCBS
 nfe-cr001-ajuste-competencia-sem-grupo.xml | 64b5fbcf9e0b | CR001 IBSCBS.gAjusteCompet
 nfe-cr001-ajuste-sem-ibscbs.xml | 2b7f13a96386 | ok
 nfe-cr001-combustivel-sem-ibscbs.xml | 7669a352d10f | ~IBSCBS
@@ -98,5 +98,5 @@ nfse-transcrita.xml | 5573d6dea220 | ~tpEmis
 nfse-tributacao-regular.xml | c15e26d949d4 | ~gTribRegular
 nfse-valida-1.01.xml | ffaca07a822f | ok
 nfse-valida-1.02.xml | 9235cf392822 | ok
-lote em JSON | ad5c232b38e8
-lote em CSV | f35a148c423f
+lote em JSON | 1a19af5c1105
+lote em CSV | 775107e4064a

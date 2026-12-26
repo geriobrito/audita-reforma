@@ -7,10 +7,10 @@ import type { EntryPeriodId } from "./windows.js";
 
 type Finding = FindingEntry<EntryPeriodId>;
 
-/** Todo achado é erro. Só o valor do imposto do item soma no impacto. */
+/** Erro, salvo quando a entrada diz que é aviso. Só o valor do imposto do item soma no impacto. */
 const finding = (
   entry: Omit<Finding, "document" | "outcome" | "impact" | "calculation"> &
-    Partial<Pick<Finding, "impact" | "calculation">>,
+    Partial<Pick<Finding, "outcome" | "impact" | "calculation">>,
 ): Finding => ({
   document: "NF-e",
   outcome: "error",
@@ -96,6 +96,7 @@ const CR001_FINDINGS = {
   }),
   "CR001.undueIbsCbs": finding({
     title: "IBSCBS informado em NF-e de ajuste",
+    outcome: "warning",
     regimes: REGIMES.all,
     requiredContext: ["finNFe", "dhEmi"],
     sources: [nt("UB12-05"), DOCUMENT_DUTY],
@@ -814,7 +815,7 @@ const RATE_FINDINGS = {
   }),
 } as const;
 
-/** Achados da NF-e: um id por condição que gera erro. */
+/** Achados da NF-e: um id por condição, com a gravidade dela. */
 export const NFE_FINDINGS = {
   ...CR001_FINDINGS,
   ...CODE_FINDINGS,

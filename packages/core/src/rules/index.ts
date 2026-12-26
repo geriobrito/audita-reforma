@@ -69,8 +69,8 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     );
   }
 
-  // IBSCBS que não deveria estar na nota: a CR001 aponta o grupo (erro no ajuste, aviso no MEI), e
-  // o conteúdo dele e os totais não são conferidos.
+  // IBSCBS que não deveria estar na nota: a CR001 aponta o grupo, sempre como aviso, e o
+  // conteúdo dele e os totais não são conferidos.
   const isContentUnchecked =
     isIbsCbsContentUnchecked(nfe.document) && nfe.items.some((item) => item.ibsCbs !== null);
 

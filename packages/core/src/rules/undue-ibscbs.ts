@@ -134,10 +134,11 @@ function resolveUndueStatus(context: RequirementContext): UndueStatus {
 }
 
 function explainAdjustment(issuedAt: IsoDate): string {
-  const rule = "A NT 2025.002 (regra UB12-05) trata o grupo como indevido na NF-e de ajuste.";
+  const rule =
+    "A NT 2025.002 (regra UB12-05) trata o grupo como indevido nessa nota. É aviso, e não erro, porque não foi localizada lei que o proíba e";
   return !isInPeriod("ntApril2027", issuedAt)
-    ? `${rule} A rejeição 1307 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a presença do grupo, sozinha, não impede a autorização da nota.`
-    : `${rule} A NT 2025.002 v1.62 se contradiz sobre a rejeição 1307: o cronograma prevê produção em 26/04/2027, mas a regra diz "implementação futura para produção". Confirme no Portal da NF-e se ela já está ativa.`;
+    ? `${rule} a rejeição 1307 ainda não está ativa em produção (NT 2025.002 v1.62).`
+    : `${rule} a NT 2025.002 v1.62 se contradiz sobre a rejeição 1307: o cronograma prevê produção em 26/04/2027, mas a regra diz "implementação futura para produção". Confirme no Portal da NF-e se ela já está ativa.`;
 }
 
 function explainMei(issuedAt: IsoDate): string {
@@ -157,8 +158,9 @@ export function isIbsCbsContentUnchecked(document: ParsedNfeDocumentMeta): boole
 }
 
 /**
- * Confere se o item pode levar o IBSCBS que informou. É erro só na NF-e de ajuste, a partir da
- * publicação da proibição; no MEI, ou sem os dados que a definem, devolve aviso NOT_CHECKED.
+ * Confere se o item pode levar o IBSCBS que informou. Na NF-e de ajuste, a partir da publicação da
+ * proibição, é achado de aviso, porque só a nota técnica a prevê (decisão do mantenedor, 25/12/2026).
+ * No MEI, ou sem os dados que a definem, devolve aviso NOT_CHECKED.
  */
 export function evaluateUndueIbsCbs(
   itemNumber: number,
@@ -191,7 +193,7 @@ export function evaluateUndueIbsCbs(
         finding: createFinding("CR001.undueIbsCbs", {
           itemNumber,
           field: "IBSCBS",
-          message: `Item ${itemNumber}: grupo IBSCBS informado indevidamente em ${REASON_LABELS.adjustment}. Contraria a legislação. ${explainAdjustment(status.issuedAt)} O conteúdo do grupo não foi conferido.`,
+          message: `Item ${itemNumber}: grupo IBSCBS informado em ${REASON_LABELS.adjustment}. ${explainAdjustment(status.issuedAt)} O conteúdo do grupo não foi conferido.`,
           expected: "Grupo <IBSCBS> não informado",
           found: "informado",
           legalBasis: buildUndueIbsCbsLegalBasis(),
