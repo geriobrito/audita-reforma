@@ -106,6 +106,15 @@ describe("registro: regras gerais", () => {
     ]);
   });
 
+  it("erro da NFS-e não se apoia só no Anexo I, que não tem data de produção", () => {
+    const annexOnly = Object.entries<Entry>(NFSE_FINDINGS).filter(
+      ([, entry]) =>
+        entry.outcome === "error" &&
+        !listRefs(entry).some((ref) => ref.isGeneral !== true && ref.source !== "nfseAnnexI"),
+    );
+    expect(annexOnly.map(([id]) => id)).toEqual([]);
+  });
+
   it("a lista de lacunas só muda de propósito", () => {
     const withGap = Object.entries(ENTRIES).filter(([, { sources }]) =>
       sources.some((source) => "gap" in source),

@@ -26,6 +26,7 @@ const WARNING_FINDINGS: ReadonlySet<FindingId> = new Set<FindingId>([
   "CR006.IBSCBSTot.gCBS.vCredPresCondSus",
   "CR102.expired",
   "CR103.expired",
+  "CR106.vTotNF",
   "CR109.healthNbs",
   "CR109.sportsEducationNbs",
 ]);

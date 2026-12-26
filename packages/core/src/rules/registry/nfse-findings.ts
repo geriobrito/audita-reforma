@@ -158,13 +158,15 @@ interface NfseSliceTags {
   readonly effective: string;
   readonly value: string;
   readonly rules: Readonly<Record<NfseSliceCondition, string>>;
+  /** Artigo da LC 214 que fixa a alíquota de 2026. */
+  readonly rateArticle: string;
 }
 
 /** Entradas de um tributo: as três parcelas têm as mesmas condições. */
 function sliceFindings<Code extends "CR104" | "CR105", Slice extends "gCBS" | "gIBSUF" | "gIBSMun">(
   code: Code,
   slice: Slice,
-  { ratesPath, valuePath, nominal, reduction, effective, value, rules }: NfseSliceTags,
+  { ratesPath, valuePath, nominal, reduction, effective, value, rules, rateArticle }: NfseSliceTags,
 ) {
   const id = (condition: NfseSliceCondition) => `${code}.${slice}.${condition}`;
   const reductionField = [`${ratesPath}.${reduction}`] as const;
@@ -223,6 +225,7 @@ function sliceFindings<Code extends "CR104" | "CR105", Slice extends "gCBS" | "g
       requiredContext: ["vBC", nominal, "CST", "cClassTrib"],
       sources: [
         annex(rules.value, "que compara com a Calculadora, com margem de R$ 0,01"),
+        from("lc214", `${rateArticle}, e art. 348, III, "a"`),
         general("lc214", "art. 60, § 1º"),
       ],
       ...annexRule,
@@ -260,6 +263,7 @@ const TAX_FINDINGS = {
       wrongEffectiveRate: "E1554",
       value: "E1582",
     },
+    rateArticle: "art. 346",
   }),
   ...sliceFindings("CR105", "gIBSUF", {
     ratesPath: "IBSCBS.valores.uf",
@@ -275,6 +279,7 @@ const TAX_FINDINGS = {
       wrongEffectiveRate: "E1577",
       value: "E1568",
     },
+    rateArticle: "art. 343",
   }),
   ...sliceFindings("CR105", "gIBSMun", {
     ratesPath: "IBSCBS.valores.mun",
@@ -290,6 +295,7 @@ const TAX_FINDINGS = {
       wrongEffectiveRate: "E1549",
       value: "E1572",
     },
+    rateArticle: "art. 343",
   }),
 } as const;
 
@@ -310,7 +316,11 @@ const VALUE_FINDINGS = {
   "CR106.vIBSTot": finding({
     title: "Total do IBS diferente da soma do estadual com o municipal",
     requiredContext: ["vIBSUF", "vIBSMun"],
-    sources: [annex("E1556", "que compara com a Calculadora"), DOCUMENT_DUTY],
+    sources: [
+      annex("E1556", "que compara com a Calculadora"),
+      from("lc214", "art. 15, I (a alíquota do IBS é a soma da estadual com a municipal)"),
+      DOCUMENT_DUTY,
+    ],
     ...annexRule,
     fields: ["IBSCBS.totCIBS.gIBS.vIBSTot"],
     calculation: { formula: "vIBSTot = vIBSUF + vIBSMun", tolerance: "R$ 0,01" },
@@ -319,6 +329,7 @@ const VALUE_FINDINGS = {
   }),
   "CR106.vTotNF": finding({
     title: "Total da nota diferente do valor líquido",
+    outcome: "warning",
     requiredContext: ["vLiq"],
     sources: [annex("E1555", "fórmula de 2026"), DOCUMENT_DUTY],
     ...annexRule,

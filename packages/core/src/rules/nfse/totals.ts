@@ -35,7 +35,8 @@ function createTotalFinding(
 
 /**
  * CR106 — Soma do IBS e total da nota. Em 2026, o total (vTotNF) é igual ao valor líquido, porque o
- * IBS e a CBS ainda não são somados a ele.
+ * IBS e a CBS ainda não são somados a ele. A diferença no total da nota é aviso, porque só o Anexo I
+ * a prevê.
  */
 export function evaluateCr106(
   { taxes, totalCents, amounts }: ParsedNfseContent,
@@ -68,7 +69,7 @@ export function evaluateCr106(
         "E1555",
         "IBSCBS.totCIBS.vTotNF",
         (foundText, expectedText) =>
-          `Total da nota (${foundText}) diferente do valor líquido (${expectedText}). Em 2026, o IBS e a CBS ainda não são somados ao total.`,
+          `Total da nota (${foundText}) diferente do valor líquido (${expectedText}). Em 2026, o IBS e a CBS ainda não são somados ao total. É aviso, e não erro, porque só o Anexo I da NFS-e prevê essa igualdade: não foi localizada lei que a exija.`,
         { expected: amounts.netCents, found: totalCents },
         NFSE_FINDING_ACTIONS.wrongNoteTotal(amounts.netCents),
       ),

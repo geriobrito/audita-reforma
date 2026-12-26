@@ -72,7 +72,7 @@ nfse-cr102-cst-inexistente.xml | 42ba3b7e7742 | CR102 IBSCBS.CST, CR103 IBSCBS.c
 nfse-cr103-nao-permitido-na-nfse.xml | c6ad74c03ceb | CR103 IBSCBS.cClassTrib
 nfse-cr104-cbs-divergente.xml | 488d3b5cde88 | CR104 IBSCBS.totCIBS.gCBS.vCBS
 nfse-cr105-ibs-divergente.xml | 4298b3816c60 | CR105 IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF
-nfse-cr106-total-divergente.xml | f578602fe062 | CR106 IBSCBS.totCIBS.vTotNF
+nfse-cr106-total-divergente.xml | ec5431c79c79 | CR106 IBSCBS.totCIBS.vTotNF
 nfse-cr107-aliquota-divergente.xml | 7f97a31e1fcb | CR107 IBSCBS.valores.fed.pCBS
 nfse-cr108-base-divergente.xml | d8544efe7383 | CR108 IBSCBS.valores.vBC
 nfse-cr109-educacao-desportiva.xml | b1c0232a929b | CR109 cNBS
@@ -98,5 +98,5 @@ nfse-transcrita.xml | 5573d6dea220 | ~tpEmis
 nfse-tributacao-regular.xml | c15e26d949d4 | ~gTribRegular
 nfse-valida-1.01.xml | ffaca07a822f | ok
 nfse-valida-1.02.xml | 9235cf392822 | ok
-lote em JSON | 63f85d5c4918
-lote em CSV | 0c1b7fd63956
+lote em JSON | 64b75f4609e7
+lote em CSV | 0911281247aa

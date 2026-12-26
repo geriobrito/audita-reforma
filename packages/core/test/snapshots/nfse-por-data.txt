@@ -63,7 +63,7 @@ cClassTrib fora da NFS-e e vencido
   sem data | 5c27c0541ce9 | ~dCompet
 alíquotas e valores errados
   2024-12-31 a 2025-12-31 | 382f0ca0e5f8 | ~dCompet
-  2026-01-01 a 2026-12-31 | 928f595bba48 | CR107 IBSCBS.valores.fed.pCBS, CR104 IBSCBS.totCIBS.gCBS.vCBS, CR107 IBSCBS.valores.uf.pIBSUF, CR105 IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF, CR107 IBSCBS.valores.mun.pIBSMun, CR105 IBSCBS.totCIBS.gIBS.gIBSMunTot.vIBSMun, CR106 IBSCBS.totCIBS.gIBS.vIBSTot, CR106 IBSCBS.totCIBS.vTotNF, CR108 IBSCBS.valores.vBC
+  2026-01-01 a 2026-12-31 | 82ba4569f6c0 | CR107 IBSCBS.valores.fed.pCBS, CR104 IBSCBS.totCIBS.gCBS.vCBS, CR107 IBSCBS.valores.uf.pIBSUF, CR105 IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF, CR107 IBSCBS.valores.mun.pIBSMun, CR105 IBSCBS.totCIBS.gIBS.gIBSMunTot.vIBSMun, CR106 IBSCBS.totCIBS.gIBS.vIBSTot, CR106 IBSCBS.totCIBS.vTotNF, CR108 IBSCBS.valores.vBC
   2027-01-01 a 2029-01-01 | 9781c5f291df | ~dCompet
   sem data | 6f11499d84b1 | ~dCompet
 alíquota errada em homologação
