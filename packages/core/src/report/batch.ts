@@ -1,5 +1,6 @@
 import { getManifest } from "@audita-reforma/dados";
 import { CORE_VERSION } from "../rules/index.js";
+import { getNoticeKind } from "../rules/tax-summary.js";
 import type { AuditFinding, AuditResult, FindingSeverity } from "../types.js";
 import { DEFAULT_BATCH_LIMITS } from "./types.js";
 import type {
@@ -98,6 +99,9 @@ export function createInvoiceReportFromAudit(
 ): BatchInvoiceReport {
   const { errorCount, warningCount, noticesCount } = result.summary;
   const status = classifyInvoiceStatus(errorCount, warningCount + noticesCount);
+  const warningNoticesCount = result.notices.filter(
+    (notice) => getNoticeKind(notice) === "warning",
+  ).length;
   const issuer = result.document.issuer ?? null;
 
   return {
@@ -119,6 +123,7 @@ export function createInvoiceReportFromAudit(
     findingsCount: result.findings.length,
     noticesCount: result.notices.length,
     ...(warningCount > 0 ? { warningsCount: warningCount } : {}),
+    ...(warningNoticesCount > 0 ? { warningNoticesCount } : {}),
     omittedOccurrences: 0,
     taxes: result.taxes,
     ...sumItemTaxDifferences(result.findings),

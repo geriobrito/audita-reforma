@@ -219,6 +219,7 @@ describe("resumo por tributo no relatório do lote", () => {
       "group",
       "message",
       "action",
+      "kind",
     ]);
   });
 });

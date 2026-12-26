@@ -86,7 +86,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
         "    - 53 notas não conferidas ficaram fora da soma.",
         "    - 24 notas têm divergência que não entra na soma, como grupo ausente, código inválido, total divergente ou alíquota nominal errada.",
         "    - 1 NFS-e tem base de cálculo divergente, que não entra na soma: o impacto dela pode ser maior.",
-        "    - 5 notas com divergência também têm partes não conferidas.",
+        "    - 3 notas com divergência também têm partes não conferidas.",
         "",
         "  Total de notas     : 100",
       ].join("\n"),
@@ -410,7 +410,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     const csvWithoutBom = csvRaw.slice(1);
     const lines = csvWithoutBom.trim().split("\r\n");
     expect(lines[0]).toBe(
-      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de;o_que_fazer;tipo_documento;data_competencia;causa;rejeicao;situacao_rejeicao",
+      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de;o_que_fazer;tipo_documento;data_competencia;causa;rejeicao;situacao_rejeicao;natureza",
     );
     // Verifica neutralização de formula injection + aspas dobradas RFC 4180
     expect(csvWithoutBom).toContain(`"'=CMD|"" /C calc""!A0;EMPRESA"`);

@@ -1,4 +1,5 @@
 import type { AuditFinding, AuditNotice, RejectionStatus } from "../types.js";
+import { getNoticeKind } from "../rules/tax-summary.js";
 import { numberCauses } from "./causes.js";
 import {
   describeDuplicateInvoice,
@@ -40,6 +41,8 @@ const DOCUMENT_COLUMNS = ["tipo_documento", "data_competencia"] as const;
 const CAUSE_COLUMN = "causa";
 /** Rejeição prevista para o achado e a situação dela na data de emissão da nota. */
 const REJECTION_COLUMNS = ["rejeicao", "situacao_rejeicao"] as const;
+/** Divergência, aviso ou não conferido; vazia nas linhas que não são ocorrência da nota. */
+const NATURE_COLUMN = "natureza";
 const CSV_HEADERS = [
   ...INVOICE_COLUMNS,
   ...OCCURRENCE_COLUMNS,
@@ -48,6 +51,7 @@ const CSV_HEADERS = [
   ...DOCUMENT_COLUMNS,
   CAUSE_COLUMN,
   ...REJECTION_COLUMNS,
+  NATURE_COLUMN,
 ] as const;
 
 type CsvColumn = (typeof CSV_HEADERS)[number];
@@ -100,7 +104,7 @@ function formatCsvCells(columns: readonly CsvColumn[], record: CsvRecord): strin
 }
 
 /** Colunas do fim da linha; a última não leva separador. */
-const TRAILING_COLUMNS = [CAUSE_COLUMN, ...REJECTION_COLUMNS] as const;
+const TRAILING_COLUMNS = [CAUSE_COLUMN, ...REJECTION_COLUMNS, NATURE_COLUMN] as const;
 
 /** Linhas de uma nota: as colunas dela se repetem em todas, então são escapadas uma só vez. */
 function createRowFormatter(invoice: CsvRecord): (occurrence: CsvRecord) => string {
@@ -149,6 +153,7 @@ function buildFindingColumns(
     causa: cause?.toString() ?? "",
     rejeicao: rejection !== undefined ? formatRejectionCode(rejection) : "",
     situacao_rejeicao: rejection !== undefined ? REJECTION_STATUS_CODES[rejection.status] : "",
+    natureza: finding.severity === "error" ? "divergencia" : "aviso",
   };
 }
 
@@ -162,6 +167,7 @@ function buildNoticeColumns(notice: AuditNotice, cause: number | undefined): Csv
     mensagem: notice.message,
     o_que_fazer: notice.action,
     causa: cause?.toString() ?? "",
+    natureza: getNoticeKind(notice) === "warning" ? "aviso" : "nao_conferido",
   };
 }
 
