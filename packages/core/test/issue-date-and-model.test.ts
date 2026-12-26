@@ -1,6 +1,7 @@
 import { getAllClassTribs } from "@audita-reforma/dados";
 import { describe, expect, it } from "vitest";
 import { auditNfeXml, auditParsedNfe, parseNfeXml } from "../src/index.js";
+import type { AuditFinding } from "../src/index.js";
 import { DEFAULT_TOTAL, buildGIbsCbs, buildNfe } from "./nfe-builder.js";
 
 function buildTaxed(issuedAt: string | null, cClassTrib = "000001"): string {
@@ -51,14 +52,14 @@ describe("data de emissão (dhEmi)", () => {
 });
 
 describe("CR003 — cClassTrib permitido na NF-e", () => {
-  const isModelFinding = (finding: { message: string }) => finding.message.includes("1025");
+  const isModelFinding = ({ rejection }: AuditFinding) => rejection?.code === "1025";
 
   it("aponta código que a tabela oficial não permite no modelo 55", () => {
     const [finding, ...others] = auditNfeXml(buildTaxed("2026-12-15", "000002")).findings;
     expect(others).toEqual([]);
     expect(finding).toMatchObject({ ruleCode: "CR003", field: "IBSCBS.cClassTrib", found: "000002" });
     expect(finding?.message).toContain("modelo 55");
-    expect(finding?.message).toContain("UB14-25");
+    expect(finding?.rejection).toMatchObject({ code: "1025", rule: "UB14-25" });
   });
 
   it("segue o indicador da tabela oficial em todos os códigos", () => {

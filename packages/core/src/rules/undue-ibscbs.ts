@@ -4,7 +4,9 @@ import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import { buildUndueIbsCbsLegalBasis } from "./legal-basis.js";
 import { createFinding, createNotice } from "./registry/create.js";
 import type { NoticeId } from "./registry/create.js";
+import { ntRule } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
+import { sefazRejection } from "./registry/rejections.js";
 import { buildContext, findUnusableTags } from "./requirement-context.js";
 import type { RequirementContext } from "./requirement-context.js";
 
@@ -194,6 +196,7 @@ export function evaluateUndueIbsCbs(
           found: "informado",
           legalBasis: buildUndueIbsCbsLegalBasis(),
           action: FINDING_ACTIONS.undueIbsCbs,
+          rejection: sefazRejection(ntRule("UB12-05"), status.issuedAt),
         }),
         notice: null,
       };

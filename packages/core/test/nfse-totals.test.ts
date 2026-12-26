@@ -34,7 +34,7 @@ describe("CR106 — totais da NFS-e", () => {
     const { findings } = audit({ net: "1000.00", total: "1000.01" });
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({ ruleCode: "CR106", field: "IBSCBS.totCIBS.vTotNF" });
-    expect(findings[0]?.message).toContain("regra E1555");
+    expect(findings[0]?.rejection?.code).toBe("E1555");
   });
 
   it("confere o total da nota sem tributação", () => {

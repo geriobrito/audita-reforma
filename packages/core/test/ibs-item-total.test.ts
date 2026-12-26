@@ -33,7 +33,7 @@ describe("CR005 — vIBS conferido contra as parcelas declaradas (rejeição 115
     const result = audit({ ibsValue: "1.01" });
     expect(ibsDifferences(result)).toEqual([["vIBS", 1]]);
     const finding = result.findings.find((item) => item.field === VIBS);
-    expect(finding?.message).toContain("rejeição 1150 (NT 2025.002 v1.62, regra UB54a-10)");
+    expect(finding?.rejection).toMatchObject({ code: "1150", rule: "UB54a-10" });
     expect(finding?.message).not.toContain("tolerância");
   });
 

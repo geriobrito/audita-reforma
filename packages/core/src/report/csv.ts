@@ -1,4 +1,4 @@
-import type { AuditFinding, AuditNotice } from "../types.js";
+import type { AuditFinding, AuditNotice, RejectionStatus } from "../types.js";
 import { numberCauses } from "./causes.js";
 import {
   describeDuplicateInvoice,
@@ -7,6 +7,7 @@ import {
   formatTaxId,
 } from "./format-helpers.js";
 import { createLegalBasisRegistry, joinInParts } from "./parts.js";
+import { formatRejectionCode } from "./rejection.js";
 import type { BatchAuditReport, BatchInvoiceReport } from "./types.js";
 
 const CSV_SEPARATOR = ";";
@@ -37,6 +38,8 @@ const ACTION_COLUMN = "o_que_fazer";
 const DOCUMENT_COLUMNS = ["tipo_documento", "data_competencia"] as const;
 /** Número da causa na nota: linhas com o mesmo arquivo e a mesma causa são um problema só. */
 const CAUSE_COLUMN = "causa";
+/** Rejeição prevista para o achado e a situação dela na data de emissão da nota. */
+const REJECTION_COLUMNS = ["rejeicao", "situacao_rejeicao"] as const;
 const CSV_HEADERS = [
   ...INVOICE_COLUMNS,
   ...OCCURRENCE_COLUMNS,
@@ -44,6 +47,7 @@ const CSV_HEADERS = [
   ACTION_COLUMN,
   ...DOCUMENT_COLUMNS,
   CAUSE_COLUMN,
+  ...REJECTION_COLUMNS,
 ] as const;
 
 type CsvColumn = (typeof CSV_HEADERS)[number];
@@ -55,6 +59,13 @@ const NUMERIC_COLUMNS: ReadonlySet<CsvColumn> = new Set([
   "diferenca_centavos",
   CAUSE_COLUMN,
 ]);
+
+const REJECTION_STATUS_CODES: Readonly<Record<RejectionStatus, string>> = {
+  active: "ativa",
+  inactive: "ainda_nao_ativa",
+  undated: "sem_data",
+  conflicting: "fontes_divergem",
+};
 
 const FORMULA_TRIGGER_REGEX = /^[=+\-@\t\r\n]/;
 
@@ -88,13 +99,16 @@ function formatCsvCells(columns: readonly CsvColumn[], record: CsvRecord): strin
   return cells;
 }
 
+/** Colunas do fim da linha; a última não leva separador. */
+const TRAILING_COLUMNS = [CAUSE_COLUMN, ...REJECTION_COLUMNS] as const;
+
 /** Linhas de uma nota: as colunas dela se repetem em todas, então são escapadas uma só vez. */
 function createRowFormatter(invoice: CsvRecord): (occurrence: CsvRecord) => string {
   const prefix = formatCsvCells(INVOICE_COLUMNS, invoice);
   const duplicate = formatCsvCells([DUPLICATE_COLUMN], invoice);
   const suffix = formatCsvCells(DOCUMENT_COLUMNS, invoice);
   return (occurrence) =>
-    `${prefix}${formatCsvCells(OCCURRENCE_COLUMNS, occurrence)}${duplicate}${formatCsvCells([ACTION_COLUMN], occurrence)}${suffix}${occurrence[CAUSE_COLUMN] ?? ""}\r\n`;
+    `${prefix}${formatCsvCells(OCCURRENCE_COLUMNS, occurrence)}${duplicate}${formatCsvCells([ACTION_COLUMN], occurrence)}${suffix}${formatCsvCells(TRAILING_COLUMNS, occurrence).slice(0, -CSV_SEPARATOR.length)}\r\n`;
 }
 
 function buildInvoiceColumns(invoice: BatchInvoiceReport): CsvRecord {
@@ -117,7 +131,7 @@ function buildFindingColumns(
   legalBasisId: string,
   cause: number | undefined,
 ): CsvRecord {
-  const { differenceCents, itemNumber } = finding;
+  const { differenceCents, itemNumber, rejection } = finding;
   return {
     tipo_registro: finding.severity === "error" ? "divergencia" : "aviso",
     codigo: finding.ruleCode,
@@ -133,6 +147,8 @@ function buildFindingColumns(
     mensagem: finding.message,
     o_que_fazer: finding.action,
     causa: cause?.toString() ?? "",
+    rejeicao: rejection !== undefined ? formatRejectionCode(rejection) : "",
+    situacao_rejeicao: rejection !== undefined ? REJECTION_STATUS_CODES[rejection.status] : "",
   };
 }
 

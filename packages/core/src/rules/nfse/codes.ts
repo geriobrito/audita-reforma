@@ -5,6 +5,7 @@ import type { AuditFinding, ParsedNfseDeclaration } from "../../types.js";
 import { describeCode, quoteCode } from "../../xml/official-format.js";
 import { createFinding } from "../registry/create.js";
 import type { FindingId } from "../registry/create.js";
+import { annexRejection } from "../registry/rejections.js";
 import { NFSE_FINDING_ACTIONS } from "./actions.js";
 import { buildCr102LegalBasis, buildCr103LegalBasis } from "./legal-basis.js";
 import type { NfseLayout } from "./legal-basis.js";
@@ -85,7 +86,7 @@ export function evaluateCr103(
 ): readonly AuditFinding[] {
   const create = (
     id: Extract<FindingId, `CR103.${string}`>,
-    detail: Pick<AuditFinding, "message" | "expected" | "found" | "action">,
+    detail: Pick<AuditFinding, "message" | "expected" | "found" | "action" | "rejection">,
     specificArticle?: string | null,
   ): AuditFinding =>
     createFinding(id, {
@@ -113,6 +114,7 @@ export function evaluateCr103(
         expected: `cClassTrib constante da tabela oficial (${TABLE})`,
         found: describeCode("cClassTrib", cClassTrib),
         action: NFSE_FINDING_ACTIONS.chooseClassTrib(cst, admitted),
+        rejection: annexRejection("E0958"),
       }),
     ];
   }
@@ -125,7 +127,7 @@ export function evaluateCr103(
       create(
         "CR103.otherCst",
         {
-          message: `${label} pertence ao CST "${entry.cst}", mas a nota informa CST ${quoteCode("CST", cst)}. O Anexo I da NFS-e prevê rejeição (regra E0959).`,
+          message: `${label} pertence ao CST "${entry.cst}", mas a nota informa CST ${quoteCode("CST", cst)}.`,
           expected: `CST ${entry.cst} para cClassTrib ${cClassTrib}`,
           found: `CST ${describeCode("CST", cst)}`,
           action: NFSE_FINDING_ACTIONS.resolveCodeMismatch(
@@ -133,6 +135,7 @@ export function evaluateCr103(
             findCst(cst)?.code ?? null,
             admitted,
           ),
+          rejection: annexRejection("E0959"),
         },
         lc214Article,
       ),
@@ -143,10 +146,11 @@ export function evaluateCr103(
       create(
         "CR103.notInNfse",
         {
-          message: `${label} não é permitido na NFS-e, segundo a tabela oficial. O Anexo I da NFS-e prevê rejeição (regra E0958).`,
+          message: `${label} não é permitido na NFS-e, segundo a tabela oficial.`,
           expected: "cClassTrib permitido na NFS-e",
           found: cClassTrib,
           action: NFSE_FINDING_ACTIONS.classTribNotInNfse,
+          rejection: annexRejection("E0958"),
         },
         lc214Article,
       ),

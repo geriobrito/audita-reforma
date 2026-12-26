@@ -103,6 +103,12 @@ function findOccurrences(
   return [...findings, ...notices].filter((occurrence) => getRuleEntryId(occurrence) === id);
 }
 
+/**
+ * Achados em que a rejeição registrada pode não sair: o valor só a traz se também falhar na conta da NT,
+ * e a E0855 só existe no leiaute 1.02.
+ */
+const CONDITIONAL_REJECTION = /^CR00[45]\.\w+\.value$|^CR101\.missingIbsCbs$/;
+
 /** Rejeições que o texto cita: número da SEFAZ ou regra do Anexo I da NFS-e. */
 const REJECTION = /\brejeiç(?:ão|ões) (\d{3,4})\b|\bregra (E\d{4})\b/g;
 const listRejections = (text: string): readonly string[] =>
@@ -134,6 +140,13 @@ describe.each([NFE, NFSE])("registro: cenários", (document) => {
           expect(id in document.findings).toBe(isFinding);
           if (isFinding) {
             expect(occurrence.severity).toBe(entry.outcome);
+            const { rejection, message } = occurrence;
+            expect(message).not.toMatch(/[Ss]eria rejeitada|prevê rejeição/);
+            if (rejection !== undefined) {
+              expect(rejections).toContain(rejection.code);
+            } else if (!CONDITIONAL_REJECTION.test(id)) {
+              expect(rejections).toEqual([]);
+            }
           }
           const action = ACTIONS[entry.document][isFinding ? "finding" : "notice"][entry.action];
           if (typeof action === "string") {

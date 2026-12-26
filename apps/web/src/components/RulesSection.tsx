@@ -104,7 +104,7 @@ function getNfseRules(): readonly RuleDocItem[] {
       checks:
         "Verifica se a NFS-e com competência a partir de 01/10/2026 traz o grupo IBSCBS, com CST, cClassTrib, base, alíquotas e valores, nos serviços da lista da LC 116/2003.",
       triggersWhen:
-        "Falta o grupo inteiro ou, em CST com tributação, faltam a base, as alíquotas ou os valores. Gera aviso, e não erro, quando não dá para afirmar que o destaque já é exigido: competência anterior a 01/10/2026; nota de homologação; código de serviço inválido; subitens 1.03, 1.05, 1.09 e 16.01 e operações fora da lista, que têm data própria; serviços que podem ser registrados na DeRE; possível plataforma digital; e emitente sem CNPJ. Em 2026, a falta do grupo não gera rejeição.",
+        "Falta o grupo inteiro ou, em CST com tributação, faltam a base, as alíquotas ou os valores. Gera aviso, e não erro, quando não dá para afirmar que o destaque já é exigido: competência anterior a 01/10/2026; nota de homologação; código de serviço inválido; subitens 1.03, 1.05, 1.09 e 16.01 e operações fora da lista, que têm data própria; serviços que podem ser registrados na DeRE; possível plataforma digital; e emitente sem CNPJ. As fontes oficiais se contradizem sobre a rejeição da falta do grupo em 2026.",
       basis: buildCr101LegalBasis(),
     },
     {

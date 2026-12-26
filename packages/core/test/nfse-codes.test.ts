@@ -50,7 +50,7 @@ describe("CR103 — cClassTrib da NFS-e", () => {
   it("aponta código de outro CST e cita a regra E0959", () => {
     const [finding] = codeFindings({ cst: "000", cClassTrib: "200028" });
     expect(finding).toMatchObject({ expected: "CST 200 para cClassTrib 200028", found: "CST 000" });
-    expect(finding?.message).toContain("regra E0959");
+    expect(finding?.rejection?.code).toBe("E0959");
     expect(finding?.legalBasis.technicalNote).toContain("E0958 e E0959");
   });
 
@@ -58,7 +58,7 @@ describe("CR103 — cClassTrib da NFS-e", () => {
     const [finding, ...others] = codeFindings({ cst: "000", cClassTrib: "000002" });
     expect(others).toEqual([]);
     expect(finding?.message).toContain("não é permitido na NFS-e");
-    expect(finding?.message).toContain("regra E0958");
+    expect(finding?.rejection?.code).toBe("E0958");
   });
 
   it("usa a data de competência para conferir a vigência", () => {

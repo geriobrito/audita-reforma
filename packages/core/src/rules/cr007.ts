@@ -19,8 +19,9 @@ import type { FindingId, NoticeId } from "./registry/create.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
+import { sefazRejection } from "./registry/rejections.js";
 import { getSimplesModality, getSimplesPeriod, isOrdinarySupply } from "./simples-regime.js";
-import { buildTaxSliceContext, describeRejection, getTaxSlice } from "./tax-slice.js";
+import { buildTaxSliceContext, getTaxSlice } from "./tax-slice.js";
 import type { TaxSliceContext, TaxSliceName } from "./tax-slice.js";
 
 type RateTag = "pIBSUF" | "pIBSMun" | "pCBS";
@@ -270,7 +271,7 @@ function buildRateFinding(mismatch: RateMismatch): AuditFinding {
   return createFinding(getRateFindingId(mismatch), {
     itemNumber: context.itemNumber,
     field: `IBSCBS.gIBSCBS.${rates.name}.${rates.tag}`,
-    message: `${describeMismatch(mismatch)} ${describeRejection(validation)} ${DECLARED_RATE_USED}`,
+    message: `${describeMismatch(mismatch)} ${DECLARED_RATE_USED}`,
     expected: formatRateScale4Percent(legal.rateScale4),
     found: formatRateScale4Percent(declaredScale4),
     legalBasis: buildCr007LegalBasis({
@@ -284,6 +285,7 @@ function buildRateFinding(mismatch: RateMismatch): AuditFinding {
       legal.rateScale4,
       legal.article !== null ? legal.source : null,
     ),
+    rejection: sefazRejection(validation, issuedAt),
   });
 }
 

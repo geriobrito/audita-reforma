@@ -1,7 +1,7 @@
 import { findClassTrib, findCst } from "@audita-reforma/dados";
 import type { ClassTribEntry, CstEntry } from "@audita-reforma/dados";
 import { toCalendarDate } from "../calendar-date.js";
-import { formatCentsBrl } from "../money.js";
+import { calculateExpectedTaxCents, formatCentsBrl } from "../money.js";
 import type {
   AuditFinding,
   LegalBasis,
@@ -17,9 +17,10 @@ import { findStatutoryRate } from "./legal-rates.js";
 import { createFinding } from "./registry/create.js";
 import type { FindingId } from "./registry/create.js";
 import type { SliceCondition } from "./registry/nfe-findings.js";
-import { DEFAULT_NOTE } from "./registry/nt-rules.js";
+import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
 import { isInPeriod } from "./registry/periods.js";
+import { sefazRejection } from "./registry/rejections.js";
 
 /** Tolerância da NT 2025.002 para valores recalculados: R$ 0,01 a mais ou a menos. */
 export const TOLERANCE_CENTS = 1;
@@ -117,10 +118,6 @@ export function buildTaxSliceContext(
   };
 }
 
-export function describeRejection(validation: NtValidation): string {
-  return `Seria rejeitada hoje pela SEFAZ: rejeição ${validation.rejection} (${validation.note ?? DEFAULT_NOTE}, regra ${validation.rule}).`;
-}
-
 /**
  * O que o achado confere, e portanto o que ele pode citar: a redução de alíquota, a alíquota
  * efetiva (nominal e reduções) ou, por padrão, nenhuma das duas (diferimento e devolução).
@@ -146,14 +143,46 @@ function getFindingId(name: TaxSliceName, condition: SliceCondition): FindingId 
   return name === "gCBS" ? `CR004.gCBS.${condition}` : `CR005.${name}.${condition}`;
 }
 
+/** Regras de validação do valor de cada tributo do item. */
+const VALUE_VALIDATIONS: Record<TaxSliceName, NtValidation> = {
+  gIBSUF: ntRule("UB35-10"),
+  gIBSMun: ntRule("UB54-10"),
+  gCBS: ntRule("UB67-10"),
+};
+
+/**
+ * O valor também falha na conta da NT, que usa a alíquota efetiva, o diferimento e a devolução
+ * declarados na nota. O recálculo da ferramenta usa a redução oficial: se só a redução está errada, a
+ * conta da NT fecha, e a rejeição do valor não se aplica.
+ */
+function failsDeclaredFormula(
+  slice: ParsedTaxSlice,
+  baseCents: number,
+  baseReductionCents: number,
+): boolean {
+  const declaredCents = calculateExpectedTaxCents({
+    baseCents,
+    baseReductionCents,
+    effectiveRateScale4: slice.reduction?.effectiveRateScale4 ?? slice.nominalRateScale4,
+    deferralCents: slice.deferral?.deferralCents ?? 0,
+    refundCents: slice.refund?.refundCents ?? 0,
+  });
+  return Math.abs(slice.valueCents - declaredCents) > TOLERANCE_CENTS;
+}
+
 /** Achado de valor do imposto diferente do recalculado, com a fundamentação do sentido do erro. */
 export function createTaxValueFinding(
   context: TaxSliceContext,
   valueTag: string,
   valueLabel: string,
   cents: { readonly expected: number; readonly found: number },
-  /** Dados que entraram no recálculo além da base e da alíquota. */
-  inputs: { readonly hasBaseReduction: boolean; readonly hasDeferral: boolean },
+  /** Dados que entraram no recálculo além da alíquota. */
+  inputs: {
+    readonly slice: ParsedTaxSlice;
+    readonly baseCents: number;
+    readonly baseReductionCents: number;
+    readonly hasDeferral: boolean;
+  },
 ): AuditFinding {
   const { itemNumber, name, legal } = context;
   const differenceCents = cents.found - cents.expected;
@@ -171,9 +200,13 @@ export function createTaxValueFinding(
     differenceCents,
     legalBasis: name === "gCBS" ? buildCr004LegalBasis(reference) : buildCr005LegalBasis(reference),
     action: FINDING_ACTIONS.wrongTaxValue(`${valueLabel} (${valueTag})`, cents.expected, {
-      ...inputs,
+      hasBaseReduction: inputs.baseReductionCents > 0,
+      hasDeferral: inputs.hasDeferral,
       hasGovReduction: legal.hasGovReduction,
     }),
+    ...(failsDeclaredFormula(inputs.slice, inputs.baseCents, inputs.baseReductionCents)
+      ? { rejection: sefazRejection(VALUE_VALIDATIONS[name], legal.issuedAt) }
+      : {}),
   });
 }
 
@@ -196,7 +229,7 @@ export function createSliceFinding(
   return createFinding(getFindingId(context.name, condition), {
     itemNumber: context.itemNumber,
     field: `IBSCBS.gIBSCBS.${context.name}.${detail.field}`,
-    message: `Item ${context.itemNumber}: ${detail.problem} ${describeRejection(validation)}`,
+    message: `Item ${context.itemNumber}: ${detail.problem}`,
     expected: detail.expected,
     found: detail.found,
     ...(detail.cents
@@ -208,5 +241,6 @@ export function createSliceFinding(
       : {}),
     legalBasis: buildSliceLegalBasis(context, detail.legalScope ?? "none", detail.reference ?? {}),
     action: detail.action,
+    rejection: sefazRejection(validation, context.legal.issuedAt),
   });
 }

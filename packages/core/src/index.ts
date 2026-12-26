@@ -69,6 +69,7 @@ export type {
   AuditResult,
   AuditSummary,
   DocumentType,
+  FindingRejection,
   FindingSeverity,
   LegalBasis,
   NfseNoticeGroup,
@@ -104,6 +105,7 @@ export type {
   TaxRateSummary,
   TaxStatus,
   TaxSummary,
+  RejectionStatus,
   RuleCode,
   SchemaProvenance,
   SpecialIbsCbsGroup,
@@ -154,6 +156,7 @@ export type { BatchImpact, BatchImpactRow } from "./report/impact.js";
 export { formatReportAsJson, generateReportJson } from "./report/json.js";
 export { createLegalBasisRegistry, joinInParts } from "./report/parts.js";
 export type { LegalBasisEntry, LegalBasisRegistry } from "./report/parts.js";
+export { describeRejection } from "./report/rejection.js";
 export { DEFAULT_BATCH_LIMITS } from "./report/types.js";
 export type {
   BatchAuditReport,

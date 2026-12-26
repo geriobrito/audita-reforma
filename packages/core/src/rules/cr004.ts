@@ -76,7 +76,9 @@ export function evaluateCr004(
         "da CBS",
         { expected: expectedCbsCents, found: cbs.valueCents },
         {
-          hasBaseReduction: details.baseReductionCbsCents > 0,
+          slice: cbs,
+          baseCents: details.baseCents,
+          baseReductionCents: details.baseReductionCbsCents,
           hasDeferral: deferral.deferralCents > 0,
         },
       ),

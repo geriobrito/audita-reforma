@@ -233,6 +233,20 @@ describe("@audita-reforma/web — cartão por tributo no detalhe da nota", () =>
     expect(html).not.toContain(DOCUMENT_NOTICES);
   });
 
+  it("a rejeição prevista vem entre a mensagem e o que fazer, só em achado que a tem", async () => {
+    const [html = ""] = await renderDetails("nfe-reducao-divergente");
+    const findings = html.split('<li class="finding">').slice(1);
+    const codes = findings.map(
+      (finding) => /<strong>Rejeição prevista:<\/strong> (\d+) \(/.exec(finding)?.[1] ?? null,
+    );
+    expect(codes).toEqual(["1063", null, "1034", null, "1046"]);
+    const [first = ""] = findings;
+    const position = first.indexOf("Rejeição prevista:");
+    expect(position).toBeGreaterThan(first.indexOf('class="finding-message"'));
+    expect(position).toBeLessThan(first.indexOf("O que fazer:"));
+    expect(first).toContain("em produção desde 10/11/2025</p>");
+  });
+
   it("o que fazer vem antes da fundamentação", async () => {
     const [html = ""] = await renderDetails("nfe-cr004-cbs-divergente");
     const position = html.indexOf("O que fazer:");

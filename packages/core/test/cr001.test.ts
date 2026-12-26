@@ -229,11 +229,10 @@ describe("CR001 — subgrupo gIBSCBS ausente com CST que exige tributação", ()
     }
   });
 
-  it("diz que a nota seria rejeitada hoje (1022)", () => {
+  it("traz a rejeição 1022, já ativa na emissão", () => {
     const finding = auditMissingGIbsCbs().findings.find((item) => item.ruleCode === "CR001");
     expect(finding?.field).toBe("IBSCBS.gIBSCBS");
-    expect(finding?.message).toContain("Seria rejeitada hoje");
-    expect(finding?.message).toContain("1022");
+    expect(finding?.rejection).toMatchObject({ code: "1022", status: "active" });
     expect(finding?.message).not.toContain("ainda não está ativa em produção");
   });
 });

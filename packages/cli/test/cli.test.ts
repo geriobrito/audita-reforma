@@ -142,6 +142,23 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     expect(stdout).toContain("| Encontrado: ausente | Diferença: não se aplica\n");
   });
 
+  it("mostra a rejeição prevista logo depois da mensagem, só em achado que a tem", () => {
+    const stdout = runFixture("nfe-reducao-divergente.xml");
+    expect(stdout.match(/^ {8}Mensagem: /gm)).toHaveLength(5);
+    // A redução está errada, mas a conta do valor fecha com ela: o valor não traz rejeição.
+    expect(stdout.match(/^ {8}Rejeição prevista: .*$/gm)).toEqual(
+      [
+        "1063 (NT 2025.002 v1.62, regra UB65-10)",
+        "1034 (NT 2025.002 v1.62, regra UB27-10)",
+        "1046 (NT 2025.002 v1.62, regra UB46-10)",
+      ].map((code) => `        Rejeição prevista: ${code}, em produção desde 10/11/2025`),
+    );
+    expect(stdout).toMatch(/\n {8}Mensagem: .*\n {8}Rejeição prevista: .*\n {8}Esperado: /);
+    expect(runFixture("nfse-cr104-cbs-divergente.xml")).toContain(
+      "        Rejeição prevista: E1582 (Anexo I da NFS-e), sem data de produção localizada\n",
+    );
+  });
+
   it("separa causas sem relação e não apresenta critério como valor esperado", () => {
     const stdout = runFixture("nfe-cr003-cclasstrib-incompativel.xml");
     expect(stdout).toContain("  Divergências (2), em 2 causas:\n    Causa 1 | Item 1 | erro\n");
@@ -381,7 +398,7 @@ describe("@audita-reforma/cli — conferência em lote e relatórios", () => {
     const csvWithoutBom = csvRaw.slice(1);
     const lines = csvWithoutBom.trim().split("\r\n");
     expect(lines[0]).toBe(
-      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de;o_que_fazer;tipo_documento;data_competencia;causa",
+      "arquivo;chave_acesso;emitente_documento;emitente_nome;data_emissao;resultado;tipo_registro;codigo;severidade;item;campo;valor_esperado;valor_encontrado;diferenca_centavos;diferenca_formatada;fundamentacao;mensagem;repetida_de;o_que_fazer;tipo_documento;data_competencia;causa;rejeicao;situacao_rejeicao",
     );
     // Verifica neutralização de formula injection + aspas dobradas RFC 4180
     expect(csvWithoutBom).toContain(`"'=CMD|"" /C calc""!A0;EMPRESA"`);

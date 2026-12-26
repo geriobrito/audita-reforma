@@ -119,7 +119,7 @@ describe("CR007 — alíquota nominal", () => {
       found: "0,0100%",
     });
     expect(finding?.message).toContain("(0,0100%) diferente da prevista (0,9000%: LC 214/2025, art. 346)");
-    expect(finding?.message).toContain("rejeição 1037 (NT 2025.002 v1.62, regra UB56-10)");
+    expect(finding?.rejection).toMatchObject({ code: "1037", rule: "UB56-10" });
     expect(finding?.differenceCents).toBeUndefined();
     expect(finding?.legalBasis.articles[0]).toContain("art. 346");
     expect(finding?.legalBasis.officialTable).toMatchObject({
@@ -297,9 +297,9 @@ describe("CR007 — alíquota nominal", () => {
 
   it("cita a regra da CBS de cada período", () => {
     const [in2026] = rateErrors("2026-06-15", { ...RATES_2026, cbs: "0.0100" });
-    expect(in2026?.message).toContain("regra UB56-10");
+    expect(in2026?.rejection).toMatchObject({ code: "1037", rule: "UB56-10" });
     const [in2027] = rateErrors("2027-06-15", { ...RATES_2027, cbs: "10.5000" });
-    expect(in2027?.message).toContain("rejeição 1037 (NT 2025.002 v1.62, regra UB56-20)");
+    expect(in2027?.rejection).toMatchObject({ code: "1037", rule: "UB56-20" });
   });
 
   it("aceita CBS zero em área incentivada e na transição do art. 408", () => {

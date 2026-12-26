@@ -193,6 +193,17 @@ O achado pode ser erro ou aviso (`severity`). Só a `CR109` gera aviso. Ele não
 
 Cada achado e cada aviso traz em `action` o que fazer. No achado, é a correção, e o código, o percentual ou o valor indicado vem da tabela oficial, da lei ou do recálculo. No aviso, é só o que conferir. Quando a resposta depende de algo fora da nota, o texto pede a confirmação. Mostre `ACTION_GUIDANCE` junto das ações: ela diz que o texto parte só dos dados da nota e não substitui a análise do contador.
 
+Quando uma fonte oficial prevê rejeição para o problema, o achado a traz em `rejection`: `code`, `rule`, `source`, `status` e `productionSince`. Ela não afirma que a nota foi ou será rejeitada. `describeRejection(rejection)` dá o texto usado no site e na CLI. O campo `status` diz:
+
+| `status` | Quando |
+| --- | --- |
+| `active` | a regra já estava em produção na emissão da nota |
+| `inactive` | a regra só entra em produção depois da emissão, ou ainda não tem data certa |
+| `undated` | não há data de produção localizada, como na NFS-e, ou a nota não tem data de emissão válida |
+| `conflicting` | as fontes oficiais se contradizem, como na `E0855` da NFS-e e na 1307 a partir de 26/04/2027 |
+
+O valor do imposto do item (`vIBSUF`, `vIBSMun` e `vCBS`) só traz a rejeição 1041, 1052 ou 1069 se também falhar na conta da NT, que usa a alíquota efetiva, o diferimento e a devolução informados na nota.
+
 `groupByCause(invoiceReport)` agrupa os achados da nota por causa, com os avisos ligados a eles (`causes`), e devolve à parte os demais avisos (`otherNotices`). Só se juntam ocorrências do mesmo item com relação registrada, e cada uma aparece uma única vez: a soma do `impact` das causas é o impacto da nota. Use os objetos que a auditoria devolveu. Achado copiado ou lido de um JSON perde a ligação e fica em causa própria; no JSON do relatório, as causas já vêm prontas em `causes`. `describeCauseImpact` e `describeFindingComparison` dão os textos usados no site e na CLI, e `getExpectedKind(finding)` diz se `expected` é um valor (`value`) ou só o que a regra aceita (`criterion`, em CST, cClassTrib e NBS).
 
 `splitLegalCitations(texto)` separa uma fundamentação ou mensagem em trechos e põe em `link` a URL da fonte oficial de cada citação: artigos e anexos da LC 214/2025, NT 2025.002, NT 2026.005, Informes Técnicos do manifesto, Atos Conjuntos nº 4, nº 7, nº 12 e nº 27/2026, Resolução do Senado nº 61/2026, LC 116/2003, LC 227/2026 e, na NFS-e, Anexos I e VIII, NT 007, NT 009 e seu cronograma, e comunicados do Comitê Gestor. As URLs vêm de uma lista conferida, nunca do XML, e só apontam para os domínios de `OFFICIAL_SOURCE_HOSTS`. Artigo sem âncora no Planalto ou versão fora da lista fica sem `link`. Ao citar uma versão nova da NT, atualize a lista em `src/legal-sources.ts`: até lá, a citação aparece como texto. Todo aviso da NFS-e declara a fonte ou o motivo de não ter link em `src/rules/nfse/notices.ts`.

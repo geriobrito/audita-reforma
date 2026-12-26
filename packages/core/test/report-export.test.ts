@@ -118,7 +118,10 @@ function readCsv(report: BatchAuditReport): ReadonlyArray<Record<string, string>
 }
 
 /** Tamanho somado e o da maior parte, em caracteres, sem guardar o relatório na memória. */
-function measureParts(parts: Iterable<string>): { readonly total: number; readonly largest: number } {
+function measureParts(parts: Iterable<string>): {
+  readonly total: number;
+  readonly largest: number;
+} {
   let total = 0;
   let largest = 0;
   for (const { length } of parts) {
@@ -175,7 +178,11 @@ describe("relatório maior do que uma string comporta", () => {
     const findings = Array.from<AuditFinding>({
       length: Math.ceil(constants.MAX_STRING_LENGTH / messageLength),
     }).fill({ ...finding!, message: "x".repeat(messageLength) });
-    const invoice = { ...toInvoice("n.xml", auditNote()), findings, findingsCount: findings.length };
+    const invoice = {
+      ...toInvoice("n.xml", auditNote()),
+      findings,
+      findingsCount: findings.length,
+    };
     const { total, largest } = measureParts(generateReportCsv(buildBatchReport([invoice])));
     expect(total).toBeGreaterThan(constants.MAX_STRING_LENGTH);
     expect(largest).toBeLessThan(1_200_000);
@@ -422,8 +429,8 @@ describe("CSV do relatório", () => {
       toInvoice("d.xml", auditNote()),
     ]);
     const [header] = formatReportAsCsv(report).split("\r\n");
-    expect(header?.endsWith(";repetida_de;o_que_fazer;tipo_documento;data_competencia;causa")).toBe(
-      true,
+    expect(header).toMatch(
+      /;repetida_de;o_que_fazer;tipo_documento;data_competencia;causa;rejeicao;situacao_rejeicao$/,
     );
     const rows = readCsv(report);
     const actions = [...wrong.findings, ...wrong.findings, ...special.findings, ...special.notices];
@@ -441,7 +448,7 @@ describe("CSV do relatório", () => {
     expect(others.every((row) => row.o_que_fazer === "")).toBe(true);
   });
 
-  it("traz o número da causa na última coluna, sem aspas, nos achados e nos avisos dela", () => {
+  it("traz o número da causa, sem aspas, nos achados e nos avisos dela", () => {
     const rows = readCsv(buildCausesReport()).filter(({ tipo_registro }) =>
       ["divergencia", "aviso"].includes(tipo_registro!),
     );
@@ -453,7 +460,29 @@ describe("CSV do relatório", () => {
       ["nfe-cr003-cclasstrib-incompativel.xml", "divergencia", "2"],
       ["nfe-compra-governamental-com-reducao.xml", "aviso", ""],
     ]);
-    expect(formatReportAsCsv(buildCausesReport())).toMatch(/;"NF-e";;1\r\n/);
+    expect(formatReportAsCsv(buildCausesReport())).toMatch(/;"NF-e";;1;;\r\n/);
+  });
+
+  it("traz a rejeição prevista nas duas últimas colunas, só em achado que a tem", () => {
+    const report = buildBatchReport([
+      toInvoice("a.xml", auditNfeXml(loadFixture("nfe-reducao-divergente.xml"))),
+      toInvoice("b.xml", auditNfeXml(loadFixture("nfe-cr001-sem-ibscbs.xml"))),
+      toInvoice("c.xml", auditNfeXml(loadFixture("nfe-compra-governamental-com-reducao.xml"))),
+    ]);
+    const rows = readCsv(report).filter(({ tipo_registro }) => tipo_registro !== "fundamentacao");
+    const active = (code: string, rule: string) => [
+      `${code} (NT 2025.002 v1.62, regra ${rule})`,
+      "ativa",
+    ];
+    expect(rows.map((row) => [row.rejeicao, row.situacao_rejeicao])).toEqual([
+      active("1063", "UB65-10"),
+      ["", ""],
+      active("1034", "UB27-10"),
+      ["", ""],
+      active("1046", "UB46-10"),
+      ["1115 (NT 2025.002 v1.62, regra UB12-10)", "ainda_nao_ativa"],
+      ["", ""],
+    ]);
   });
 
   it("sinaliza a nota repetida em todas as linhas dela", () => {

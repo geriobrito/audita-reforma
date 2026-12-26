@@ -117,6 +117,7 @@ function buildJsonFinding(finding: AuditFinding, registry: LegalBasisRegistry): 
     legalBasisId: registry.register(finding.ruleCode, finding.legalBasis),
     message: finding.message,
     action: finding.action,
+    rejection: finding.rejection ?? null,
   };
 }
 

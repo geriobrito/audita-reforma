@@ -1,6 +1,7 @@
 import { formatCentsBrl } from "../../money.js";
 import type { ParsedNfseAmounts, ParsedNfseContent, ParsedNfsePisCofins } from "../../types.js";
 import { createFinding } from "../registry/create.js";
+import { annexRejection } from "../registry/rejections.js";
 import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "./actions.js";
 import type { NfseEvaluation } from "./cr101.js";
 import { buildCr108LegalBasis } from "./legal-basis.js";
@@ -122,7 +123,7 @@ export function evaluateCr108(content: ParsedNfseContent, layout: NfseLayout): N
       createFinding("CR108.vBC", {
         itemNumber: null,
         field: "IBSCBS.valores.vBC",
-        message: `Base de cálculo do IBS e da CBS (${found}) diverge da recalculada (${expected}): valor do serviço, menos desconto incondicional, ISS, PIS e COFINS. O Anexo I da NFS-e prevê rejeição (regra E1530). O IBS e a CBS foram recalculados sobre a base informada, então o efeito desta diferença não entra no impacto em reais.`,
+        message: `Base de cálculo do IBS e da CBS (${found}) diverge da recalculada (${expected}): valor do serviço, menos desconto incondicional, ISS, PIS e COFINS. O IBS e a CBS foram recalculados sobre a base informada, então o efeito desta diferença não entra no impacto em reais.`,
         expected,
         found,
         expectedCents: base,
@@ -130,6 +131,7 @@ export function evaluateCr108(content: ParsedNfseContent, layout: NfseLayout): N
         differenceCents: taxes.baseCents - base,
         legalBasis: buildCr108LegalBasis(layout),
         action: NFSE_FINDING_ACTIONS.wrongBase(base),
+        rejection: annexRejection("E1530"),
       }),
     ],
     notices: [],

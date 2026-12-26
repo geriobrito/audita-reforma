@@ -1,6 +1,7 @@
 import { formatCentsBrl, sumCentsSafe } from "../../money.js";
 import type { AuditFinding, ParsedNfseContent } from "../../types.js";
 import { createFinding } from "../registry/create.js";
+import { annexRejection } from "../registry/rejections.js";
 import { TOLERANCE_CENTS } from "../tax-slice.js";
 import { NFSE_FINDING_ACTIONS } from "./actions.js";
 import { buildCr106LegalBasis } from "./legal-basis.js";
@@ -20,7 +21,7 @@ function createTotalFinding(
   return createFinding(id, {
     itemNumber: null,
     field,
-    message: `${describe(found, expected)} O Anexo I da NFS-e prevê rejeição (regra ${rule}).`,
+    message: describe(found, expected),
     expected,
     found,
     expectedCents: cents.expected,
@@ -28,6 +29,7 @@ function createTotalFinding(
     differenceCents: cents.found - cents.expected,
     legalBasis: buildCr106LegalBasis(layout, `regra ${rule}`),
     action,
+    rejection: annexRejection(rule),
   });
 }
 
