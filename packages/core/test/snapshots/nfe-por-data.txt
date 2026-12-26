@@ -176,8 +176,8 @@ MEI com IBSCBS, sem finalidade
   2029-01-01 | 9b652c015f5a | ~IBSCBS, ~pCBS
   sem data | 410be0ee72fc | ~dhEmi, ~IBSCBS
 sem CST e sem cClassTrib
-  2024-12-31 a 2029-01-01 | ea116fff5f38 | CR002 IBSCBS.CST, CR003 IBSCBS.cClassTrib
-  sem data | 9d7fc0813889 | CR002 IBSCBS.CST, CR003 IBSCBS.cClassTrib, ~dhEmi
+  2024-12-31 a 2029-01-01 | 956f2a6a22e0 | CR002 IBSCBS.CST, CR003 IBSCBS.cClassTrib
+  sem data | 458cc949a36a | CR002 IBSCBS.CST, CR003 IBSCBS.cClassTrib, ~dhEmi
 CST e cClassTrib inexistentes
   2024-12-31 a 2029-01-01 | fa9a4bcec314 | CR002 IBSCBS.CST, CR003 IBSCBS.cClassTrib
   sem data | 1e8634cd74bd | CR002 IBSCBS.CST, CR003 IBSCBS.cClassTrib, ~dhEmi

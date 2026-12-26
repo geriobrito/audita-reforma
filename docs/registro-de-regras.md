@@ -60,7 +60,7 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
 
 ## Decisões do mantenedor
 
-A regra geral é: dúvida sobre exigibilidade não vira erro. As decisões são de 25/12/2026.
+A regra geral é: dúvida sobre exigibilidade não vira erro. As decisões são de 25/12/2026. Em 26/12/2026, a G4 passou a valer também para a falta do CST ou do `cClassTrib`.
 
 | # | Assunto | Resultado |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ A regra geral é: dúvida sobre exigibilidade não vira erro. As decisões são 
 | G3 | Totais `vCredPresCondSus` do IBS e da CBS | **Aviso.** Não há regra de validação, só o leiaute |
 | G4 | Nota de 2025, sem data ou anterior à produção da regra | **Aviso** antes de 01/01/2026, ou da produção da regra, se posterior; depois, **erro**. O aviso não soma no impacto em reais. Veja os detalhes abaixo |
 | G5 | Falta do destaque na NFS-e | **Erro.** O Ato Conjunto nº 4/2026 cria a obrigação. As fontes só se contradizem sobre a rejeição E0855 |
-| G6 | CST e `cClassTrib` | Ausente ou inexistente: **erro**, e o inexistente segue as datas da G4. Fora de vigência: **aviso**, porque a tabela traz as datas, mas não há regra de rejeição |
+| G6 | CST e `cClassTrib` | Ausente ou inexistente: **erro**, nas datas da G4 quando a nota é NF-e. Fora de vigência: **aviso**, porque a tabela traz as datas, mas não há regra de rejeição |
 | G7 | Janeiro e fevereiro de 2027 | **Aberta** até o plenário do STF decidir. Veja o roteiro abaixo |
 | G8 | Regras do Anexo I da NFS-e, sem data de produção | **Erro** no que a lei ou a tabela oficial sustenta sem o Anexo I. Só o total da nota (`vTotNF`) vira **aviso** |
 
@@ -79,13 +79,14 @@ O cronograma da NT 2025.002 v1.62 diz que, em 2025, o preenchimento dos campos d
 
 | Início do erro | Condições |
 | --- | --- |
-| 01/01/2026 | 50: grupos indevidos ou ausentes, códigos inexistentes, trocados ou não admitidos na NF-e, cálculo do item e totais |
+| 01/01/2026 | 52: grupos indevidos ou ausentes, códigos ausentes, inexistentes, trocados ou não admitidos na NF-e, cálculo do item e totais |
 | 02/02/2026 | 8, com produção nessa data: falta ou excesso de `gAjusteCompet`, `gCredPresIBSZFM` e `gEstornoCred`, e os dois totais do estorno de crédito |
 
 - **Antes do início, ou em nota sem data de emissão válida:** aviso, com o mesmo esperado, encontrado e diferença, e o motivo no fim da mensagem.
 - **De 10/11 a 31/12/2025:** a rejeição já atuava em nota que trouxesse o grupo, e o relatório continua a mostrá-la. O achado é aviso mesmo assim, porque a própria NT nega valor jurídico a essas notas.
 - **Impacto em reais:** só o erro soma. A diferença do aviso continua visível no achado.
-- **Fora da G4:** a falta do CST ou do `cClassTrib` continua erro em qualquer data, pela G6. As demais condições já têm data de início própria.
+- **Falta do CST ou do `cClassTrib`:** segue a mesma data, 01/01/2026. Não há rejeição própria nem data de produção posterior.
+- **Fora da G4:** as condições que já têm data de início própria e as da NFS-e, que só é conferida com competência de 2026.
 
 ### Roteiro da G7: referendo do STF
 
@@ -110,7 +111,7 @@ O acordo das ADIs 8.053 e 8.071 foi homologado em 21/12/2026, com eficácia imed
 
 - Toda entrada tem fonte ou lacuna, e a lista de lacunas só muda de propósito.
 - A condição aparece nas datas aplicadas e só nelas, com a véspera e o dia de cada limite.
-- As 58 condições da G4 são aviso ou erro conforme a data, na véspera e no dia de cada início e em nota sem data.
+- As 60 condições da G4 são aviso ou erro conforme a data, na véspera e no dia de cada início e em nota sem data.
 - Campo, gravidade, "O que fazer", rejeição e impacto do relatório são os da entrada, e a lista de achados que são aviso só muda de propósito.
 - Erro da NFS-e tem base na lei, em ato conjunto, na tabela oficial ou no esquema, além do Anexo I.
 - Nenhum achado ou aviso é criado fora de `create.ts`, e nenhuma data de vigência fica fora de `periods.ts`.

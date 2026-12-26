@@ -34,12 +34,6 @@ const WARNING_FINDINGS: ReadonlySet<FindingId> = new Set<FindingId>([
   "CR109.sportsEducationNbs",
 ]);
 
-/** Erros que a decisão G4 não alcança: a falta do código é erro em qualquer data (decisão G6). */
-const ERROR_ON_ANY_DATE: ReadonlySet<FindingId> = new Set<NfeFindingId>([
-  "CR002.missing",
-  "CR003.missing",
-]);
-
 /** Regras da NT 2025.002 que entraram em produção depois de 01/01/2026, quando a condição vira erro. */
 const ERROR_SINCE_FEBRUARY: ReadonlySet<FindingId> = new Set<NfeFindingId>([
   "CR001.missing.gAjusteCompet",
@@ -54,11 +48,11 @@ const ERROR_SINCE_FEBRUARY: ReadonlySet<FindingId> = new Set<NfeFindingId>([
 
 /**
  * Por que o achado da NF-e, que seria erro, é só aviso na data da nota; null quando é erro (decisão G4).
- * O teste severity.test.ts confere as duas listas com o registro.
+ * O teste severity.test.ts confere a lista de fevereiro com o registro.
  */
 function explainEarlyWarning(id: NfeFindingId, issuedAt: IsoDate | null): string | null {
   const start = ERROR_SINCE_FEBRUARY.has(id) ? "ntFebruary2026" : "lawEffective";
-  if (ERROR_ON_ANY_DATE.has(id) || isInPeriod(start, issuedAt)) {
+  if (isInPeriod(start, issuedAt)) {
     return null;
   }
   const since = formatIsoDateBr(PERIODS[start].start);

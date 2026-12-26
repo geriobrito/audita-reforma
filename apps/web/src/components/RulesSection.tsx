@@ -237,8 +237,7 @@ export function RulesSection() {
           Na NF-e, as divergências das regras CR001 a CR006 só são erro em nota emitida a partir de
           01/01/2026, quando os campos passam a ter valor jurídico para os novos tributos (NT
           2025.002), ou da data própria da regra, se for posterior. Em nota anterior ou sem data
-          válida, são aviso e não entram no impacto em reais. A exceção é a falta do CST ou do
-          cClassTrib dentro do grupo, erro em qualquer data.
+          válida, são aviso e não entram no impacto em reais.
         </p>
       </div>
 

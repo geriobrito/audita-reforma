@@ -51,7 +51,7 @@ export const DECISIONS = {
     decision: {
       date: "2026-12-25",
       result:
-        "Erro só desde 01/01/2026, quando os documentos passam a ter valor jurídico para os novos tributos, ou desde a produção da regra, se for posterior. Antes disso ou sem data, aviso, que não soma no impacto em reais.",
+        "Erro só desde 01/01/2026, quando os documentos passam a ter valor jurídico para os novos tributos, ou desde a produção da regra, se for posterior. Antes disso ou sem data, aviso, que não soma no impacto em reais. Em 26/12/2026, a regra passou a valer também para a falta do CST ou do cClassTrib.",
     },
     covers: ["validity"],
   },
@@ -69,11 +69,12 @@ export const DECISIONS = {
   G6: {
     question:
       "CST ou cClassTrib ausente ou fora de vigência é erro? A lei e o leiaute exigem o código, e a tabela oficial traz a vigência, mas nenhuma regra de rejeição própria foi identificada. Na NFS-e, o mesmo vale para o CST inexistente.",
-    currentBehavior: "Erro no código ausente ou inexistente. Aviso no código fora de vigência.",
+    currentBehavior:
+      "Erro no código ausente ou inexistente, na NF-e só desde 01/01/2026 (G4). Aviso no código fora de vigência.",
     decision: {
       date: "2026-12-25",
       result:
-        "Ausente ou inexistente continua erro: o esquema oficial obriga os dois campos, e a tabela oficial lista os códigos aceitos. Fora de vigência é aviso: a fonte traz as datas, mas não explica o que acontece com a nota emitida fora delas.",
+        "Ausente ou inexistente continua erro: o esquema oficial obriga os dois campos, e a tabela oficial lista os códigos aceitos. Fora de vigência é aviso: a fonte traz as datas, mas não explica o que acontece com a nota emitida fora delas. Em 26/12/2026, o mantenedor decidiu que a falta do código na NF-e segue as datas da G4, como já acontecia com o código inexistente.",
     },
     covers: ["missingAuthority", "validity"],
   },

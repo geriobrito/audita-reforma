@@ -12,8 +12,8 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 - **Menos erro onde a fonte oficial não basta:** cinco situações passam de divergência a aviso. O relatório continua mostrando o que se esperava, o que veio na nota e o motivo de ser só aviso.
 - **Nota de ajuste com o grupo de IBS e CBS:** só a NT 2025.002 o proíbe, e a rejeição ainda não está ativa. Sai a frase "Contraria a legislação".
-- **Código fora de vigência:** vale para o CST e o `cClassTrib`. A tabela oficial traz as datas, mas não foi localizada regra de rejeição. Código ausente continua erro, e código inexistente também, nas datas do próximo item.
-- **NF-e anterior a 01/01/2026 ou sem data de emissão válida:** as divergências de grupos, códigos, cálculo e totais passam a ser aviso. Segundo a NT 2025.002, em 2025 o preenchimento era facultativo e "sem valor jurídico para os novos tributos". As regras de ajuste de competência, estorno de crédito e crédito presumido da Zona Franca de Manaus só geram erro desde 02/02/2026, quando entraram em produção.
+- **Código fora de vigência:** vale para o CST e o `cClassTrib`. A tabela oficial traz as datas, mas não foi localizada regra de rejeição. Código ausente ou inexistente continua erro, na NF-e só nas datas do próximo item.
+- **NF-e anterior a 01/01/2026 ou sem data de emissão válida:** as divergências de grupos, códigos, cálculo e totais passam a ser aviso, inclusive a falta do CST ou do `cClassTrib`. Segundo a NT 2025.002, em 2025 o preenchimento era facultativo e "sem valor jurídico para os novos tributos". As regras de ajuste de competência, estorno de crédito e crédito presumido da Zona Franca de Manaus só geram erro desde 02/02/2026, quando entraram em produção.
 - **Aviso não soma no impacto em reais:** a diferença de uma nota de 2025 continua visível na nota, mas não entra na soma do lote.
 - **Totais que nenhuma regra compara com os itens:** `vBCIBSCBS` e `vCredPresCondSus`, na NF-e. Os outros totais continuam erro.
 - **Total da NFS-e diferente do valor líquido:** é o campo `vTotNF`. Só o Anexo I da NFS-e prevê essa igualdade.
@@ -34,7 +34,6 @@ Só para quem usa os pacotes no próprio código, lê os relatórios em outro si
 - **Código de saída da CLI**: o lote em que esses cinco problemas são os únicos sai com `0`, e não mais com `1`. Para tratar os avisos, leia `nao_conferido` e `severity` no JSON ou no CSV.
 - **`severity` não depende mais do código da regra**: `CR001` a `CR006`, `CR102`, `CR103` e `CR106` podem gerar `"error"` ou `"warning"`. Antes, só a `CR109` gerava `"warning"`. Filtre por `severity`, e não por `ruleCode`.
 - **As somas de diferença só contam erro**: `ibsDifferenceCents`, `cbsDifferenceCents`, os valores absolutos, o `impact` das causas e `sumItemTaxDifferences()` deixam de fora o achado com `severity: "warning"`. Para somar os avisos à parte, passe `"warning"` no segundo parâmetro da função.
-
 - **Frase "Seria rejeitada hoje pela SEFAZ"**: não está mais em `message`, assim como "O Anexo I da NFS-e prevê rejeição". Quem filtra por esses textos deve ler `rejection` no JSON ou `rejeicao` no CSV.
 - **CSV com duas colunas no fim**: `rejeicao` e `situacao_rejeicao` vêm depois de `causa`, que deixa de ser a última. As outras não mudam de lugar.
 
@@ -50,7 +49,7 @@ Só para quem usa os pacotes no próprio código, lê os relatórios em outro si
 - **CR001**: `IBSCBS` em NF-e de ajuste emitida desde 04/12/2026 é aviso, com novo texto e novo "O que fazer".
 - **CR002, CR003, CR102 e CR103**: código fora de vigência é aviso, com o motivo na mensagem.
 - **CR006**: diferença em `vBCIBSCBS` e nos dois `vCredPresCondSus` é aviso, com novo texto e novo "O que fazer".
-- **CR001 a CR006**: os achados que valem para qualquer data são aviso em NF-e anterior a 01/01/2026 (50 condições) ou a 02/02/2026 (8), e em nota sem data válida. O motivo vem no fim da mensagem; esperado, encontrado e diferença não mudam. A falta do CST ou do `cClassTrib` continua erro em qualquer data.
+- **CR001 a CR006**: os achados que valem para qualquer data são aviso em NF-e anterior a 01/01/2026 (52 condições, entre elas a falta do CST ou do `cClassTrib`) ou a 02/02/2026 (8), e em nota sem data válida. O motivo vem no fim da mensagem; esperado, encontrado e diferença não mudam.
 - **CR106**: diferença em `vTotNF` é aviso, com o motivo na mensagem. A diferença em `vIBSTot` continua erro.
 - **CR101**: na falta do grupo, a rejeição E0855 aparece com a ressalva de que as fontes oficiais se contradizem, e a mensagem atribui aos comunicados do CGNFS-e a informação de que não há rejeição em 2026.
 - **Situação do IBS e da CBS**: aviso em um total impede "conforme", mas não acrescenta "não conferido em parte" ao tributo que já tem divergência.

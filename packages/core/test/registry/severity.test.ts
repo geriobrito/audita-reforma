@@ -58,8 +58,9 @@ describe("notas antes da vigência (decisão G4)", () => {
   const withoutDate = (since: string) =>
     ` É aviso, e não erro, porque a nota não tem data de emissão válida, e este ponto só é erro em nota emitida a partir de ${since}.`;
 
-  it("são 58 entradas: 50 desde 01/01/2026 e 8 desde 02/02/2026", () => {
-    expect(JANUARY).toHaveLength(50);
+  it("são 60 entradas: 52 desde 01/01/2026 e 8 desde 02/02/2026", () => {
+    expect(JANUARY).toHaveLength(52);
+    expect(JANUARY).toEqual(expect.arrayContaining(["CR002.missing", "CR003.missing"]));
     expect(FEBRUARY).toEqual([
       "CR001.missing.gAjusteCompet",
       "CR001.missing.gCredPresIBSZFM",
@@ -72,13 +73,13 @@ describe("notas antes da vigência (decisão G4)", () => {
     ]);
   });
 
-  it("todo erro que aparece em qualquer data está na lista, menos a falta do código", () => {
+  it("todo erro que aparece em qualquer data está na lista", () => {
     const isUndated = ({ outcome, validity }: FindingEntry<EntryPeriodId>) =>
       outcome === "error" && validity.applied === "always";
     const outside = Object.entries<FindingEntry<EntryPeriodId>>(NFE_FINDINGS).filter(
       ([, entry]) => isUndated(entry) && entry.errorSince === undefined,
     );
-    expect(outside.map(([id]) => id)).toEqual(["CR002.missing", "CR003.missing"]);
+    expect(outside.map(([id]) => id)).toEqual([]);
   });
 
   describe.each([

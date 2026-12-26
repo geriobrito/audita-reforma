@@ -275,6 +275,12 @@ const withoutOwnRejection = {
   },
   decisions: ["G6"],
 } as const;
+/** Código ausente: sem rejeição própria, é erro desde que o grupo passa a ter valor jurídico (decisões G4 e G6). */
+const missingCode = {
+  ...withoutOwnRejection,
+  errorSince: "lawEffective",
+  decisions: ["G4", "G6"],
+} as const;
 
 /** CR002 e CR003: CST e cClassTrib contra as tabelas oficiais. */
 const CODE_FINDINGS = {
@@ -288,7 +294,7 @@ const CODE_FINDINGS = {
       CODE_DUTY,
       NO_CODE_REJECTION,
     ],
-    ...withoutOwnRejection,
+    ...missingCode,
     fields: ["IBSCBS.CST"],
     relatedTo: ["CR003.missing"],
     action: "chooseCst",
@@ -323,7 +329,7 @@ const CODE_FINDINGS = {
       CODE_DUTY,
       NO_CODE_REJECTION,
     ],
-    ...withoutOwnRejection,
+    ...missingCode,
     fields: ["IBSCBS.cClassTrib"],
     relatedTo: ["CR002.missing"],
     action: "chooseClassTrib",
