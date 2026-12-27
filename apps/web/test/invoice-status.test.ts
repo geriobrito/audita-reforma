@@ -132,6 +132,53 @@ describe("@audita-reforma/web — status geral no topo do detalhe", () => {
   });
 });
 
+describe("@audita-reforma/web — selo da lista de notas", () => {
+  const badge = (status: string, symbol: string, label: string) =>
+    `<span class="status-badge status-badge--${status}"><span aria-hidden="true">${symbol}</span> ${label}</span>`;
+
+  it.each([
+    ["conforme", "nfe-valida", badge("ok", "✓", "OK")],
+    ["com divergência", "nfe-cr004-cbs-divergente", badge("divergencias", "!", "DIVERGÊNCIAS")],
+    [
+      "com divergência e aviso",
+      "nfe-cr006-total-divergente",
+      badge("divergencias", "!", "DIVERGÊNCIAS"),
+    ],
+    ["não conferida", "nfe-reducao-base-informada", badge("nao_conferido", "i", "NÃO CONFERIDO")],
+    [
+      "com avisos e parte não conferida",
+      "nfe-cr007-compra-municipio-divergente",
+      badge("nao_conferido", "i", "NÃO CONFERIDO"),
+    ],
+    [
+      "só com achado que é aviso",
+      "nfe-cr001-ajuste-com-ibscbs",
+      badge("nao_conferido", "i", "COM AVISO"),
+    ],
+    [
+      "só com avisos NOT_CHECKED",
+      "nfe-cr007-ibs-divergente",
+      badge("nao_conferido", "i", "COM AVISO"),
+    ],
+  ])("nota %s", async (_label, fixture, expected) => {
+    expect(renderTable(await auditOne(readFixture(fixture)))).toContain(expected);
+  });
+
+  it("a nota só com avisos continua na situação e na contagem de não conferidas", async () => {
+    const report = await auditOne(readFixture("nfe-cr001-ajuste-com-ibscbs"));
+    expect(report.invoices[0]?.status).toBe("nao_conferido");
+    expect(report.summary.notCheckedCount).toBe(1);
+    expect(renderTable(report)).toContain(
+      'i Não conferidas <span class="filter-pill__count">1</span>',
+    );
+  });
+
+  it("com os detalhes omitidos pelo limite do lote, o selo continua certo", async () => {
+    const report = await auditOne(readFixture("nfe-cr007-ibs-divergente"), 0);
+    expect(renderTable(report)).toContain(badge("nao_conferido", "i", "COM AVISO"));
+  });
+});
+
 describe("@audita-reforma/web — arquivo que não é NF-e nem NFS-e nacional", () => {
   const SCOPE =
     "O Audita Reforma confere só NF-e, modelo 55, e NFS-e do padrão nacional, e não conferiu este arquivo.";

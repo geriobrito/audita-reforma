@@ -1,12 +1,7 @@
 import { Fragment, useState } from "react";
-import {
-  formatIssuedAtPtBr,
-  formatStatusLabel,
-  formatTaxId,
-  isOtherDocumentError,
-} from "@audita-reforma/core";
+import { formatIssuedAtPtBr, formatTaxId, isOtherDocumentError } from "@audita-reforma/core";
 import type { BatchAuditReport, BatchInvoiceReport } from "@audita-reforma/core";
-import { STATUS_SYMBOL, describeOccurrences } from "../invoice-status";
+import { STATUS_SYMBOL, describeOccurrences, getStatusBadge } from "../invoice-status";
 import { filterInvoicesByStatus } from "../web-batch";
 import type { StatusFilter } from "../web-batch";
 import { InvoiceDetailPanel } from "./InvoiceDetailPanel";
@@ -119,7 +114,7 @@ export function InvoiceTable({ report }: InvoiceTableProps) {
                       <td role="cell">
                         <span className={`status-badge status-badge--${invoice.status}`}>
                           <span aria-hidden="true">{STATUS_SYMBOL[invoice.status]}</span>{" "}
-                          {formatStatusLabel(invoice.status)}
+                          {getStatusBadge(invoice)}
                         </span>
                         {invoice.duplicateOf !== null && (
                           <span className="repeated-tag">nota repetida</span>
