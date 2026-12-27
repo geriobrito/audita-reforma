@@ -79,7 +79,8 @@ console.log(result.confirmations); // efeito de cada resposta: "applied", "confl
 - **Nenhuma resposta retira um erro.** Ela só atua sobre o que sairia como não conferido.
 - **`"unknown"` (Não sei)** vale o mesmo que não responder.
 - **O achado que dependeu de uma resposta** diz isso na mensagem e em `confirmedBy`.
-- **Sem confirmação, o resultado é o de sempre.** `formatReportAsJson` e `formatReportAsCsv` ainda não têm campos próprios para o contexto.
+- **Relatórios:** no JSON, a nota ganha `confirmations`, com a pergunta, a resposta, o alcance (`reach`), a origem (`source`, sempre `"user"`) e o efeito, e o achado ou aviso ganha `confirmedBy`. No CSV, entram no fim as colunas `contexto_confirmado` e `efeito_contexto`.
+- **Sem confirmação, o resultado é o de sempre.** Nenhum desses campos e colunas aparece.
 
 ## Simulação de IBS e CBS
 

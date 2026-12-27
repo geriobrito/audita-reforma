@@ -1,4 +1,5 @@
-import type { LegalBasis } from "../types.js";
+import { CONTEXT_QUESTIONS, getAnswerLabel } from "../context/questions.js";
+import type { AppliedConfirmation, LegalBasis } from "../types.js";
 import type { BatchInvoiceDuplicate, InvoiceAuditStatus } from "./types.js";
 
 /**
@@ -95,6 +96,11 @@ export function describeDuplicateInvoice(duplicate: BatchInvoiceDuplicate): stri
   return duplicate.hasSameResult
     ? base
     : `${base} Atenção: o resultado da conferência é diferente do daquele arquivo; confira qual dos dois é o autorizado.`;
+}
+
+/** Pergunta e resposta do usuário, como ele as viu, para uma nota. */
+export function describeConfirmation({ question, answer }: AppliedConfirmation): string {
+  return `${CONTEXT_QUESTIONS[question].ask(1)} ${getAnswerLabel(question, answer)}`;
 }
 
 /** Aviso de nota com achados ou avisos sem detalhe, por causa do limite de ocorrências. */

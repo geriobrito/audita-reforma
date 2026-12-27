@@ -41,7 +41,8 @@ function findReferenceDate(document: ParsedNfeDocumentMeta): string | null {
   );
 }
 
-function isReached(
+/** Se a resposta atinge a nota, pelo emitente e período ou por ela ter sido marcada. */
+export function isNoteReached(
   { question, scope }: ContextConfirmation,
   document: ParsedNfeDocumentMeta,
   noteId: string | null,
@@ -70,7 +71,7 @@ export function findNoteAnswers(
 ): NoteAnswers | null {
   const reaching = confirmations.filter(
     (confirmation) =>
-      confirmation.answer !== UNKNOWN_ANSWER.id && isReached(confirmation, document, noteId),
+      confirmation.answer !== UNKNOWN_ANSWER.id && isNoteReached(confirmation, document, noteId),
   );
   const answers = QUESTION_IDS.flatMap((question) => {
     const given = new Set(

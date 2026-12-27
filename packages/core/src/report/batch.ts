@@ -127,6 +127,7 @@ export function createInvoiceReportFromAudit(
     omittedOccurrences: 0,
     taxes: result.taxes,
     ...sumItemTaxDifferences(result.findings),
+    ...(result.confirmations !== undefined ? { confirmations: result.confirmations } : {}),
     duplicateOf: null,
   };
 }

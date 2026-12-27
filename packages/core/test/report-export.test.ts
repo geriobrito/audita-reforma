@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_BATCH_LIMITS,
   auditNfeXml,
+  auditXml,
   buildBatchReport,
   createBatchCollector,
   createErrorInvoiceReport,
@@ -19,6 +20,7 @@ import type {
   AuditNotice,
   AuditResult,
   BatchAuditReport,
+  ContextConfirmation,
   LegalBasis,
 } from "../src/index.js";
 import { DEFAULT_TOTAL, buildGIbsCbs, buildNfe } from "./nfe-builder.js";
@@ -122,6 +124,24 @@ function readCsv(report: BatchAuditReport): ReadonlyArray<Record<string, string>
     expect(row).toHaveLength(headers!.length);
     return Object.fromEntries(headers!.map((header, index) => [header, row[index]!]));
   });
+}
+
+const CONTEXT_FIXTURES = [
+  "nfse-sem-destaque-com-intermediario.xml",
+  "nfe-valida.xml",
+  "nfse-sem-pis-cofins.xml",
+];
+
+/** Lote com uma nota em cada situação, inclusive arquivo com erro e nota repetida. */
+function buildContextReport(confirmations: readonly ContextConfirmation[]): BatchAuditReport {
+  const audited = CONTEXT_FIXTURES.map((noteId) =>
+    toInvoice(noteId, auditXml(loadFixture(noteId), { confirmations, noteId })),
+  );
+  return buildBatchReport([
+    ...audited,
+    createErrorInvoiceReport("erro.xml", "erro.xml", "FILE_READ_ERROR", "Falha."),
+    { ...audited[0]!, filePath: "copia.xml", displayPath: "copia.xml" },
+  ]);
 }
 
 /** Tamanho somado e o da maior parte, em caracteres, sem guardar o relatório na memória. */
@@ -568,5 +588,98 @@ describe("CSV do relatório", () => {
     ]);
     expect(rows[1]?.mensagem).not.toContain("Atenção");
     expect(rows[3]?.mensagem).toContain("Atenção: o resultado da conferência é diferente");
+  });
+});
+
+describe("respostas do usuário nos relatórios", () => {
+  const [intermediary, valid, noPisCofins] = CONTEXT_FIXTURES as [string, string, string];
+  const report = buildContextReport([
+    { question: "digitalPlatform", answer: "none", scope: { noteIds: [intermediary] } },
+    { question: "pisCofins", answer: "none", scope: { noteIds: [intermediary, valid] } },
+    { question: "pisCofins", answer: "unknown", scope: { noteIds: [noPisCofins] } },
+  ]);
+
+  it("no JSON, vêm na nota, com pergunta, resposta, alcance, origem e efeito", () => {
+    const json = JSON.parse(formatReportAsJson(report)) as {
+      schemaVersion: number;
+      invoices: { confirmations?: unknown; findings: object[]; notices: object[] }[];
+    };
+    expect(json.schemaVersion).toBe(2);
+    const pisCofins = {
+      question: "pisCofins",
+      questionText: "Nesta nota, o que vale para o PIS e a Cofins da operação?",
+      answer: "none",
+      answerText: "Não há PIS nem Cofins devidos nesta operação",
+      reach: "note",
+      source: "user",
+      effect: "no_effect",
+    };
+    const platform = {
+      question: "digitalPlatform",
+      questionText: "Nesta nota, houve plataforma digital na operação?",
+      answer: "none",
+      answerText: "Não houve plataforma digital",
+      reach: "note",
+      source: "user",
+      effect: "applied",
+    };
+    expect(json.invoices.map(({ confirmations }) => confirmations)).toEqual([
+      [platform, pisCofins],
+      [pisCofins],
+      undefined,
+      undefined,
+      [platform, pisCofins],
+    ]);
+    expect(json.invoices[0]!.findings).toEqual([
+      expect.objectContaining({ ruleCode: "CR101", confirmedBy: ["digitalPlatform"] }),
+    ]);
+    // "Não sei" não é confirmação: a nota sai como sem contexto.
+    expect(json.invoices[2]!.notices.some((notice) => "confirmedBy" in notice)).toBe(false);
+  });
+
+  it("no CSV, vêm em duas colunas no fim, em todas as linhas da nota", () => {
+    const [header] = formatReportAsCsv(report).split("\r\n");
+    const [plainHeader] = formatReportAsCsv(buildContextReport([])).split("\r\n");
+    expect(header).toBe(`${plainHeader};contexto_confirmado;efeito_contexto`);
+
+    const pisCofins =
+      "Nesta nota, o que vale para o PIS e a Cofins da operação? Não há PIS nem Cofins devidos nesta operação";
+    const both = [
+      `Nesta nota, houve plataforma digital na operação? Não houve plataforma digital | ${pisCofins}`,
+      "aplicada | sem_efeito",
+    ];
+    // readCsv confere que toda linha tem o número de colunas do cabeçalho.
+    expect(
+      readCsv(report).map((row) => [
+        row.arquivo,
+        row.tipo_registro,
+        row.contexto_confirmado,
+        row.efeito_contexto,
+      ]),
+    ).toEqual([
+      [intermediary, "divergencia", ...both],
+      [valid, "ok", pisCofins, "sem_efeito"],
+      [noPisCofins, "aviso", "", ""],
+      ["erro.xml", "erro", "", ""],
+      ["copia.xml", "nota_repetida", ...both],
+      ["copia.xml", "divergencia", ...both],
+      ["", "fundamentacao", "", ""],
+    ]);
+  });
+
+  it("sem resposta que valha, JSON e CSV não ganham campo nem coluna", () => {
+    const unanswered = buildContextReport([
+      { question: "digitalPlatform", answer: "unknown", scope: { noteIds: CONTEXT_FIXTURES } },
+    ]);
+    const plain = buildBatchReport([
+      ...CONTEXT_FIXTURES.map((name) => toInvoice(name, auditXml(loadFixture(name)))),
+      createErrorInvoiceReport("erro.xml", "erro.xml", "FILE_READ_ERROR", "Falha."),
+      toInvoice("copia.xml", auditXml(loadFixture(intermediary))),
+    ]);
+    expect(formatReportAsJson(unanswered)).toBe(formatReportAsJson(plain));
+    expect(formatReportAsCsv(unanswered)).toBe(formatReportAsCsv(plain));
+    expect(formatReportAsJson(plain) + formatReportAsCsv(plain)).not.toMatch(
+      /confirmations|confirmedBy|contexto_confirmado|efeito_contexto/,
+    );
   });
 });
