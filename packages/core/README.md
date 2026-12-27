@@ -51,6 +51,37 @@ console.log(buildCr001LegalBasis().articles);
 
 `auditXml` escolhe a conferência pela raiz do XML. `auditNfeXml` e `auditNfseXml` aceitam só um dos documentos.
 
+## Simulação de IBS e CBS
+
+`calculateIbsCbs` simula os tributos de uma operação sem XML, com as alíquotas, as datas e as tabelas que o auditor já usa. O valor entra e sai em centavos inteiros.
+
+```ts
+import { calculateIbsCbs } from "@audita-reforma/core";
+
+const result = calculateIbsCbs({
+  date: "2026-12-15",
+  regime: "regular", // ou "simples", "simplesExcess", "simplesRegular" e "mei"
+  classTribCode: "000001",
+  operationCents: 100_000, // R$ 1.000,00
+  excludedCents: 14_250, // ICMS, ISS, PIS, Cofins, IPI e desconto incondicional
+});
+
+if (result.status === "calculated") {
+  console.log(result.cbs.valueCents, result.ibsCents); // 772 86
+}
+```
+
+| `status` | Significado |
+| --- | --- |
+| `calculated` | Base, alíquotas, redução e valores. Com `isEstimate`, é estimativa: caso de janeiro e fevereiro de 2027. Mostre os textos de `notices` junto do valor. |
+| `untaxed` | Isenção, imunidade ou não incidência |
+| `notCalculated` | Sem valor, com o motivo: Simples Nacional, MEI, regime específico, ano sem alíquota oficial e outros |
+| `invalid` | Entrada a corrigir, com o campo |
+
+- **Arredondamento:** o empate de meio centavo vai para o algarismo par, como na calculadora da Receita Federal. O auditor arredonda para cima e aceita R$ 0,01 de diferença.
+- **Limites:** é uma simulação de um item. Não verifica se o código serve ao produto ou serviço e não calcula Imposto Seletivo, crédito nem valor a recolher.
+- **Fontes e decisões:** [docs/fontes-calculadora.md](https://github.com/geriobrito/audita-reforma/blob/main/docs/fontes-calculadora.md).
+
 ## Regras da NF-e
 
 | Regra | O que confere |
