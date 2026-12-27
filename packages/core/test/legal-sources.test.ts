@@ -43,7 +43,7 @@ function collectTexts(): readonly string[] {
     result.notices.forEach((notice) => texts.add(notice.message));
   }
   const catalog = [
-    buildCr001LegalBasis(),
+    buildCr001LegalBasis(undefined, { citesIndividualStart: true }),
     buildCr002LegalBasis(),
     buildCr004LegalBasis(),
     buildCr005LegalBasis(),

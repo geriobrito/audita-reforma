@@ -238,12 +238,14 @@ describe("CR001 — subgrupo gIBSCBS ausente com CST que exige tributação", ()
   });
 });
 
-describe("CR001 — emitente pessoa física (decisões E3 e E4)", () => {
+describe("CR001 — emitente pessoa física (decisões E3, E4 e E5)", () => {
   const RURAL_PRODUCER = "nfe-cr001-produtor-rural-cpf-sem-ibscbs.xml";
   const auditRuralProducer = (overrides: Overrides = {}): AuditResult =>
     auditNfeXml(applyOverrides(loadFixture(RURAL_PRODUCER), overrides));
+  const auditCompany = (issuedAt: string) => auditMissingIbsCbs({ issuedAt });
   const BEFORE_START = "a obrigação da pessoa física de emitir documento fiscal com IBS e CBS";
   const NANO = "pode ser nanoempreendedor";
+  const CAVEAT = "a pessoa física inscrita no CNPJ ainda não estava obrigada";
 
   it("produtor rural com CPF em 2026: não conferido, com o motivo da data e a fonte", () => {
     const { findings, notices } = auditRuralProducer();
@@ -287,5 +289,36 @@ describe("CR001 — emitente pessoa física (decisões E3 e E4)", () => {
     const withCpf = replaceOnce(wrong, /<CNPJ>\d{14}<\/CNPJ>/, "<CPF>00000000191</CPF>");
     expect(auditNfeXml(withCpf).findings).toEqual(auditNfeXml(wrong).findings);
     expect(auditNfeXml(withCpf).findings.length).toBeGreaterThan(0);
+  });
+
+  it.each(["2026-08-03", "2026-11-30", "2026-12-01", "2026-12-31"])(
+    "com CNPJ em %s: continua erro, com a ressalva e a fonte da pessoa física",
+    (issuedAt) => {
+      const [finding, ...others] = auditCompany(issuedAt).findings;
+      expect(others).toEqual([]);
+      expect(finding).toMatchObject({ ruleCode: "CR001", severity: "error", field: "IBSCBS" });
+      expect(finding?.message).toContain("Contraria a legislação");
+      expect(finding?.message).toContain(CAVEAT);
+      const articles = finding?.legalBasis.articles.join(" ");
+      expect(articles).toContain("Decreto nº 12.955/2026, art. 115, § 3º");
+      expect(articles).toContain("Resolução CGIBS nº 6/2026, art. 617, IV");
+    },
+  );
+
+  it("com CNPJ desde 01/01/2027: erro sem a ressalva", () => {
+    const [finding] = auditCompany("2027-01-01").findings;
+    expect(finding?.severity).toBe("error");
+    expect(finding?.message).not.toContain("pessoa física");
+    expect(finding?.legalBasis.articles.join(" ")).not.toContain("Decreto");
+  });
+
+  it("sem CNPJ nem CPF válido, a mensagem não muda", () => {
+    const xml = applyOverrides(loadFixture("nfe-cr001-sem-ibscbs.xml"), {
+      issuedAt: "2026-12-15",
+      tags: { CNPJ: null },
+    });
+    const [finding] = auditNfeXml(xml).findings;
+    expect(finding?.severity).toBe("error");
+    expect(finding?.message).not.toContain("pessoa física");
   });
 });

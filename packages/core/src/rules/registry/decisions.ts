@@ -118,6 +118,16 @@ export const DECISIONS = {
     },
     covers: ["conflict"],
   },
+  E5: {
+    question:
+      "A falta do IBSCBS em 2026 continua erro quando o emitente tem CNPJ? Os regulamentos preveem inscrição da pessoa física no CNPJ, e o XML não mostra que ela é pessoa física.",
+    currentBehavior: "Erro, com a ressalva de que a pessoa física com CNPJ ainda não estava obrigada.",
+    decision: {
+      date: "2026-12-27",
+      result: "Continua erro, com a ressalva na mensagem e a fonte na base legal.",
+    },
+    covers: ["conflict"],
+  },
 } as const satisfies Record<string, RuleDecision>;
 
 export type DecisionId = keyof typeof DECISIONS;

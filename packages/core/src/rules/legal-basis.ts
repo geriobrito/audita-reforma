@@ -48,7 +48,7 @@ export function findLegalActTitle(id: string): string {
  */
 export function buildCr001LegalBasis(
   issuedAt?: IsoDate,
-  reference: RuleTableReference = {},
+  reference: Cr001BasisReference = {},
 ): LegalBasis {
   const articles = [
     "LC 214/2025, art. 60, caput, §§ 2º, 3º e 6º",
@@ -58,6 +58,12 @@ export function buildCr001LegalBasis(
   if (issuedAt === undefined || isInPeriod("testYear", issuedAt)) {
     articles.push(
       "LC 214/2025, art. 348, §§ 3º e 4º (fatos geradores de 2026: em caso de auto de infração, intimação para suprir a omissão em 60 dias; atendê-la extingue a penalidade)",
+    );
+  }
+  if (reference.citesIndividualStart === true) {
+    articles.push(
+      "Decreto nº 12.955/2026, art. 115, § 3º (incluído pelo Decreto nº 13.075/2026: pessoa física obrigada desde 01/01/2027, na CBS)",
+      "Resolução CGIBS nº 6/2026, art. 617, IV (redação da Resolução CGIBS nº 13/2026: a mesma data, no IBS)",
     );
   }
   const basis: LegalBasis = {
@@ -134,6 +140,11 @@ export function buildCr003LegalBasis(specificArticle?: string | null): LegalBasi
 export interface RuleTableReference {
   readonly officialTable?: OfficialTableName;
   readonly specificArticle?: string | null;
+}
+
+export interface Cr001BasisReference extends RuleTableReference {
+  /** Cita o início da obrigação da pessoa física, que ressalva a falta do grupo em 2026. */
+  readonly citesIndividualStart?: boolean;
 }
 
 function applyTableReference(basis: LegalBasis, reference: RuleTableReference): LegalBasis {

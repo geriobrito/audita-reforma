@@ -330,12 +330,27 @@ function resolveMonophasicRequirement(context: RequirementContext): Requirement 
   return { kind: "required", issuedAt };
 }
 
-function buildMissingIbsCbsMessage(itemNumber: number, issuedAt: IsoDate): string {
+/**
+ * Emitente com CNPJ em nota de 2026: pode ser pessoa física inscrita, ainda não obrigada, e o XML não
+ * mostra isso (decisão E5).
+ */
+function mayBeUnobligedIndividual({ document }: RequirementContext, issuedAt: IsoDate): boolean {
+  return document.issuer?.taxIdType === "CNPJ" && !isInPeriod("individualObligation", issuedAt);
+}
+
+function buildMissingIbsCbsMessage(
+  itemNumber: number,
+  issuedAt: IsoDate,
+  mayBeIndividual: boolean,
+): string {
   // O XML não identifica com segurança o emitente que não é contribuinte do ICMS.
   const nonIcmsCaveat = !isInPeriod("nonIcmsObligation", issuedAt)
     ? " Ressalva: se o emitente não é contribuinte do ICMS, a obrigação só começa em 01/12/2026."
     : "";
-  return `Item ${itemNumber}: grupo IBSCBS ausente no XML da NF-e. Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1115 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a SEFAZ pode autorizar a nota mesmo assim.${nonIcmsCaveat}`;
+  const individualCaveat = mayBeIndividual
+    ? " Ressalva: a pessoa física inscrita no CNPJ ainda não estava obrigada na data de emissão; a obrigação dela só começa em 01/01/2027."
+    : "";
+  return `Item ${itemNumber}: grupo IBSCBS ausente no XML da NF-e. Contraria a legislação: o grupo já era obrigatório na data de emissão. A rejeição 1115 ainda não está ativa em produção (NT 2025.002 v1.62), por isso a SEFAZ pode autorizar a nota mesmo assim.${nonIcmsCaveat}${individualCaveat}`;
 }
 
 function toNotice(
@@ -606,25 +621,27 @@ export function evaluateCr001(
 
   if (!ibsCbs) {
     const requirement = resolveIbsCbsRequirement(item, context);
-    return toEvaluation(requirement, itemNumber, "IBSCBS", (issuedAt) =>
-      createFinding(
+    return toEvaluation(requirement, itemNumber, "IBSCBS", (issuedAt) => {
+      const mayBeIndividual = mayBeUnobligedIndividual(context, issuedAt);
+      return createFinding(
         isSimplesIssuer(context) ? "CR001.missingIbsCbsSimples" : "CR001.missingIbsCbs",
         {
           issuedAt,
           itemNumber,
           field: "IBSCBS",
-          message: buildMissingIbsCbsMessage(itemNumber, issuedAt),
+          message: buildMissingIbsCbsMessage(itemNumber, issuedAt, mayBeIndividual),
           expected: "Grupo <IBSCBS> preenchido",
           found: "ausente",
-          legalBasis: buildCr001LegalBasis(issuedAt),
+          legalBasis: buildCr001LegalBasis(issuedAt, { citesIndividualStart: mayBeIndividual }),
           action: FINDING_ACTIONS.missingIbsCbs(
             !isInPeriod("nonIcmsObligation", issuedAt),
             MISSING_SIMPLES_TAXES[getSimplesModality(document)] ?? null,
+            mayBeIndividual,
           ),
           rejection: sefazRejection(MISSING_IBSCBS_VALIDATION, issuedAt),
         },
-      ),
-    );
+      );
+    });
   }
 
   const undue = evaluateUndueIbsCbs(itemNumber, context);

@@ -53,7 +53,11 @@ function fixCodes(source: CodeName): string {
 
 /** Ações dos achados: dizem o que corrigir. */
 export const FINDING_ACTIONS = {
-  missingIbsCbs: (mayBeNonIcmsIssuer: boolean, simplesTaxes: string | null = null) =>
+  missingIbsCbs: (
+    mayBeNonIcmsIssuer: boolean,
+    simplesTaxes: string | null = null,
+    mayBeIndividual = false,
+  ) =>
     `Inclua o grupo IBS/CBS (IBSCBS) no item, com o CST e o cClassTrib da operação, e os totais da nota (IBSCBSTot).${
       simplesTaxes !== null
         ? ` No Simples Nacional sem regime regular, a parte de ${simplesTaxes} vai no grupo gTribSN.`
@@ -61,6 +65,10 @@ export const FINDING_ACTIONS = {
     }${
       mayBeNonIcmsIssuer
         ? " Antes, confirme se o emitente é contribuinte do ICMS: se não for, a obrigação só começa em 01/12/2026."
+        : ""
+    }${
+      mayBeIndividual
+        ? ` ${mayBeNonIcmsIssuer ? "Confirme também" : "Antes, confirme"} se o emitente é pessoa física: se for, a obrigação só começa em 01/01/2027.`
         : ""
     }`,
   missingSimplesGroup: (taxes: string, hasMisplacedGroup: boolean) =>
