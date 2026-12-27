@@ -7,9 +7,9 @@ Situação em 27/12/2026. Este documento define a confirmação de informações
 | Correção do erro com CPF (seção 5) | Implementada, ainda sem versão publicada |
 | Perguntas, alcance, conflito e trava no núcleo | Implementados, ainda sem versão publicada |
 | Campos no JSON e no CSV, e opção `--contexto` na CLI | Implementados, ainda sem versão publicada |
-| Perguntas na tela do site | Próxima etapa |
+| Painel "Confirmar informações" no site | Implementado, ainda sem versão publicada |
 
-Enquanto o site não usa as perguntas, os relatórios dele não mudam. Na CLI, eles só mudam com `--contexto`.
+Sem resposta, os relatórios não mudam. No site, a resposta vem do painel (seção 3). Na CLI, do arquivo de `--contexto`.
 
 Complementa [fontes-nfse.md](fontes-nfse.md), [fontes-simples.md](fontes-simples.md) e [registro-de-regras.md](registro-de-regras.md).
 
@@ -210,14 +210,34 @@ Ajuda da segunda e da terceira opção: "Marque só se o emitente não faz outra
 | Conflito na Q5 | A nota informa (dado da nota), mas você confirmou "(resposta)". A base continua não conferida. Verifique qual está certo. |
 | CLI | Confirmado pelo usuário |
 
-Se o achado depende de mais de uma resposta, o texto é: Conferido com base nas suas confirmações: "(resposta)"; "(resposta)". Na NFS-e, o aviso de conflito leva também a citação da fonte. O selo entra com as telas do site.
+Se o achado depende de mais de uma resposta, o texto é: Conferido com base nas suas confirmações: "(resposta)"; "(resposta)". Na NFS-e, o aviso de conflito leva também a citação da fonte. O selo é do site.
 
 O relatório nunca diz "verificado" nem "comprovado": a confirmação é de quem usa.
+
+### Painel do site
+
+O painel "Confirmar informações" fica entre o resumo e a lista de notas, e só existe quando há pergunta no lote.
+
+| Ponto | Como funciona |
+|---|---|
+| Agrupamento | Por emitente, com a quantidade e a lista das notas de cada pergunta |
+| Marcação inicial | Nenhuma resposta vem marcada. Na Q2, Q3 e Q5, as notas vêm marcadas e podem ser desmarcadas |
+| Período da Q1 | Vem sugerido e pode ser encurtado. Os meses que ficam de fora continuam com a pergunta |
+| Quando a resposta vale | Só depois do botão "Aplicar a N notas" |
+| Não sei | Não muda nada e não aparece na nota, na impressão nem nos arquivos exportados |
+| Desfazer | Uma resposta por vez ou todas. Sem respostas, volta o relatório original, sem nova conferência |
+| Q1 com o regime já declarado na nota (D5) | Fica em um bloco opcional, recolhido. Só serve para achar conflito |
+| Onde a resposta aparece | Na lista ("confirmado por você"), no detalhe da nota e na impressão, com o selo, e nos arquivos CSV e JSON |
+
+- **Uma resposta pode abrir outra pergunta**, quando a dúvida seguinte só aparece depois da primeira.
+- **Só as notas atingidas são lidas de novo.** Se o arquivo mudou ou saiu do lugar depois da conferência, a nota fica com o resultado sem as respostas, e o painel avisa.
+- **As respostas somem** ao recarregar a página, limpar o lote ou conferir outros arquivos.
 
 ### Relatórios
 
 | Saída | O que entra quando a nota tem resposta |
 |---|---|
+| Site | Selo "Confirmado por você" no detalhe da nota e na impressão, com a pergunta, a resposta e o efeito |
 | CLI | Bloco "Confirmado pelo usuário", com a pergunta, a resposta e o efeito |
 | JSON | `confirmations` na nota: pergunta, resposta, alcance, origem `user` e efeito. `confirmedBy` no achado ou aviso que dependeu da resposta. `schemaVersion` continua 2 |
 | CSV | Colunas `contexto_confirmado` e `efeito_contexto`, no fim, em todas as linhas da nota |

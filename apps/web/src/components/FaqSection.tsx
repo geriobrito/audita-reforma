@@ -20,9 +20,10 @@ export function FaqSection() {
             <p>
               Não. Todo o processamento ocorre dentro do seu navegador. Nenhum arquivo XML, chave de
               acesso, CNPJ, razão social ou resultado sai do seu computador. O mesmo vale para o que você
-              digita na calculadora, que também não é gravado. Em produção, a página
-              aplica a política <code>connect-src &apos;none&apos;</code>, que impede tecnicamente o
-              navegador de fazer qualquer envio de rede.
+              digita na calculadora e responde em &ldquo;Confirmar informações&rdquo;: nada disso é
+              gravado. Em produção, a página aplica a política{" "}
+              <code>connect-src &apos;none&apos;</code>, que impede tecnicamente o navegador de
+              fazer qualquer envio de rede.
             </p>
           </div>
         </details>
@@ -132,16 +133,26 @@ export function FaqSection() {
           </summary>
           <div className="faq-item__answer">
             <p>
-              Por enquanto, só na versão de linha de comando (CLI), com a opção{" "}
-              <code>--contexto</code>. Este site ainda não tem essa função. Você responde sobre o
-              regime do emitente, a DeRE, a plataforma digital e o PIS e a Cofins, em um arquivo lido
-              só no seu computador.
+              Sim. Quando a conferência depende de um dado que falta na nota, aparece o painel{" "}
+              <strong>Confirmar informações</strong>, entre o resumo e a lista. As perguntas são sobre
+              o regime do emitente, a DeRE, a plataforma digital e o PIS e a Cofins. Elas fazem
+              diferença principalmente na NFS-e com competência de outubro a dezembro de 2026.
             </p>
             <p>
-              A resposta só atua no que sairia como não conferido e pode revelar uma divergência. Ela
-              nunca retira um erro. Se contradiz a nota, vale a nota, e o relatório traz um aviso. No
-              relatório, a resposta aparece como &ldquo;Confirmado pelo usuário&rdquo;, porque é
-              informação sua, e não da nota.
+              <strong>O que a resposta muda.</strong> Só o que sairia como não conferido: ela pode
+              revelar uma divergência, mas nunca retira um erro. Se contradiz a nota, vale a nota, e o
+              detalhe traz um aviso. Sem resposta, ou com &ldquo;Não sei&rdquo;, nada muda. Você pode
+              desfazer uma resposta ou todas, e o resultado volta a ser o original.
+            </p>
+            <p>
+              <strong>Como aparece.</strong> A nota ganha o selo &ldquo;Confirmado por você&rdquo; no
+              detalhe e na impressão, porque a informação é sua, e não da nota. A resposta também
+              entra no CSV e no JSON que você baixar.
+            </p>
+            <p>
+              <strong>Privacidade.</strong> As respostas ficam só na memória da página e somem ao
+              recarregar ou limpar o lote. Na linha de comando (CLI), as mesmas respostas vêm de um
+              arquivo, com a opção <code>--contexto</code>.
             </p>
           </div>
         </details>
