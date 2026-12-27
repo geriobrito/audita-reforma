@@ -51,6 +51,36 @@ console.log(buildCr001LegalBasis().articles);
 
 `auditXml` escolhe a conferência pela raiz do XML. `auditNfeXml` e `auditNfseXml` aceitam só um dos documentos.
 
+## Contexto confirmado
+
+Algumas notas saem como não conferidas porque o XML não traz um dado, como o regime do emitente. `auditXml` aceita respostas do usuário para essas dúvidas. As perguntas e os textos estão em `CONTEXT_QUESTIONS`.
+
+```ts
+import { auditXml, listContextQuestions } from "@audita-reforma/core";
+
+const base = auditXml(xml);
+console.log(listContextQuestions(base)); // perguntas que cabem nesta nota
+
+const result = auditXml(xml, {
+  noteId: "nota.xml", // qualquer texto que identifique a nota no lote
+  confirmations: [
+    {
+      question: "issuerRegime",
+      answer: "regular",
+      scope: { issuerTaxId: "00000000000191", year: 2026, firstMonth: 10, lastMonth: 12 },
+    },
+    { question: "pisCofins", answer: "asDeclared", scope: { noteIds: ["nota.xml"] } },
+  ],
+});
+console.log(result.confirmations); // efeito de cada resposta: "applied", "conflict" ou "no_effect"
+```
+
+- **O XML prevalece:** resposta que contradiz a nota vira aviso, que não soma no impacto em reais.
+- **Nenhuma resposta retira um erro.** Ela só atua sobre o que sairia como não conferido.
+- **`"unknown"` (Não sei)** vale o mesmo que não responder.
+- **O achado que dependeu de uma resposta** diz isso na mensagem e em `confirmedBy`.
+- **Sem confirmação, o resultado é o de sempre.** `formatReportAsJson` e `formatReportAsCsv` ainda não têm campos próprios para o contexto.
+
 ## Simulação de IBS e CBS
 
 `calculateIbsCbs` simula os tributos de uma operação sem XML, com as alíquotas, as datas e as tabelas que o auditor já usa. O valor entra e sai em centavos inteiros.
