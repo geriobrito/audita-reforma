@@ -4,10 +4,10 @@ Situação em 27/12/2026. Este documento define a confirmação de informações
 
 | Parte | Situação |
 |---|---|
-| Correção do erro com CPF (seção 5) | Implementada, ainda sem versão publicada |
-| Perguntas, alcance, conflito e trava no núcleo | Implementados, ainda sem versão publicada |
-| Campos no JSON e no CSV, e opção `--contexto` na CLI | Implementados, ainda sem versão publicada |
-| Painel "Confirmar informações" no site | Implementado, ainda sem versão publicada |
+| Correção do erro com CPF (seção 5) | Implementada na versão 0.7.0 |
+| Perguntas, alcance, conflito e trava no núcleo | Implementados na versão 0.7.0 |
+| Campos no JSON e no CSV, e opção `--contexto` na CLI | Implementados na versão 0.7.0 |
+| Painel "Confirmar informações" no site | Implementado na versão 0.7.0 |
 
 Sem resposta, os relatórios não mudam. No site, a resposta vem do painel (seção 3). Na CLI, do arquivo de `--contexto`.
 

@@ -17,7 +17,7 @@ import type {
   InvoiceAuditStatus,
 } from "@audita-reforma/core";
 
-export const WEB_VERSION = "0.6.0";
+export const WEB_VERSION = "0.7.0";
 
 export type StatusFilter = "todos" | InvoiceAuditStatus;
 
