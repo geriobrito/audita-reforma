@@ -29,11 +29,13 @@ export { CONTEXT_QUESTIONS, getAnswerLabel } from "./context/questions.js";
 export type { ContextAnswer, ContextQuestion, NoteAnswers, QuestionId } from "./context/questions.js";
 export { listContextQuestions } from "./context/list-questions.js";
 export type { ApplicableQuestion } from "./context/list-questions.js";
+export { isNoteReached } from "./context/confirmations.js";
 export type {
   ContextConfirmation,
   IssuerPeriodScope,
   NotesScope,
 } from "./context/confirmations.js";
+export { readCnpj, readCpf } from "./xml/official-format.js";
 export { isOtherDocumentError } from "./xml/other-document.js";
 export { OFFICIAL_SOURCE_HOSTS, splitLegalCitations } from "./legal-sources.js";
 export type { LegalCitationPart, LegalSourceFormat, LegalSourceLink } from "./legal-sources.js";
@@ -162,6 +164,7 @@ export {
 export type { CsvReportOptions } from "./report/csv.js";
 export {
   describeBatchOmission,
+  describeConfirmation,
   describeDuplicateInvoice,
   describeInvoiceOmission,
   formatBigIntCentsBrl,

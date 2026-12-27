@@ -1,6 +1,12 @@
 import type { DataManifestEntry } from "@audita-reforma/dados";
 import type { CoreErrorCode } from "../errors.js";
-import type { AuditFinding, AuditNotice, DocumentType, TaxSummary } from "../types.js";
+import type {
+  AppliedConfirmation,
+  AuditFinding,
+  AuditNotice,
+  DocumentType,
+  TaxSummary,
+} from "../types.js";
 
 export type InvoiceAuditStatus = "ok" | "divergencias" | "nao_conferido" | "erro";
 
@@ -85,6 +91,8 @@ export interface BatchInvoiceReport {
   readonly ibsAbsoluteDifferenceCents: bigint;
   /** Soma das diferenças de CBS em valor absoluto, sem compensação. */
   readonly cbsAbsoluteDifferenceCents: bigint;
+  /** Respostas do usuário que atingiram a nota; ausente quando não há nenhuma. */
+  readonly confirmations?: readonly AppliedConfirmation[];
   /** Preenchido por buildBatchReport quando a chave de acesso se repete no lote. */
   readonly duplicateOf: BatchInvoiceDuplicate | null;
 }

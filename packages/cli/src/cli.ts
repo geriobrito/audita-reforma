@@ -1,5 +1,6 @@
 import { CliUsageError, formatUsageHelp, parseCliArgs } from "./args.js";
 import { formatCliBanner } from "./banner.js";
+import { isSameFile, readContextFile } from "./context-file.js";
 import { generateReportCsv } from "./formatters/csv.js";
 import { generateReportJson } from "./formatters/json.js";
 import { formatSavedFileNotice, generateReportText } from "./formatters/text.js";
@@ -50,8 +51,18 @@ export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): CliExit
     }
 
     const cwd = io.cwd ?? process.cwd();
+    const { contextPath, outputPath } = command;
+    if (contextPath !== null && outputPath !== null && isSameFile(contextPath, outputPath, cwd)) {
+      throw new CliUsageError("--saida não pode apontar para o arquivo de --contexto.");
+    }
     const report = runBatchAudit(command.inputs, {
       cwd,
+      ...(contextPath !== null
+        ? {
+            context: readContextFile(contextPath, cwd),
+            onWarning: (message: string) => io.stderr(`Atenção: ${message}\n`),
+          }
+        : {}),
       ...(io.limits ? { limits: io.limits } : {}),
     });
 

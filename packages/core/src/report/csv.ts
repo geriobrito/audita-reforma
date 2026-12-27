@@ -1,7 +1,13 @@
-import type { AuditFinding, AuditNotice, RejectionStatus } from "../types.js";
+import type {
+  AppliedConfirmation,
+  AuditFinding,
+  AuditNotice,
+  RejectionStatus,
+} from "../types.js";
 import { getNoticeKind } from "../rules/tax-summary.js";
 import { numberCauses } from "./causes.js";
 import {
+  describeConfirmation,
   describeDuplicateInvoice,
   describeInvoiceOmission,
   formatSignedCentsForCsv,
@@ -43,6 +49,8 @@ const CAUSE_COLUMN = "causa";
 const REJECTION_COLUMNS = ["rejeicao", "situacao_rejeicao"] as const;
 /** Divergência, aviso ou não conferido; vazia nas linhas que não são ocorrência da nota. */
 const NATURE_COLUMN = "natureza";
+/** Respostas do usuário e o efeito delas: só existem quando alguma nota do lote tem resposta. */
+const CONTEXT_COLUMNS = ["contexto_confirmado", "efeito_contexto"] as const;
 const CSV_HEADERS = [
   ...INVOICE_COLUMNS,
   ...OCCURRENCE_COLUMNS,
@@ -54,7 +62,7 @@ const CSV_HEADERS = [
   NATURE_COLUMN,
 ] as const;
 
-type CsvColumn = (typeof CSV_HEADERS)[number];
+type CsvColumn = (typeof CSV_HEADERS)[number] | (typeof CONTEXT_COLUMNS)[number];
 type CsvRecord = Partial<Record<CsvColumn, string>>;
 
 /** Colunas que trazem número inteiro gerado pelo núcleo; todas as outras são texto. */
@@ -70,6 +78,14 @@ const REJECTION_STATUS_CODES: Readonly<Record<RejectionStatus, string>> = {
   undated: "sem_data",
   conflicting: "fontes_divergem",
 };
+
+const CONTEXT_EFFECT_CODES: Readonly<Record<AppliedConfirmation["effect"], string>> = {
+  applied: "aplicada",
+  conflict: "conflito",
+  no_effect: "sem_efeito",
+};
+/** Separa as respostas da mesma nota, na mesma ordem nas duas colunas. */
+const CONTEXT_SEPARATOR = " | ";
 
 const FORMULA_TRIGGER_REGEX = /^[=+\-@\t\r\n]/;
 
@@ -103,19 +119,26 @@ function formatCsvCells(columns: readonly CsvColumn[], record: CsvRecord): strin
   return cells;
 }
 
-/** Colunas do fim da linha; a última não leva separador. */
+/** Colunas da ocorrência no fim da linha; a última coluna do arquivo não leva separador. */
 const TRAILING_COLUMNS = [CAUSE_COLUMN, ...REJECTION_COLUMNS, NATURE_COLUMN] as const;
 
 /** Linhas de uma nota: as colunas dela se repetem em todas, então são escapadas uma só vez. */
-function createRowFormatter(invoice: CsvRecord): (occurrence: CsvRecord) => string {
+function createRowFormatter(
+  invoice: CsvRecord,
+  hasContext: boolean,
+): (occurrence: CsvRecord) => string {
   const prefix = formatCsvCells(INVOICE_COLUMNS, invoice);
   const duplicate = formatCsvCells([DUPLICATE_COLUMN], invoice);
   const suffix = formatCsvCells(DOCUMENT_COLUMNS, invoice);
-  return (occurrence) =>
-    `${prefix}${formatCsvCells(OCCURRENCE_COLUMNS, occurrence)}${duplicate}${formatCsvCells([ACTION_COLUMN], occurrence)}${suffix}${formatCsvCells(TRAILING_COLUMNS, occurrence).slice(0, -CSV_SEPARATOR.length)}\r\n`;
+  const context = hasContext ? formatCsvCells(CONTEXT_COLUMNS, invoice) : "";
+  return (occurrence) => {
+    const cells = `${prefix}${formatCsvCells(OCCURRENCE_COLUMNS, occurrence)}${duplicate}${formatCsvCells([ACTION_COLUMN], occurrence)}${suffix}${formatCsvCells(TRAILING_COLUMNS, occurrence)}${context}`;
+    return `${cells.slice(0, -CSV_SEPARATOR.length)}\r\n`;
+  };
 }
 
 function buildInvoiceColumns(invoice: BatchInvoiceReport): CsvRecord {
+  const confirmations = invoice.confirmations ?? [];
   return {
     arquivo: invoice.displayPath,
     chave_acesso: invoice.accessKey ?? "",
@@ -127,6 +150,10 @@ function buildInvoiceColumns(invoice: BatchInvoiceReport): CsvRecord {
     repetida_de: invoice.duplicateOf?.file ?? "",
     tipo_documento: invoice.documentType ?? "",
     data_competencia: invoice.competenceDate ?? "",
+    contexto_confirmado: confirmations.map(describeConfirmation).join(CONTEXT_SEPARATOR),
+    efeito_contexto: confirmations
+      .map(({ effect }) => CONTEXT_EFFECT_CODES[effect])
+      .join(CONTEXT_SEPARATOR),
   };
 }
 
@@ -176,10 +203,12 @@ function* generateCsvRows(
   includeBom: boolean,
 ): Generator<string, void, undefined> {
   const registry = createLegalBasisRegistry();
-  yield `${includeBom ? "\uFEFF" : ""}${CSV_HEADERS.join(CSV_SEPARATOR)}\r\n`;
+  const hasContext = report.invoices.some(({ confirmations }) => confirmations !== undefined);
+  const headers = [...CSV_HEADERS, ...(hasContext ? CONTEXT_COLUMNS : [])];
+  yield `${includeBom ? "\uFEFF" : ""}${headers.join(CSV_SEPARATOR)}\r\n`;
 
   for (const invoice of report.invoices) {
-    const row = createRowFormatter(buildInvoiceColumns(invoice));
+    const row = createRowFormatter(buildInvoiceColumns(invoice), hasContext);
 
     if (invoice.duplicateOf !== null) {
       yield row({
@@ -224,7 +253,7 @@ function* generateCsvRows(
   }
 
   // Legenda: o texto de cada fundamentação citada, uma única vez.
-  const legendRow = createRowFormatter({});
+  const legendRow = createRowFormatter({}, hasContext);
   for (const { id, summary } of registry.entries()) {
     yield legendRow({ tipo_registro: "fundamentacao", fundamentacao: id, mensagem: summary });
   }

@@ -1,4 +1,5 @@
-import type { AuditFinding, AuditNotice } from "../types.js";
+import type { AppliedConfirmation, AuditFinding, AuditNotice } from "../types.js";
+import { CONTEXT_QUESTIONS, getAnswerLabel } from "../context/questions.js";
 import { getNoticeKind } from "../rules/tax-summary.js";
 import { getExpectedKind, indexCauses } from "./causes.js";
 import type { IndexedCause } from "./causes.js";
@@ -62,6 +63,19 @@ function buildJsonHeader(report: BatchAuditReport): object {
   };
 }
 
+/** Resposta do usuário que atingiu a nota. */
+function buildJsonConfirmation({ question, answer, reach, effect }: AppliedConfirmation): object {
+  return {
+    question,
+    questionText: CONTEXT_QUESTIONS[question].ask(1),
+    answer,
+    answerText: getAnswerLabel(question, answer),
+    reach,
+    source: "user",
+    effect,
+  };
+}
+
 function buildJsonInvoice(invoice: BatchInvoiceReport): object {
   return {
     file: invoice.displayPath,
@@ -97,6 +111,9 @@ function buildJsonInvoice(invoice: BatchInvoiceReport): object {
     noticesCount: invoice.noticesCount,
     omittedOccurrences: invoice.omittedOccurrences,
     error: invoice.error,
+    ...(invoice.confirmations !== undefined
+      ? { confirmations: invoice.confirmations.map(buildJsonConfirmation) }
+      : {}),
   };
 }
 
@@ -119,12 +136,21 @@ function buildJsonFinding(finding: AuditFinding, registry: LegalBasisRegistry): 
     message: finding.message,
     action: finding.action,
     rejection: finding.rejection ?? null,
+    ...(finding.confirmedBy !== undefined ? { confirmedBy: finding.confirmedBy } : {}),
   };
 }
 
 function buildJsonNotice(notice: AuditNotice): object {
-  const { code, itemNumber, group, message, action } = notice;
-  return { code, itemNumber, group, message, action, kind: getNoticeKind(notice) };
+  const { code, itemNumber, group, message, action, confirmedBy } = notice;
+  return {
+    code,
+    itemNumber,
+    group,
+    message,
+    action,
+    kind: getNoticeKind(notice),
+    ...(confirmedBy !== undefined ? { confirmedBy } : {}),
+  };
 }
 
 /** Causa da nota, com a posição (a partir de 0) dos achados e avisos dela em cada lista. */

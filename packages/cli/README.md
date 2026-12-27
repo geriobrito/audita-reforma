@@ -26,13 +26,13 @@ npx @audita-reforma/cli conferir ./pasta-de-xmls
 Após o build do monorepo (`npm run build`), você pode executar diretamente via Node ou pelo binário `audita-reforma`:
 
 ```bash
-audita-reforma conferir <pasta-ou-arquivos...> [--formato texto|csv|json] [--saida <arquivo>]
+audita-reforma conferir <pasta-ou-arquivos...> [--formato texto|csv|json] [--saida <arquivo>] [--contexto <arquivo.json>]
 ```
 
 Ou a partir da raiz do repositório:
 
 ```bash
-node packages/cli/dist/index.js conferir <pasta-ou-arquivos...> [--formato texto|csv|json] [--saida <arquivo>]
+node packages/cli/dist/index.js conferir <pasta-ou-arquivos...> [--formato texto|csv|json] [--saida <arquivo>] [--contexto <arquivo.json>]
 ```
 
 ### Opções
@@ -41,6 +41,7 @@ node packages/cli/dist/index.js conferir <pasta-ou-arquivos...> [--formato texto
 | --- | --- |
 | `--formato <texto\|csv\|json>` | Formato da saída. Padrão: `texto` no terminal. |
 | `--saida <arquivo>` | Grava o relatório no caminho informado. Se `--formato` for omitido, infere `csv` para `.csv` e `json` para `.json`. |
+| `--contexto <arquivo.json>` | Usa respostas suas sobre o que o XML não traz. Veja [Contexto confirmado](#contexto-confirmado). |
 | `-h`, `--help` | Exibe a ajuda de uso e os códigos de saída. |
 | `-v`, `--version` | Exibe a versão da CLI, do núcleo e das tabelas oficiais carregadas. |
 
@@ -75,6 +76,71 @@ node packages/cli/dist/index.js conferir fixtures --formato json --saida relator
 ```bash
 node packages/cli/dist/index.js conferir fixtures/nfe-valida.xml fixtures/nfe-cr004-cbs-divergente.xml
 ```
+
+## Contexto confirmado
+
+Algumas notas saem como não conferidas porque o XML não traz um dado, como o regime do emitente. Com `--contexto`, você responde a essas dúvidas em um arquivo JSON:
+
+```json
+{
+  "schemaVersion": 1,
+  "confirmations": [
+    {
+      "question": "issuerRegime",
+      "answer": "regular",
+      "scope": { "issuerTaxId": "00.000.000/0001-91", "year": 2026, "firstMonth": 10, "lastMonth": 12 }
+    },
+    {
+      "question": "digitalPlatform",
+      "answer": "none",
+      "scope": { "files": ["fixtures/nfse-sem-destaque-com-intermediario.xml"] }
+    }
+  ]
+}
+```
+
+```bash
+audita-reforma conferir fixtures --contexto respostas.json
+```
+
+| `question` | Pergunta | `answer` |
+| --- | --- | --- |
+| `issuerRegime` | Qual era o regime deste emitente no período? | `regular` (regime regular), `simplesInDas` (Simples, com IBS e CBS no DAS), `simplesRegularOption` (Simples, com IBS e CBS no regime regular), `simplesAboveSublimit` (Simples, acima do sublimite) ou `mei` |
+| `specificRegime` | O serviço é de regime específico registrado na DeRE? | `none` (não), `intermediationOnly` (só intermediação, assessoria ou consultoria), `bankingCorrespondent` (correspondente registrado no Banco Central) ou `dere` (sim) |
+| `digitalPlatform` | Houve plataforma digital na operação? | `none` (não houve) ou `present` (houve, ou o emitente é a plataforma) |
+| `pisCofins` | O que vale para o PIS e a Cofins da operação? | `none` (não há), `asDeclared` (os valores da nota são os devidos) ou `notInNote` (há, mas o valor certo não está na nota) |
+
+Todas aceitam `unknown` (não sei), que vale o mesmo que não responder. O texto completo das perguntas, quando cada uma faz diferença e as fontes estão em [docs/contexto-confirmado.md](https://github.com/geriobrito/audita-reforma/blob/main/docs/contexto-confirmado.md#3-perguntas).
+
+**Alcance (`scope`)**
+
+- **Regime:** vale para um CNPJ ou CPF, em meses do mesmo ano. Na NF-e conta a data de emissão; na NFS-e, a competência.
+- **Demais perguntas:** valem só para as notas em `files`, com o caminho como aparece no relatório.
+- **Regime por nota:** use `files` só se a nota não traz CNPJ nem CPF válido do emitente.
+
+**O que a resposta faz**
+
+- **Não retira erro.** Ela só atua no que sairia como não conferido, e pode revelar uma divergência.
+- **A nota prevalece.** Resposta que contradiz o XML vira aviso, fora do impacto em reais.
+- **Fica identificada no relatório** como informação sua, e não da nota:
+
+```text
+  Confirmado pelo usuário (1):
+    - Nesta nota, houve plataforma digital na operação? Não houve plataforma digital
+      Efeito: resolveu a dúvida desta pergunta
+```
+
+**Quando o arquivo é recusado**
+
+A CLI confere o arquivo inteiro antes das notas. Se houver problema, ela diz onde está, termina com o código `2` e não gera relatório. São recusados:
+
+- JSON inválido ou fora de UTF-8, e arquivo acima de `2 MiB`;
+- mais de `1.000` respostas, ou de `5.000` notas em uma resposta;
+- campo, pergunta ou resposta desconhecida, campo faltando e campo repetido;
+- duas respostas para a mesma pergunta e a mesma nota, ou para o mesmo emitente e mês, mesmo que iguais;
+- nota citada que não está entre os arquivos conferidos.
+
+Se uma resposta não atingir nenhuma nota, por causa do CNPJ ou do período, a CLI avisa em `stderr`, e o relatório sai normalmente. O arquivo é lido só na sua máquina e nada dele é enviado.
 
 ## Classificação por nota
 
@@ -158,8 +224,8 @@ Cada achado e cada aviso traz uma linha "O que fazer": a correção, no achado, 
 
 A fundamentação legal de cada achado aparece como código (ex.: `CR004-1`), e o texto completo vem uma única vez, no fim do relatório.
 
-- **CSV**: todo campo textual vem entre aspas. A coluna `tipo_registro` diz o que a linha traz: `divergencia`, `aviso`, `ok`, `erro`, `nota_repetida`, `detalhes_omitidos` ou `fundamentacao` (a legenda, no fim do arquivo). Em `aviso`, `severidade` é `warning` no achado que é aviso e `info` no que não foi conferido. A coluna `repetida_de` traz o primeiro arquivo com a mesma chave: para somar na planilha sem duplicar, filtre as linhas em que ela está vazia. A coluna `o_que_fazer` só vem preenchida em `divergencia` e `aviso`. `tipo_documento` (`NF-e` ou `NFS-e`) e `data_competencia` (só na NFS-e) identificam o documento. `causa` traz o número da causa na nota: linhas do mesmo arquivo com o mesmo número são um problema só. `rejeicao` traz o código da rejeição prevista, com a fonte, e `situacao_rejeicao` é `ativa`, `ainda_nao_ativa`, `sem_data` ou `fontes_divergem`. `natureza` separa `divergencia`, `aviso` e `nao_conferido`, e fica vazia nas linhas que não são ocorrência. Coluna nova entra sempre no fim.
-- **JSON** (`schemaVersion: 2`): cada achado traz `severity` (`error` ou `warning`) e `legalBasisId`, e o objeto `legalBases` traz o texto e a proveniência de cada código. Achados e avisos trazem o que fazer em `action`. Em cada item de `notices`, `kind` é `warning` (aviso) ou `unchecked` (não conferido). `rejection` traz a rejeição prevista para o achado, ou `null`: `code`, `rule` (`null` na NFS-e), `source`, `status` (`active`, `inactive`, `undated` ou `conflicting`) e `productionSince` (`AAAA-MM-DD` ou `null`). `document.type` e `document.competenceDate` trazem o tipo e a competência. `causes` agrupa os achados da nota: `findingIndexes` e `noticeIndexes` são as posições, a partir de 0, em `findings` e `notices`, e `impact` é a parte da causa na soma da nota, ou `null` quando ela não entra na soma ou quando há ocorrências omitidas. Em cada achado, `expectedKind` diz se `expected` é um valor (`value`) ou só o que a regra aceita (`criterion`).
+- **CSV**: todo campo textual vem entre aspas. A coluna `tipo_registro` diz o que a linha traz: `divergencia`, `aviso`, `ok`, `erro`, `nota_repetida`, `detalhes_omitidos` ou `fundamentacao` (a legenda, no fim do arquivo). Em `aviso`, `severidade` é `warning` no achado que é aviso e `info` no que não foi conferido. A coluna `repetida_de` traz o primeiro arquivo com a mesma chave: para somar na planilha sem duplicar, filtre as linhas em que ela está vazia. A coluna `o_que_fazer` só vem preenchida em `divergencia` e `aviso`. `tipo_documento` (`NF-e` ou `NFS-e`) e `data_competencia` (só na NFS-e) identificam o documento. `causa` traz o número da causa na nota: linhas do mesmo arquivo com o mesmo número são um problema só. `rejeicao` traz o código da rejeição prevista, com a fonte, e `situacao_rejeicao` é `ativa`, `ainda_nao_ativa`, `sem_data` ou `fontes_divergem`. `natureza` separa `divergencia`, `aviso` e `nao_conferido`, e fica vazia nas linhas que não são ocorrência. Com `--contexto`, e só se alguma nota tiver resposta, entram no fim `contexto_confirmado` (pergunta e resposta) e `efeito_contexto` (`aplicada`, `conflito` ou `sem_efeito`); se houver mais de uma resposta, elas vêm na mesma ordem nas duas colunas, separadas por ` | `. Coluna nova entra sempre no fim.
+- **JSON** (`schemaVersion: 2`): cada achado traz `severity` (`error` ou `warning`) e `legalBasisId`, e o objeto `legalBases` traz o texto e a proveniência de cada código. Achados e avisos trazem o que fazer em `action`. Em cada item de `notices`, `kind` é `warning` (aviso) ou `unchecked` (não conferido). `rejection` traz a rejeição prevista para o achado, ou `null`: `code`, `rule` (`null` na NFS-e), `source`, `status` (`active`, `inactive`, `undated` ou `conflicting`) e `productionSince` (`AAAA-MM-DD` ou `null`). `document.type` e `document.competenceDate` trazem o tipo e a competência. `causes` agrupa os achados da nota: `findingIndexes` e `noticeIndexes` são as posições, a partir de 0, em `findings` e `notices`, e `impact` é a parte da causa na soma da nota, ou `null` quando ela não entra na soma ou quando há ocorrências omitidas. Em cada achado, `expectedKind` diz se `expected` é um valor (`value`) ou só o que a regra aceita (`criterion`). Com `--contexto`, a nota atingida por uma resposta traz `confirmations`: `question`, `questionText`, `answer`, `answerText`, `reach` (`issuerPeriod` ou `note`), `source` (sempre `user`) e `effect` (`applied`, `conflict` ou `no_effect`). O achado ou aviso que dependeu dela traz `confirmedBy`, com as perguntas.
 
 Com `--saida`, o relatório é gravado em um arquivo temporário (`.parcial`) na mesma pasta e só substitui o anterior quando termina.
 
@@ -169,7 +235,7 @@ Com `--saida`, o relatório é gravado em um arquivo temporário (`.parcial`) na
 | --- | --- |
 | `0` | Lote concluído sem divergências e sem erros de arquivo (`ok` e/ou `nao_conferido`, inclusive pasta vazia). Nota que só tem avisos não muda o código: para tratá-la, leia `nao_conferido` no JSON ou no CSV. |
 | `1` | Lote concluído com ao menos uma nota com divergência ou arquivo individual com erro (parse, segurança, ZIP ou documento que não é NF-e modelo 55 nem NFS-e nacional). |
-| `2` | Erro de uso (comando/opção inválida), caminho raiz inexistente/ilegível, destino `--saida` inválido ou limite global do lote excedido. |
+| `2` | Erro de uso (comando/opção inválida), caminho raiz inexistente/ilegível, destino `--saida` inválido, arquivo de `--contexto` recusado ou limite global do lote excedido. |
 
 ## Garantias e limites de segurança
 
@@ -177,6 +243,7 @@ Com `--saida`, o relatório é gravado em um arquivo temporário (`.parcial`) na
 - **Teto por execução**: até `5.000` arquivos e `250 MiB` de volume total por lote.
 - **Limite de detalhes no relatório**: até `200.000` ocorrências (achados e avisos) por lote, na ordem dos arquivos. Acima disso, a conferência continua, as somas e os contadores consideram tudo, e o relatório avisa quantas ocorrências ficaram sem detalhe, no resumo e em cada nota.
 - **Conteúdo do XML no relatório**: código, chave, número, série e CNPJ/CPF só são exibidos se tiverem o formato do esquema oficial; o nome do emitente é limitado a 60 caracteres.
+- **Arquivo de contexto**: lido como entrada hostil, com limite de tamanho e de entradas e só com campos conhecidos. Os caminhos citados nele são comparados com os do lote, e nunca abertos.
 - **ZIP recusado nesta versão**: arquivos `.zip` não são abertos nem descompactados; geram entrada `erro` com código `ZIP_NOT_SUPPORTED` e orientação clara.
 - **Proteção contra symlinks externos**: links simbólicos (e junções de diretório) que apontem para fora da pasta informada nunca são seguidos (`SYMLINK_OUTSIDE_ROOT`).
 - **CSV seguro**: escapamento conforme RFC 4180 (`;`, com aspas em todo campo textual e aspas internas dobradas) e mitigação contra *CSV Formula Injection* em textos vindos do XML (`=`, `+`, `-`, `@`, tab e quebra de linha prefixados com apóstrofo).

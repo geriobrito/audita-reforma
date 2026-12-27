@@ -6,10 +6,10 @@ Situação em 27/12/2026. Este documento define a confirmação de informações
 |---|---|
 | Correção do erro com CPF (seção 5) | Implementada, ainda sem versão publicada |
 | Perguntas, alcance, conflito e trava no núcleo | Implementados, ainda sem versão publicada |
-| Campos no JSON e no CSV, e opção na CLI | Próxima etapa |
-| Perguntas na tela do site | Depois da etapa dos relatórios |
+| Campos no JSON e no CSV, e opção `--contexto` na CLI | Implementados, ainda sem versão publicada |
+| Perguntas na tela do site | Próxima etapa |
 
-Enquanto a CLI e o site não usam as perguntas, os relatórios deles não mudam.
+Enquanto o site não usa as perguntas, os relatórios dele não mudam. Na CLI, eles só mudam com `--contexto`.
 
 Complementa [fontes-nfse.md](fontes-nfse.md), [fontes-simples.md](fontes-simples.md) e [registro-de-regras.md](registro-de-regras.md).
 
@@ -40,7 +40,7 @@ Palavras usadas aqui:
 | Alcance de Q2, Q3 e Q5 | Por nota, com opção de desmarcar as que não se aplicam |
 | Emitente sem CNPJ ou CPF válido | A Q1 passa a valer por nota |
 | Saídas | Campos e colunas novas só existem quando há confirmação. Sem ela, texto, JSON e CSV ficam idênticos aos atuais |
-| Privacidade | Só na memória da página. Nada é gravado, enviado ou posto no endereço |
+| Privacidade | No site, só na memória da página: nada é gravado, enviado ou posto no endereço. Na CLI, o arquivo é lido só na máquina do usuário |
 
 **Período da Q1:** mês inicial e final, dentro do mesmo ano. O regime muda no tempo: a opção pelo regime regular, por exemplo, é semestral (LC 123, art. 13, §§ 9º a 11). A tela sugere do primeiro ao último mês das notas daquele emitente no lote.
 
@@ -210,9 +210,24 @@ Ajuda da segunda e da terceira opção: "Marque só se o emitente não faz outra
 | Conflito na Q5 | A nota informa (dado da nota), mas você confirmou "(resposta)". A base continua não conferida. Verifique qual está certo. |
 | CLI | Confirmado pelo usuário |
 
-Se o achado depende de mais de uma resposta, o texto é: Conferido com base nas suas confirmações: "(resposta)"; "(resposta)". Na NFS-e, o aviso de conflito leva também a citação da fonte. O selo e o texto da CLI entram com as telas e os relatórios.
+Se o achado depende de mais de uma resposta, o texto é: Conferido com base nas suas confirmações: "(resposta)"; "(resposta)". Na NFS-e, o aviso de conflito leva também a citação da fonte. O selo entra com as telas do site.
 
 O relatório nunca diz "verificado" nem "comprovado": a confirmação é de quem usa.
+
+### Relatórios
+
+| Saída | O que entra quando a nota tem resposta |
+|---|---|
+| CLI | Bloco "Confirmado pelo usuário", com a pergunta, a resposta e o efeito |
+| JSON | `confirmations` na nota: pergunta, resposta, alcance, origem `user` e efeito. `confirmedBy` no achado ou aviso que dependeu da resposta. `schemaVersion` continua 2 |
+| CSV | Colunas `contexto_confirmado` e `efeito_contexto`, no fim, em todas as linhas da nota |
+
+### Arquivo de contexto da CLI
+
+O formato, os limites e os motivos de recusa estão no [README da CLI](../packages/cli/README.md#contexto-confirmado). Duas regras são mais rígidas que as da seção 2, porque o arquivo é escrito à mão e pode ter engano:
+
+- **Respostas duplicadas** para a mesma pergunta e a mesma nota, ou para o mesmo emitente e mês, fazem a CLI recusar o arquivo, mesmo que sejam iguais.
+- **Nota citada que não está no lote** também faz a CLI recusar o arquivo.
 
 ## 4. Pessoa física: resultado do estudo (D8)
 

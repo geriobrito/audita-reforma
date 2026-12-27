@@ -5,6 +5,9 @@ import {
   createErrorInvoiceReport,
   createInvoiceReportFromAudit,
 } from "@audita-reforma/core";
+import { buildNoteId, rejectMissingNotes } from "./context-file.js";
+import type { ContextEntry } from "./context-file.js";
+import { createContextTracker } from "./context-tracker.js";
 import {
   DEFAULT_BATCH_LIMITS,
   SafeFileReadError,
@@ -23,6 +26,10 @@ export const CLI_VERSION = "0.6.0";
 export interface BatchAuditOptions {
   readonly limits?: Partial<BatchLimits>;
   readonly cwd?: string;
+  /** Respostas do usuário, já conferidas por readContextFile. */
+  readonly context?: readonly ContextEntry[];
+  /** Recebe o que o usuário precisa saber e não cabe no relatório. */
+  readonly onWarning?: (message: string) => void;
 }
 
 export function determineExitCode(summary: BatchSummary): CliExitCode {
@@ -45,6 +52,9 @@ export function runBatchAudit(
   const cwd = options.cwd ?? process.cwd();
 
   const scanned = scanInputPaths(inputs, limits, cwd);
+  const context = options.context ?? [];
+  rejectMissingNotes(context, new Set(scanned.map(({ filePath }) => buildNoteId(filePath, cwd))));
+  const tracker = createContextTracker(context);
   const batch = createBatchCollector(limits.maxOccurrences);
 
   for (const entry of scanned) {
@@ -57,7 +67,13 @@ export function runBatchAudit(
 
     try {
       const xml = readXmlFileSafely(entry.filePath, limits.maxFileBytes);
-      const result = auditXml(xml, { maxXmlBytes: limits.maxFileBytes });
+      const noteId = buildNoteId(entry.filePath, cwd);
+      const result = auditXml(xml, {
+        maxXmlBytes: limits.maxFileBytes,
+        confirmations: tracker.findEntries(noteId).map(({ confirmation }) => confirmation),
+        noteId,
+      });
+      tracker.markReached(result.document, noteId);
       batch.add(createInvoiceReportFromAudit(entry.filePath, entry.displayPath, result));
     } catch (err) {
       if (err instanceof SafeFileReadError) {
@@ -81,5 +97,9 @@ export function runBatchAudit(
     }
   }
 
+  const warning = tracker.describeUnreached();
+  if (warning !== null) {
+    options.onWarning?.(warning);
+  }
   return batch.build(CLI_VERSION);
 }
