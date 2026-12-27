@@ -18,6 +18,7 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
 | `decisions.ts` | Pontos em que o código e a fonte não batem, com a resposta do mantenedor ou a pergunta aberta |
 | `windows.ts` | Janelas calculadas a partir de `periods.ts`, como "antes da obrigação" |
 | `cause-links.ts` | Ocorrências que o relatório junta em uma causa, com o título dela |
+| `questions.ts` | Perguntas do [contexto confirmado](contexto-confirmado.md): fontes, avisos de conflito e o que cada resposta pode resolver, com as datas. O texto fica em `src/context/questions.ts` |
 | `create.ts` | `createFinding` e `createNotice`, os únicos construtores, as listas dos achados e das ocorrências `NOT_CHECKED` que são aviso e o motivo do aviso em nota anterior à vigência |
 
 ## Passo a passo
