@@ -1,3 +1,4 @@
+import type { QuestionId } from "../../context/questions.js";
 import type { AuditNotice, TaxName } from "../../types.js";
 import { createNotice } from "../registry/create.js";
 import { NFSE_CITATIONS } from "../registry/nfse-citations.js";
@@ -17,11 +18,13 @@ interface NfseNoticeDetail extends NfseNoticeReason {
   /** Frases antes e depois do motivo. */
   readonly before?: string;
   readonly after?: string;
+  /** Perguntas de que o aviso dependeu. */
+  readonly confirmedBy?: readonly QuestionId[];
 }
 
 /** Aviso da NFS-e, com a citação da fonte no fim do motivo. */
 export function createNfseNotice(detail: NfseNoticeDetail): AuditNotice {
-  const { id, group, tax, before = "", reason, after, action } = detail;
+  const { id, group, tax, before = "", reason, after, action, confirmedBy } = detail;
   const citation = NFSE_CITATIONS[id];
   return createNotice(`NFSE.${id}`, {
     itemNumber: null,
@@ -29,5 +32,6 @@ export function createNfseNotice(detail: NfseNoticeDetail): AuditNotice {
     ...(tax !== undefined ? { tax } : {}),
     message: `${before}${reason}${citation !== null ? ` (${citation})` : ""}.${after !== undefined ? ` ${after}` : ""}`,
     action,
+    ...(confirmedBy !== undefined ? { confirmedBy } : {}),
   });
 }

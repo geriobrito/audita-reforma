@@ -22,6 +22,16 @@ const GENERAL_NOTICES = {
     outcome: "unchecked",
     action: "invalidIssueDate",
   }),
+  "NFE.regimeConflict": notice({
+    title: "Regime declarado na nota diferente do confirmado pelo usuário",
+    regimes: REGIMES.all,
+    requiredContext: ["CRT"],
+    sources: [from("nt2026005", "itens 2.1 e 2.3")],
+    validity: agreed("always"),
+    fields: ["CRT"],
+    outcome: "warning",
+    action: "regimeConflict",
+  }),
   "NFE.specialGroup": notice({
     title: "Grupo especial do item que esta versão não recalcula",
     regimes: REGIMES.taxed,

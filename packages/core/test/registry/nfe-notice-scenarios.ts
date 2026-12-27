@@ -39,6 +39,7 @@ const RATES_2027 = buildGIbsCbs({
 /** XML que gera cada aviso da NF-e, conforme a data de emissão. */
 export const NFE_NOTICE_SCENARIOS: ScenarioFile<NfeNoticeId> = {
   "NFE.invalidIssueDate": nfe(TAXED_FULL),
+  "NFE.regimeConflict": nfe(TAXED_FULL),
   "NFE.specialGroup": nfe({ ...TAXED_FULL, inner: ZFM }),
   "NFE.unrecognizedTags": nfe({ ...TAXED_FULL, inner: `${buildGIbsCbs()}<xNovo>1</xNovo>` }),
   "NFE.monophasicTotal": nfe({

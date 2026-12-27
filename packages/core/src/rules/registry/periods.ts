@@ -117,6 +117,15 @@ export const PERIODS = {
     end: null,
     basis: [{ source: "jointAct4", item: 'art. 1º, III, "d"' }],
   },
+  /**
+   * Casos dos regimes da DeRE em que a NFS-e é obrigatória: intermediação e assessoria sem outra
+   * operação da DeRE e atendimento de correspondente bancário (decisão D7).
+   */
+  nfseSpecificRegimeServices: {
+    start: "2026-12-14",
+    end: null,
+    basis: [{ source: "jointAct12", item: "arts. 26, I e II, e 208" }],
+  },
   /** O MEI fica dispensado de destacar IBS e CBS. */
   meiWaiver: {
     start: "2027-01-01",

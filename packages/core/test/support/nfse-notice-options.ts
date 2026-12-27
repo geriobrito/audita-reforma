@@ -14,6 +14,8 @@ export const NFSE_NOTICE_OPTIONS: Record<NfseNoticeName, readonly NfseOptions[]>
   mei: [{ simplesOption: "2" }, { statusCode: "107" }],
   simples: [{ simplesOption: "3" }],
   invalidRegime: [{ simplesOption: null }],
+  // Com a resposta de SCENARIO_ANSWERS (context.ts): regime regular.
+  regimeConflict: [{ simplesOption: "2" }, { simplesOption: "3" }, { statusCode: "107" }],
   invalidCompetence: [{ competence: null }],
   competenceBefore2026: [{ competence: "2025-12-31" }],
   competenceAfter2026: [{ competence: "2027-01-01" }],
@@ -74,6 +76,8 @@ export const NFSE_NOTICE_OPTIONS: Record<NfseNoticeName, readonly NfseOptions[]>
     { pisCofins: pisCofins("01", "1") },
     { pisCofins: pisCofins("01", "") },
   ],
+  // Com a resposta de SCENARIO_ANSWERS (context.ts): não há PIS nem COFINS devidos.
+  pisCofinsConflict: [{ pisCofins: pisCofins("99") }, { pisCofins: pisCofins("01", "1") }],
   negativeBase: [{ unconditionalDiscount: "990.00" }],
   unrecognizedTags: [{ extra: { calculated: "<xNovo>1</xNovo>" } }],
 };

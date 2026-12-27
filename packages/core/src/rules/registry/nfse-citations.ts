@@ -14,6 +14,7 @@ export const NFSE_CITATIONS: Readonly<Record<NfseNoticeName, string | null>> = {
   mei: null,
   simples: null,
   invalidRegime: "Anexo I da NFS-e, campo opSimpNac",
+  regimeConflict: "Anexo I da NFS-e, campos opSimpNac e cStat",
   invalidCompetence: "Ato Conjunto RFB/CGIBS nº 12/2026, art. 27, § 1º",
   competenceBefore2026: "LC 214/2025, arts. 343 e 346",
   competenceAfter2026: null,
@@ -52,6 +53,7 @@ export const NFSE_CITATIONS: Readonly<Record<NfseNoticeName, string | null>> = {
   missingIss: "LC 214/2025, art. 12, § 2º, V",
   pisCofins: "LC 214/2025, art. 12, § 2º, V",
   negativeBase: "LC 214/2025, art. 12, § 2º",
+  pisCofinsConflict: "LC 214/2025, art. 12, § 2º, V",
   // Leitura (index.ts)
   unrecognizedTags: "Anexo I da NFS-e",
 };

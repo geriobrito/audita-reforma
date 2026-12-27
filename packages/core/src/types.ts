@@ -1,4 +1,14 @@
 import type { IsoDate } from "@audita-reforma/dados";
+import type { ContextConfirmation } from "./context/confirmations.js";
+import type { ContextAnswer, QuestionId } from "./context/questions.js";
+
+/** Confirmações do usuário sobre o que o XML não traz (docs/contexto-confirmado.md). */
+export interface AuditOptions extends ParseOptions {
+  /** Respostas do usuário para o lote. Sem elas, o resultado é o de sempre. */
+  readonly confirmations?: readonly ContextConfirmation[];
+  /** Identificação da nota no lote, usada pelas respostas dadas por nota. */
+  readonly noteId?: string;
+}
 
 export interface ParseOptions {
   /** Limite máximo de tamanho do XML em bytes UTF-8 (padrão: 5 MiB). */
@@ -398,6 +408,8 @@ export interface AuditFinding {
   readonly action: string;
   /** Ausente quando não foi encontrada rejeição para o achado. */
   readonly rejection?: FindingRejection;
+  /** Perguntas de que o achado dependeu. Ausente quando ele não depende de confirmação do usuário. */
+  readonly confirmedBy?: readonly QuestionId[];
 }
 
 export type TaxName = "IBS" | "CBS";
@@ -445,6 +457,8 @@ export interface AuditNotice {
    * informado sem que a NT o preveja, como gIBSCBS; cAtivSN, o código de atividade;
    * tpRegimeIBSCBS, regime que não combina com o CRT; dhEmi, também datas em lados diferentes do
    * início da obrigação; e vBC, a base do optante com regime regular.
+   * Com contexto confirmado: CRT, na NF-e, e opSimpNac e vBC, na NFS-e, também indicam que a resposta
+   * do usuário contradiz a nota.
    * Só na NFS-e, salvo vBC: versao, opSimpNac, dCompet, tpEmis, cStat, tpEmit, finNFSe, tpEnteGov, cTribNac e
    * cClassTrib indicam por que a nota ficou fora da conferência; cNBS, a NBS que não pôde ser comparada
    * com o cClassTrib; vBC, a base não conferida; e indZFMALC, a CBS de operação com a Zona Franca de Manaus ou área de livre comércio.
@@ -465,10 +479,27 @@ export interface AuditNotice {
     | "gRedBC"
     | "cAtivSN"
     | "tpRegimeIBSCBS"
+    | "CRT"
     | NfseNoticeGroup;
   readonly message: string;
   /** O que conferir à mão; nunca manda corrigir. */
   readonly action: string;
+  /** Como em AuditFinding. */
+  readonly confirmedBy?: readonly QuestionId[];
+}
+
+/** Confirmação do usuário que atinge a nota, com o efeito dela na conferência. */
+export interface AppliedConfirmation {
+  readonly question: QuestionId;
+  /** "Não sei" não aparece: é o mesmo que não responder. */
+  readonly answer: Exclude<ContextAnswer, "unknown">;
+  /** issuerPeriod: respondida para o emitente e o período. note: respondida para a nota. */
+  readonly reach: "issuerPeriod" | "note";
+  /**
+   * applied: resolveu a dúvida da pergunta, embora outra ainda possa impedir a conferência. conflict:
+   * contradiz o XML, que prevalece. no_effect: não mudou a conferência da nota.
+   */
+  readonly effect: "applied" | "conflict" | "no_effect";
 }
 
 export interface AuditSummary {
@@ -532,4 +563,6 @@ export interface AuditResult {
   readonly notices: readonly AuditNotice[];
   /** Resumo do IBS e da CBS, nesta ordem. */
   readonly taxes: readonly TaxSummary[];
+  /** Confirmações do usuário que atingem a nota. Ausente sem confirmação. */
+  readonly confirmations?: readonly AppliedConfirmation[];
 }

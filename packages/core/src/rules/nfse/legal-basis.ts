@@ -50,7 +50,10 @@ const COMPETENCE_ARTICLE =
   "Ato Conjunto RFB/CGIBS nº 12/2026, art. 27, § 1º (data de competência da NFS-e)";
 
 /** Falta do destaque. A regra E0855 só existe no leiaute 1.02. */
-export function buildCr101LegalBasis(layout: NfseLayout = CATALOG_LAYOUT): LegalBasis {
+export function buildCr101LegalBasis(
+  layout: NfseLayout = CATALOG_LAYOUT,
+  { citesListedCases = false }: { readonly citesListedCases?: boolean } = {},
+): LegalBasis {
   const notices =
     "Comunicado do CGNFS-e de 07/08/2026 e Comunicado do CGNFS-e de 29/10/2026 (a falta do grupo não gera rejeição em 2026)";
   return {
@@ -58,6 +61,11 @@ export function buildCr101LegalBasis(layout: NfseLayout = CATALOG_LAYOUT): Legal
     articles: [
       "LC 214/2025, art. 60, caput, §§ 2º, 3º e 6º",
       'Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III, "d" (serviços da lista da LC 116/2003: 01/10/2026; demais alíneas com redação do Ato Conjunto RFB/CGIBS nº 7/2026 ou do Ato Conjunto RFB/CGIBS nº 27/2026)',
+      ...(citesListedCases
+        ? [
+            "Ato Conjunto RFB/CGIBS nº 12/2026, art. 26, I e II, e art. 208 (serviços dos regimes da DeRE em que a NFS-e é obrigatória, desde 14/12/2026)",
+          ]
+        : []),
       COMPETENCE_ARTICLE,
       "LC 214/2025, art. 348, §§ 3º e 4º (fatos geradores de 2026: em caso de auto de infração, intimação para suprir a omissão em 60 dias; atendê-la extingue a penalidade)",
     ],

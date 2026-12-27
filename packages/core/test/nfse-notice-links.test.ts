@@ -19,6 +19,7 @@ import {
 import { NFSE_CITATIONS } from "../src/rules/registry/nfse-citations.js";
 import type { NfseNoticeName } from "../src/rules/registry/nfse-citations.js";
 import { NFSE_NOTICES } from "../src/rules/registry/nfse-notices.js";
+import { SCENARIO_ANSWERS, auditWithAnswers } from "./support/context.js";
 import { NFSE_NOTICE_OPTIONS, buildNoticeXml } from "./support/nfse-notice-options.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -46,8 +47,15 @@ describe("NFS-e: todo aviso decide se tem link", () => {
     const citation = NFSE_CITATIONS[name];
     const messages = NFSE_NOTICE_OPTIONS[name].map((options) => {
       // indZFMALC não está nos esquemas em produção e também gera o aviso de tag desconhecida.
-      const notices = auditNfseXml(buildNoticeXml(name, options)).notices.filter(
-        ({ group }) => name !== "freeTradeZone" || group !== "naoReconhecido",
+      // O aviso de conflito com a resposta do usuário vem junto do que a nota já tinha.
+      const isConflict = name === "regimeConflict" || name === "pisCofinsConflict";
+      const notices = auditWithAnswers(
+        buildNoticeXml(name, options),
+        SCENARIO_ANSWERS[`NFSE.${name}`],
+      ).notices.filter(
+        ({ group, kind }) =>
+          (name !== "freeTradeZone" || group !== "naoReconhecido") &&
+          (!isConflict || kind === "warning"),
       );
       expect(notices).toHaveLength(1);
       return notices[0]?.message ?? "";
@@ -84,6 +92,7 @@ describe("NFS-e: toda citação dos achados tem link", () => {
     for (const basis of [
       buildCr101LegalBasis("1.01"),
       buildCr101LegalBasis("1.02"),
+      buildCr101LegalBasis("1.02", { citesListedCases: true }),
       buildCr102LegalBasis(),
       buildCr103LegalBasis(),
       buildCr104LegalBasis(),

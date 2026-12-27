@@ -1,3 +1,6 @@
+import type { AnswerUse } from "../../context/effects.js";
+import { getAnswerLabel } from "../../context/questions.js";
+import type { NoteAnswers } from "../../context/questions.js";
 import { formatCentsBrl } from "../../money.js";
 import type { ParsedNfseAmounts, ParsedNfseContent, ParsedNfsePisCofins } from "../../types.js";
 import { createFinding } from "../registry/create.js";
@@ -57,7 +60,67 @@ function resolvePisCofins(pisCofins: ParsedNfsePisCofins | null): number | NfseN
       );
 }
 
-function resolveBase(amounts: ParsedNfseAmounts): number | NfseNoticeReason {
+/** CST tributável, para a resposta do usuário. O 03, por unidade, não é conferido sem ela. */
+const CONFIRMABLE_TAXED_CSTS: ReadonlySet<string> = new Set([...TAXED_CSTS, "03"]);
+
+type PisCofinsAnswer = NonNullable<NoteAnswers["pisCofins"]>;
+/** Valor a excluir da base, contradição com a nota (o que ela informa) ou null, se nada muda. */
+type AnsweredPisCofins = { readonly cents: number } | { readonly conflict: string } | null;
+
+/** Resposta do usuário para nota com PIS e COFINS ausentes, retidos ou ambíguos. */
+function resolveAnsweredPisCofins(
+  pisCofins: ParsedNfsePisCofins | null,
+  answer: PisCofinsAnswer,
+): AnsweredPisCofins {
+  if (answer === "notInNote") {
+    return null;
+  }
+  const cst = pisCofins?.cst ?? "";
+  const pisCents = pisCofins?.pisCents ?? 0;
+  const cofinsCents = pisCofins?.cofinsCents ?? 0;
+  const hasBoth = pisCents > 0 && cofinsCents > 0;
+  const values = `PIS de ${formatCentsBrl(pisCents)} e COFINS de ${formatCentsBrl(cofinsCents)}`;
+  // O CST diz que não há débito, e a nota traz valores: ela já se contradiz.
+  if (EXEMPT_CSTS.has(cst)) {
+    return {
+      conflict:
+        answer === "none" ? values : `o CST ${cst} de PIS e COFINS, que não gera débito, e ${values}`,
+    };
+  }
+  if (answer === "asDeclared") {
+    return hasBoth ? { cents: pisCents + cofinsCents } : null;
+  }
+  if (CONFIRMABLE_TAXED_CSTS.has(cst)) {
+    return { conflict: `o CST ${cst} de PIS e COFINS, de operação tributável` };
+  }
+  return pisCents > 0 || cofinsCents > 0 ? { conflict: values } : { cents: 0 };
+}
+
+interface ResolvedBase {
+  readonly base: number | NfseNoticeReason;
+  readonly answered: AnsweredPisCofins;
+}
+
+/** Base recalculada. A resposta sobre PIS e COFINS só é lida quando são eles que faltam. */
+function resolveBaseWithAnswer(
+  amounts: ParsedNfseAmounts,
+  answer: PisCofinsAnswer | undefined,
+): ResolvedBase {
+  const declared = resolveBase(amounts, resolvePisCofins(amounts.pisCofins));
+  if (answer === undefined || typeof declared === "number" || declared.id !== "pisCofins") {
+    return { base: declared, answered: null };
+  }
+  const answered = resolveAnsweredPisCofins(amounts.pisCofins, answer);
+  return {
+    base: answered !== null && "cents" in answered ? resolveBase(amounts, answered.cents) : declared,
+    answered,
+  };
+}
+
+function resolveBase(
+  amounts: ParsedNfseAmounts,
+  pisCofins: number | NfseNoticeReason,
+): number | NfseNoticeReason {
   if (amounts.hasBaseAdjustment) {
     return {
       id: "baseAdjustment",
@@ -75,7 +138,6 @@ function resolveBase(amounts: ParsedNfseAmounts): number | NfseNoticeReason {
       action: NFSE_NOTICE_ACTIONS.missingIss,
     };
   }
-  const pisCofins = resolvePisCofins(amounts.pisCofins);
   if (typeof pisCofins !== "number") {
     return pisCofins;
   }
@@ -92,33 +154,59 @@ function resolveBase(amounts: ParsedNfseAmounts): number | NfseNoticeReason {
 
 /**
  * CR108 — Base de cálculo em 2026: valor do serviço, menos desconto incondicional, ISS, PIS e COFINS.
- * Só confere quando a nota traz esses valores sem ambiguidade e sem ajustes.
+ * Só confere quando a nota traz esses valores sem ambiguidade e sem ajustes, ou quando o usuário confirma
+ * o que vale para o PIS e a COFINS.
  */
-export function evaluateCr108(content: ParsedNfseContent, layout: NfseLayout): NfseEvaluation {
+export function evaluateCr108(
+  content: ParsedNfseContent,
+  layout: NfseLayout,
+  answers: NoteAnswers = {},
+): NfseEvaluation {
   const { taxes, amounts } = content;
   if (taxes === null || findNoteCodes(content).cst?.flags.requiresTaxation === false) {
     return { findings: [], notices: [] };
   }
-  const base = resolveBase(amounts);
+  const { base, answered } = resolveBaseWithAnswer(amounts, answers.pisCofins);
+  const isConfirmed = answered !== null && "cents" in answered;
+  const conflict = answered !== null && "conflict" in answered ? answered.conflict : null;
+  const confirmedBy = isConfirmed ? { confirmedBy: ["pisCofins"] as const } : {};
+  const uses: readonly AnswerUse[] =
+    answered === null
+      ? []
+      : [{ question: "pisCofins", effect: isConfirmed ? "applied" : "conflict" }];
   if (typeof base !== "number") {
     return {
+      uses,
       findings: [],
       notices: [
         createNfseNotice({
           ...base,
+          ...confirmedBy,
           group: "vBC",
           before: "Base de cálculo não conferida: ",
           after: "O IBS e a CBS foram recalculados sobre a base informada.",
         }),
+        ...(conflict !== null
+          ? [
+              createNfseNotice({
+                id: "pisCofinsConflict",
+                group: "vBC",
+                reason: `A nota informa ${conflict}, mas você confirmou "${getAnswerLabel("pisCofins", answers.pisCofins ?? "")}"`,
+                after: "A base continua não conferida. Verifique qual está certo.",
+                action: NFSE_NOTICE_ACTIONS.pisCofinsConflict,
+              }),
+            ]
+          : []),
       ],
     };
   }
   if (taxes.baseCents === base) {
-    return { findings: [], notices: [] };
+    return { uses, findings: [], notices: [] };
   }
   const expected = formatCentsBrl(base);
   const found = formatCentsBrl(taxes.baseCents);
   return {
+    uses,
     findings: [
       createFinding("CR108.vBC", {
         itemNumber: null,
@@ -132,6 +220,7 @@ export function evaluateCr108(content: ParsedNfseContent, layout: NfseLayout): N
         legalBasis: buildCr108LegalBasis(layout),
         action: NFSE_FINDING_ACTIONS.wrongBase(base),
         rejection: annexRejection("E1530"),
+        ...confirmedBy,
       }),
     ],
     notices: [],

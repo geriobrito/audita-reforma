@@ -7,6 +7,10 @@ import type {
   ParsedNfeDocumentMeta,
   ParsedNfeItem,
 } from "../types.js";
+import type { AnswerUse } from "../context/effects.js";
+import { completeTaxRegime } from "../context/issuer-regime.js";
+import { getAnswerLabel } from "../context/questions.js";
+import type { NoteAnswers } from "../context/questions.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "./actions.js";
 import type { CodeName } from "./actions.js";
 import { GOV_PURCHASE_VALIDATIONS, GROUP_RULES } from "./group-rules.js";
@@ -31,6 +35,8 @@ import { evaluateUndueIbsCbs, isIbsCbsContentUnchecked } from "./undue-ibscbs.js
 export interface Cr001Evaluation {
   readonly findings: readonly AuditFinding[];
   readonly notices: readonly AuditNotice[];
+  /** Confirmações do usuário usadas no item. */
+  readonly uses?: readonly AnswerUse[];
 }
 
 /** Primeiro dígito do CFOP no esquema oficial (PL_010i v1.03, leiauteNFe_v4.00.xsd). */
@@ -95,7 +101,11 @@ function uncertainByTags(tags: readonly string[]): Requirement {
 }
 
 /** Exigibilidade do grupo IBSCBS. A primeira condição atendida decide. */
-function resolveIbsCbsRequirement(item: ParsedNfeItem, context: RequirementContext): Requirement {
+function resolveIbsCbsRequirement(
+  item: ParsedNfeItem,
+  context: RequirementContext,
+  isRegimeConfirmed = false,
+): Requirement {
   const { issuedAt, issuePurpose, taxRegimeCode, creditNoteType, debitNoteType } = context;
 
   // NT 2025.002 v1.62, regra UB12-05: a NF-e de ajuste não pode levar o grupo.
@@ -206,7 +216,7 @@ function resolveIbsCbsRequirement(item: ParsedNfeItem, context: RequirementConte
   if (isHybridInPostponement(context)) {
     return uncertain(
       "CR001.hybridPostponed",
-      "a nota declara Simples Nacional com regime regular de IBS e CBS (tpRegimeIBSCBS 1), e o adiamento para 01/03/2027 só cita quem não optou por esse regime (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, na redação do Ato Conjunto RFB/CGIBS nº 27/2026). O Comunicado Conjunto RFB/CGIBS de 23/12/2026 dispensa do destaque até 28/02/2027 só as empresas do Simples sem esse regime, o que indica que esta nota já deveria trazer o grupo. O comunicado orienta, mas não cria obrigação, e nenhum ato esclarece como o acordo do STF (ADIs 8.053 e 8.071), que ainda depende de referendo do plenário, se aplica a ela",
+      `${isRegimeConfirmed ? `você confirmou "${getAnswerLabel("issuerRegime", "simplesRegularOption")}"` : "a nota declara Simples Nacional com regime regular de IBS e CBS (tpRegimeIBSCBS 1)"}, e o adiamento para 01/03/2027 só cita quem não optou por esse regime (Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, § 1º, na redação do Ato Conjunto RFB/CGIBS nº 27/2026). O Comunicado Conjunto RFB/CGIBS de 23/12/2026 dispensa do destaque até 28/02/2027 só as empresas do Simples sem esse regime, o que indica que esta nota já deveria trazer o grupo. O comunicado orienta, mas não cria obrigação, e nenhum ato esclarece como o acordo do STF (ADIs 8.053 e 8.071), que ainda depende de referendo do plenário, se aplica a ela`,
       NOTICE_ACTIONS.hybridPostponed,
     );
   }
@@ -214,6 +224,43 @@ function resolveIbsCbsRequirement(item: ParsedNfeItem, context: RequirementConte
   // CRT=3 com opção pendente pelo Simples (tpRegimeIBSCBS 2, 3 ou 4) segue aqui como os demais:
   // a NT 2026.005 v1.01, item 2.1, o trata como regime regular "para todos os fins".
   return { kind: "required", issuedAt };
+}
+
+interface ItemRequirement {
+  readonly requirement: Requirement;
+  /** Contexto da nota, com o CRT confirmado, se foi ele que decidiu. */
+  readonly context: RequirementContext;
+  readonly isRegimeConfirmed: boolean;
+}
+
+/**
+ * Exigibilidade do grupo com o regime confirmado pelo usuário. A resposta só conta quando a exigência
+ * depende do CRT, e ele é o único dado que falta.
+ */
+function resolveWithConfirmedRegime(
+  item: ParsedNfeItem,
+  context: RequirementContext,
+  { issuerRegime }: NoteAnswers,
+): ItemRequirement {
+  const requirement = resolveIbsCbsRequirement(item, context);
+  const unusableTags = findUnusableTags(context);
+  const completed =
+    issuerRegime !== undefined &&
+    requirement.kind === "uncertain" &&
+    requirement.id === "CR001.unusableTags" &&
+    unusableTags.length === 1 &&
+    unusableTags[0] === "CRT"
+      ? completeTaxRegime(context.document, issuerRegime)
+      : null;
+  if (completed === null) {
+    return { requirement, context, isRegimeConfirmed: false };
+  }
+  const confirmed = buildContext(completed);
+  return {
+    requirement: resolveIbsCbsRequirement(item, confirmed, true),
+    context: confirmed,
+    isRegimeConfirmed: true,
+  };
 }
 
 /** NT 2025.002 v1.62: exceção comum às regras UB13-30 (exceção 1) e UB13-40. */
@@ -610,18 +657,23 @@ function evaluateGovPurchaseGroup(
  * ou proíbem nas tabelas oficiais. A falta de IBSCBS, gIBSCBS e gIBSCBSMono também depende da
  * finalidade, do regime do emitente e da data de emissão: só gera erro quando a exigência é
  * certa; na dúvida, devolve aviso NOT_CHECKED. IBSCBS indevido em NF-e de ajuste ou de MEI gera
- * um único achado no item.
+ * um único achado no item. O regime confirmado pelo usuário só conta na falta de IBSCBS.
  */
 export function evaluateCr001(
   item: ParsedNfeItem,
   document: ParsedNfeDocumentMeta,
+  answers: NoteAnswers = {},
 ): Cr001Evaluation {
   const { itemNumber, ibsCbs } = item;
-  const context = buildContext(document);
+  const declaredContext = buildContext(document);
 
   if (!ibsCbs) {
-    const requirement = resolveIbsCbsRequirement(item, context);
-    return toEvaluation(requirement, itemNumber, "IBSCBS", (issuedAt) => {
+    const { requirement, context, isRegimeConfirmed } = resolveWithConfirmedRegime(
+      item,
+      declaredContext,
+      answers,
+    );
+    const evaluation = toEvaluation(requirement, itemNumber, "IBSCBS", (issuedAt) => {
       const mayBeIndividual = mayBeUnobligedIndividual(context, issuedAt);
       return createFinding(
         isSimplesIssuer(context) ? "CR001.missingIbsCbsSimples" : "CR001.missingIbsCbs",
@@ -635,15 +687,20 @@ export function evaluateCr001(
           legalBasis: buildCr001LegalBasis(issuedAt, { citesIndividualStart: mayBeIndividual }),
           action: FINDING_ACTIONS.missingIbsCbs(
             !isInPeriod("nonIcmsObligation", issuedAt),
-            MISSING_SIMPLES_TAXES[getSimplesModality(document)] ?? null,
+            MISSING_SIMPLES_TAXES[getSimplesModality(context.document)] ?? null,
             mayBeIndividual,
           ),
           rejection: sefazRejection(MISSING_IBSCBS_VALIDATION, issuedAt),
+          ...(isRegimeConfirmed ? { confirmedBy: ["issuerRegime"] as const } : {}),
         },
       );
     });
+    return isRegimeConfirmed
+      ? { ...evaluation, uses: [{ question: "issuerRegime", effect: "applied" }] }
+      : evaluation;
   }
 
+  const context = declaredContext;
   const undue = evaluateUndueIbsCbs(itemNumber, context);
   if (isIbsCbsContentUnchecked(document)) {
     // O grupo não deveria estar na nota: apontar erros dentro dele daria instruções contraditórias.
