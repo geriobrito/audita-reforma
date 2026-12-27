@@ -99,6 +99,8 @@ Fonte: Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III e § 1º, na redação d
 
 A coluna "Redação" vale para o regime regular. No Simples, a data vem do § 1º, na redação do Ato nº 27.
 
+**Pessoa física:** as datas de 2026 desta tabela não valem para ela. Os regulamentos adiam a obrigação para 01/01/2027, e o nanoempreendedor está dispensado até 31/12/2028. As fontes estão em [contexto-confirmado.md](contexto-confirmado.md#4-pessoa-física-resultado-do-estudo-d8), seção 4.
+
 ### O que o Ato Conjunto nº 27/2026 mudou
 
 - **Publicação e vigência:** Diário Oficial da União de 23/12/2026, edição 241-C, Seção 1 - Extra C, página 4, e site do CGIBS no mesmo dia. Vigora desde a publicação (art. 2º).
@@ -260,7 +262,7 @@ Página de notícia pode mudar sem aviso, por isso não tem hash aqui. Para vira
 
 ### Limites deste levantamento
 
-- O art. 112 dos regulamentos (Decreto nº 12.955/2026 e Resolução CGIBS nº 6/2026) foi visto só pelas remissões dos atos, não no texto próprio.
+- Os arts. 112 e 115 dos regulamentos (Decreto nº 12.955/2026 e Resolução CGIBS nº 6/2026) foram lidos no texto próprio em 27/12/2026, depois deste levantamento ([contexto-confirmado.md](contexto-confirmado.md)).
 - A resolução do CGSN sobre o emissor nacional foi vista só pelo comunicado do portal.
 - Os Atos Conjuntos nº 19 a 23, publicados em 22/12/2026, foram checados pela ementa e por busca de termos. Nenhum muda o calendário da NFS-e. O nº 27, publicado no dia seguinte, muda (seção 4).
 - O texto do acordo do STF foi lido em cópia PDF sem data preenchida (212.653 bytes, SHA-256 `4c097d40354788b598cca0a9b0d5dde9fb56962efe51e7a41a3551dcb6006c6f`). O endereço oficial da cópia ainda precisa ser registrado.
