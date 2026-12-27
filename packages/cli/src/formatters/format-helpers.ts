@@ -1,5 +1,6 @@
 export {
   describeBatchOmission,
+  describeConfirmation,
   describeDuplicateInvoice,
   describeInvoiceOmission,
   formatBigIntCentsBrl,

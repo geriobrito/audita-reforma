@@ -10,10 +10,16 @@ import {
   isOtherDocumentError,
   joinInParts,
 } from "@audita-reforma/core";
-import type { AuditNotice, FindingCause, LegalBasisRegistry } from "@audita-reforma/core";
+import type {
+  AppliedConfirmation,
+  AuditNotice,
+  FindingCause,
+  LegalBasisRegistry,
+} from "@audita-reforma/core";
 import type { BatchAuditReport, BatchInvoiceReport } from "../types.js";
 import {
   describeBatchOmission,
+  describeConfirmation,
   describeDuplicateInvoice,
   describeInvoiceOmission,
   formatIssuedAtPtBr,
@@ -114,6 +120,26 @@ function* generateNoticeLines(
   }
 }
 
+const CONTEXT_EFFECTS: Readonly<Record<AppliedConfirmation["effect"], string>> = {
+  applied: "resolveu a dúvida desta pergunta",
+  conflict: "contradiz a nota, que prevalece",
+  no_effect: "não mudou a conferência da nota",
+};
+
+/** Respostas do usuário que atingiram a nota, separadas do que veio do XML. */
+function* generateConfirmationLines({
+  confirmations = [],
+}: BatchInvoiceReport): Generator<string, void, undefined> {
+  if (confirmations.length === 0) {
+    return;
+  }
+  yield `  Confirmado pelo usuário (${confirmations.length}):`;
+  for (const confirmation of confirmations) {
+    yield `    - ${describeConfirmation(confirmation)}`;
+    yield `      Efeito: ${CONTEXT_EFFECTS[confirmation.effect]}`;
+  }
+}
+
 function* generateInvoiceLines(
   invoice: BatchInvoiceReport,
   occurrenceLimit: number,
@@ -136,6 +162,8 @@ function* generateInvoiceLines(
       : `  Erro [${invoice.error.code}]: ${invoice.error.message}`;
     return;
   }
+
+  yield* generateConfirmationLines(invoice);
 
   const { causes, otherNotices } = groupByCause(invoice);
   if (causes.length > 0) {

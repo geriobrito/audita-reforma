@@ -9,6 +9,7 @@ describe("@audita-reforma/cli — parser de argumentos", () => {
       inputs: ["fixtures", "outra-pasta/nota.xml"],
       format: "texto",
       outputPath: null,
+      contextPath: null,
     });
   });
 
@@ -18,6 +19,7 @@ describe("@audita-reforma/cli — parser de argumentos", () => {
       inputs: ["fixtures"],
       format: "csv",
       outputPath: "relatorio.csv",
+      contextPath: null,
     });
 
     expect(parseCliArgs(["conferir", "--saida=out/resumo.JSON", "fixtures"])).toEqual({
@@ -25,6 +27,7 @@ describe("@audita-reforma/cli — parser de argumentos", () => {
       inputs: ["fixtures"],
       format: "json",
       outputPath: "out/resumo.JSON",
+      contextPath: null,
     });
 
     // --formato explícito prevalece sobre a extensão de --saida
@@ -35,6 +38,7 @@ describe("@audita-reforma/cli — parser de argumentos", () => {
       inputs: ["fixtures"],
       format: "texto",
       outputPath: "relatorio.csv",
+      contextPath: null,
     });
   });
 
@@ -51,5 +55,22 @@ describe("@audita-reforma/cli — parser de argumentos", () => {
     expect(() => parseCliArgs(["conferir", "fixtures", "--formato", "xml"])).toThrow(CliUsageError);
     expect(() => parseCliArgs(["conferir", "fixtures", "--saida"])).toThrow(CliUsageError);
     expect(() => parseCliArgs(["conferir", "fixtures", "--invalida"])).toThrow(CliUsageError);
+  });
+
+  it("aceita --contexto separado ou com '=', uma única vez", () => {
+    for (const argv of [["--contexto", "respostas.json"], ["--contexto=respostas.json"]]) {
+      expect(parseCliArgs(["conferir", "fixtures", ...argv])).toMatchObject({
+        inputs: ["fixtures"],
+        contextPath: "respostas.json",
+      });
+    }
+    for (const argv of [["--contexto"], ["--contexto="], ["--contexto", "--saida"]]) {
+      expect(() => parseCliArgs(["conferir", "fixtures", ...argv])).toThrow(
+        "A opção --contexto exige o caminho do arquivo de contexto.",
+      );
+    }
+    expect(() =>
+      parseCliArgs(["conferir", "fixtures", "--contexto", "a.json", "--contexto=b.json"]),
+    ).toThrow("Informe --contexto uma única vez");
   });
 });

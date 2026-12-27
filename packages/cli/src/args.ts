@@ -18,6 +18,7 @@ export type ParsedCliCommand =
       readonly inputs: readonly string[];
       readonly format: OutputFormat;
       readonly outputPath: string | null;
+      readonly contextPath: string | null;
     };
 
 const VALID_FORMATS: ReadonlySet<string> = new Set<OutputFormat>(["texto", "csv", "json"]);
@@ -49,7 +50,7 @@ function inferFormatFromOutputPath(outputPath: string | null): OutputFormat {
 export function formatUsageHelp(): string {
   return [
     "Uso:",
-    "  audita-reforma conferir <pasta-ou-arquivos...> [--formato texto|csv|json] [--saida <arquivo>]",
+    "  audita-reforma conferir <pasta-ou-arquivos...> [--formato texto|csv|json] [--saida <arquivo>] [--contexto <arquivo.json>]",
     "",
     "Comandos:",
     "  conferir       Confere um ou mais XMLs de NF-e (modelo 55) e NFS-e nacional, ou pastas recursivamente",
@@ -57,13 +58,14 @@ export function formatUsageHelp(): string {
     "Opções:",
     "  --formato      Formato da saída: texto (padrão), csv ou json",
     "  --saida        Caminho do arquivo de saída (infere csv/json pela extensão se --formato for omitido)",
+    "  --contexto     Arquivo JSON com respostas suas sobre o que o XML não traz, como o regime do emitente",
     "  -h, --help     Exibe esta ajuda",
     "  -v, --version  Exibe a versão da CLI e das tabelas oficiais",
     "",
     "Códigos de saída:",
     "  0  Nenhuma divergência e nenhum erro de arquivo",
     "  1  Uma ou mais notas com divergências ou erro de leitura/parse/ZIP",
-    "  2  Erro de uso, argumentos inválidos, pasta ilegível ou limite global excedido",
+    "  2  Erro de uso, argumentos inválidos, pasta ilegível ou limite global excedido, ou arquivo de contexto recusado",
   ].join("\n");
 }
 
@@ -88,7 +90,18 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliCommand {
   const inputs: string[] = [];
   let explicitFormat: OutputFormat | null = null;
   let outputPath: string | null = null;
+  let contextPath: string | null = null;
   let onlyPositionals = false;
+
+  const setContextPath = (value: string | undefined) => {
+    if (value === undefined || value.trim().length === 0) {
+      throw new CliUsageError("A opção --contexto exige o caminho do arquivo de contexto.");
+    }
+    if (contextPath !== null) {
+      throw new CliUsageError("Informe --contexto uma única vez, com todas as respostas.");
+    }
+    contextPath = value;
+  };
 
   for (let i = 1; i < argv.length; i += 1) {
     const token = argv[i]!;
@@ -141,6 +154,18 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliCommand {
       continue;
     }
 
+    if (token === "--contexto") {
+      const next = argv[i + 1];
+      setContextPath(next?.startsWith("-") ? undefined : next);
+      i += 1;
+      continue;
+    }
+
+    if (token.startsWith("--contexto=")) {
+      setContextPath(token.slice("--contexto=".length));
+      continue;
+    }
+
     if (token.startsWith("-")) {
       throw new CliUsageError(`Opção desconhecida "${token}". Use --help para ver as opções válidas.`);
     }
@@ -157,5 +182,6 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliCommand {
     inputs,
     format: explicitFormat ?? inferFormatFromOutputPath(outputPath),
     outputPath,
+    contextPath,
   };
 }

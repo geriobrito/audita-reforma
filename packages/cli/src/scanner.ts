@@ -9,7 +9,8 @@ export type CliInputErrorCode =
   | "INPUT_NOT_FOUND"
   | "INPUT_READ_ERROR"
   | "BATCH_FILE_LIMIT_EXCEEDED"
-  | "BATCH_SIZE_LIMIT_EXCEEDED";
+  | "BATCH_SIZE_LIMIT_EXCEEDED"
+  | "CONTEXT_FILE_INVALID";
 
 export class CliInputError extends Error {
   readonly code: CliInputErrorCode;
@@ -43,7 +44,7 @@ function toDisplayPath(targetPath: string, cwd: string): string {
   return chosen.split(path.sep).join("/");
 }
 
-function normalizePathKey(p: string): string {
+export function normalizePathKey(p: string): string {
   return process.platform === "win32" ? p.toLowerCase() : p;
 }
 
@@ -436,7 +437,7 @@ export function readXmlFileSafely(filePath: string, maxFileBytes: number): strin
     if (err instanceof SafeFileReadError) {
       throw err;
     }
-    throw new SafeFileReadError("FILE_READ_ERROR", "Erro ao ler o conteúdo do arquivo XML.");
+    throw new SafeFileReadError("FILE_READ_ERROR", "Erro ao ler o conteúdo do arquivo.");
   } finally {
     fs.closeSync(fd);
   }
