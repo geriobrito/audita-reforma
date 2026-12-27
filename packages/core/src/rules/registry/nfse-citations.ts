@@ -39,6 +39,7 @@ export const NFSE_CITATIONS: Readonly<Record<NfseNoticeName, string | null>> = {
   digitalPlatform: null,
   individualIssuer: null,
   // Valores (taxes.ts)
+  specificRegimeRate: null,
   nominalRate: null,
   untaxedValue: "IT 2025.002 v1.80",
   presumedCredit: "tabela de crédito presumido do IT 2025.002 v1.70",

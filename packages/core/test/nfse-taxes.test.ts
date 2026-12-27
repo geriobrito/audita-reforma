@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { auditNfseXml, getFindingScope } from "../src/index.js";
+import { getAllClassTribs } from "@audita-reforma/dados";
+import { auditNfseXml, getFindingScope, getNoticeKind } from "../src/index.js";
+import { NFE_NOTICES } from "../src/rules/registry/nfe-notices.js";
+import { NFSE_NOTICES } from "../src/rules/registry/nfse-notices.js";
 import { REDUCED_60, buildNfse } from "./nfse-builder.js";
 import type { NfseOptions } from "./nfse-builder.js";
 
@@ -138,15 +141,63 @@ describe("CR107 — alíquotas de 2026", () => {
     expect(getFindingScope(cbs!)).toEqual({ tax: "CBS", isDocumentWide: false });
   });
 
-  it.each<[string, NfseOptions, string]>([
-    ["homologação", { environment: "2" }, "ambiente de produção"],
-    ["alíquota não padrão", { cst: "010", cClassTrib: "010001" }, "não usa a alíquota padrão"],
-  ])("%s: aviso no lugar do erro", (_label, options, reason) => {
-    const { findings, notices } = audit({ ...options, cbs: { rate: "5.00", value: "42.88" } });
+  const WRONG_CBS: NfseOptions = { cbs: { rate: "5.00", value: "42.88" } };
+
+  it.each(["010001", "010002"])(
+    "regime específico (%s): aviso, com prevista e informada",
+    (code) => {
+      const { findings, notices, taxes } = audit({ cst: "010", cClassTrib: code, ...WRONG_CBS });
+      expect(findings).toEqual([]);
+      expect(notices).toHaveLength(1);
+      expect(notices[0]).toMatchObject({ kind: "warning", group: "pCBS", tax: "CBS" });
+      expect(notices[0]?.message).toBe(
+        `Alíquota nominal da CBS (5,0000%) diferente da prevista (0,9000%: LC 214/2025, art. 346). Em 2026, a lei aplica essa alíquota também aos regimes específicos (LC 214/2025, art. 348, III, "b"). É aviso, e não erro, porque a tabela oficial não traz a alíquota do cClassTrib ${code}, que não usa a padrão. O valor do imposto foi calculado com a alíquota informada na nota.`,
+      );
+      expect(taxes.map(({ status }) => status)).toEqual(["conforme", "aviso"]);
+    },
+  );
+
+  it("regime específico com redução (011003): aviso", () => {
+    const { findings, notices } = audit({
+      ...REDUCED_60,
+      cst: "011",
+      cClassTrib: "011003",
+      cbs: { rate: "5.00", reduction: "60.00", effective: "2.00", value: "17.15" },
+    });
     expect(findings).toEqual([]);
-    expect(notices).toHaveLength(1);
-    expect(notices[0]).toMatchObject({ group: "pCBS", tax: "CBS" });
-    expect(notices[0]?.message).toContain(reason);
+    expect(notices.map(({ kind, group }) => `${kind} ${group}`)).toEqual(["warning pCBS"]);
+  });
+
+  it.each<[string, NfseOptions]>([
+    ["regra comum", {}],
+    ["regime específico", { cst: "010", cClassTrib: "010002" }],
+  ])("homologação, %s: não conferido", (_label, options) => {
+    const { findings, notices, taxes } = audit({ ...options, environment: "2", ...WRONG_CBS });
+    expect(findings).toEqual([]);
+    expect(notices.map(getNoticeKind)).toEqual(["unchecked"]);
+    expect(notices[0]?.message).toContain("A nota não é do ambiente de produção.");
+    expect(taxes[1]?.status).toBe("nao_conferido_parcial");
+  });
+
+  it("alíquota fixa (art. 485), que a tabela não admite na NFS-e: não conferido", () => {
+    const { findings, notices } = audit({ cst: "220", cClassTrib: "220001", ...WRONG_CBS });
+    expect(new Set(findings.map(({ ruleCode }) => ruleCode))).toEqual(new Set(["CR103"]));
+    expect(notices.map(getNoticeKind)).toEqual(["unchecked"]);
+  });
+
+  it("os tipos de alíquota uniforme da tabela são só de regimes específicos (arts. 172 a 307)", () => {
+    const uniform = getAllClassTribs().filter(({ rateType }) => rateType.startsWith("Uniforme"));
+    expect(uniform.length).toBeGreaterThan(0);
+    for (const { code, legalBasis } of uniform) {
+      const article = Number(/^Arts?\. (\d+)/.exec(legalBasis.lc214Article ?? "")?.[1]);
+      expect(article, code).toBeGreaterThanOrEqual(172);
+      expect(article, code).toBeLessThanOrEqual(307);
+    }
+  });
+
+  it("a NF-e com código sem alíquota padrão recebe a mesma natureza: aviso", () => {
+    expect(NFE_NOTICES["CR007.nonStandardRate"].outcome).toBe("warning");
+    expect(NFSE_NOTICES["NFSE.specificRegimeRate"].outcome).toBe("warning");
   });
 
   it("não repete a alíquota quando o código já é inválido", () => {
