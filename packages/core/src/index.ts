@@ -29,7 +29,7 @@ export { CONTEXT_QUESTIONS, getAnswerLabel } from "./context/questions.js";
 export type { ContextAnswer, ContextQuestion, NoteAnswers, QuestionId } from "./context/questions.js";
 export { listContextQuestions } from "./context/list-questions.js";
 export type { ApplicableQuestion } from "./context/list-questions.js";
-export { isNoteReached } from "./context/confirmations.js";
+export { findReferenceDate, isNoteReached } from "./context/confirmations.js";
 export type {
   ContextConfirmation,
   IssuerPeriodScope,
@@ -165,6 +165,7 @@ export type { CsvReportOptions } from "./report/csv.js";
 export {
   describeBatchOmission,
   describeConfirmation,
+  describeConfirmationEffect,
   describeDuplicateInvoice,
   describeInvoiceOmission,
   formatBigIntCentsBrl,

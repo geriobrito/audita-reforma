@@ -103,6 +103,17 @@ export function describeConfirmation({ question, answer }: AppliedConfirmation):
   return `${CONTEXT_QUESTIONS[question].ask(1)} ${getAnswerLabel(question, answer)}`;
 }
 
+const CONFIRMATION_EFFECTS: Readonly<Record<AppliedConfirmation["effect"], string>> = {
+  applied: "resolveu a dúvida desta pergunta",
+  conflict: "contradiz a nota, que prevalece",
+  no_effect: "não mudou a conferência da nota",
+};
+
+/** O que a resposta do usuário fez na nota. */
+export function describeConfirmationEffect({ effect }: AppliedConfirmation): string {
+  return CONFIRMATION_EFFECTS[effect];
+}
+
 /** Aviso de nota com achados ou avisos sem detalhe, por causa do limite de ocorrências. */
 export function describeInvoiceOmission(omittedOccurrences: number, limit: number): string {
   return `${formatOccurrenceCount(omittedOccurrences)} desta nota sem detalhe: o lote passou do limite de ${formatOccurrenceCount(limit)}. As somas e os contadores consideram todas.`;
