@@ -13,6 +13,10 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **Selo "COM AVISO" na lista:** a nota que só tem avisos mostra esse selo, e não mais "NÃO CONFERIDO", como já fazia o título "Nota com aviso". A situação, o filtro e as contagens não mudam: ela continua em "Não conferidas".
 - **NFS-e de serviços financeiros, FGTS e intermediação de planos de saúde:** alíquota diferente de 0,1% de IBS ou de 0,9% de CBS agora é aviso, e não mais "não conferido", porque a lei aplica essas alíquotas também aos regimes específicos em 2026. Vale para os `cClassTrib` 010001, 010002 e 011003, como já era na NF-e com código sem alíquota padrão. Em nota de homologação, continua como não conferido.
 
+### Adicionado
+
+- **Núcleo**: `calculateIbsCbs` simula o IBS e a CBS de uma operação sem XML, com as alíquotas e as tabelas do auditor. O empate de meio centavo segue a Receita Federal só nessa conta. A página do site vem depois.
+
 ### Alterado
 
 - **CR107**: com `cClassTrib` de regime específico, a alíquota diferente sai em `notices` com `kind` igual a `warning`, e a linha do CSV, com `natureza` igual a `aviso`. Em `taxes[].status`, o tributo conferido por inteiro passa a `"aviso"`. O código `NOT_CHECKED`, a situação da nota e as somas não mudam. A mensagem cita a LC 214/2025, art. 348, III, "b", e mantém a alíquota prevista e a informada.

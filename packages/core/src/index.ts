@@ -17,6 +17,14 @@ export {
   sumCentsSafe,
   utf8ByteLength,
 } from "./money.js";
+export { calculateIbsCbs } from "./calculator/index.js";
+export type {
+  CalculatedTax,
+  CalculatorInput,
+  CalculatorRegime,
+  CalculatorResult,
+  NotCalculatedCause,
+} from "./calculator/types.js";
 export { isOtherDocumentError } from "./xml/other-document.js";
 export { OFFICIAL_SOURCE_HOSTS, splitLegalCitations } from "./legal-sources.js";
 export type { LegalCitationPart, LegalSourceFormat, LegalSourceLink } from "./legal-sources.js";

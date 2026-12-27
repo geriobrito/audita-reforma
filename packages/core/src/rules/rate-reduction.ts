@@ -1,6 +1,7 @@
-import { bpsToScale4, calculateEffectiveRateScale4, formatRateScale4Percent } from "../money.js";
+import { calculateEffectiveRateScale4, formatRateScale4Percent } from "../money.js";
 import type { AuditFinding, ParsedGovPurchase, ParsedTaxSlice } from "../types.js";
 import { FINDING_ACTIONS } from "./actions.js";
+import { findOfficialReductionScale4 } from "./official-reduction.js";
 import { createSliceFinding } from "./tax-slice.js";
 import { ntRule } from "./registry/nt-rules.js";
 import type { NtValidation } from "./registry/nt-rules.js";
@@ -45,23 +46,6 @@ export interface RateReductionEvaluation {
   readonly expectedRateScale4: number;
 }
 
-/**
- * Percentual oficial de redução, vindo do pacote de dados: o do cClassTrib quando o CST exige
- * redução, zero quando não a admite. null quando as tabelas não permitem determiná-lo.
- */
-function findOfficialReductionScale4(context: TaxSliceContext): number | null {
-  const { cst, classTrib } = context;
-  if (cst === null || classTrib === null) {
-    return null;
-  }
-  if (!cst.flags.rateReduction) {
-    return 0;
-  }
-  return bpsToScale4(
-    context.name === "gCBS" ? classTrib.reductionCbsBps : classTrib.reductionIbsBps,
-  );
-}
-
 /** Confere gRed (presença, pRedAliq e pAliqEfet) e determina a alíquota esperada do tributo. */
 export function evaluateRateReduction(
   context: TaxSliceContext,
@@ -72,7 +56,7 @@ export function evaluateRateReduction(
   const { reduction } = slice;
   const validations = REDUCTION_VALIDATIONS[context.name];
   const govReductionScale4 = govPurchase?.reductionRateScale4 ?? 0;
-  const officialScale4 = findOfficialReductionScale4(context);
+  const officialScale4 = findOfficialReductionScale4(context.name, cst, classTrib);
   const findings: AuditFinding[] = [];
 
   const cstReference = { officialTable: "cst" } as const;

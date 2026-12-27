@@ -1,6 +1,6 @@
 # Calculadora IBS/CBS: fontes e divergências com a Receita
 
-Situação em 27/12/2026. Este documento levanta as fontes da futura Calculadora IBS/CBS do site. A calculadora ainda não existe.
+Situação em 27/12/2026. Este documento levanta as fontes da Calculadora IBS/CBS. O cálculo está no núcleo, em [packages/core/src/calculator/](../packages/core/src/calculator/). A página do site ainda não existe.
 
 Complementa [fontes-nfse.md](fontes-nfse.md), [fontes-simples.md](fontes-simples.md) e [registro-de-regras.md](registro-de-regras.md).
 
@@ -100,6 +100,7 @@ O banco da versão 1.7.3 foi remontado a partir dos 77 scripts SQL do repositór
 | V3 | Tipo de alíquota do 510001 | "Padrão" | "Sem alíquota", como na v1.80 | Sem efeito: diferimento não é calculado |
 | V4 | Alíquota do 221001 (locação de imóvel) em 2026 | 3,285% de CBS e 0,365% de IBS | Não afirma alíquota | Não calculado |
 | V5 | Alíquotas de 2027 | Informadas por quem usa | Da lei e das tabelas oficiais | Vale a nossa fonte (seção 7) |
+| V6 | Etanol anidro com destinação diversa (000005) | Fora da lista dos não implementados | A tabela e a lei se contradizem | Não calculado |
 
 ### V1. Empate de meio centavo
 
@@ -112,6 +113,15 @@ O banco da versão 1.7.3 foi remontado a partir dos 77 scripts SQL do repositór
 ### V4. Locação de imóvel em 2026
 
 O script `V0056` da Receita chama esses 3,65% de "alíquota fictícia (não definida em lei)". Os 3,65% estão no art. 487, § 2º, da LC 214, para quem opta por recolher sobre a receita bruta. Já o art. 348, III, "b", manda aplicar em 2026 as alíquotas de 0,1% e 0,9% aos regimes específicos. Sem fonte que resolva o conflito, a resposta é "não calculado".
+
+### V6. Etanol anidro com destinação diversa
+
+O 000005 é do etanol anidro (EAC) comprado para misturar à gasolina, mas que sai com outro destino (LC 214, art. 179, I). As fontes se contradizem:
+
+- **Tabela oficial:** traz o código no CST 000, com alíquota "Padrão".
+- **LC 214:** inclui o EAC entre os combustíveis "qualquer que seja a sua finalidade" (art. 172, II), com base na quantidade e alíquota por unidade de medida (arts. 173 e 174). Também tira os combustíveis dos arts. 172 a 180 das alíquotas de 2026 (art. 348, III, "b").
+
+Sem fonte que resolva o conflito, a resposta é "não calculado", em qualquer data. O auditor não muda.
 
 ## 7. Fonte de cada parte do cálculo
 
@@ -145,22 +155,27 @@ O script `V0056` da Receita chama esses 3,65% de "alíquota fictícia (não defi
 
 | Resposta | Códigos | Quais |
 |---|---|---|
-| Calculado | 63 | CST 000 (6) e CST 200 (57), sem o 200022 e o 200024 |
+| Calculado | 62 | CST 000 (5), sem o 000005, e CST 200 (57), sem o 200022 e o 200024 |
 | Sem IBS e CBS a calcular | 44 | CST 400 e 410 |
-| Não calculado, com o motivo | 75 | Os demais |
+| Não calculado, com o motivo | 76 | Os demais |
 
-Os 75 não calculados:
+Os 76 não calculados:
 
 | Motivo | CST | Códigos |
 |---|---|---|
 | Regime específico, com alíquota uniforme | 010 e 011 | 7 |
 | Tributação regular de Zona Franca e áreas de livre comércio | 200 (200022 e 200024) | 2 |
 | Alíquota fixa de imóveis | 220 e 221 | 7 |
+| Etanol anidro com destinação diversa (V6) | 000 (000005) | 1 |
 | Redução de base de cálculo | 222 | 1 |
 | Diferimento | 510 e 515 | 3 |
 | Suspensão | 550 | 31 |
 | Monofásica de combustíveis | 620 | 7 |
 | Transferência de crédito, ajustes, documento próprio e exclusão de base | 800, 810, 811, 820 e 830 | 17 |
+
+**Regimes específicos entre os calculados:** bares e restaurantes, hotéis, agências de turismo e locação de imóveis, por exemplo, podem ter base de cálculo própria (LC 214, arts. 172 a 307). A conta usa a base informada, e o resultado traz um aviso para conferi-la.
+
+**Vigência:** código fora de vigência na data também não é calculado. É o caso do 220001, do 220002 e do 220003, que a tabela traz com início e fim em 01/01/2026.
 
 ### Regime do contribuinte
 
@@ -170,7 +185,7 @@ Os 75 não calculados:
 | Simples em 2026 | As alíquotas de teste não se aplicam | LC 214, art. 348, III, "c" |
 | Simples desde 2027 | Só explicação, sem valor | LC 123, art. 18, § 1º-A: depende da receita de 12 meses. Ver [fontes-simples.md](fontes-simples.md) |
 | Simples com IBS e CBS no regime regular, desde 2027 | Calculado como regime regular. Em janeiro e fevereiro de 2027, estimativa | LC 214, art. 41, § 3º; [fontes-simples.md](fontes-simples.md), seção 6.5 |
-| Simples acima do sublimite | Não calculado | Só o IBS segue o regime regular |
+| Simples acima do sublimite, desde 2027 | Não calculado | Só o IBS segue o regime regular (LC 123, art. 13-A) |
 | MEI | Não calculado. Desde 2027, informa a dispensa de destaque | Resolução CGSN nº 140, art. 106, § 1º, V |
 
 **Lacuna no Simples com regime regular:** o ICMS e o ISS dele são pagos no DAS, e não foi localizada orientação sobre quanto excluir da base. A calculadora usa o valor que a pessoa informar no campo de exclusões e avisa sobre essa lacuna.
