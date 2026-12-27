@@ -199,29 +199,34 @@ describe("trava: confirmação nunca apaga erro", () => {
   const listErrors = ({ findings }: AuditResult) =>
     findings.filter(({ severity }) => severity === "error").map((error) => serialize(error));
 
-  it("todo erro das fixtures continua em todas as combinações de respostas", () => {
-    expect(COMBINATIONS).toHaveLength(6 * 5 * 3 * 4);
-    let checked = 0;
-    for (const [name, xml] of fixtures) {
+  let checked = 0;
+
+  // Um teste por fixture: juntas, elas passam do limite de tempo de um teste no CI.
+  describe("todo erro das fixtures continua em todas as combinações de respostas", () => {
+    it.each(fixtures)("%s", (_name, xml) => {
       let audit: ReturnType<typeof prepareAudit>;
       try {
         audit = prepareAudit(xml);
       } catch (error) {
         // Arquivo recusado na leitura não é auditado.
-        expect(error, name).toBeInstanceOf(CoreError);
-        continue;
+        expect(error).toBeInstanceOf(CoreError);
+        return;
       }
       const errors = listErrors(audit());
       for (const answers of COMBINATIONS) {
         const kept = new Set(listErrors(audit(answers)));
         const lost = errors.filter((error) => !kept.has(error));
         if (lost.length > 0) {
-          expect.fail(`${name} com ${JSON.stringify(answers)}: ${lost.join("\n")}`);
+          expect.fail(`${JSON.stringify(answers)}: ${lost.join("\n")}`);
         }
         checked += errors.length;
       }
-    }
-    expect(checked).toBeGreaterThan(10_000);
+    });
+
+    it("são 360 combinações, em fixtures com erros", () => {
+      expect(COMBINATIONS).toHaveLength(6 * 5 * 3 * 4);
+      expect(checked).toBeGreaterThan(10_000);
+    });
   });
 
   it("se um erro sumisse, valeria a conferência sem contexto", () => {
