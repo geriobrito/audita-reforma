@@ -166,7 +166,7 @@ export interface TaxLegalReference extends RuleTableReference {
 }
 
 /** Artigos da LC 214/2025, conferidos no texto consolidado com a redação da LC 227/2026. */
-const TAX_ARTICLES = {
+export const TAX_ARTICLES = {
   reduction:
     "LC 214/2025, art. 16, parágrafo único (redução de alíquota dos regimes diferenciados e específicos; redação dada pela LC 227/2026)",
   reduction2026:
@@ -189,7 +189,7 @@ const TAX_ARTICLES = {
     "LC 214/2025, art. 341-F, I e § 3º (tributo declarado a menor e não pago: em lançamento de ofício, multa de 75%, ou de 50% se o bem ou serviço, as quantidades e o valor da operação foram descritos corretamente; incluído pela LC 227/2026)",
 } as const;
 
-const NOMINAL_RATE_ARTICLES: Readonly<Record<string, string>> = {
+export const NOMINAL_RATE_ARTICLES: Readonly<Record<string, string>> = {
   "art. 343": "LC 214/2025, art. 343 (alíquota do IBS em 2026: 0,1% estadual)",
   "art. 344": "LC 214/2025, art. 344 (alíquota do IBS em 2027 e 2028: 0,05% estadual e 0,05% municipal)",
   "art. 346": "LC 214/2025, art. 346 (alíquota da CBS em 2026: 0,9%)",

@@ -12,6 +12,7 @@ import {
   sumCentsSafe,
   utf8ByteLength,
 } from "../src/index.js";
+import { roundHalfEvenDiv, roundHalfUpDiv } from "../src/money.js";
 
 describe("@audita-reforma/core — aritmética monetária exata e escalas (sem float)", () => {
   it("converte valores monetários em centavos inteiros exatos e rejeita valores fora do limite seguro", () => {
@@ -70,5 +71,25 @@ describe("@audita-reforma/core — aritmética monetária exata e escalas (sem f
     expect(formatCentsBrl(123_456)).toBe("R$ 1.234,56");
     expect(formatRateScale4Percent(1_234)).toBe("0,1234%");
     expect(sumCentsSafe([10, 20, 30], "soma")).toBe(60);
+  });
+
+  it("leva o empate para o algarismo par só na função da calculadora", () => {
+    const cases: ReadonlyArray<readonly [bigint, bigint, bigint]> = [
+      // numerador sobre 10, empate para o par, empate para cima
+      [0n, 0n, 0n],
+      [4n, 0n, 0n],
+      [5n, 0n, 1n],
+      [6n, 1n, 1n],
+      [15n, 2n, 2n],
+      [25n, 2n, 3n],
+      [26n, 3n, 3n],
+      [35n, 4n, 4n],
+    ];
+    for (const [numerator, even, up] of cases) {
+      expect(roundHalfEvenDiv(numerator, 10n), `${numerator}/10`).toBe(even);
+      expect(roundHalfUpDiv(numerator, 10n), `${numerator}/10`).toBe(up);
+    }
+    expect(() => roundHalfEvenDiv(-1n, 10n)).toThrow(RangeError);
+    expect(() => roundHalfEvenDiv(1n, 0n)).toThrow(RangeError);
   });
 });

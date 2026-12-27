@@ -118,6 +118,21 @@ export function roundHalfUpDiv(numerator: bigint, denominator: bigint): bigint {
 }
 
 /**
+ * Arredondamento que leva o empate para o algarismo par, como faz a calculadora aberta da Receita
+ * Federal. Só a calculadora usa: o auditor continua com roundHalfUpDiv.
+ */
+export function roundHalfEvenDiv(numerator: bigint, denominator: bigint): bigint {
+  if (numerator < 0n || denominator <= 0n) {
+    throw new RangeError("Numerador não pode ser negativo e denominador deve ser positivo.");
+  }
+  const quotient = numerator / denominator;
+  const twiceRemainder = (numerator % denominator) * 2n;
+  const roundsUp =
+    twiceRemainder > denominator || (twiceRemainder === denominator && quotient % 2n === 1n);
+  return roundsUp ? quotient + 1n : quotient;
+}
+
+/**
  * Recalcula a alíquota efetiva em escala 10^-4 de percentual com arredondamento na 4ª casa:
  * - Sem compra governamental: nominal × (1 − pRedAliq / 100)
  * - Com compra governamental: nominal × (1 − pRedAliq / 100) × (1 − pRedutor / 100)
