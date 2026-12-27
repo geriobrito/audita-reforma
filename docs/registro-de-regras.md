@@ -62,7 +62,7 @@ Uma entrada descreve **uma condição**, e não um código. A CR002, por exemplo
 
 ## Decisões do mantenedor
 
-A regra geral é: dúvida sobre exigibilidade não vira erro. As decisões são de 25/12/2026. Em 26/12/2026, a G4 passou a valer também para a falta do CST ou do `cClassTrib`.
+A regra geral é: dúvida sobre exigibilidade não vira erro. As decisões são de 25/12/2026. Em 26/12/2026, a G4 passou a valer também para a falta do CST ou do `cClassTrib`. As E3 a E5, sobre pessoa física, são de 27/12/2026.
 
 | # | Assunto | Resultado |
 | --- | --- | --- |
@@ -74,6 +74,9 @@ A regra geral é: dúvida sobre exigibilidade não vira erro. As decisões são 
 | G6 | CST e `cClassTrib` | Ausente ou inexistente: **erro**, nas datas da G4 quando a nota é NF-e. Fora de vigência: **aviso**, porque a tabela traz as datas, mas não há regra de rejeição |
 | G7 | Janeiro e fevereiro de 2027 | **Aberta** até o plenário do STF decidir. Veja o roteiro abaixo |
 | G8 | Regras do Anexo I da NFS-e, sem data de produção | **Erro** no que a lei ou a tabela oficial sustenta sem o Anexo I. Só o total da nota (`vTotNF`) vira **aviso** |
+| E3 | Falta do `IBSCBS` em NF-e com CPF, até 31/12/2026 | **Não conferido.** A obrigação da pessoa física só começa em 01/01/2027. Veja os detalhes abaixo |
+| E4 | A mesma falta, desde 01/01/2027 | **Não conferido**, até existir a pergunta que confirme se o emitente é nanoempreendedor, que é dispensado |
+| E5 | Falta do `IBSCBS` em nota de 2026 com CNPJ | **Erro**, com a ressalva de que a pessoa física inscrita no CNPJ ainda não estava obrigada |
 
 Em 27/12/2026, o mantenedor decidiu também que a alíquota diferente em `cClassTrib` sem alíquota padrão é **aviso** na NF-e e na NFS-e. Na NF-e, a NT 2025.002 exige a alíquota do ano em qualquer código (UB18-10, UB37-10 e UB56-10), fora as exceções da própria regra, como a tributação regular. Na NFS-e, a LC 214/2025, art. 348, III, "b", aplica as alíquotas de 2026 aos regimes específicos. Continuam como não conferido, na NFS-e, a nota fora de produção e o código de alíquota fixa (arts. 485 a 487), que tem regra própria.
 
@@ -91,6 +94,25 @@ O cronograma da NT 2025.002 v1.62 diz que, em 2025, o preenchimento dos campos d
 - **Impacto em reais:** só o erro soma. A diferença do aviso continua visível no achado.
 - **Falta do CST ou do `cClassTrib`:** segue a mesma data, 01/01/2026. Não há rejeição própria nem data de produção posterior.
 - **Fora da G4:** as condições que já têm data de início própria e as da NFS-e, que só é conferida com competência de 2026.
+
+### E3 a E5: emitente pessoa física
+
+Até a versão 0.6.0, a CR001 não olhava se o emitente tinha CPF, e a falta do `IBSCBS` saía como erro desde 03/08/2026. Era indevido, por exemplo, na nota do produtor rural pessoa física.
+
+| Fonte | O que diz |
+| --- | --- |
+| [Decreto nº 12.955/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d12955.htm), art. 115, § 3º, incluído pelo Decreto nº 13.075/2026 | CBS: a obrigação de emitir documento fiscal vale desde 01/01/2027 para a pessoa física contribuinte ou responsável e para o produtor rural pessoa física |
+| [Resolução CGIBS nº 6/2026](https://www.cgibs.gov.br/upload/arquivos/202604/30084927-res-cgibs-n-6-30-abr-2026-regulamenta-o-ibs.pdf), art. 617, IV, na redação da [Resolução CGIBS nº 13/2026](https://www.cgibs.gov.br/upload/arquivos/202607/22121010-resolucao-cgibs-n-13-de-22-de-julho-de-2026.pdf) | IBS: a mesma data para as pessoas físicas do art. 105 e para produtor rural, nanoempreendedor e transportador autônomo |
+| [Ato Conjunto RFB/CGIBS nº 6/2026](https://www.cgibs.gov.br/upload/arquivos/202608/28193542-ade-rfb-cgibs-n-6-28-8-2026-com-paragrafo-unico-assinado.pdf), arts. 2º e 3º | Dispensa o nanoempreendedor de emitir documento fiscal até 31/12/2028, salvo se optou pelo regime regular |
+| [Decreto nº 13.140/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13140.htm), art. 1º | Dispensa igual na União. Para o IBS, só desde 01/01/2029 e com manifestação favorável do CGIBS |
+
+- **Só a falta do `IBSCBS` muda.** O grupo que veio na nota continua conferido por inteiro, com CPF ou CNPJ.
+- **Ordem:** a dispensa certa (nota de ajuste, nota anterior a 2026) e o dado ausente ou inválido decidem antes. Depois vem o CPF e, por último, as demais dúvidas, como devolução e importação.
+- **Ressalva da E5:** aparece só com CNPJ válido e em nota de 03/08 a 31/12/2026, na mensagem, em "O que fazer" e na base legal.
+- **Emitente sem CNPJ nem CPF em formato válido:** nada muda. A falta do grupo segue as regras gerais.
+- **NFS-e:** a nota de emitente com CPF já sai como não conferida, por outro motivo, e não entra nesta correção.
+- **Leitura da Resolução nº 13:** o inciso IV cita as pessoas físicas pelo art. 105, que trata do cadastro. O adiamento da emissão se apoia no restante do inciso, que cita o art. 115, e no texto expresso do decreto para a CBS. A NF-e leva os dois tributos no mesmo grupo.
+- **Ato Conjunto nº 6:** o arquivo do CGIBS está assinado, mas traz "MINUTA" no cabeçalho. A publicação no Diário Oficial não foi conferida.
 
 ### Roteiro da G7: referendo do STF
 

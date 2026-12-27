@@ -86,7 +86,7 @@ if (result.status === "calculated") {
 
 | Regra | O que confere |
 | --- | --- |
-| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, sai como não conferido (`NOT_CHECKED`), não erro: é o caso da importação e da tributação monofásica sem o grupo em notas emitidas até 28/02/2027. Também aponta, como aviso, `<IBSCBS>` informado em NF-e de ajuste (`finNFe=3`, a partir de 04/12/2026) e, como erro, a falta de `gTribSN` na nota do Simples Nacional; veja [Simples Nacional e MEI](#simples-nacional-e-mei). |
+| `CR001` | Presença do grupo `<IBSCBS>` e dos grupos que o `CST` e o `cClassTrib` exigem ou proíbem na tabela oficial (`gIBSCBS`, `gIBSCBSMono`, `gTransfCred`, `gAjusteCompet`, `gCredPresIBSZFM`, `gTribRegular` e `gEstornoCred`), além de `gTribCompraGov` em compra governamental. Considera a finalidade (`finNFe`), o regime (`CRT`) e a data de emissão. Na dúvida sobre a exigência, sai como não conferido (`NOT_CHECKED`), não erro: é o caso da importação e da tributação monofásica sem o grupo em notas emitidas até 28/02/2027, e da nota de emitente com CPF. Também aponta, como aviso, `<IBSCBS>` informado em NF-e de ajuste (`finNFe=3`, a partir de 04/12/2026) e, como erro, a falta de `gTribSN` na nota do Simples Nacional; veja [Simples Nacional e MEI](#simples-nacional-e-mei). |
 | `CR002` | Existência e vigência do `CST` na data de emissão (`dhEmi`) conforme tabela oficial. Fora de vigência é aviso. |
 | `CR003` | Existência, compatibilidade com o `CST`, permissão de uso na NF-e (modelo 55) e vigência do `cClassTrib` em `dhEmi`. Fora de vigência é aviso. |
 | `CR004` | CBS: redução de alíquota (`gRed`, com `pRedAliq` comparado à tabela oficial do `cClassTrib`), diferimento (`gDif`, conforme o `CST`, com recálculo de `vDif`), devolução de tributo (`gDevTrib`, proibida em notas emitidas a partir de 09/12/2026) e recálculo de `pAliqEfet` e `vCBS`, incluindo compra governamental (`gCompraGov/pRedutor`). |
@@ -95,6 +95,13 @@ if (result.status === "calculated") {
 | `CR007` | Alíquotas nominais (`pIBSUF`, `pIBSMun` e `pCBS`) comparadas com a lei e com a tabela oficial de alíquotas da CBS. É erro nas notas de 2026 e, na CBS, também de 01/03 a 31/12/2027. Nas demais, é aviso ou não conferido; veja a tabela abaixo. |
 
 Os valores recalculados têm tolerância de R$ 0,01. O `vIBS` do item e os totais da `CR006` são somas de valores declarados e são comparados sem tolerância.
+
+**Emitente pessoa física (`CR001`):** a falta de `<IBSCBS>` em nota de emitente com CPF, como o produtor rural pessoa física, sai como não conferido:
+
+- **Até 31/12/2026**, porque a obrigação da pessoa física só começa em 01/01/2027 (Decreto nº 12.955/2026, art. 115, § 3º, para a CBS; Resolução CGIBS nº 6/2026, art. 617, IV, para o IBS).
+- **Desde 01/01/2027**, porque o emitente pode ser nanoempreendedor, dispensado de emitir documento fiscal se não optou pelo regime regular (Ato Conjunto RFB/CGIBS nº 6/2026; Decreto nº 13.140/2026). A NF-e não mostra essa condição.
+
+Com CNPJ, a falta continua erro. Nas notas de 03/08 a 31/12/2026, a mensagem ressalva que a pessoa física inscrita no CNPJ ainda não estava obrigada. O grupo que veio na nota é conferido normalmente, com CPF ou CNPJ.
 
 Quando o próprio `<IBSCBS>` não deveria estar na nota, a `CR001` gera um único aviso por item: achado com `severity: "warning"` na NF-e de ajuste e `NOT_CHECKED` na de MEI. As regras `CR002` a `CR007` e os avisos abaixo não são aplicados à nota. Na devolução e no retorno por recusa emitidos por MEI, o grupo pode ser devido: isso sai como não conferido, e as outras conferências continuam.
 
