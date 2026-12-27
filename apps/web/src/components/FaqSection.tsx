@@ -78,8 +78,9 @@ export function FaqSection() {
               separadas.
             </p>
             <p>
-              A nota sem divergência que só tem avisos recebe o título &ldquo;Nota com aviso&rdquo;.
-              Se há também item não conferido, o título é &ldquo;Nota não conferida&rdquo;. No resumo e no
+              A nota sem divergência que só tem avisos recebe o título &ldquo;Nota com aviso&rdquo; e,
+              na lista, o selo &ldquo;COM AVISO&rdquo;. Se há também item não conferido, o título é
+              &ldquo;Nota não conferida&rdquo;, e o selo, &ldquo;NÃO CONFERIDO&rdquo;. No resumo e no
               filtro da lista, as duas entram em &ldquo;Não conferidas&rdquo;. Nos arquivos
               exportados, a coluna <code>natureza</code> (CSV) e o campo <code>kind</code> (JSON) separam
               o que tem o código <code>NOT_CHECKED</code>.
@@ -92,7 +93,8 @@ export function FaqSection() {
               não combina com o <code>cClassTrib</code> (CR109). Alíquota diferente da prevista é erro
               em nota de 2026 e, na CBS, também de 01/03 a 31/12/2027. É aviso no IBS a partir de 2027
               e na nota de 2026 com a alíquota de 2027, porque a NT 2025.002 v1.62 manda aceitar as dos
-              dois anos até 28/02/2027.
+              dois anos até 28/02/2027. Também é aviso com <code>cClassTrib</code> sem alíquota padrão na
+              tabela oficial, como os de serviços financeiros na NFS-e.
             </p>
             <p>
               Também é aviso a divergência nos grupos, nos códigos, no cálculo ou nos totais de NF-e

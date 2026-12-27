@@ -1,3 +1,4 @@
+import { formatStatusLabel } from "@audita-reforma/core";
 import type { BatchInvoiceReport, InvoiceAuditStatus } from "@audita-reforma/core";
 
 export const STATUS_SYMBOL: Readonly<Record<InvoiceAuditStatus, string>> = {
@@ -19,11 +20,18 @@ function countNotices({ noticesCount, warningNoticesCount = 0 }: BatchInvoiceRep
   return { warnings: warningNoticesCount, unchecked: noticesCount - warningNoticesCount };
 }
 
-/** Título do detalhe. Sem nada por conferir, a nota só tem avisos. */
+/** Sem divergência nem nada por conferir, a nota só tem avisos. A situação continua nao_conferido. */
+const hasOnlyWarnings = (invoice: BatchInvoiceReport): boolean =>
+  invoice.status === "nao_conferido" && countNotices(invoice).unchecked === 0;
+
+/** Título do detalhe. */
 export function getStatusTitle(invoice: BatchInvoiceReport): string {
-  return invoice.status === "nao_conferido" && countNotices(invoice).unchecked === 0
-    ? "Nota com aviso"
-    : STATUS_TITLE[invoice.status];
+  return hasOnlyWarnings(invoice) ? "Nota com aviso" : STATUS_TITLE[invoice.status];
+}
+
+/** Texto do selo na lista de notas. */
+export function getStatusBadge(invoice: BatchInvoiceReport): string {
+  return hasOnlyWarnings(invoice) ? "COM AVISO" : formatStatusLabel(invoice.status);
 }
 
 /** Achados da nota: divergências e, à parte, os que são aviso. */

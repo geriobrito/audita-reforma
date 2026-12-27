@@ -26,6 +26,7 @@ import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "./actions.js";
 import { buildCr104LegalBasis, buildCr105LegalBasis, buildCr107LegalBasis } from "./legal-basis.js";
 import type { NfseLayout } from "./legal-basis.js";
 import { createNfseNotice } from "./notices.js";
+import type { NfseNoticeReason } from "./notices.js";
 
 /** Campos de um tributo na NFS-e e as regras do Anexo I que os conferem, nos dois leiautes. */
 interface SliceFields {
@@ -312,6 +313,35 @@ function evaluateValue(
   };
 }
 
+/**
+ * Tipos de alíquota da tabela oficial que são só de regimes específicos (LC 214/2025, arts. 172 a
+ * 307). Em 2026, a lei aplica a eles as mesmas alíquotas (art. 348, III, "b"). A alíquota fixa não
+ * entra: é a das operações com imóveis dos arts. 485 a 487, que têm regra própria.
+ */
+const SPECIFIC_REGIME_RATE_TYPES: ReadonlySet<string> = new Set([
+  "Uniforme setorial",
+  "Uniforme nacional (referência)",
+]);
+
+/** Por que a alíquota diferente não é erro. No regime específico, é aviso; no resto, não conferido. */
+function explainRateNotice(
+  { code, rateType }: ClassTribEntry,
+  environmentType: string | null,
+): Pick<NfseNoticeReason, "id" | "reason"> {
+  if (environmentType !== "1") {
+    return { id: "nominalRate", reason: "A nota não é do ambiente de produção." };
+  }
+  return SPECIFIC_REGIME_RATE_TYPES.has(rateType)
+    ? {
+        id: "specificRegimeRate",
+        reason: `Em 2026, a lei aplica essa alíquota também aos regimes específicos (LC 214/2025, art. 348, III, "b"). É aviso, e não erro, porque a tabela oficial não traz a alíquota do cClassTrib ${code}, que não usa a padrão.`,
+      }
+    : {
+        id: "nominalRate",
+        reason: `O cClassTrib ${code} não usa a alíquota padrão, e a tabela oficial não traz a dele.`,
+      };
+}
+
 /** CR107 — Alíquota nominal diferente da que a lei fixa para 2026. */
 function evaluateNominalRate(
   context: SliceContext,
@@ -353,13 +383,10 @@ function evaluateNominalRate(
       }),
     };
   }
-  const reason =
-    environmentType === "1"
-      ? `O cClassTrib ${classTrib.code} não usa a alíquota padrão, e a tabela oficial não traz a dele.`
-      : "A nota não é do ambiente de produção.";
+  const { id, reason } = explainRateNotice(classTrib, environmentType);
   return {
     notice: createNfseNotice({
-      id: "nominalRate",
+      id,
       group: nominalTag,
       tax,
       reason: mismatch,

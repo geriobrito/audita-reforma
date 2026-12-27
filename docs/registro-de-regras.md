@@ -75,6 +75,8 @@ A regra geral é: dúvida sobre exigibilidade não vira erro. As decisões são 
 | G7 | Janeiro e fevereiro de 2027 | **Aberta** até o plenário do STF decidir. Veja o roteiro abaixo |
 | G8 | Regras do Anexo I da NFS-e, sem data de produção | **Erro** no que a lei ou a tabela oficial sustenta sem o Anexo I. Só o total da nota (`vTotNF`) vira **aviso** |
 
+Em 27/12/2026, o mantenedor decidiu também que a alíquota diferente em `cClassTrib` sem alíquota padrão é **aviso** na NF-e e na NFS-e. Na NF-e, a NT 2025.002 exige a alíquota do ano em qualquer código (UB18-10, UB37-10 e UB56-10), fora as exceções da própria regra, como a tributação regular. Na NFS-e, a LC 214/2025, art. 348, III, "b", aplica as alíquotas de 2026 aos regimes específicos. Continuam como não conferido, na NFS-e, a nota fora de produção e o código de alíquota fixa (arts. 485 a 487), que tem regra própria.
+
 ### G4: notas antes da vigência
 
 O cronograma da NT 2025.002 v1.62 diz que, em 2025, o preenchimento dos campos de IBS e CBS é facultativo e "sem valor jurídico para os novos tributos", e que eles passam a ter valor jurídico a partir de 01/01/2026. É também a data em que a LC 214/2025 passa a produzir efeitos para os dispositivos que sustentam o cálculo (art. 544, VI).

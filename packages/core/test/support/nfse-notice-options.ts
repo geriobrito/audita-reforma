@@ -54,6 +54,10 @@ export const NFSE_NOTICE_OPTIONS: Record<NfseNoticeName, readonly NfseOptions[]>
     { ...MISSING, intermediary: true },
   ],
   individualIssuer: [MISSING],
+  specificRegimeRate: [
+    { cst: "010", cClassTrib: "010002", cbs: { rate: "5.00", value: "42.88" } },
+    { cst: "010", cClassTrib: "010002", mun: { rate: "0.05", value: "0.43" }, ibsTotal: "1.29" },
+  ],
   nominalRate: [{ environment: "2", cbs: { rate: "5.00", value: "42.88" } }],
   untaxedValue: [{ cst: "410", cClassTrib: "410001" }],
   presumedCredit: [{ extra: { declaredGroup: "<cCredPres>01</cCredPres>" } }],

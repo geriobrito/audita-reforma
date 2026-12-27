@@ -238,8 +238,19 @@ const REQUIREMENT_NOTICES = {
 
 /** Valores e base que a nota sozinha não permite conferir (taxes.ts, base.ts e index.ts). */
 const CALCULATION_NOTICES = {
+  "NFSE.specificRegimeRate": inScope({
+    title: "Alíquota diferente da de 2026 em cClassTrib de regime específico",
+    requiredContext: ["cClassTrib", "tpAmb"],
+    sources: [
+      from("lc214", 'arts. 343, 346 e 348, III, "b"'),
+      from("classTribTable", "tipo de alíquota"),
+    ],
+    fields: ["pIBSUF", "pIBSMun", "pCBS"],
+    outcome: "warning",
+    action: "unexpectedRate",
+  }),
   "NFSE.nominalRate": inScope({
-    title: "Alíquota diferente da padrão, em cClassTrib sem alíquota na tabela ou fora de produção",
+    title: "Alíquota diferente da padrão, fora de produção ou em cClassTrib de alíquota fixa",
     requiredContext: ["cClassTrib", "tpAmb"],
     sources: [
       from("lc214", "arts. 343 e 346"),

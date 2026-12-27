@@ -22,6 +22,7 @@ Situação em 22/12/2026. Este documento só levanta fontes.
 | Alíquotas de 2026 | LC 214/2025, arts. 343 e 346 | IBS estadual 0,1%; CBS 0,9%. |
 | Alíquotas de 2027 e 2028 | LC 214/2025, arts. 344 e 347 | IBS 0,05% estadual e 0,05% municipal; CBS de referência menos 0,1 ponto percentual. |
 | Redução em 2026 | LC 214/2025, art. 348, III, "a" | A redução se aplica às alíquotas de 2026. |
+| Regimes específicos em 2026 | LC 214/2025, art. 348, III, "b" | As alíquotas de 2026 também se aplicam a eles, com as bases de cálculo próprias, exceto nos combustíveis dos arts. 172 a 180. |
 | Simples em 2026 | LC 214/2025, art. 348, III, "c" | As alíquotas de 2026 **não se aplicam** às operações dos optantes pelo Simples Nacional. |
 | Dispensa de recolhimento | LC 214/2025, art. 348, § 1º | Quem cumpre as obrigações acessórias fica dispensado de recolher em 2026. |
 | Prazo para corrigir | LC 214/2025, art. 348, §§ 3º e 4º | Havendo autuação em 2026, há 60 dias para suprir a falta, o que extingue a penalidade. |
@@ -143,7 +144,7 @@ Vale para nota do **regime regular** (`opSimpNac` = 1), nos leiautes 1.01 e 1.02
 | Falta do grupo IBSCBS desde 01/10/2026, serviço da alínea "d" | Atos nº 4, nº 7 e nº 27; art. 60 da LC 214 | Excluir os subitens 1.03, 1.05, 1.09 e 16.01. Plataforma digital não é identificável com segurança no arquivo. |
 | CST e cClassTrib existem, combinam e estão vigentes | IT 2025.002, já em `packages/dados` | Usar `dCompet`. |
 | cClassTrib permitido na NFS-e | IT 2025.002, coluna da NFS-e (73 dos 182 códigos) | Dois códigos divergem do Anexo VIII (seção 7, item 7). |
-| Alíquotas de 2026: 0,10 / 0,00 / 0,90 | LC 214, arts. 343 e 346 | Estender até 28/02/2027 conforme o acordo. |
+| Alíquotas de 2026: 0,10 / 0,00 / 0,90 | LC 214, arts. 343, 346 e 348, III, "b" | Estender até 28/02/2027 conforme o acordo. Diferença em cClassTrib de regime específico (010001, 010002 e 011003 na NFS-e) é aviso, porque a tabela não traz a alíquota do código. |
 | Percentual de redução conforme o cClassTrib | IT 2025.002 e LC 214, art. 348, III, "a" | Compra governamental altera a alíquota. |
 | Alíquota efetiva em 2026 | Anexo I (E1577, E1549 e E1554) | Todas as reduções da tabela cabem em duas casas com as alíquotas de 2026. |
 | IBS e CBS = base × alíquota | LC 214, arts. 12, 343 e 346; fórmulas do Anexo I | As regras oficiais (E1568, E1572 e E1582) comparam com a Calculadora. O arquivo fala em margem de R$ 0,01. |

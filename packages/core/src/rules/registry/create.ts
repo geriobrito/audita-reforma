@@ -57,6 +57,7 @@ const WARNING_NOTICES: ReadonlySet<NoticeId> = new Set<NoticeId>([
   "CR007.testEnvironmentCbs2027",
   "CR007.rate2025",
   "CR007.transitionIbsRate",
+  "NFSE.specificRegimeRate",
   "NFSE.untaxedValue",
   "NFSE.negativeBase",
 ]);

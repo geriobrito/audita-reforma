@@ -170,7 +170,7 @@ Cada achado cita só os artigos que sustentam aquela conferência. A multa do ar
 | `CR104` | CBS: percentual de redução comparado à tabela oficial, alíquota efetiva e `vCBS`. |
 | `CR105` | IBS estadual e municipal: as mesmas conferências da `CR104`, com `vIBSUF` e `vIBSMun`. |
 | `CR106` | `vIBSTot` = `vIBSUF` + `vIBSMun`, e `vTotNF` = `vLiq`, porque em 2026 o IBS e a CBS ainda não são somados ao total. A diferença em `vTotNF` é aviso, porque só o Anexo I a prevê. |
-| `CR107` | Alíquotas nominais de 2026: 0,1% de IBS estadual, 0% de IBS municipal e 0,9% de CBS. Em nota de homologação ou com `cClassTrib` que não usa a alíquota padrão, a diferença sai como não conferida. |
+| `CR107` | Alíquotas nominais de 2026: 0,1% de IBS estadual, 0% de IBS municipal e 0,9% de CBS. Com `cClassTrib` de regime específico, como serviços financeiros e planos de saúde, a diferença é aviso: a lei aplica as mesmas alíquotas (LC 214/2025, art. 348, III, "b"), mas a tabela oficial não traz a do código. Em nota de homologação, sai como não conferida. |
 | `CR108` | Base de 2026: valor do serviço, menos desconto incondicional, ISS, PIS e COFINS (LC 214/2025, art. 12, § 2º). |
 | `CR109` | NBS (`cNBS`) prevista na lei para dois `cClassTrib`: as do Anexo III da LC 214/2025 no `200029` (saúde, art. 130) e a `1.2205.12.00` no `200041` (educação desportiva, art. 141, I). É sempre aviso (`severity: "warning"`): os códigos não combinam, mas a nota não mostra qual está errado. |
 

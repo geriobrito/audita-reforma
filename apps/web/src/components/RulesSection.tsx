@@ -158,7 +158,7 @@ function getNfseRules(): readonly RuleDocItem[] {
       checks:
         "Compara as alíquotas da nota com as da lei: 0,1% de IBS estadual, 0% de IBS municipal e 0,9% de CBS.",
       triggersWhen:
-        "Uma dessas alíquotas é diferente. Sai como não conferido, e não erro, em nota de homologação ou com cClassTrib que não usa a alíquota padrão.",
+        'Uma dessas alíquotas é diferente. Gera aviso, e não erro, com cClassTrib de regime específico, como serviços financeiros e planos de saúde: a lei aplica as mesmas alíquotas (LC 214/2025, art. 348, III, "b"), mas a tabela oficial não traz a do código. Sai como não conferido em nota de homologação.',
       basis: buildCr107LegalBasis(),
     },
     {
