@@ -1,3 +1,5 @@
+import { CALCULATOR_HASH } from "../use-view";
+
 interface HeroSectionProps {
   /** Com resultado na tela, a abertura encolhe para o resumo subir. */
   readonly isCompact: boolean;
@@ -30,6 +32,10 @@ export function HeroSection({ isCompact }: HeroSectionProps) {
             <span aria-hidden="true">§</span> Tabelas oficiais do Portal NF-e
           </li>
         </ul>
+
+        <p className="hero__call">
+          Ainda não tem o XML? <a href={CALCULATOR_HASH}>Simule uma operação</a>
+        </p>
       </div>
     </section>
   );

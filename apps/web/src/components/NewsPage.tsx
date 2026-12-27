@@ -19,7 +19,7 @@ function renderPart(part: ReleaseNotePart, index: number) {
 export function NewsPage() {
   return (
     <>
-      <section className="hero hero--news" aria-labelledby="novidades-heading">
+      <section className="hero hero--page" aria-labelledby="novidades-heading">
         <div className="container hero__inner">
           <h1 id="novidades-heading" className="hero__title">
             Novidades

@@ -4,6 +4,7 @@ import type { BatchAuditReport } from "@audita-reforma/core";
 import { getManifest } from "@audita-reforma/dados";
 import { AboutSection } from "./components/AboutSection";
 import { BatchSummaryCards } from "./components/BatchSummaryCards";
+import { CalculatorPage } from "./components/CalculatorPage";
 import { ContactSection } from "./components/ContactSection";
 import { DropZone } from "./components/DropZone";
 import { FaqSection } from "./components/FaqSection";
@@ -15,11 +16,19 @@ import { RulesSection } from "./components/RulesSection";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
 import { ValueCards } from "./components/ValueCards";
+import { createEmptyForm } from "./calculator-form";
 import { exportReport } from "./export-file";
 import type { ExportFormat } from "./export-file";
-import { NEWS_HASH, useNewsView } from "./use-news-view";
+import { CALCULATOR_HASH, NEWS_HASH, useView } from "./use-view";
+import type { View } from "./use-view";
 import { WebBatchLimitError, auditWebFiles } from "./web-batch";
 import type { WebBatchProgress, WebInputFile } from "./web-batch";
+
+const MAIN_ANCHORS: Readonly<Record<View, string>> = {
+  home: "#conferir",
+  news: NEWS_HASH,
+  calculator: CALCULATOR_HASH,
+};
 
 export function App() {
   const [report, setReport] = useState<BatchAuditReport | null>(null);
@@ -28,7 +37,10 @@ export function App() {
   const [batchError, setBatchError] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
-  const isNews = useNewsView();
+  // Fica aqui para a simulação não se perder quando a pessoa vai conferir um XML e volta.
+  const [calculatorForm, setCalculatorForm] = useState(() => createEmptyForm());
+
+  const view = useView();
   const manifest = getManifest();
 
   const handleFilesSelected = (files: readonly WebInputFile[], fromDirectory: boolean) => {
@@ -71,13 +83,13 @@ export function App() {
 
   return (
     <div className="page-shell">
-      <a className="skip-link" href={isNews ? NEWS_HASH : "#conferir"}>
+      <a className="skip-link" href={MAIN_ANCHORS[view]}>
         Ir para o conteúdo principal
       </a>
 
-      <SiteHeader isNews={isNews} />
+      <SiteHeader view={view} />
 
-      <div className="view" hidden={isNews}>
+      <div className="view" hidden={view !== "home"}>
         <div className="print-header" aria-hidden="true">
           <p className="print-header__title">Audita Reforma — Relatório de Conferência IBS/CBS</p>
           <p className="print-header__meta">
@@ -139,7 +151,10 @@ export function App() {
         </main>
       </div>
 
-      {isNews && <NewsPage />}
+      {view === "news" && <NewsPage />}
+      {view === "calculator" && (
+        <CalculatorPage form={calculatorForm} onChange={setCalculatorForm} />
+      )}
 
       <SiteFooter manifest={manifest} />
     </div>

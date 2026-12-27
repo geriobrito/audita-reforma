@@ -75,9 +75,9 @@ describe("prévia de compartilhamento no site gerado", () => {
     expect(meta.get("og:title")).toBe(title);
     expect(meta.get("twitter:title")).toBe(title);
     expect(meta.get("twitter:image:alt")).toBe(imageText);
-    // Ao voltar de Novidades, a página repõe o mesmo título.
-    const newsView = fs.readFileSync(path.join(WEB_ROOT, "src/use-news-view.ts"), "utf8");
-    expect(newsView).toContain(`HOME_TITLE = "${title}"`);
+    // Ao voltar de outra tela, a página repõe o mesmo título.
+    const viewSource = fs.readFileSync(path.join(WEB_ROOT, "src/use-view.ts"), "utf8");
+    expect(viewSource).toContain(`home: "${title}"`);
   });
 
   it("descreve a imagem com a frase que está nela", () => {
