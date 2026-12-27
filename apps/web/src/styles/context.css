@@ -1,0 +1,250 @@
+/* Painel "Confirmar informações" e o selo das respostas no detalhe da nota. */
+.context-intro {
+  max-width: 62rem;
+}
+
+.context-status {
+  margin: 0;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.context-status:not(:empty) {
+  margin-bottom: 1rem;
+}
+
+.context-issuer + .context-issuer {
+  margin-top: 1.75rem;
+}
+
+.context-issuer__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.context-question,
+.context-answer {
+  padding: 1.15rem 1.3rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-page);
+}
+
+.context-question + .context-question,
+.context-answer + .context-question,
+.context-answer + .context-answer {
+  margin-top: 0.75rem;
+}
+
+.context-question__fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.context-question__fields legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* As notas ficam ao lado das opções, para o painel não empurrar a lista para longe. */
+.context-question__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0 2.5rem;
+}
+
+.context-hint {
+  margin: 0 0 0.6rem;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.context-hint--option {
+  margin-left: 2rem;
+}
+
+/* A linha inteira é clicável, com altura de toque. */
+.context-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.context-option > span {
+  min-width: 0;
+}
+
+.context-option input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--blue);
+}
+
+.context-period {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 0.5rem 0 0.9rem;
+}
+
+.context-period__field label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.context-notes summary,
+.context-optional summary {
+  padding: 0.6rem 0;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.context-notes__list {
+  max-height: 18rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.context-question__apply {
+  margin-top: 0.75rem;
+}
+
+.context-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  background-color: var(--blue-soft);
+}
+
+.context-answer .btn {
+  background-color: var(--bg-surface);
+}
+
+.context-answer .btn:hover:not(:disabled) {
+  background-color: var(--blue-tint-hover);
+}
+
+.context-answer__text {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.context-answer__question,
+.context-answer__label {
+  margin: 0.4rem 0 0.2rem;
+}
+
+.context-answer__label {
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.context-answer .context-hint {
+  margin-bottom: 0;
+}
+
+.context-more {
+  margin-top: 1.25rem;
+}
+
+.context-optional {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.context-status:empty + .context-optional {
+  margin-top: 0;
+}
+
+/* Selo: sempre diz que a informação é de quem usa, e não da nota. */
+.confirmed-seal {
+  display: inline-block;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--blue);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  color: var(--blue);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.confirmations__list {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.confirmations__list li + li {
+  margin-top: 0.6rem;
+}
+
+.confirmations__effect {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+@media screen and (max-width: 760px) {
+  .context-question__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .context-question,
+  .context-answer {
+    padding: 1rem;
+  }
+
+  .context-question__apply,
+  .context-answer .btn {
+    width: 100%;
+  }
+}
+
+/* Na impressão, só as respostas dadas; as perguntas em aberto não fazem parte do relatório. */
+@media print {
+  .context--open,
+  .context-issuer--open,
+  .context-answer--unknown,
+  .context-header,
+  .context-status,
+  .context-question,
+  .context-optional,
+  .context-more {
+    display: none !important;
+  }
+
+  .context-answer,
+  .confirmed-seal {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 1px solid #666666;
+    break-inside: avoid;
+  }
+
+  .context-answer * {
+    color: #111111 !important;
+  }
+}

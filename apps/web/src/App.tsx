@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CORE_VERSION } from "@audita-reforma/core";
-import type { BatchAuditReport } from "@audita-reforma/core";
+import type { ContextConfirmation } from "@audita-reforma/core";
 import { getManifest } from "@audita-reforma/dados";
 import { AboutSection } from "./components/AboutSection";
 import { BatchSummaryCards } from "./components/BatchSummaryCards";
 import { CalculatorPage } from "./components/CalculatorPage";
 import { ContactSection } from "./components/ContactSection";
+import { ContextPanel } from "./components/ContextPanel";
 import { DropZone } from "./components/DropZone";
 import { FaqSection } from "./components/FaqSection";
 import { HeroSection } from "./components/HeroSection";
@@ -17,12 +18,15 @@ import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
 import { ValueCards } from "./components/ValueCards";
 import { createEmptyForm } from "./calculator-form";
+import { applyConfirmations, countChangedNotes, createContextBatch } from "./context-batch";
+import type { ContextBatch } from "./context-batch";
+import type { GivenAnswer } from "./context-questions";
 import { exportReport } from "./export-file";
 import type { ExportFormat } from "./export-file";
 import { CALCULATOR_HASH, NEWS_HASH, useView } from "./use-view";
 import type { View } from "./use-view";
 import { WebBatchLimitError, auditWebFiles } from "./web-batch";
-import type { WebBatchProgress, WebInputFile } from "./web-batch";
+import type { AuditedNote, WebBatchProgress, WebInputFile } from "./web-batch";
 
 const MAIN_ANCHORS: Readonly<Record<View, string>> = {
   home: "#conferir",
@@ -31,7 +35,15 @@ const MAIN_ANCHORS: Readonly<Record<View, string>> = {
 };
 
 export function App() {
-  const [report, setReport] = useState<BatchAuditReport | null>(null);
+  // Lote e respostas ficam só aqui, na memória da página.
+  const [batch, setBatch] = useState<ContextBatch | null>(null);
+  const [answers, setAnswers] = useState<readonly GivenAnswer[]>([]);
+  const [contextStatus, setContextStatus] = useState("");
+  const [isApplying, setIsApplying] = useState(false);
+  const nextAnswerId = useRef(1);
+  /** Muda quando o lote é trocado ou limpo: uma conferência que terminar depois é descartada. */
+  const [batchNumber, setBatchNumber] = useState(0);
+  const latestBatchNumber = useRef(0);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState<WebBatchProgress | null>(null);
   const [batchError, setBatchError] = useState<string | null>(null);
@@ -41,7 +53,46 @@ export function App() {
   const [calculatorForm, setCalculatorForm] = useState(() => createEmptyForm());
 
   const view = useView();
+  const report = batch?.report ?? null;
   const manifest = getManifest();
+
+  const openBatch = (nextBatch: ContextBatch | null) => {
+    latestBatchNumber.current += 1;
+    setBatchNumber(latestBatchNumber.current);
+    setBatch(nextBatch);
+    setAnswers([]);
+    setContextStatus("");
+    setIsApplying(false);
+  };
+
+  const applyAnswers = (nextAnswers: readonly GivenAnswer[], action: string) => {
+    if (batch === null) {
+      return;
+    }
+    setIsApplying(true);
+    setContextStatus("Conferindo de novo as notas atingidas…");
+    void applyConfirmations(
+      batch,
+      nextAnswers.map(({ confirmation }) => confirmation),
+    ).then((nextBatch) => {
+      if (batchNumber !== latestBatchNumber.current) {
+        return;
+      }
+      const changed = countChangedNotes(batch.report, nextBatch.report);
+      setBatch(nextBatch);
+      setAnswers(nextAnswers);
+      setContextStatus(
+        `${action} ${changed === 0 ? "Nenhuma nota mudou de resultado." : changed === 1 ? "1 nota mudou de resultado." : `${changed} notas mudaram de resultado.`}`,
+      );
+      setIsApplying(false);
+    });
+  };
+
+  const handleAnswer = (issuerKey: string, confirmation: ContextConfirmation) => {
+    const id = nextAnswerId.current;
+    nextAnswerId.current += 1;
+    applyAnswers([...answers, { id, issuerKey, confirmation }], "Resposta aplicada.");
+  };
 
   const handleFilesSelected = (files: readonly WebInputFile[], fromDirectory: boolean) => {
     setBatchError(null);
@@ -49,12 +100,14 @@ export function App() {
     setIsProcessing(true);
     setProgress({ processed: 0, total: files.length });
 
+    const notes: AuditedNote[] = [];
     void auditWebFiles(files, {
       fromDirectory,
+      onAudited: (note) => notes.push(note),
       onProgress: (nextProgress) => setProgress(nextProgress),
     })
       .then((nextReport) => {
-        setReport(nextReport);
+        openBatch(createContextBatch(nextReport, notes));
       })
       .catch((err: unknown) => {
         if (err instanceof WebBatchLimitError) {
@@ -70,7 +123,7 @@ export function App() {
   };
 
   const handleClear = () => {
-    setReport(null);
+    openBatch(null);
     setBatchError(null);
     setExportError(null);
   };
@@ -125,7 +178,7 @@ export function App() {
             </div>
           )}
 
-          {report && (
+          {batch && report && (
             <div className="results-stack">
               {exportError && (
                 <div className="error-banner" role="alert">
@@ -137,6 +190,21 @@ export function App() {
                 onExportCsv={() => handleExport("csv")}
                 onExportJson={() => handleExport("json")}
                 onClear={handleClear}
+              />
+              <ContextPanel
+                key={batchNumber}
+                batch={batch}
+                answers={answers}
+                isBusy={isApplying || isProcessing}
+                status={contextStatus}
+                onAnswer={handleAnswer}
+                onUndo={(answerId) =>
+                  applyAnswers(
+                    answers.filter(({ id }) => id !== answerId),
+                    "Resposta desfeita.",
+                  )
+                }
+                onUndoAll={() => applyAnswers([], "Todas as respostas foram desfeitas.")}
               />
               <InvoiceTable report={report} />
             </div>
