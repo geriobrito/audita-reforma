@@ -195,6 +195,10 @@ const CONSIDER_GROUP =
 export const NOTICE_ACTIONS = {
   unusableTags: (tags: readonly string[]) =>
     `Confira ${tags.length === 1 ? "este dado" : "estes dados"} no XML: ${tags.join(", ")}. Depois, verifique se o grupo é exigido.`,
+  individualBeforeStart:
+    "Confirme a data de emissão e se o emitente é mesmo pessoa física. A obrigação da pessoa física só começa em 01/01/2027.",
+  individualIssuer:
+    "Confirme com o emitente se ele é nanoempreendedor e se optou pelo regime regular de IBS e CBS. Se não for nanoempreendedor ou se tiver feito essa opção, confira se o grupo é exigido.",
   divergentSources:
     "Confira o Ato Conjunto RFB/CGIBS nº 4/2026 e a NT 2025.002 e defina o critério para as notas desse período.",
   referencedIssueDate:

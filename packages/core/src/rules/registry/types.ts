@@ -11,6 +11,7 @@ import type { SourceId } from "./sources.js";
 
 export type SourceKind =
   | "law"
+  | "decree"
   | "resolution"
   | "jointAct"
   | "courtDecision"

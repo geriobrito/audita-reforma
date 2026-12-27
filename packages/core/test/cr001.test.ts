@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { auditNfeXml } from "../src/index.js";
+import { auditNfeXml, getNoticeKind } from "../src/index.js";
 import type { AuditResult } from "../src/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -93,6 +93,7 @@ describe("CR001 — cenários da issue #31 com fixtures sintéticas", () => {
 
     ["combustível em 2026", "nfe-cr001-combustivel-sem-ibscbs.xml", "IBSCBS"],
     ["importação em 2026", "nfe-cr001-importacao-sem-ibscbs.xml", "IBSCBS"],
+    ["produtor rural com CPF", "nfe-cr001-produtor-rural-cpf-sem-ibscbs.xml", "IBSCBS"],
   ])("%s: sem erro, com aviso NOT_CHECKED", (_label, fixture, group) => {
     const result = auditNfeXml(loadFixture(fixture));
     expect(result.findings).toEqual([]);
@@ -234,5 +235,57 @@ describe("CR001 — subgrupo gIBSCBS ausente com CST que exige tributação", ()
     expect(finding?.field).toBe("IBSCBS.gIBSCBS");
     expect(finding?.rejection).toMatchObject({ code: "1022", status: "active" });
     expect(finding?.message).not.toContain("ainda não está ativa em produção");
+  });
+});
+
+describe("CR001 — emitente pessoa física (decisões E3 e E4)", () => {
+  const RURAL_PRODUCER = "nfe-cr001-produtor-rural-cpf-sem-ibscbs.xml";
+  const auditRuralProducer = (overrides: Overrides = {}): AuditResult =>
+    auditNfeXml(applyOverrides(loadFixture(RURAL_PRODUCER), overrides));
+  const BEFORE_START = "a obrigação da pessoa física de emitir documento fiscal com IBS e CBS";
+  const NANO = "pode ser nanoempreendedor";
+
+  it("produtor rural com CPF em 2026: não conferido, com o motivo da data e a fonte", () => {
+    const { findings, notices } = auditRuralProducer();
+    expect(findings).toEqual([]);
+    expect(notices).toHaveLength(1);
+    const [notice] = notices;
+    expect(getNoticeKind(notice!)).toBe("unchecked");
+    expect(notice).toMatchObject({ code: "NOT_CHECKED", itemNumber: 1, group: "IBSCBS" });
+    expect(notice?.message).toBe(
+      "Item 1: grupo IBSCBS ausente, mas a exigência não foi conferida: o emitente tem CPF, e a obrigação da pessoa física de emitir documento fiscal com IBS e CBS só começa em 01/01/2027 (Decreto nº 12.955/2026, art. 115, § 3º, incluído pelo Decreto nº 13.075/2026, para a CBS; Resolução CGIBS nº 6/2026, art. 617, IV, na redação da Resolução CGIBS nº 13/2026, para o IBS).",
+    );
+    expect(notice?.message).not.toContain("Contraria a legislação");
+  });
+
+  it.each([
+    ["2026-01-01", BEFORE_START],
+    ["2026-08-02", BEFORE_START],
+    ["2026-08-03", BEFORE_START],
+    ["2026-12-04", BEFORE_START],
+    ["2026-12-31", BEFORE_START],
+    ["2027-01-01", NANO],
+    ["2027-03-01", NANO],
+    ["2029-01-01", NANO],
+  ])("com CPF em %s: não conferido, com um só motivo", (issuedAt, reason) => {
+    const { findings, notices } = auditRuralProducer({ issuedAt });
+    expect(findings).toEqual([]);
+    expect(notices).toHaveLength(1);
+    expect(notices[0]?.message).toContain(reason);
+    expect(notices[0]?.message).not.toContain(reason === NANO ? BEFORE_START : NANO);
+  });
+
+  it("com CPF, a dispensa certa e o dado inválido continuam decidindo antes", () => {
+    expect(outcomeOf(auditRuralProducer({ issuedAt: "2025-12-31" }))).toBe("ok");
+    expect(outcomeOf(auditRuralProducer({ tags: { finNFe: "3" } }))).toBe("ok");
+    expect(auditRuralProducer({ tags: { dhEmi: null } }).notices.at(-1)?.message).toContain("dhEmi");
+    expect(auditRuralProducer({ tags: { CRT: null } }).notices[0]?.message).toContain("CRT");
+  });
+
+  it("grupo informado por emitente com CPF continua conferido", () => {
+    const wrong = applyOverrides(loadFixture("nfe-cr004-cbs-divergente.xml"), {});
+    const withCpf = replaceOnce(wrong, /<CNPJ>\d{14}<\/CNPJ>/, "<CPF>00000000191</CPF>");
+    expect(auditNfeXml(withCpf).findings).toEqual(auditNfeXml(wrong).findings);
+    expect(auditNfeXml(withCpf).findings.length).toBeGreaterThan(0);
   });
 });

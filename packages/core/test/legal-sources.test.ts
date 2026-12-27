@@ -97,6 +97,28 @@ describe("links da base legal", () => {
         "https://www.cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf",
       ],
     ]);
+    const cgibs = "https://www.cgibs.gov.br/upload/arquivos";
+    const decrees = "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto";
+    expect(linksOf("Ato Conjunto RFB/CGIBS nº 6/2026, arts. 2º e 3º")).toEqual([
+      [
+        "Ato Conjunto RFB/CGIBS nº 6/2026",
+        `${cgibs}/202608/28193542-ade-rfb-cgibs-n-6-28-8-2026-com-paragrafo-unico-assinado.pdf`,
+      ],
+    ]);
+    expect(linksOf("Resolução CGIBS nº 6/2026, na redação da Resolução CGIBS nº 13/2026")).toEqual([
+      [
+        "Resolução CGIBS nº 6/2026",
+        `${cgibs}/202604/30084927-res-cgibs-n-6-30-abr-2026-regulamenta-o-ibs.pdf`,
+      ],
+      [
+        "Resolução CGIBS nº 13/2026",
+        `${cgibs}/202607/22121010-resolucao-cgibs-n-13-de-22-de-julho-de-2026.pdf`,
+      ],
+    ]);
+    expect(linksOf("Decreto nº 12.955/2026, art. 115, e Decreto nº 13.140/2026")).toEqual([
+      ["Decreto nº 12.955/2026", `${decrees}/d12955.htm`],
+      ["Decreto nº 13.140/2026", `${decrees}/d13140.htm`],
+    ]);
     expect(linksOf("subitem 1.03 da LC 116/2003 (incluído pela LC 227/2026, art. 174)")).toEqual([
       ["LC 116/2003", "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm"],
       ["LC 227/2026", "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm#art174"],
@@ -190,6 +212,9 @@ describe("links da base legal", () => {
     "NT 2026.011 v1.00",
     "IT 2025.002 v1.72",
     "Ato Conjunto RFB/CGIBS nº 5/2026",
+    "Resolução CGIBS nº 7/2026",
+    "Resolução CGIBS nº 6/2027",
+    "Decreto nº 13.075/2026",
     "Resolução do Senado Federal nº 62, de 2027",
     "ADIs 8.053 e 8.071",
     "https://www.planalto.gov.br/",

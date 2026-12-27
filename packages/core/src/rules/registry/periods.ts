@@ -90,6 +90,27 @@ export const PERIODS = {
       },
     ],
   },
+  /**
+   * Emissão de documento fiscal pela pessoa física contribuinte ou responsável e pelo produtor rural
+   * pessoa física. O decreto trata da CBS, e a resolução, do IBS.
+   */
+  individualObligation: {
+    start: "2027-01-01",
+    end: null,
+    basis: [
+      { source: "decree12955", item: "art. 115, § 3º (incluído pelo Decreto nº 13.075/2026)" },
+      { source: "cgibs13", item: "nova redação do art. 617, IV, da Resolução CGIBS nº 6/2026" },
+    ],
+  },
+  /**
+   * Dispensa de documento fiscal do nanoempreendedor sem regime regular. Depois dela, o Decreto nº
+   * 13.140/2026, art. 1º, mantém a da CBS e condiciona a do IBS a manifestação do CGIBS.
+   */
+  nanoWaiver: {
+    start: "2026-08-28",
+    end: "2028-12-31",
+    basis: [{ source: "jointAct6", item: "arts. 2º e 3º" }],
+  },
   /** NFS-e dos serviços da lista da LC 116/2003, pela competência. */
   nfseListedServices: {
     start: "2026-10-01",

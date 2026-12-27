@@ -98,6 +98,26 @@ export const DECISIONS = {
     },
     covers: ["validity"],
   },
+  E3: {
+    question:
+      "A falta do IBSCBS em NF-e de emitente com CPF, até 31/12/2026, é erro? O Ato Conjunto nº 4/2026 inicia a obrigação em 03/08/2026 e não separa a pessoa física, mas os regulamentos da CBS e do IBS só a obrigam desde 01/01/2027.",
+    currentBehavior: "Não conferido, com o motivo da data. Até a versão 0.6.0, era erro.",
+    decision: {
+      date: "2026-12-27",
+      result: "Não conferido: a obrigação da pessoa física ainda não tinha começado.",
+    },
+    covers: ["conflict"],
+  },
+  E4: {
+    question:
+      "E desde 01/01/2027? A pessoa física contribuinte passa a ser obrigada, mas o nanoempreendedor sem regime regular está dispensado, e o XML não mostra se o emitente é um.",
+    currentBehavior: "Não conferido, pela dispensa do nanoempreendedor.",
+    decision: {
+      date: "2026-12-27",
+      result: "Não conferido, até existir a pergunta que confirme se o emitente é nanoempreendedor.",
+    },
+    covers: ["conflict"],
+  },
 } as const satisfies Record<string, RuleDecision>;
 
 export type DecisionId = keyof typeof DECISIONS;

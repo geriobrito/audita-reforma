@@ -22,6 +22,7 @@ nfe-cr001-mei-devolucao-com-ibscbs.xml | 1b4895f343f6 | ~IBSCBS
 nfe-cr001-mei-sem-ibscbs.xml | 908eba03cc9a | ok
 nfe-cr001-monofasica-sem-grupo.xml | 19915cfef680 | ~gIBSCBSMono
 nfe-cr001-nao-tributada-com-gibscbs.xml | ae84b3415b56 | CR001 IBSCBS.gIBSCBS
+nfe-cr001-produtor-rural-cpf-sem-ibscbs.xml | ec4e5a2dfa67 | ~IBSCBS
 nfe-cr001-sem-ibscbs.xml | 989894ab6162 | CR001 IBSCBS
 nfe-cr001-simples-2026-sem-ibscbs.xml | 5e21a779f917 | ok
 nfe-cr001-simples-2027-sem-gibscbs.xml | afa282b6c0bd | CR001 IBSCBS.gTribSN, ~cAtivSN
@@ -98,5 +99,5 @@ nfse-transcrita.xml | 5573d6dea220 | ~tpEmis
 nfse-tributacao-regular.xml | c15e26d949d4 | ~gTribRegular
 nfse-valida-1.01.xml | ffaca07a822f | ok
 nfse-valida-1.02.xml | 9235cf392822 | ok
-lote em JSON | 75b591a48c24
-lote em CSV | 91aa3072e0f5
+lote em JSON | ca8b673c4b7a
+lote em CSV | a373df343502

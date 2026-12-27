@@ -26,6 +26,8 @@ const MONOPHASIC = { cst: "620", cClassTrib: "620001" };
 /** tpRBSN 9 na tabela oficial. */
 const INCOMPATIBLE = { cst: "410", cClassTrib: "410006" };
 const SIMPLES_ITEM = { ...TAXED, inner: buildGTribSn() };
+/** CPF fictício: o núcleo confere só o formato. */
+const INDIVIDUAL = "<CPF>00000000191</CPF><CRT>3</CRT>";
 const REFUND = { ...TAXED_FULL, inner: withSlices(() => dev("0.50")) };
 const ZFM = buildGIbsCbs().replace("</pCBS>", "</pCBS><gALCZFMCBS/>");
 const RATES_2027 = buildGIbsCbs({
@@ -64,6 +66,8 @@ export const NFE_NOTICE_SCENARIOS: ScenarioFile<NfeNoticeId> = {
   "CR001.unusableTags": nfe({ ...TAXED, ide: "" }),
   "CR001.simplesDateConflict": (date) =>
     nfeWithoutGroup({ emit: PURE, ide: movedAcrossStart(date) })(date),
+  "CR001.individualBeforeStart": nfeWithoutGroup({ emit: INDIVIDUAL }),
+  "CR001.individualIssuer": nfeWithoutGroup({ emit: INDIVIDUAL }),
   "CR001.divergentObligationStart": nfeWithoutGroup(),
   "CR001.referencedInvoice": nfeWithoutGroup({ ide: purpose("4") }),
   "CR001.refusalReturn": nfeWithoutGroup({

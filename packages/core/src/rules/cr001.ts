@@ -129,6 +129,22 @@ function resolveIbsCbsRequirement(item: ParsedNfeItem, context: RequirementConte
     return uncertainByTags(unusableTags);
   }
 
+  // Decisões E3 e E4: com CPF, os regulamentos adiam a obrigação para 01/01/2027, e depois disso o
+  // emitente pode ser nanoempreendedor, dispensado. Vem antes das demais dúvidas, que não a alteram.
+  if (context.document.issuer?.taxIdType === "CPF") {
+    return isInPeriod("individualObligation", issuedAt)
+      ? uncertain(
+          "CR001.individualIssuer",
+          "o emitente tem CPF e pode ser nanoempreendedor, que é dispensado de emitir documento fiscal se não optou pelo regime regular de IBS e CBS (Ato Conjunto RFB/CGIBS nº 6/2026, arts. 2º e 3º, até 31/12/2028; Decreto nº 13.140/2026, art. 1º). A NF-e não mostra essa condição",
+          NOTICE_ACTIONS.individualIssuer,
+        )
+      : uncertain(
+          "CR001.individualBeforeStart",
+          "o emitente tem CPF, e a obrigação da pessoa física de emitir documento fiscal com IBS e CBS só começa em 01/01/2027 (Decreto nº 12.955/2026, art. 115, § 3º, incluído pelo Decreto nº 13.075/2026, para a CBS; Resolução CGIBS nº 6/2026, art. 617, IV, na redação da Resolução CGIBS nº 13/2026, para o IBS)",
+          NOTICE_ACTIONS.individualBeforeStart,
+        );
+  }
+
   // Ato Conjunto nº 4/2026 (obrigatória desde 03/08/2026) x cronograma da NT 2025.002
   // ("permanece obrigatório conforme a legislação vigente" desde janeiro de 2026).
   if (!isInPeriod("nfeObligation", issuedAt)) {
@@ -589,7 +605,8 @@ export function evaluateCr001(
   const context = buildContext(document);
 
   if (!ibsCbs) {
-    return toEvaluation(resolveIbsCbsRequirement(item, context), itemNumber, "IBSCBS", (issuedAt) =>
+    const requirement = resolveIbsCbsRequirement(item, context);
+    return toEvaluation(requirement, itemNumber, "IBSCBS", (issuedAt) =>
       createFinding(
         isSimplesIssuer(context) ? "CR001.missingIbsCbsSimples" : "CR001.missingIbsCbs",
         {

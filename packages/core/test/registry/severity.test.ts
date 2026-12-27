@@ -43,7 +43,7 @@ describe("natureza dos avisos NOT_CHECKED", () => {
   it("a lista dos que apontam algo na nota só muda de propósito", () => {
     const entries = Object.entries<NoticeEntry<EntryPeriodId>>({ ...NFE_NOTICES, ...NFSE_NOTICES });
     const warnings = entries.filter(([, { outcome }]) => outcome === "warning");
-    expect(entries).toHaveLength(109);
+    expect(entries).toHaveLength(111);
     expect(warnings.map(([id]) => id)).toEqual([
       "CR001.lossDebitNote",
       "CR001.meiGuidance",

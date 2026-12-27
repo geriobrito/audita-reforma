@@ -6,6 +6,8 @@ import type { OfficialSource } from "./types.js";
  */
 
 const PLANALTO = "https://www.planalto.gov.br/ccivil_03/leis/lcp";
+const DECREES_2026 = "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto";
+const CGIBS_FILES = "https://www.cgibs.gov.br/upload/arquivos";
 const NFSE_PORTAL = "https://www.gov.br/nfse/pt-br";
 const NFSE_LIBRARY = `${NFSE_PORTAL}/biblioteca/documentacao-tecnica`;
 /** O Portal da NF-e dá um endereço a cada versão do documento. */
@@ -61,6 +63,40 @@ export const SOURCES = {
     sha256: null,
     consultedAt: CONSULTED_AT,
   },
+  /** Regulamento da CBS. O Decreto nº 13.075/2026 incluiu o art. 115, § 3º. */
+  decree12955: {
+    title: "Decreto nº 12.955/2026",
+    kind: "decree",
+    version: "com o Decreto nº 13.075/2026",
+    url: `${DECREES_2026}/d12955.htm`,
+    sha256: null,
+    consultedAt: "2026-12-27",
+  },
+  decree13140: {
+    title: "Decreto nº 13.140/2026",
+    kind: "decree",
+    version: null,
+    url: `${DECREES_2026}/d13140.htm`,
+    sha256: null,
+    consultedAt: "2026-12-27",
+  },
+  /** Regulamento do IBS, no texto original. O art. 617, IV, vem da Resolução CGIBS nº 13/2026. */
+  cgibs6: {
+    title: "Resolução CGIBS nº 6/2026",
+    kind: "resolution",
+    version: null,
+    url: `${CGIBS_FILES}/202604/30084927-res-cgibs-n-6-30-abr-2026-regulamenta-o-ibs.pdf`,
+    sha256: "9ed7032ef9c25bbee51bdb5e90f60e1ad01a2bf56cb41a28221c3db7f61d419a",
+    consultedAt: "2026-12-27",
+  },
+  cgibs13: {
+    title: "Resolução CGIBS nº 13/2026",
+    kind: "resolution",
+    version: null,
+    url: `${CGIBS_FILES}/202607/22121010-resolucao-cgibs-n-13-de-22-de-julho-de-2026.pdf`,
+    sha256: "527f5b01b2c8effd984c0334ab1c3068d3926f4f77f90d023211758ee67f7222",
+    consultedAt: "2026-12-27",
+  },
   jointAct4: {
     title: "Ato Conjunto RFB/CGIBS nº 4/2026",
     kind: "jointAct",
@@ -68,6 +104,18 @@ export const SOURCES = {
     url: portalFile("esD6zF5PwcE="),
     sha256: "64ab779b13ad3df47530bf9a77a07cd42402ebd5b2cff5ede403b0169c0f7b99",
     consultedAt: CONSULTED_AT,
+  },
+  /**
+   * O arquivo do CGIBS está assinado, mas traz "MINUTA" no cabeçalho. A publicação no DOU não foi
+   * conferida.
+   */
+  jointAct6: {
+    title: "Ato Conjunto RFB/CGIBS nº 6/2026",
+    kind: "jointAct",
+    version: null,
+    url: `${CGIBS_FILES}/202608/28193542-ade-rfb-cgibs-n-6-28-8-2026-com-paragrafo-unico-assinado.pdf`,
+    sha256: "ecb129d646f2b6170e5174d17dec0902f8901fc7afecd10b70bcb2e289ac652b",
+    consultedAt: "2026-12-27",
   },
   jointAct7: {
     title: "Ato Conjunto RFB/CGIBS nº 7/2026",

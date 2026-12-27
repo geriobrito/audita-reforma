@@ -47,6 +47,15 @@ sem IBSCBS, tags inválidas
   2024-12-31 a 2025-12-31 | 5babec9cdada | ok
   2026-01-01 a 2029-01-01 | b12825af74cf | ~IBSCBS
   sem data | 5c79f8c927ec | ~dhEmi, ~IBSCBS
+sem IBSCBS, emitente com CPF
+  2024-12-31 a 2025-12-31 | 4bd74779eace | ok
+  2026-01-01 a 2029-01-01 | 8bdc7d8f2724 | ~IBSCBS
+  sem data | 713e04cf5bf7 | ~dhEmi, ~IBSCBS
+sem IBSCBS, emitente com CNPJ
+  2024-12-31 a 2025-12-31 | 5c8fd1a2ae80 | ok
+  2026-01-01 a 2026-08-02 | 98d67b3f7d15 | ~IBSCBS
+  2026-08-03 a 2029-01-01 | 2659c49949ba | CR001 IBSCBS
+  sem data | 6587d59e57c9 | ~dhEmi, ~IBSCBS
 sem gIBSCBS
   2024-12-31 a 2025-12-31 | 0b8c9d13046e | CR003 IBSCBS.cClassTrib, ~gIBSCBS
   2026-01-01 a 2029-01-01 | 81473c1642f0 | CR001 IBSCBS.gIBSCBS
