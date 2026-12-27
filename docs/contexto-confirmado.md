@@ -1,6 +1,15 @@
 # Contexto confirmado pelo usuário: fontes, perguntas e decisões
 
-Situação em 27/12/2026. Este documento prepara a confirmação de informações que o XML não traz. Nada dele está implementado: nenhuma regra, gravidade, dado ou tela muda aqui.
+Situação em 27/12/2026. Este documento define a confirmação de informações que o XML não traz.
+
+| Parte | Situação |
+|---|---|
+| Correção do erro com CPF (seção 5) | Implementada, ainda sem versão publicada |
+| Perguntas, alcance, conflito e trava no núcleo | Implementados, ainda sem versão publicada |
+| Campos no JSON e no CSV, e opção na CLI | Próxima etapa |
+| Perguntas na tela do site | Depois da etapa dos relatórios |
+
+Enquanto a CLI e o site não usam as perguntas, os relatórios deles não mudam.
 
 Complementa [fontes-nfse.md](fontes-nfse.md), [fontes-simples.md](fontes-simples.md) e [registro-de-regras.md](registro-de-regras.md).
 
@@ -13,8 +22,8 @@ Palavras usadas aqui:
 ## 1. Conclusões
 
 1. **Quatro das cinco perguntas têm fonte para a primeira versão:** Q1 (regime), Q2 (DeRE), Q3 (plataforma digital) e Q5 (PIS e Cofins).
-2. **A Q4 (pessoa física contribuinte) não tem fonte para 2026.** A obrigação de emitir documento só produz efeitos para a pessoa física em **01/01/2027**. Confirmar "é contribuinte" em uma nota de 2026 criaria um erro falso (seção 4). A proposta é tirá-la da primeira versão, e a decisão está em aberto (E1).
-3. **A mesma fonte mostra um erro indevido na versão 0.6.0:** a CR001 acusa a falta do grupo `IBSCBS` em NF-e emitida com CPF de 03/08 a 31/12/2026 (seção 5).
+2. **A Q4 (pessoa física contribuinte) não tem fonte para 2026** e ficou fora da primeira versão (E1). A obrigação de emitir documento só produz efeitos para a pessoa física em **01/01/2027**. Confirmar "é contribuinte" em uma nota de 2026 criaria um erro falso (seção 4).
+3. **A mesma fonte mostrou um erro indevido na versão 0.6.0, já corrigido:** a CR001 acusava a falta do grupo `IBSCBS` em NF-e emitida com CPF de 03/08 a 31/12/2026 (seção 5).
 4. **O efeito é quase todo na NFS-e** do regime regular com competência de 01/10 a 31/12/2026. O Audita ainda não confere NFS-e de 2027.
 5. **Confirmação não apaga erro.** Ela só atua sobre o que hoje sai como não conferido.
 
@@ -25,7 +34,8 @@ Palavras usadas aqui:
 | Sem resposta ou "Não sei" | Tudo continua como está |
 | Conflito | Vale o XML. Sai um aviso, que não soma no impacto em reais |
 | Erro existente | Nenhuma confirmação o retira |
-| Várias dúvidas na mesma nota | Todas precisam de resposta. A primeira sem resposta mantém o "não conferido" |
+| Várias dúvidas na mesma nota | Todas precisam de resposta. A primeira sem resposta mantém o "não conferido", com o motivo dela |
+| Duas respostas diferentes para a mesma pergunta, na mesma nota | Nenhuma vale: a nota fica como se não houvesse resposta |
 | Alcance da Q1 | Por emitente (CNPJ ou CPF) e período |
 | Alcance de Q2, Q3 e Q5 | Por nota, com opção de desmarcar as que não se aplicam |
 | Emitente sem CNPJ ou CPF válido | A Q1 passa a valer por nota |
@@ -34,7 +44,17 @@ Palavras usadas aqui:
 
 **Período da Q1:** mês inicial e final, dentro do mesmo ano. O regime muda no tempo: a opção pelo regime regular, por exemplo, é semestral (LC 123, art. 13, §§ 9º a 11). A tela sugere do primeiro ao último mês das notas daquele emitente no lote.
 
-**Datas:** na NF-e vale a emissão (`dhEmi`); na NFS-e, a competência (`dCompet`).
+**Datas:** na NF-e vale a emissão (`dhEmi`); na NFS-e, a competência (`dCompet`). A Q1 por emitente não atinge nota sem essa data.
+
+**Efeito de cada resposta na nota:**
+
+| Efeito | Significado |
+|---|---|
+| Aplicada | Resolveu a dúvida da pergunta. Outra dúvida ainda pode impedir a conferência |
+| Conflito | Contradiz a nota, que prevalece |
+| Sem efeito | Não mudou a conferência da nota |
+
+**Trava:** as regras só leem a resposta onde a nota sairia como não conferida. Além disso, o núcleo confere cada nota com e sem as respostas. Se algum erro sumisse, valeria o resultado sem elas.
 
 ## 3. Perguntas
 
@@ -67,6 +87,8 @@ O texto abaixo é o que aparece na tela. `N` é a quantidade de notas atingidas.
 | MEI | Grupo dispensado | Nada |
 
 - **Só com uma lacuna:** na NF-e, a resposta serve quando o `CRT` é o único dado que falta. Se também faltar a data ou a finalidade, a nota continua não conferida.
+- **Só a falta do grupo `IBSCBS`:** se o grupo veio na nota, a resposta não muda a conferência dele.
+- **`tpRegimeIBSCBS` sem `CRT`:** se o campo não combina com a resposta, a nota continua não conferida.
 - **Emitente com CPF:** vale também a seção 4.
 - **NFS-e do Simples e do MEI:** a lei não aplica as alíquotas de 2026 ao Simples (LC 214, art. 348, III, "c"). Para o MEI, não há fonte de como destacar IBS e CBS por nota.
 
@@ -85,6 +107,8 @@ O texto abaixo é o que aparece na tela. `N` é a quantidade de notas atingidas.
 | `opSimpNac` 3 | Regime regular; MEI. As três formas do Simples não se distinguem na NFS-e em produção |
 
 - **Antes de 01/01/2027**, a opção do Simples pelo regime regular ainda não produz efeito. A falta de `tpRegimeIBSCBS` não é conflito.
+- **`CRT` e `tpRegimeIBSCBS` que não combinam entre si** não geram conflito com a resposta: a nota já sai com aviso próprio.
+- **NFS-e com `cStat` 107** é de MEI, mesmo sem `opSimpNac` válido, e segue a linha do `opSimpNac` 2.
 - **`CRT` 1 ou 2 com `tpRegimeIBSCBS` 1** não conflita com "acima do sublimite", porque as duas condições podem coexistir.
 
 **Fontes:** Ato Conjunto nº 4/2026, art. 1º, I, III e § 1º (redação do Ato nº 27/2026); LC 214, arts. 343, 346 e 348, III, "c"; NT 2026.005 v1.01, itens 2.1 e 2.3; Anexo I da NFS-e (`opSimpNac`).
@@ -103,7 +127,9 @@ O texto abaixo é o que aparece na tela. `N` é a quantidade de notas atingidas.
 
 Ajuda da segunda e da terceira opção: "Marque só se o emitente não faz outras operações que vão para a DeRE. A administradora de benefícios registra a intermediação na DeRE."
 
-**Quando aparece:** falta o destaque em serviço do item 15 ou dos subitens 4.22, 4.23, 5.09, 19.01 e 25.03 da LC 116.
+**Quando aparece:** falta o destaque em serviço do item 15 ou dos subitens 4.22, 4.23, 5.09, 19.01 e 25.03 da LC 116. Nos subitens 10.01, 10.02, 10.04 e 10.05, ela vem depois da Q3, se a resposta for que não houve plataforma digital.
+
+**Por que os quatro subitens do item 10:** eles juntam à intermediação comum a de câmbio, seguros, cartões, planos de saúde e previdência (10.01), a de títulos e valores mobiliários (10.02), a de leasing e factoring (10.04) e a de bolsas de mercadorias e futuros (10.05). Esses serviços podem ser de regime específico (Decreto nº 12.955/2026, art. 269). Só a resposta da Q3 criaria erro falso, por exemplo, na nota de um corretor de seguros anterior a 14/12/2026.
 
 | Resposta | Efeito | Desde |
 |---|---|---|
@@ -115,7 +141,7 @@ Ajuda da segunda e da terceira opção: "Marque só se o emitente não faz outra
 - **Por que 14/12/2026:** a lista dos casos em que a NFS-e é obrigatória nesses regimes está no art. 26 do Ato Conjunto nº 12/2026, que vigora desde essa publicação (art. 208). Antes dela, continua não conferido.
 - **Quem também faz operação da DeRE** registra tudo nela (art. 26, § 1º). Por isso a ajuda da pergunta.
 
-**Fontes:** Ato Conjunto nº 12/2026, arts. 26, 161, 163 e 208; Decreto nº 12.955/2026, arts. 269 a 271, 330, 340 e 345 a 347; Ato Conjunto nº 4/2026, art. 1º, III, "d".
+**Fontes:** Ato Conjunto nº 12/2026, arts. 26, 161, 163 e 208; Decreto nº 12.955/2026, arts. 269 a 271, 330, 340 e 345 a 347; Ato Conjunto nº 4/2026, art. 1º, III, "d"; lista de serviços da LC 116/2003, item 10.
 
 ### Q3. Plataforma digital
 
@@ -131,7 +157,7 @@ Ajuda da segunda e da terceira opção: "Marque só se o emitente não faz outra
 
 | Resposta | Efeito |
 |---|---|
-| Não houve | Falta do destaque conferida (CR101) desde 01/10/2026 |
+| Não houve | Falta do destaque conferida (CR101) desde 01/10/2026. Nos subitens 10.01, 10.02, 10.04 e 10.05, falta ainda a Q2 |
 | Houve, ou o emitente é a plataforma | Continua não conferida |
 
 **Por que "houve" não basta para dispensar:** a data de 01/03/2027 vale para os serviços da própria plataforma e para os que ela intermedeia "nas hipóteses previstas nos §§ 12 a 14" do art. 22 da LC 214, como quando ela emite a nota no lugar do fornecedor. O XML não mostra se é esse o caso.
@@ -140,7 +166,7 @@ Ajuda da segunda e da terceira opção: "Marque só se o emitente não faz outra
 
 ### Q4. Pessoa física contribuinte
 
-**Sem texto por enquanto.** Ela foi aprovada na D1, mas o estudo da seção 4 mostrou que, em 2026, nenhuma resposta torna o destaque exigível. A proposta é deixá-la para quando o Audita conferir NFS-e de 2027 (decisão E1, em aberto).
+**Fora da primeira versão (decisão E1).** Ela foi aprovada na D1, mas o estudo da seção 4 mostrou que, em 2026, nenhuma resposta torna o destaque exigível. Volta à pauta quando o Audita conferir NFS-e de 2027.
 
 ### Q5. PIS e Cofins
 
@@ -168,6 +194,8 @@ Ajuda da segunda e da terceira opção: "Marque só se o emitente não faz outra
 (*) Ausente, 00, 05, de 49 em diante ou inválido: não diz se o PIS e a Cofins são devidos na operação.
 
 - **"Conflito" aqui mantém a base não conferida** e acrescenta o aviso. A nota já se contradiz ou contradiz a resposta.
+- **CST 03 sem retenção, com os dois valores:** hoje a base não é conferida, e a nota segue a linha dos CST 01, 02 e 03 com retenção.
+- **Valor zero** conta como valor ausente.
 - **O que passa a ser conferido** é a base de cálculo (CR108). O ISS sem valor e os ajustes da base continuam sem conferência, com qualquer resposta.
 
 **Fontes:** LC 214, art. 12, § 2º, V; NT 007 da NFS-e (`vPis` e `vCofins` são os valores devidos na operação, e houve notas com os retidos no lugar); Anexo I da NFS-e, regra E1530.
@@ -181,6 +209,8 @@ Ajuda da segunda e da terceira opção: "Marque só se o emitente não faz outra
 | Conflito na Q1 | A nota declara (regime da nota), mas você confirmou (resposta) para este emitente. A conferência seguiu a nota. Verifique qual está certo. |
 | Conflito na Q5 | A nota informa (dado da nota), mas você confirmou "(resposta)". A base continua não conferida. Verifique qual está certo. |
 | CLI | Confirmado pelo usuário |
+
+Se o achado depende de mais de uma resposta, o texto é: Conferido com base nas suas confirmações: "(resposta)"; "(resposta)". Na NFS-e, o aviso de conflito leva também a citação da fonte. O selo e o texto da CLI entram com as telas e os relatórios.
 
 O relatório nunca diz "verificado" nem "comprovado": a confirmação é de quem usa.
 
@@ -222,22 +252,22 @@ O relatório nunca diz "verificado" nem "comprovado": a confirmação é de quem
 
 ## 5. Erro indevido na versão 0.6.0
 
-Encontrado neste estudo e **não corrigido aqui**, porque este PR é só de documentação.
+**Corrigido na CR001 da NF-e**, conforme as decisões E2 a E5. A correção ainda não foi publicada. Os detalhes estão em [registro-de-regras.md](registro-de-regras.md#e3-a-e5-emitente-pessoa-física).
 
-- **O que acontece:** a CR001 não olha se o emitente tem CPF. NF-e de regime regular sem `IBSCBS`, emitida com CPF de 03/08 a 31/12/2026, sai com divergência e com o texto "Contraria a legislação".
-- **Por que é indevido:** a obrigação da pessoa física só produz efeitos em 01/01/2027 (seção 4).
+- **O que acontecia:** a CR001 não olhava se o emitente tinha CPF. NF-e de regime regular sem `IBSCBS`, emitida com CPF de 03/08 a 31/12/2026, saía com divergência e com o texto "Contraria a legislação".
+- **Por que era indevido:** a obrigação da pessoa física só produz efeitos em 01/01/2027 (seção 4).
 - **Caso típico:** o produtor rural pessoa física, que pode emitir NF-e com CPF.
 - **Como foi verificado:** com a fixture sintética `nfe-cr001-sem-ibscbs.xml`, trocando em memória o CNPJ do emitente por um CPF fictício e a data de emissão:
 
-| Emissão | Com CNPJ | Com CPF |
-|---|---|---|
-| 02/08/2026 | Não conferido | Não conferido |
-| 03/08/2026 | Erro | **Erro indevido** |
-| 04/12/2026 | Erro | **Erro indevido** |
-| 31/12/2026 | Erro | **Erro indevido** |
-| 01/01/2027 | Erro | Erro, sem considerar a dispensa do nanoempreendedor |
+| Emissão | Com CNPJ | Com CPF, na 0.6.0 | Com CPF, corrigido |
+|---|---|---|---|
+| 02/08/2026 | Não conferido | Não conferido | Não conferido |
+| 03/08/2026 | Erro | **Erro indevido** | Não conferido |
+| 04/12/2026 | Erro | **Erro indevido** | Não conferido |
+| 31/12/2026 | Erro | **Erro indevido** | Não conferido |
+| 01/01/2027 | Erro | Erro, sem considerar a dispensa do nanoempreendedor | Não conferido |
 
-- **NFS-e:** não há erro indevido com CPF. Ela já sai como não conferida.
+- **NFS-e:** não há erro indevido com CPF. Ela já sai como não conferida. O motivo da data (E3) e a ressalva da pessoa física com CNPJ (E5) ainda não foram levados à CR101.
 
 ## 6. Decisões do mantenedor
 
@@ -254,15 +284,17 @@ Aprovadas em 27/12/2026.
 | D7 | O art. 26 do Ato Conjunto nº 12/2026 vale na Q2 só desde 14/12/2026. |
 | D8 | Estudar, neste documento, se a dúvida da pessoa física acaba sem pergunta desde 14/12/2026. **Feito na seção 4.** |
 
-### Em aberto, por causa da D8
+### Decisões que vieram da D8
 
-| # | Pergunta | Recomendação |
+Aprovadas em 27/12/2026, como recomendadas.
+
+| # | Decisão | Situação |
 |---|---|---|
-| E1 | A Q4 sai da primeira versão? | **Sim.** Em 2026, a resposta "é contribuinte" criaria erro falso |
-| E2 | Corrigir a seção 5 em PR próprio, antes do núcleo do contexto e da próxima release? | **Sim.** É erro indevido em versão publicada |
-| E3 | Com CPF até 31/12/2026, a falta do grupo sai como não conferida, com o motivo da data, na NF-e e na NFS-e? | **Sim** |
-| E4 | NF-e com CPF desde 01/01/2027 sai como não conferida, porque o emitente pode ser nanoempreendedor dispensado? | **Sim**, até existir a pergunta |
-| E5 | No erro de 2026 com CNPJ, acrescentar a ressalva de que a pessoa física inscrita no CNPJ ainda não estava obrigada? | **Sim.** A CR001 já tem ressalva parecida para o não contribuinte do ICMS |
+| E1 | A Q4 sai da primeira versão. Em 2026, a resposta "é contribuinte" criaria erro falso. | Aplicada: o núcleo só tem Q1, Q2, Q3 e Q5 |
+| E2 | O erro da seção 5 é corrigido em PR próprio, antes do núcleo do contexto e da próxima versão. | Feito |
+| E3 | Com CPF até 31/12/2026, a falta do grupo sai como não conferida, com o motivo da data. | Aplicada na NF-e. Na NFS-e, falta trocar o motivo |
+| E4 | NF-e com CPF desde 01/01/2027 sai como não conferida, porque o emitente pode ser nanoempreendedor dispensado, até existir a pergunta. | Aplicada |
+| E5 | No erro de 2026 com CNPJ, a mensagem avisa que a pessoa física inscrita no CNPJ ainda não estava obrigada. | Aplicada na NF-e. Falta na NFS-e |
 
 ## 7. O que fica fora
 
@@ -351,6 +383,7 @@ Decretos lidos por inteiro. O trecho vai de "DECRETO Nº" até antes de "Este te
 ### Limites deste levantamento
 
 - A leitura das normas é técnica e não substitui parecer jurídico.
+- O subitem 17.01 da LC 116 (assessoria ou consultoria de qualquer natureza) pode trazer consultoria de valores mobiliários, que é de regime específico. Hoje a CR101 acusa a falta do destaque nele desde 01/10/2026, sem pergunta. Mudar isso altera uma regra em uso e depende de decisão própria.
 - O texto consolidado da Resolução CGIBS nº 6 não foi localizado. Foram lidos o original e as alterações das Resoluções nº 13 e nº 23.
 - O cronograma da NFS-e, modificado em 24/12/2026, mantém a Release 4 "em desenvolvimento", sem data. É ela que traz os campos do Simples.
 - A frequência de cada situação em notas reais não foi medida: o projeto só usa notas sintéticas.

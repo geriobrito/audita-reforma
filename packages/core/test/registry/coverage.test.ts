@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { auditNfseXml, auditXml, getNoticeKind, sumItemTaxDifferences } from "../../src/index.js";
-import type { AuditFinding, AuditNotice, AuditResult } from "../../src/index.js";
+import { getNoticeKind, sumItemTaxDifferences } from "../../src/index.js";
+import type { AuditFinding, AuditNotice } from "../../src/index.js";
 import { FINDING_ACTIONS, NOTICE_ACTIONS } from "../../src/rules/actions.js";
 import { NFSE_FINDING_ACTIONS, NFSE_NOTICE_ACTIONS } from "../../src/rules/nfse/actions.js";
 import { getRuleEntryId } from "../../src/rules/registry/create.js";
@@ -11,6 +11,7 @@ import { NFSE_NOTICES } from "../../src/rules/registry/nfse-notices.js";
 import type { FindingEntry, NoticeEntry, Span } from "../../src/rules/registry/types.js";
 import { getPeriod } from "../../src/rules/registry/windows.js";
 import type { EntryPeriodId } from "../../src/rules/registry/windows.js";
+import { SCENARIO_ANSWERS, auditWithAnswers } from "../support/context.js";
 import { NFE_FINDING_SCENARIOS } from "./nfe-finding-scenarios.js";
 import { NFE_NOTICE_SCENARIOS } from "./nfe-notice-scenarios.js";
 import { NFSE_FINDING_SCENARIOS, NFSE_NOTICE_SCENARIOS } from "./nfse-scenarios.js";
@@ -36,20 +37,17 @@ interface DocumentRules {
   readonly entries: Readonly<Record<string, Entry>>;
   readonly findings: Readonly<Record<string, Entry>>;
   readonly scenarios: Readonly<Record<string, Scenario>>;
-  readonly audit: (xml: string) => AuditResult;
 }
 
 const NFE: DocumentRules = {
   entries: { ...NFE_FINDINGS, ...NFE_NOTICES },
   findings: NFE_FINDINGS,
   scenarios: { ...NFE_FINDING_SCENARIOS, ...NFE_NOTICE_SCENARIOS },
-  audit: auditXml,
 };
 const NFSE: DocumentRules = {
   entries: { ...NFSE_FINDINGS, ...NFSE_NOTICES },
   findings: NFSE_FINDINGS,
   scenarios: { ...NFSE_FINDING_SCENARIOS, ...NFSE_NOTICE_SCENARIOS },
-  audit: auditNfseXml,
 };
 
 /** "O que fazer" de cada documento: texto fixo ou função dos dados da nota. */
@@ -103,12 +101,15 @@ const EXPIRED_CODES: Readonly<Record<string, "cst" | "cClassTrib">> = {
 };
 
 function findOccurrences(
-  { audit, scenarios }: DocumentRules,
+  { scenarios }: DocumentRules,
   id: string,
   date: string | null,
 ): readonly Occurrence[] {
   simulated.expired = EXPIRED_CODES[id] ?? null;
-  const { findings, notices } = audit(scenarios[id]!(date));
+  const { findings, notices } = auditWithAnswers(
+    scenarios[id]!(date),
+    SCENARIO_ANSWERS[id],
+  );
   return [...findings, ...notices].filter((occurrence) => getRuleEntryId(occurrence) === id);
 }
 

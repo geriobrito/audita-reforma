@@ -122,4 +122,9 @@ export const NFSE_NOTICE_ACTIONS = {
   pisCofins:
     "Confirme com o prestador o PIS e a COFINS devidos no serviço, sem os retidos, e, com eles, confira a base.",
   negativeBase: "Confira o valor do serviço, os descontos e os tributos informados na nota.",
+
+  regimeConflict:
+    "Confira o regime do prestador na competência da nota. Se a nota estiver certa, corrija a sua confirmação.",
+  pisCofinsConflict:
+    "Confirme com o prestador o PIS e a COFINS devidos no serviço. Se a nota estiver certa, corrija a sua confirmação.",
 } as const;

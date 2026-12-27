@@ -47,6 +47,7 @@ const WARNING_NOTICES: ReadonlySet<NoticeId> = new Set<NoticeId>([
   "CR001.missingActivityCode",
   "CR001.incompatibleSimplesCode",
   "CR001.inconsistentRegime",
+  "NFE.regimeConflict",
   "CR007.govReductionMismatch",
   "CR007.excessCbs",
   "CR007.accepted2027Rate",
@@ -60,6 +61,8 @@ const WARNING_NOTICES: ReadonlySet<NoticeId> = new Set<NoticeId>([
   "NFSE.specificRegimeRate",
   "NFSE.untaxedValue",
   "NFSE.negativeBase",
+  "NFSE.regimeConflict",
+  "NFSE.pisCofinsConflict",
 ]);
 
 /** Regras da NT 2025.002 que entraram em produção depois de 01/01/2026, quando a condição vira erro. */
@@ -129,6 +132,19 @@ export function createNotice(
   };
   entryIds.set(notice, id);
   return notice;
+}
+
+/** Cópia da ocorrência com o que dependeu de confirmação, sem perder a entrada do registro. */
+export function withConfirmation<Occurrence extends AuditFinding | AuditNotice>(
+  occurrence: Occurrence,
+  detail: Partial<Pick<AuditFinding, "message" | "confirmedBy">>,
+): Occurrence {
+  const copy = { ...occurrence, ...detail };
+  const id = entryIds.get(occurrence);
+  if (id !== undefined) {
+    entryIds.set(copy, id);
+  }
+  return copy;
 }
 
 export function getRuleEntryId(occurrence: AuditFinding | AuditNotice): RuleEntryId | undefined {

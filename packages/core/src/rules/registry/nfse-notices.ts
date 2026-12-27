@@ -57,6 +57,15 @@ const SCOPE_NOTICES = {
     fields: ["opSimpNac"],
     action: "unknownRegime",
   }),
+  "NFSE.regimeConflict": notice({
+    title: "Regime declarado na nota diferente do confirmado pelo usuário",
+    regimes: REGIMES.all,
+    requiredContext: ["opSimpNac ou cStat"],
+    sources: [from("nfseAnnexI", "campos opSimpNac e cStat")],
+    fields: ["opSimpNac"],
+    outcome: "warning",
+    action: "regimeConflict",
+  }),
   "NFSE.invalidCompetence": notice({
     title: "Data de competência ausente ou inválida",
     regimes: REGIMES.all,
@@ -341,6 +350,17 @@ const CALCULATION_NOTICES = {
     fields: ["vBC"],
     outcome: "warning",
     action: "negativeBase",
+  }),
+  "NFSE.pisCofinsConflict": inScope({
+    title: "PIS e COFINS da nota diferentes do confirmado pelo usuário",
+    requiredContext: ["piscofins"],
+    sources: [
+      from("lc214", "art. 12, § 2º, V"),
+      from("nfseReformDocuments", "NT 007, vPis e vCofins são os valores devidos"),
+    ],
+    fields: ["vBC"],
+    outcome: "warning",
+    action: "pisCofinsConflict",
   }),
   "NFSE.partialNbsList": inScope({
     title: "NBS fora de uma lista da lei que é incompleta",

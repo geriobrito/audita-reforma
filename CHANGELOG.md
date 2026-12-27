@@ -20,6 +20,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ### Adicionado
 
+- **Núcleo**: `auditXml` aceita `confirmations` e `noteId`, com as respostas do usuário sobre o regime do emitente, a DeRE, a plataforma digital e o PIS e a Cofins. Elas só atuam no que sairia como não conferido e nunca retiram um erro. A resposta que contradiz a nota vira aviso, fora do impacto em reais. O resultado ganha `confirmations`, e o achado, `confirmedBy`, só quando há confirmação. `listContextQuestions` e `CONTEXT_QUESTIONS` trazem as perguntas de cada nota. O site e a CLI ainda não usam essas respostas, e os relatórios deles não mudam. Fontes e decisões em [docs/contexto-confirmado.md](docs/contexto-confirmado.md).
 - **Núcleo**: `calculateIbsCbs` simula o IBS e a CBS de uma operação sem XML, com as alíquotas e as tabelas do auditor. O empate de meio centavo segue a Receita Federal só nessa conta.
 - **Site**: página `#calculadora`, com busca local de `cClassTrib`, resultado com fontes clicáveis e cópia em texto simples. O lote aberto na conferência e os dados da simulação continuam na memória ao trocar de tela, e nada é gravado, enviado ou colocado no endereço.
 

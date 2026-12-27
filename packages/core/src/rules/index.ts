@@ -1,5 +1,9 @@
 import { getManifest } from "@audita-reforma/dados";
 import { toCalendarDate } from "../calendar-date.js";
+import { describeConfirmations, listConfirmations } from "../context/effects.js";
+import type { AnswerUse } from "../context/effects.js";
+import { REGIME_CONFLICT_OUTCOME, findNfeRegimeConflict } from "../context/issuer-regime.js";
+import type { NoteAnswers } from "../context/questions.js";
 import type {
   AuditFinding,
   AuditNotice,
@@ -52,9 +56,15 @@ const SPECIAL_GROUP_TAXES: Partial<Record<SpecialIbsCbsGroup, TaxName>> = {
 /** Grupo do item que corresponde a cada grupo de total ainda não conferido. */
 const UNCHECKED_TOTAL_GROUPS = { gMono: "gIBSCBSMono" } as const;
 
+/** Para aplicar confirmações do usuário, use `auditXml`, que confere o alcance e a trava dos erros. */
 export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
+  return auditNfeWithAnswers(nfe, {});
+}
+
+export function auditNfeWithAnswers(nfe: ParsedNfe, answers: NoteAnswers): AuditResult {
   const findings: AuditFinding[] = [];
   const notices: AuditNotice[] = [];
+  const uses: AnswerUse[] = [];
 
   const issuedAt = toCalendarDate(nfe.document.issuedAt);
   if (issuedAt === null) {
@@ -83,9 +93,10 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     checkedItems += 1;
 
     if (isContentUnchecked) {
-      const undue = evaluateCr001(item, nfe.document);
+      const undue = evaluateCr001(item, nfe.document, answers);
       findings.push(...undue.findings);
       notices.push(...undue.notices);
+      uses.push(...(undue.uses ?? []));
       if (item.ibsCbs?.details) {
         recalculated.IBS.push(null);
         recalculated.CBS.push(null);
@@ -116,9 +127,10 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
       );
     }
 
-    const cr001 = evaluateCr001(item, nfe.document);
+    const cr001 = evaluateCr001(item, nfe.document, answers);
     findings.push(...cr001.findings);
     notices.push(...cr001.notices);
+    uses.push(...(cr001.uses ?? []));
 
     findings.push(...evaluateCr002(item, issuedAt));
     findings.push(...evaluateCr003(item, issuedAt));
@@ -186,6 +198,20 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
     notices.push(...simplesTotals.notices);
   }
 
+  const regimeConflict = findNfeRegimeConflict(nfe.document, answers);
+  if (regimeConflict !== null) {
+    uses.push({ question: "issuerRegime", effect: "conflict" });
+    notices.push(
+      createNotice("NFE.regimeConflict", {
+        itemNumber: null,
+        group: "CRT",
+        message: `${regimeConflict}. ${REGIME_CONFLICT_OUTCOME}`,
+        action: NOTICE_ACTIONS.regimeConflict,
+      }),
+    );
+  }
+  const confirmations = listConfirmations(answers, uses, nfe.document);
+
   const errorCount = findings.filter((item) => item.severity === "error").length;
   const warningCount = findings.filter((item) => item.severity === "warning").length;
 
@@ -202,7 +228,7 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
       noticesCount: notices.length,
       isValid: errorCount === 0,
     },
-    findings,
+    findings: describeConfirmations(findings, answers),
     notices,
     taxes: summarizeTaxes(
       nfe.items.flatMap((item) => item.ibsCbs?.details ?? []),
@@ -210,6 +236,7 @@ export function auditParsedNfe(nfe: ParsedNfe): AuditResult {
       findings,
       notices,
     ),
+    ...(confirmations.length > 0 ? { confirmations } : {}),
   };
 }
 

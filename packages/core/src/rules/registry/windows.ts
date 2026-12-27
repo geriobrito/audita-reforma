@@ -64,6 +64,7 @@ export const WINDOWS = {
   /** NFS-e: a conferência cobre só a competência de 2026. */
   beforeNfseObligation: between("testYear", "nfseListedServices"),
   nfseCheckedObligation: through("nfseListedServices", "testYear"),
+  nfseCheckedSpecificRegime: through("nfseSpecificRegimeServices", "testYear"),
 } as const satisfies Record<string, ValidityPeriod>;
 
 export type WindowId = keyof typeof WINDOWS;

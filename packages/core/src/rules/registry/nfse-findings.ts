@@ -49,6 +49,7 @@ const CODE_FINDINGS = {
     requiredContext: ["dCompet", "tpAmb", "cTribNac", "interm", "CNPJ do emitente"],
     sources: [
       from("jointAct4", 'art. 1º, III, "d"'),
+      from("jointAct12", "arts. 26, I e II, e 208, quando o usuário confirma um desses casos"),
       annex("E0855", "só no leiaute 1.02"),
       from("nfseNotice0807", "a falta do grupo não gera rejeição em 2026"),
       from("nfseNotice1029", "a falta do grupo não gera rejeição"),

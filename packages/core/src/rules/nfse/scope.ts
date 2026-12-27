@@ -16,7 +16,10 @@ interface OutOfScopeReason extends NfseNoticeReason {
   readonly group: NfseNoticeGroup;
 }
 
-function findRegimeReason({ simplesOption, statusCode }: ParsedNfse): OutOfScopeReason | null {
+function findRegimeReason(
+  { simplesOption, statusCode }: ParsedNfse,
+  isRegularConfirmed: boolean,
+): OutOfScopeReason | null {
   const group = "opSimpNac";
   if (simplesOption === "2" || statusCode === "107") {
     return {
@@ -36,7 +39,7 @@ function findRegimeReason({ simplesOption, statusCode }: ParsedNfse): OutOfScope
       action: NFSE_NOTICE_ACTIONS.simples,
     };
   }
-  return simplesOption === "1"
+  return simplesOption === "1" || isRegularConfirmed
     ? null
     : {
         id: "invalidRegime",
@@ -181,11 +184,20 @@ function findOperationReasons(nfse: ParsedNfse): readonly (OutOfScopeReason | nu
   ];
 }
 
+/** A nota não declara o regime do prestador, que o usuário pode confirmar. */
+export function isRegimeUndeclared({ simplesOption, statusCode }: ParsedNfse): boolean {
+  return !["1", "2", "3"].includes(simplesOption ?? "") && statusCode !== "107";
+}
+
 /**
  * Motivos para a nota inteira ficar sem conferência. Lista vazia: é do regime regular, com
  * competência de 2026, emitida pelo prestador no padrão nacional e sem caso especial.
+ * isRegularConfirmed: o usuário confirmou o regime regular de uma nota que não o declara.
  */
-export function findOutOfScopeNotices(nfse: ParsedNfse): readonly AuditNotice[] {
+export function findOutOfScopeNotices(
+  nfse: ParsedNfse,
+  isRegularConfirmed = false,
+): readonly AuditNotice[] {
   const reasons: readonly (OutOfScopeReason | null)[] = [
     nfse.layout === null
       ? {
@@ -195,7 +207,7 @@ export function findOutOfScopeNotices(nfse: ParsedNfse): readonly AuditNotice[] 
           action: NFSE_NOTICE_ACTIONS.unknownLayout,
         }
       : null,
-    findRegimeReason(nfse),
+    findRegimeReason(nfse, isRegularConfirmed),
     findCompetenceReason(nfse),
     ...findOriginReasons(nfse),
     findPurposeReason(nfse),

@@ -279,6 +279,8 @@ export const NOTICE_ACTIONS = {
     "Some vIBSSN e vCBSSN dos itens e compare com os totais do Simples Nacional na nota.",
   unrecognizedTags:
     "Confira com o responsável pelo sistema emissor o nome e a posição dessas tags no XML.",
+  regimeConflict:
+    "Confira o regime do emitente na data da nota. Se a nota estiver certa, corrija a sua confirmação.",
   invalidIssueDate:
     "Confira a data de emissão no XML autorizado e, com ela, a vigência do CST e do cClassTrib.",
   unknownPresumedCredit:

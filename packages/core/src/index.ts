@@ -25,6 +25,15 @@ export type {
   CalculatorResult,
   NotCalculatedCause,
 } from "./calculator/types.js";
+export { CONTEXT_QUESTIONS, getAnswerLabel } from "./context/questions.js";
+export type { ContextAnswer, ContextQuestion, NoteAnswers, QuestionId } from "./context/questions.js";
+export { listContextQuestions } from "./context/list-questions.js";
+export type { ApplicableQuestion } from "./context/list-questions.js";
+export type {
+  ContextConfirmation,
+  IssuerPeriodScope,
+  NotesScope,
+} from "./context/confirmations.js";
 export { isOtherDocumentError } from "./xml/other-document.js";
 export { OFFICIAL_SOURCE_HOSTS, splitLegalCitations } from "./legal-sources.js";
 export type { LegalCitationPart, LegalSourceFormat, LegalSourceLink } from "./legal-sources.js";
@@ -72,8 +81,10 @@ export { parseNfseXml } from "./xml/nfse-extractor.js";
 export { DEFAULT_PARSE_LIMITS, parseXmlStrict } from "./xml/parser.js";
 export type { XmlElementNode } from "./xml/parser.js";
 export type {
+  AppliedConfirmation,
   AuditFinding,
   AuditNotice,
+  AuditOptions,
   AuditResult,
   AuditSummary,
   DocumentType,
