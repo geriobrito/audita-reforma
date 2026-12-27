@@ -128,6 +128,26 @@ export function FaqSection() {
 
         <details className="faq-item">
           <summary className="faq-item__question">
+            Posso informar o que o XML não traz?
+          </summary>
+          <div className="faq-item__answer">
+            <p>
+              Por enquanto, só na versão de linha de comando (CLI), com a opção{" "}
+              <code>--contexto</code>. Este site ainda não tem essa função. Você responde sobre o
+              regime do emitente, a DeRE, a plataforma digital e o PIS e a Cofins, em um arquivo lido
+              só no seu computador.
+            </p>
+            <p>
+              A resposta só atua no que sairia como não conferido e pode revelar uma divergência. Ela
+              nunca retira um erro. Se contradiz a nota, vale a nota, e o relatório traz um aviso. No
+              relatório, a resposta aparece como &ldquo;Confirmado pelo usuário&rdquo;, porque é
+              informação sua, e não da nota.
+            </p>
+          </div>
+        </details>
+
+        <details className="faq-item">
+          <summary className="faq-item__question">
             Por que a base de cálculo da NFS-e aparece como não conferida?
           </summary>
           <div className="faq-item__answer">
