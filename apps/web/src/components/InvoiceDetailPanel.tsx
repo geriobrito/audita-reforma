@@ -18,6 +18,7 @@ import type {
   TaxName,
 } from "@audita-reforma/core";
 import { CauseList } from "./CauseList";
+import { ConfirmationList } from "./ConfirmationList";
 import { DocumentNotices } from "./FindingList";
 import { InvoiceStatusHeader } from "./InvoiceStatusHeader";
 import { TaxCard } from "./TaxCard";
@@ -90,6 +91,10 @@ export function InvoiceDetailPanel({ invoice, occurrenceLimit }: InvoiceDetailPa
       )}
       {invoice.duplicateOf !== null && (
         <p className="omission-note">{describeDuplicateInvoice(invoice.duplicateOf)}</p>
+      )}
+
+      {invoice.confirmations !== undefined && (
+        <ConfirmationList confirmations={invoice.confirmations} />
       )}
 
       {causes.length > 0 && <CauseList causes={causes} invoice={invoice} />}

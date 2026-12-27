@@ -11,7 +11,6 @@ import {
   joinInParts,
 } from "@audita-reforma/core";
 import type {
-  AppliedConfirmation,
   AuditNotice,
   FindingCause,
   LegalBasisRegistry,
@@ -20,6 +19,7 @@ import type { BatchAuditReport, BatchInvoiceReport } from "../types.js";
 import {
   describeBatchOmission,
   describeConfirmation,
+  describeConfirmationEffect,
   describeDuplicateInvoice,
   describeInvoiceOmission,
   formatIssuedAtPtBr,
@@ -120,12 +120,6 @@ function* generateNoticeLines(
   }
 }
 
-const CONTEXT_EFFECTS: Readonly<Record<AppliedConfirmation["effect"], string>> = {
-  applied: "resolveu a dúvida desta pergunta",
-  conflict: "contradiz a nota, que prevalece",
-  no_effect: "não mudou a conferência da nota",
-};
-
 /** Respostas do usuário que atingiram a nota, separadas do que veio do XML. */
 function* generateConfirmationLines({
   confirmations = [],
@@ -136,7 +130,7 @@ function* generateConfirmationLines({
   yield `  Confirmado pelo usuário (${confirmations.length}):`;
   for (const confirmation of confirmations) {
     yield `    - ${describeConfirmation(confirmation)}`;
-    yield `      Efeito: ${CONTEXT_EFFECTS[confirmation.effect]}`;
+    yield `      Efeito: ${describeConfirmationEffect(confirmation)}`;
   }
 }
 

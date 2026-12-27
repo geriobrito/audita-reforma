@@ -16,6 +16,17 @@ Auditor open source de XML fiscal da reforma tributária do consumo. Confere em 
 
 As regras estão descritas no [README do núcleo](packages/core/README.md).
 
+## Confirmar informações
+
+Algumas notas saem como "não conferido" porque o XML não traz um dado, como o regime do emitente ou se houve plataforma digital. Você pode responder a essas dúvidas no painel "Confirmar informações" do site ou, na linha de comando, com a [opção `--contexto`](packages/cli/README.md#contexto-confirmado). Hoje, isso faz diferença principalmente na NFS-e com competência de outubro a dezembro de 2026.
+
+- **Vale o que está na nota.** A resposta nunca retira um erro e pode revelar uma divergência. Se contradiz a nota, sai um aviso.
+- **O relatório identifica a resposta.** Ela aparece como "Confirmado por você" no site e "Confirmado pelo usuário" na CLI.
+- **Dá para desfazer.** No site, sem as respostas, o resultado volta a ser o original.
+- **Nada sai do computador.** No site, as respostas ficam só na memória da página: não são gravadas, enviadas nem colocadas no endereço.
+
+As perguntas, as fontes e as decisões estão em [docs/contexto-confirmado.md](docs/contexto-confirmado.md).
+
 ## Calculadora IBS/CBS
 
 A página `#calculadora` do site simula o IBS e a CBS de uma operação sem XML, com a base, as alíquotas, a redução, os valores e as fontes de cada resultado. Tudo roda no navegador: o que é digitado não é gravado, enviado nem colocado no endereço.

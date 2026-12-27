@@ -6,8 +6,11 @@ import {
   createBatchCollector,
   createErrorInvoiceReport,
   createInvoiceReportFromAudit,
+  listContextQuestions,
 } from "@audita-reforma/core";
 import type {
+  ApplicableQuestion,
+  AuditResult,
   BatchAuditReport,
   BatchInvoiceReport,
   BatchLimits,
@@ -42,10 +45,24 @@ export interface WebBatchProgress {
   readonly total: number;
 }
 
+/** O que é preciso guardar de uma nota conferida para fazer as perguntas e conferir de novo. */
+export interface AuditedNote {
+  /** Posição no lote, porque dois arquivos podem ter o mesmo nome. */
+  readonly id: string;
+  /** Referência ao arquivo, e não uma cópia do XML. */
+  readonly file: WebInputFile;
+  /** Para notar que o arquivo mudou no disco depois da conferência. */
+  readonly fingerprint: string;
+  readonly document: AuditResult["document"];
+  readonly questions: readonly ApplicableQuestion[];
+}
+
 export interface AuditWebFilesOptions {
   readonly limits?: Partial<BatchLimits>;
   readonly fromDirectory?: boolean;
   readonly onProgress?: (progress: WebBatchProgress) => void;
+  /** Recebe cada nota conferida. Arquivo com erro não passa por aqui. */
+  readonly onAudited?: (note: AuditedNote) => void;
   /** Cede à thread da UI a cada N arquivos (0 desabilita, útil em testes). */
   readonly yieldEvery?: number;
 }
@@ -79,7 +96,16 @@ function formatLimitBytes(bytes: number): string {
   return `${bytes} bytes`;
 }
 
-function yieldToMainThread(): Promise<void> {
+/** Tamanho e soma FNV-1a do texto: basta para notar que o arquivo mudou, sem guardar o conteúdo. */
+export function getFingerprint(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index += 1) {
+    hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193);
+  }
+  return `${text.length}:${hash >>> 0}`;
+}
+
+export function yieldToMainThread(): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, 0);
   });
@@ -188,6 +214,13 @@ export async function auditWebFiles(
         const xmlText = await file.text();
         const result = auditXml(xmlText, { maxXmlBytes: limits.maxFileBytes });
         batch.add(createInvoiceReportFromAudit(displayPath, displayPath, result));
+        options.onAudited?.({
+          id: String(idx),
+          file,
+          fingerprint: getFingerprint(xmlText),
+          document: result.document,
+          questions: listContextQuestions(result),
+        });
       } catch (err) {
         if (err instanceof CoreError) {
           batch.add(

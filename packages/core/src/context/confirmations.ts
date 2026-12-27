@@ -35,7 +35,7 @@ export type ContextConfirmation =
     }[Exclude<QuestionId, "issuerRegime">];
 
 /** Data que situa a nota no período: competência na NFS-e e emissão na NF-e. */
-function findReferenceDate(document: ParsedNfeDocumentMeta): string | null {
+export function findReferenceDate(document: ParsedNfeDocumentMeta): string | null {
   return toCalendarDate(
     (document.documentType === "NFS-e" ? document.competenceDate : document.issuedAt) ?? null,
   );

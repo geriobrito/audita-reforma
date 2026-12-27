@@ -68,8 +68,23 @@ describe("@audita-reforma/web — segurança de CSP, renderização e privacidad
       { name: "gravação no navegador", regex: /\b(?:localStorage|sessionStorage|indexedDB|cookieStore)\b|document\.cookie/ },
       { name: "dado no endereço", regex: /\b(?:pushState|replaceState|URLSearchParams)\b|location(?:\.\w+)?\s*=[^=]/ },
       { name: "formulário, que poderia enviar campos", regex: /<form\b/ },
+      { name: "registro no console, que extensões do navegador podem ler", regex: /\bconsole\s*\./ },
       { name: "inline JSX style", regex: /\bstyle=\{\{/ },
     ];
+
+    // As telas que recebem dado digitado ou respostas do usuário não podem sair da varredura.
+    const names = files.map((file) => path.basename(file));
+    for (const name of [
+      "App.tsx",
+      "CalculatorPage.tsx",
+      "ConfirmationList.tsx",
+      "ContextPanel.tsx",
+      "ContextQuestionForm.tsx",
+      "context-batch.ts",
+      "context-questions.ts",
+    ]) {
+      expect(names).toContain(name);
+    }
 
     for (const filePath of files) {
       const content = fs.readFileSync(filePath, "utf8");

@@ -119,6 +119,9 @@ export function InvoiceTable({ report }: InvoiceTableProps) {
                         {invoice.duplicateOf !== null && (
                           <span className="repeated-tag">nota repetida</span>
                         )}
+                        {invoice.confirmations !== undefined && (
+                          <span className="repeated-tag">confirmado por você</span>
+                        )}
                       </td>
                       <td role="cell" className="file-cell">
                         {invoice.displayPath}
