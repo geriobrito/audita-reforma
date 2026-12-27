@@ -84,14 +84,26 @@ const TECHNICAL_NOTES: Readonly<Record<string, { readonly version: string; reado
   { "2025.002": SOURCES.nt2025002, "2026.005": SOURCES.nt2026005 };
 
 /**
- * Atos Conjuntos RFB/CGIBS de 2026, na publicação do DOU que o Portal da NF-e distribui. O nº 27 ainda
- * não está lá e aponta para o arquivo do CGIBS.
+ * Atos Conjuntos RFB/CGIBS de 2026, na publicação do DOU que o Portal da NF-e distribui. Os nº 6 e 27
+ * apontam para o arquivo do CGIBS.
  */
 const JOINT_ACTS: Readonly<Record<string, string>> = {
   "4": SOURCES.jointAct4.url,
+  "6": SOURCES.jointAct6.url,
   "7": SOURCES.jointAct7.url,
   "12": SOURCES.jointAct12.url,
   "27": SOURCES.jointAct27.url,
+};
+
+/** Decretos de 2026, na página do Planalto. */
+const DECREES: Readonly<Record<string, string>> = {
+  "12.955": SOURCES.decree12955.url,
+  "13.140": SOURCES.decree13140.url,
+};
+/** Resoluções do CGIBS de 2026, no arquivo do comitê. */
+const CGIBS_RESOLUTIONS: Readonly<Record<string, string>> = {
+  "6": SOURCES.cgibs6.url,
+  "13": SOURCES.cgibs13.url,
 };
 
 const ARTICLE = String.raw`\d{1,3}[º°]?(?:-[A-Z])?(?![\dA-Za-z]|-[A-Za-z])`;
@@ -102,6 +114,8 @@ const CITATION = new RegExp(
     String.raw`NT (?<note>\d{4}\.\d{3})(?: v(?<noteVersion>\d+\.\d+))?(?![\dA-Za-z]|\.\d| v\d)`,
     String.raw`(?<report>IT \d{4}\.\d{3} v\d+\.\d+)(?![\dA-Za-z]|\.\d)`,
     String.raw`Ato Conjunto (?:RFB/CGIBS )?nº (?<act>\d+)/2026`,
+    String.raw`Decreto nº (?<decree>\d{2}\.\d{3})/2026`,
+    String.raw`Resolução CGIBS nº (?<cgibsResolution>\d+)/2026`,
     String.raw`(?<nfseDocument>${Object.keys(NFSE_DOCUMENTS).join("|")}) da NFS-e`,
     String.raw`(?<law>${Object.keys(OTHER_LAWS).join("|")})`,
     String.raw`Comunicado do CGNFS-e de (?<nfseNotice>\d{2}/\d{2}/\d{4})`,
@@ -160,7 +174,7 @@ function resolveCitation(match: RegExpExecArray): LegalCitationPart[] {
   const text = match[0];
   const groups = match.groups ?? {};
   const { open, word, articles, note, noteVersion, report, act } = groups;
-  const { annex, nfseDocument, nfseNotice, jointNotice, law } = groups;
+  const { annex, nfseDocument, nfseNotice, jointNotice, law, decree, cgibsResolution } = groups;
   if (articles !== undefined) {
     return splitArticles(open ?? "", word ?? "", articles);
   }
@@ -176,6 +190,12 @@ function resolveCitation(match: RegExpExecArray): LegalCitationPart[] {
   }
   if (act !== undefined) {
     return [createPart(text, JOINT_ACTS[act] ?? null, "pdf")];
+  }
+  if (decree !== undefined) {
+    return [createPart(text, DECREES[decree] ?? null, "page")];
+  }
+  if (cgibsResolution !== undefined) {
+    return [createPart(text, CGIBS_RESOLUTIONS[cgibsResolution] ?? null, "pdf")];
   }
   if (nfseDocument !== undefined) {
     return [createPart(text, NFSE_DOCUMENTS[nfseDocument] ?? null, "page")];

@@ -54,6 +54,21 @@ describe("o que fazer — grupos (CR001)", () => {
     expect(findingActions(withoutIbsCbs({ issuedAt: at(date) }), "IBSCBS")).toEqual([action]);
   });
 
+  it.each([
+    [
+      "2026-11-30",
+      `${MISSING} Antes, confirme se o emitente é contribuinte do ICMS: se não for, a obrigação só começa em 01/12/2026. Confirme também se o emitente é pessoa física: se for, a obrigação só começa em 01/01/2027.`,
+    ],
+    [
+      "2026-12-31",
+      `${MISSING} Antes, confirme se o emitente é pessoa física: se for, a obrigação só começa em 01/01/2027.`,
+    ],
+    ["2027-01-01", MISSING],
+  ])("IBSCBS ausente em nota de %s, com CNPJ", (date, action) => {
+    const emit = "<CNPJ>00000000000191</CNPJ><CRT>3</CRT>";
+    expect(findingActions(withoutIbsCbs({ issuedAt: at(date), emit }), "IBSCBS")).toEqual([action]);
+  });
+
   it("IBSCBS indevido em nota de ajuste", () => {
     expect(findingActions(nfe({ ide: "<finNFe>3</finNFe>" }), "IBSCBS")).toEqual([
       "Confirme a finalidade da nota. Se for mesmo de ajuste, avalie retirar o grupo IBSCBS de todos os itens e também os totais (IBSCBSTot), como prevê a NT 2025.002. Se os totais ficarem sem nenhum item com IBSCBS, a nota pode ser rejeitada (rejeição 1118).",

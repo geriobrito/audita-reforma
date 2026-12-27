@@ -80,12 +80,15 @@ const CR001_FINDINGS = {
     requiredContext: ["CRT", "finNFe", "dhEmi", "CFOP", "cProdANP"],
     sources: [
       from("jointAct4", "art. 1º, I (e § 4º, para quem não é contribuinte do ICMS)"),
+      from("decree12955", "art. 115, § 3º (ressalva da pessoa física com CNPJ, na CBS)"),
+      from("cgibs13", "nova redação do art. 617, IV, da Resolução nº 6 (a mesma ressalva, no IBS)"),
       nt("UB12-10"),
       DOCUMENT_DUTY,
     ],
     validity: agreed(["nfeObligation"]),
     fields: ["IBSCBS"],
     action: "missingIbsCbs",
+    decisions: ["E5"],
   }),
   "CR001.missingIbsCbsSimples": finding({
     title: "IBSCBS ausente em item do optante pelo Simples Nacional",

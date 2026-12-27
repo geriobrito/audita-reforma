@@ -143,6 +143,8 @@ const NFE_SCENARIOS: Readonly<Record<string, NfeScenario>> = {
   "sem IBSCBS, importação": missing({ cfop: "3102" }),
   "sem IBSCBS, CFOP inválido": missing({ cfop: "9999" }),
   "sem IBSCBS, tags inválidas": missing({ ide: "", emit: "<CRT>9</CRT>" }),
+  "sem IBSCBS, emitente com CPF": missing({ emit: "<CPF>00000000191</CPF><CRT>3</CRT>" }),
+  "sem IBSCBS, emitente com CNPJ": missing({ emit: "<CNPJ>00000000000191</CNPJ><CRT>3</CRT>" }),
   "sem gIBSCBS": { ...TAXED },
   "sem gIBSCBS, Simples": { ...TAXED, emit: PURE, prod: ACTIVITY },
   "sem gIBSCBS, devolução": { ...TAXED, ide: purpose("4") },

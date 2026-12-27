@@ -41,6 +41,8 @@ export const WINDOWS = {
   beforeTestRates: before("testRates"),
   /** Lei em vigor e obrigação da NF-e ainda não iniciada. */
   lawToNfeObligation: between("lawEffective", "nfeObligation"),
+  /** Lei em vigor e obrigação da pessoa física ainda não iniciada. */
+  lawToIndividualObligation: between("lawEffective", "individualObligation"),
   nfeToImportObligation: between("nfeObligation", "importObligation"),
   beforeMonophasic: before("monophasicObligation"),
   /** Combustível do optante pelo Simples: a obrigação dele começa depois. */

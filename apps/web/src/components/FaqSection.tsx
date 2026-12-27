@@ -107,7 +107,8 @@ export function FaqSection() {
             <p>
               <strong>Exemplos de não conferido.</strong> Grupo especial ainda fora do recálculo, como
               a tributação monofásica; crédito presumido com código fora da tabela; falta do grupo de
-              IBS/CBS sem que se possa confirmar se ele era exigido, como em devoluções e combustíveis;
+              IBS/CBS sem que se possa confirmar se ele era exigido, como em devoluções, combustíveis
+              e notas de emitente com CPF;
               devolução de tributo (<code>gDevTrib</code>) em nota anterior à proibição; data de emissão
               inválida; e tags que o esquema oficial não prevê. O percentual de diferimento (
               <code>pDif</code>) não está nas tabelas oficiais, e a redução da base (

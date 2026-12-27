@@ -125,6 +125,7 @@ describe("registro: regras gerais", () => {
       "NFE.specialGroup",
       "NFE.monophasicTotal",
       "NFE.deferralRate",
+      "CR001.individualIssuer",
       "CR001.fuelProduct",
       "CR001.hybridPostponed",
       "CR001.simplesValues",

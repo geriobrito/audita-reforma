@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética — CR001: produtor rural pessoa física, com CPF, em nota de 2026 sem grupo IBSCBS -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe51261000000000000191559200000000041000000046" versao="4.00">
+    <ide>
+      <cUF>51</cUF>
+      <mod>55</mod>
+      <serie>920</serie>
+      <nNF>4</nNF>
+      <dhEmi>2026-10-15T12:00:00-04:00</dhEmi>
+      <finNFe>1</finNFe>
+    </ide>
+    <emit>
+      <CPF>00000000191</CPF>
+      <xNome>PRODUTOR RURAL SINTETICO</xNome>
+      <CRT>3</CRT>
+    </emit>
+    <det nItem="1">
+      <prod>
+        <cProd>SINT-PF-SEM-UB</cProd>
+        <xProd>Item sintético sem grupo IBSCBS</xProd>
+        <CFOP>5102</CFOP>
+      </prod>
+      <imposto/>
+    </det>
+    <total/>
+  </infNFe>
+</NFe>

@@ -10,6 +10,9 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ### Para quem confere notas
 
+- **Correção para emitente com CPF, como o produtor rural pessoa física:** a NF-e sem o grupo `IBSCBS` saía com divergência, e isso estava errado nas notas de 03/08 a 31/12/2026. A obrigação da pessoa física só começa em 01/01/2027. Agora a falta sai como não conferida, com o motivo e a fonte. Se você conferiu notas assim nas versões até a 0.6.0, confira de novo.
+- **Emitente com CPF desde 01/01/2027:** a falta do grupo também sai como não conferida, porque o emitente pode ser nanoempreendedor, que é dispensado de emitir documento fiscal, e o XML não mostra isso.
+- **Emitente com CNPJ:** a falta do grupo continua erro. Nas notas de 2026, a mensagem agora avisa que a pessoa física inscrita no CNPJ ainda não estava obrigada.
 - **Calculadora IBS/CBS:** a nova página "Calcular" simula o IBS e a CBS de uma operação sem precisar do XML. Informe a data, o regime, o `cClassTrib` e o valor, e veja a base, a alíquota, a redução, o valor de cada tributo e as fontes. É uma simulação: não substitui a nota, a apuração nem a calculadora oficial da Receita Federal.
 - **O que a calculadora não calcula:** no Simples Nacional e no MEI, ela só explica o motivo, salvo para quem optou por IBS e CBS no regime regular, a partir de 2027. Janeiro e fevereiro de 2027 saem como estimativa. Código sem alíquota clara nas fontes oficiais sai sem valor.
 - **Selo "COM AVISO" na lista:** a nota que só tem avisos mostra esse selo, e não mais "NÃO CONFERIDO", como já fazia o título "Nota com aviso". A situação, o filtro e as contagens não mudam: ela continua em "Não conferidas".
@@ -20,8 +23,14 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **Núcleo**: `calculateIbsCbs` simula o IBS e a CBS de uma operação sem XML, com as alíquotas e as tabelas do auditor. O empate de meio centavo segue a Receita Federal só nessa conta.
 - **Site**: página `#calculadora`, com busca local de `cClassTrib`, resultado com fontes clicáveis e cópia em texto simples. O lote aberto na conferência e os dados da simulação continuam na memória ao trocar de tela, e nada é gravado, enviado ou colocado no endereço.
 
+### Corrigido
+
+- **CR001**: a falta de `IBSCBS` em NF-e de emitente com CPF vai de `findings` (`severity: "error"`) para `notices`, com `kind` igual a `unchecked`. A nota que só tinha esse problema passa de `divergencia` a `nao_conferido`, e o código de saída da CLI pode passar de `1` para `0`. Fontes: Decreto nº 12.955/2026, art. 115, § 3º, e Resolução CGIBS nº 6/2026, art. 617, IV, para 2026; Ato Conjunto RFB/CGIBS nº 6/2026 e Decreto nº 13.140/2026, desde 2027.
+
 ### Alterado
 
+- **CR001**: em NF-e de 03/08 a 31/12/2026 de emitente com CNPJ, a mensagem, o "O que fazer" e a base legal da falta de `IBSCBS` ganham a ressalva da pessoa física. A gravidade não muda.
+- **Links da base legal**: entram os Decretos nº 12.955 e nº 13.140, as Resoluções CGIBS nº 6 e nº 13 e o Ato Conjunto RFB/CGIBS nº 6, todos de 2026.
 - **CR107**: com `cClassTrib` de regime específico, a alíquota diferente sai em `notices` com `kind` igual a `warning`, e a linha do CSV, com `natureza` igual a `aviso`. Em `taxes[].status`, o tributo conferido por inteiro passa a `"aviso"`. O código `NOT_CHECKED`, a situação da nota e as somas não mudam. A mensagem cita a LC 214/2025, art. 348, III, "b", e mantém a alíquota prevista e a informada.
 - **Site**: o selo da lista segue o título do detalhe. No celular, "Contato" sai da barra e continua no rodapé.
 
