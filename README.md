@@ -16,6 +16,17 @@ Auditor open source de XML fiscal da reforma tributária do consumo. Confere em 
 
 As regras estão descritas no [README do núcleo](packages/core/README.md).
 
+## Calculadora IBS/CBS
+
+A página `#calculadora` do site simula o IBS e a CBS de uma operação sem XML, com a base, as alíquotas, a redução, os valores e as fontes de cada resultado. Tudo roda no navegador: o que é digitado não é gravado, enviado nem colocado no endereço.
+
+- **É uma simulação.** Não substitui a nota fiscal, a apuração nem a calculadora oficial da Receita Federal.
+- **Datas:** 2026 e 2027. Janeiro e fevereiro de 2027 saem como estimativa.
+- **Simples Nacional e MEI:** só explicação. A exceção é o optante com IBS e CBS no regime regular, calculado desde 2027.
+- **Sem fonte clara, sem valor:** o código que não dá para calcular sai com o motivo.
+
+As fontes, as decisões e as diferenças em relação à Receita estão em [docs/fontes-calculadora.md](docs/fontes-calculadora.md).
+
 ## Por que existe
 
 A calculadora oficial da Receita Federal é uma API voltada a sistemas emissores. Escritórios de contabilidade e desenvolvedores de sistemas menores não têm uma forma aberta, local e auditável de conferir notas já emitidas durante a transição da reforma (2027–2033). O Audita Reforma preenche esse espaço.

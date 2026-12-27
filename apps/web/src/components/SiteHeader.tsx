@@ -1,4 +1,5 @@
-import { NEWS_HASH } from "../use-news-view";
+import { CALCULATOR_HASH, NEWS_HASH } from "../use-view";
+import type { View } from "../use-view";
 
 export const REPOSITORY_URL = "https://github.com/geriobrito/audita-reforma";
 export const ISSUES_NEW_URL = "https://github.com/geriobrito/audita-reforma/issues/new/choose";
@@ -7,10 +8,10 @@ export const SECURITY_ADVISORY_URL =
   "https://github.com/geriobrito/audita-reforma/security/advisories/new";
 
 interface SiteHeaderProps {
-  readonly isNews: boolean;
+  readonly view: View;
 }
 
-export function SiteHeader({ isNews }: SiteHeaderProps) {
+export function SiteHeader({ view }: SiteHeaderProps) {
   return (
     <header className="topbar">
       <div className="container topbar__inner">
@@ -40,6 +41,15 @@ export function SiteHeader({ isNews }: SiteHeaderProps) {
               </a>
             </li>
             <li>
+              <a
+                className="topnav__link"
+                href={CALCULATOR_HASH}
+                aria-current={view === "calculator" ? "page" : undefined}
+              >
+                Calcular
+              </a>
+            </li>
+            <li>
               <a className="topnav__link" href="#regras">
                 Regras
               </a>
@@ -48,7 +58,7 @@ export function SiteHeader({ isNews }: SiteHeaderProps) {
               <a
                 className="topnav__link"
                 href={NEWS_HASH}
-                aria-current={isNews ? "page" : undefined}
+                aria-current={view === "news" ? "page" : undefined}
               >
                 Novidades
               </a>
@@ -58,7 +68,7 @@ export function SiteHeader({ isNews }: SiteHeaderProps) {
                 Sobre
               </a>
             </li>
-            <li>
+            <li className="topnav__item--contact">
               <a className="topnav__link" href="#contato">
                 Contato
               </a>

@@ -175,6 +175,21 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
+.hero__call {
+  margin: 1.1rem 0 0;
+  color: var(--on-navy);
+}
+
+.hero__call a {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.hero__call a:focus-visible {
+  outline-color: var(--gold);
+  box-shadow: none;
+}
+
 /* Com resultado na tela, a abertura encolhe e o resumo sobe. */
 .hero--compact {
   padding: 6rem 0 7.75rem;
@@ -187,7 +202,8 @@
 
 .hero--compact .hero__eyebrow,
 .hero--compact .hero__subtitle,
-.hero--compact .hero__badges {
+.hero--compact .hero__badges,
+.hero--compact .hero__call {
   display: none;
 }
 
@@ -292,6 +308,11 @@
   .topbar__inner {
     min-height: 54px;
     padding: 0.2rem 1.1rem;
+  }
+
+  /* "Contato" continua no rodapé. */
+  .topnav__item--contact {
+    display: none;
   }
 
   /* Menu como barra de abas, ao alcance do polegar. */

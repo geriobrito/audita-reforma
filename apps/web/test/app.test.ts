@@ -7,6 +7,7 @@ import { releaseNotes } from "virtual:release-notes";
 import { App } from "../src/App";
 import { NewsPage } from "../src/components/NewsPage";
 import { getAppSummary } from "../src/summary";
+import { getView } from "../src/use-view";
 import { WEB_VERSION } from "../src/web-batch";
 
 describe("@audita-reforma/web", () => {
@@ -85,6 +86,35 @@ describe("@audita-reforma/web", () => {
     expect(html.match(/href="#novidades"/g)).toHaveLength(2);
     expect(html).not.toContain('id="novidades"');
     expect(html).not.toMatch(/class="view" hidden/);
+  });
+
+  it("leva à calculadora pelo menu, ao lado de Conferir, pela abertura, pelas perguntas e pelo rodapé", () => {
+    const html = renderToStaticMarkup(createElement(App));
+    const menu = /<ul class="topnav__list">.*?<\/ul>/.exec(html)?.[0] ?? "";
+    const labels = [...menu.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((match) => match[1]);
+
+    expect(labels.slice(0, 2)).toEqual(["Conferir", "Calcular"]);
+    expect(html.match(/href="#calculadora"/g)).toHaveLength(4);
+    expect(html).toContain('Ainda não tem o XML? <a href="#calculadora">Simule uma operação</a>');
+    expect(html).not.toContain('id="calculadora"');
+  });
+
+  it("no celular, Contato sai da barra e continua no rodapé", () => {
+    const html = renderToStaticMarkup(createElement(App));
+    const css = fs.readFileSync(new URL("../src/styles/shell.css", import.meta.url), "utf8");
+    const mobileCss = css.slice(css.indexOf("@media screen and (max-width: 760px)"));
+
+    expect(html).toContain('<li class="topnav__item--contact"><a class="topnav__link" href="#contato">');
+    expect(mobileCss).toMatch(/\.topnav__item--contact \{\s*display: none;/);
+    expect(html.slice(html.indexOf("<footer"))).toContain('href="#contato"');
+  });
+
+  it("cada endereço abre a sua tela; as âncoras da página inicial não trocam de tela", () => {
+    expect(getView("#calculadora")).toBe("calculator");
+    expect(getView("#novidades")).toBe("news");
+    for (const hash of ["", "#conferir", "#regras", "#contato"]) {
+      expect(getView(hash)).toBe("home");
+    }
   });
 
   it("mostra na tela Novidades cada versão do CHANGELOG, da mais recente à mais antiga", () => {

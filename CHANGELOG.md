@@ -10,17 +10,20 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ### Para quem confere notas
 
+- **Calculadora IBS/CBS:** a nova página "Calcular" simula o IBS e a CBS de uma operação sem precisar do XML. Informe a data, o regime, o `cClassTrib` e o valor, e veja a base, a alíquota, a redução, o valor de cada tributo e as fontes. É uma simulação: não substitui a nota, a apuração nem a calculadora oficial da Receita Federal.
+- **O que a calculadora não calcula:** no Simples Nacional e no MEI, ela só explica o motivo, salvo para quem optou por IBS e CBS no regime regular, a partir de 2027. Janeiro e fevereiro de 2027 saem como estimativa. Código sem alíquota clara nas fontes oficiais sai sem valor.
 - **Selo "COM AVISO" na lista:** a nota que só tem avisos mostra esse selo, e não mais "NÃO CONFERIDO", como já fazia o título "Nota com aviso". A situação, o filtro e as contagens não mudam: ela continua em "Não conferidas".
 - **NFS-e de serviços financeiros, FGTS e intermediação de planos de saúde:** alíquota diferente de 0,1% de IBS ou de 0,9% de CBS agora é aviso, e não mais "não conferido", porque a lei aplica essas alíquotas também aos regimes específicos em 2026. Vale para os `cClassTrib` 010001, 010002 e 011003, como já era na NF-e com código sem alíquota padrão. Em nota de homologação, continua como não conferido.
 
 ### Adicionado
 
-- **Núcleo**: `calculateIbsCbs` simula o IBS e a CBS de uma operação sem XML, com as alíquotas e as tabelas do auditor. O empate de meio centavo segue a Receita Federal só nessa conta. A página do site vem depois.
+- **Núcleo**: `calculateIbsCbs` simula o IBS e a CBS de uma operação sem XML, com as alíquotas e as tabelas do auditor. O empate de meio centavo segue a Receita Federal só nessa conta.
+- **Site**: página `#calculadora`, com busca local de `cClassTrib`, resultado com fontes clicáveis e cópia em texto simples. O lote aberto na conferência e os dados da simulação continuam na memória ao trocar de tela, e nada é gravado, enviado ou colocado no endereço.
 
 ### Alterado
 
 - **CR107**: com `cClassTrib` de regime específico, a alíquota diferente sai em `notices` com `kind` igual a `warning`, e a linha do CSV, com `natureza` igual a `aviso`. Em `taxes[].status`, o tributo conferido por inteiro passa a `"aviso"`. O código `NOT_CHECKED`, a situação da nota e as somas não mudam. A mensagem cita a LC 214/2025, art. 348, III, "b", e mantém a alíquota prevista e a informada.
-- **Site**: o selo da lista segue o título do detalhe.
+- **Site**: o selo da lista segue o título do detalhe. No celular, "Contato" sai da barra e continua no rodapé.
 
 ## [0.6.0] — 2026-12-26
 

@@ -1,11 +1,11 @@
-/* Tela Novidades: um cartão por versão. */
+/* Telas à parte da conferência e Novidades, com um cartão por versão. */
 .view {
   flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-.hero--news {
+.hero--page {
   padding-bottom: 8.5rem;
 }
 
@@ -66,7 +66,7 @@
 }
 
 @media screen and (max-width: 760px) {
-  .hero--news {
+  .hero--page {
     padding-bottom: 9rem;
   }
 
@@ -80,7 +80,7 @@
 }
 
 @media print {
-  .hero.hero--news {
+  .hero.hero--page {
     display: block !important;
     margin: 0;
     padding: 0 0 1rem;
@@ -88,15 +88,15 @@
     color: #111111;
   }
 
-  .hero--news .hero__inner {
+  .hero--page .hero__inner {
     text-align: left;
   }
 
-  .hero--news .hero__title {
+  .hero--page .hero__title {
     font-size: 18pt;
   }
 
-  .hero--news .hero__subtitle {
+  .hero--page .hero__subtitle {
     margin: 0.2rem 0 0;
     font-size: 10pt;
     color: #333333;

@@ -1,13 +1,13 @@
 # Calculadora IBS/CBS: fontes e divergências com a Receita
 
-Situação em 27/12/2026. Este documento levanta as fontes da Calculadora IBS/CBS. O cálculo está no núcleo, em [packages/core/src/calculator/](../packages/core/src/calculator/). A página do site ainda não existe.
+Situação em 27/12/2026. Este documento levanta as fontes da Calculadora IBS/CBS. O cálculo está no núcleo, em [packages/core/src/calculator/](../packages/core/src/calculator/), e a página, no site, em `#calculadora`.
 
 Complementa [fontes-nfse.md](fontes-nfse.md), [fontes-simples.md](fontes-simples.md) e [registro-de-regras.md](registro-de-regras.md).
 
 Palavras usadas aqui:
 
 - **Calculadora oficial:** os projetos de código aberto da Receita Federal, no GitHub.
-- **Nossa calculadora:** a página planejada para o site do Audita Reforma.
+- **Nossa calculadora:** a página `#calculadora` do site do Audita Reforma.
 - **Empate:** conta que termina exatamente em meio centavo, como R$ 0,225.
 
 ## 1. Conclusões

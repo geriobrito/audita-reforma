@@ -1,6 +1,6 @@
 import { CORE_VERSION } from "@audita-reforma/core";
 import type { DataManifest } from "@audita-reforma/dados";
-import { NEWS_HASH } from "../use-news-view";
+import { CALCULATOR_HASH, NEWS_HASH } from "../use-view";
 import { ISSUES_NEW_URL, REPOSITORY_URL, SECURITY_POLICY_URL } from "./SiteHeader";
 
 interface SiteFooterProps {
@@ -38,6 +38,9 @@ export function SiteFooter({ manifest }: SiteFooterProps) {
           <ul className="footer-links">
             <li>
               <a href="#conferir">Conferir XMLs</a>
+            </li>
+            <li>
+              <a href={CALCULATOR_HASH}>Calculadora IBS/CBS</a>
             </li>
             <li>
               <a href="#regras">Regras de conferência</a>
