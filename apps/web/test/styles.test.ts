@@ -95,6 +95,7 @@ describe("@audita-reforma/web — contraste AA e estilos locais", () => {
     ["on-navy-soft", "navy"],
     ["on-navy-soft", "navy-light"],
     ["gold", "navy"],
+    ["gold", "navy-light"],
     ["ok-fg", "ok-bg"],
     ["div-fg", "div-bg"],
     ["div-fg", "bg-surface"],

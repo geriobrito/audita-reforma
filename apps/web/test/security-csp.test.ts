@@ -64,6 +64,10 @@ describe("@audita-reforma/web — segurança de CSP, renderização e privacidad
       { name: "fetch(", regex: /\bfetch\s*\(/ },
       { name: "XMLHttpRequest", regex: /\bXMLHttpRequest\b/ },
       { name: "sendBeacon", regex: /\bsendBeacon\b/ },
+      { name: "WebSocket ou EventSource", regex: /new\s+(?:WebSocket|EventSource)\b/ },
+      { name: "gravação no navegador", regex: /\b(?:localStorage|sessionStorage|indexedDB|cookieStore)\b|document\.cookie/ },
+      { name: "dado no endereço", regex: /\b(?:pushState|replaceState|URLSearchParams)\b|location(?:\.\w+)?\s*=[^=]/ },
+      { name: "formulário, que poderia enviar campos", regex: /<form\b/ },
       { name: "inline JSX style", regex: /\bstyle=\{\{/ },
     ];
 
