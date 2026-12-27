@@ -18,10 +18,8 @@ Use o canal privado oficial do GitHub:
 
 | Versão | Suportada |
 | --- | --- |
-| `0.6.x` | Sim |
-| `< 0.6.0` | Não |
-
-Até a publicação da `0.6.0` no npm, a `0.5.x` continua suportada.
+| `0.7.x` | Sim |
+| `< 0.7.0` | Não |
 
 ## Compromisso de resposta
 
