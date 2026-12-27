@@ -1,3 +1,4 @@
+import { CALCULATOR_HASH } from "../use-view";
 import { ISSUES_NEW_URL } from "./SiteHeader";
 
 export function FaqSection() {
@@ -18,7 +19,8 @@ export function FaqSection() {
           <div className="faq-item__answer">
             <p>
               Não. Todo o processamento ocorre dentro do seu navegador. Nenhum arquivo XML, chave de
-              acesso, CNPJ, razão social ou resultado sai do seu computador. Em produção, a página
+              acesso, CNPJ, razão social ou resultado sai do seu computador. O mesmo vale para o que você
+              digita na calculadora, que também não é gravado. Em produção, a página
               aplica a política <code>connect-src &apos;none&apos;</code>, que impede tecnicamente o
               navegador de fazer qualquer envio de rede.
             </p>
@@ -167,6 +169,44 @@ export function FaqSection() {
               A partir de 01/03/2027, a ferramenta compara a CBS com 10,4%: a alíquota de referência
               de 10,5%, fixada na Resolução do Senado Federal nº 61/2026, menos 0,1 ponto percentual
               (LC 214/2025, art. 347). O IBS é comparado com 0,05% estadual e 0,05% municipal.
+            </p>
+          </div>
+        </details>
+
+        <details className="faq-item">
+          <summary className="faq-item__question">Como funciona a Calculadora IBS/CBS?</summary>
+          <div className="faq-item__answer">
+            <p>
+              A <a href={CALCULATOR_HASH}>calculadora</a> simula o IBS e a CBS de uma operação sem
+              precisar do XML. Você informa a data, o regime, o <code>cClassTrib</code>, o valor da
+              operação e, se houver, os valores fora da base, como ICMS, ISS, PIS, Cofins, IPI e
+              desconto incondicional. O resultado mostra a base, a alíquota, a redução, a alíquota
+              efetiva, o valor de cada tributo e as fontes.
+            </p>
+            <p>
+              <strong>É uma simulação.</strong> Não substitui a nota fiscal, a apuração nem a
+              calculadora oficial da Receita Federal, e não diz se o <code>cClassTrib</code> escolhido
+              serve ao seu produto ou serviço.
+            </p>
+            <p>
+              <strong>Datas.</strong> Calcula operações de 2026 e 2027. Janeiro e fevereiro de 2027
+              saem como estimativa, porque o calendário está em discussão no STF. De 2028 em diante
+              ainda não há alíquota oficial da CBS.
+            </p>
+            <p>
+              <strong>Simples Nacional e MEI.</strong> No Simples, o percentual depende da receita dos
+              últimos 12 meses, então a calculadora só explica o que falta. A exceção é quem optou por
+              IBS e CBS no regime regular, calculado desde 2027. O MEI paga valor fixo mensal.
+            </p>
+            <p>
+              <strong>Não calculado.</strong> Combustíveis, alíquota fixa de imóveis, diferimento,
+              suspensão e outros códigos sem alíquota clara nas fontes oficiais saem sem valor, com o
+              motivo.
+            </p>
+            <p>
+              <strong>Diferença de R$ 0,01.</strong> Quando a conta termina exatamente em meio centavo,
+              a calculadora arredonda como a da Receita Federal, e a conferência de XML arredonda para
+              cima. Essa diferença não gera erro na nota.
             </p>
           </div>
         </details>
