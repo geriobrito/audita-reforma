@@ -1,7 +1,6 @@
 import { findClassTrib, findCst } from "@audita-reforma/dados";
 import type { ClassTribEntry, CstEntry, IsoDate } from "@audita-reforma/dados";
 import {
-  bpsToScale4,
   calculateEffectiveRateScale4,
   calculateExpectedTaxCents,
   formatCentsBrl,
@@ -17,6 +16,7 @@ import type {
 } from "../../types.js";
 import type { TaxLegalReference } from "../legal-basis.js";
 import { findStatutoryRate } from "../legal-rates.js";
+import { findOfficialReductionScale4 } from "../official-reduction.js";
 import { createFinding } from "../registry/create.js";
 import type { NfseFindingId, NfseSliceCondition } from "../registry/nfse-findings.js";
 import { annexRejection } from "../registry/rejections.js";
@@ -127,16 +127,6 @@ export function findNoteCodes(content: ParsedNfseContent): NoteCodes {
   const cst = cstCode !== null ? (findCst(cstCode) ?? null) : null;
   const entry = cClassTrib !== null ? (findClassTrib(cClassTrib) ?? null) : null;
   return { cst, classTrib: cst !== null && entry?.cst === cst.code ? entry : null };
-}
-
-/** Redução da tabela oficial: a do cClassTrib, ou zero quando o CST não a admite. */
-function findOfficialReduction({ codes: { cst, classTrib }, fields }: SliceContext): number | null {
-  if (cst === null || classTrib === null) {
-    return null;
-  }
-  return cst.flags.rateReduction
-    ? bpsToScale4(fields.name === "gCBS" ? classTrib.reductionCbsBps : classTrib.reductionIbsBps)
-    : 0;
 }
 
 function getFindingId(name: TaxSliceName, condition: NfseSliceCondition): NfseFindingId {
@@ -532,7 +522,7 @@ export function evaluateNfseTaxes(
 
   const evaluate = (fields: SliceFields): number | null => {
     const context: SliceContext = { fields, slice: fields.get(taxes), codes, competence, layout };
-    const officialScale4 = findOfficialReduction(context);
+    const officialScale4 = findOfficialReductionScale4(fields.name, cst, classTrib);
     findings.push(...evaluateReduction(context, officialScale4));
     const nominal = evaluateNominalRate(context, nfse.document.environmentType ?? null);
     if (nominal.finding) {
