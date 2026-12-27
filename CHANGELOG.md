@@ -6,7 +6,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 A seção "Para quem confere notas" abre cada versão e alimenta a página Novidades do site. Ela aceita só uma lista simples, com texto, **negrito** e `código`.
 
-## [Não publicado]
+## [0.7.0] — 2026-12-27
 
 ### Para quem confere notas
 
@@ -22,6 +22,13 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 - **Selo "COM AVISO" na lista:** a nota que só tem avisos mostra esse selo, e não mais "NÃO CONFERIDO", como já fazia o título "Nota com aviso". A situação, o filtro e as contagens não mudam: ela continua em "Não conferidas".
 - **NFS-e de serviços financeiros, FGTS e intermediação de planos de saúde:** alíquota diferente de 0,1% de IBS ou de 0,9% de CBS agora é aviso, e não mais "não conferido", porque a lei aplica essas alíquotas também aos regimes específicos em 2026. Vale para os `cClassTrib` 010001, 010002 e 011003, como já era na NF-e com código sem alíquota padrão. Em nota de homologação, continua como não conferido.
 
+### Mudanças incompatíveis
+
+Só para quem roda a CLI em automação ou lê os relatórios em outro sistema. Nenhuma função exportada foi removida, nenhum campo ou coluna muda de lugar, e o `schemaVersion` do JSON continua 2.
+
+- **O código de saída da CLI pode passar de `1` para `0`**: é o caso do lote em que a única divergência era a falta do grupo `IBSCBS` em NF-e de emitente com CPF. Era um erro indevido. A nota passa a sair com a situação `nao_conferido`.
+- **NFS-e com alíquota diferente em `cClassTrib` de regime específico**: `kind` passa de `unchecked` a `warning` no JSON, e `natureza`, de `nao_conferido` a `aviso` no CSV. A situação da nota não muda.
+
 ### Adicionado
 
 - **Núcleo**: `auditXml` aceita `confirmations` e `noteId`, com as respostas do usuário sobre o regime do emitente, a DeRE, a plataforma digital e o PIS e a Cofins. Elas só atuam no que sairia como não conferido e nunca retiram um erro. A resposta que contradiz a nota vira aviso, fora do impacto em reais. O resultado ganha `confirmations`, e o achado, `confirmedBy`, só quando há confirmação. `listContextQuestions` e `CONTEXT_QUESTIONS` trazem as perguntas de cada nota. Fontes e decisões em [docs/contexto-confirmado.md](docs/contexto-confirmado.md).
@@ -33,7 +40,7 @@ A seção "Para quem confere notas" abre cada versão e alimenta a página Novid
 
 ### Corrigido
 
-- **CR001**: a falta de `IBSCBS` em NF-e de emitente com CPF vai de `findings` (`severity: "error"`) para `notices`, com `kind` igual a `unchecked`. A nota que só tinha esse problema passa de `divergencia` a `nao_conferido`, e o código de saída da CLI pode passar de `1` para `0`. Fontes: Decreto nº 12.955/2026, art. 115, § 3º, e Resolução CGIBS nº 6/2026, art. 617, IV, para 2026; Ato Conjunto RFB/CGIBS nº 6/2026 e Decreto nº 13.140/2026, desde 2027.
+- **CR001**: a falta de `IBSCBS` em NF-e de emitente com CPF vai de `findings` (`severity: "error"`) para `notices`, com `kind` igual a `unchecked`. A nota que só tinha esse problema passa de `divergencias` a `nao_conferido`. Fontes: Decreto nº 12.955/2026, art. 115, § 3º, e Resolução CGIBS nº 6/2026, art. 617, IV, para 2026; Ato Conjunto RFB/CGIBS nº 6/2026 e Decreto nº 13.140/2026, desde 2027.
 
 ### Alterado
 
